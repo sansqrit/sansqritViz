@@ -223,6 +223,65 @@ export default {
           icon('flow', 15), h('span', {}, h('strong', {}, e.name), h('span', { class: 'small muted' }, ` ${e.about}`)), h('span', { class: 'tag' }, `${e.blocks} blocks`)));
       }
     }
+    async function problemBank() {
+      let domain = 'All', q = '', offset = 0;
+      const limit = 25;
+      const first = await ctx.api.get(`/api/v4/flow/problems?limit=${limit}`);
+      const searchIn = h('input', { class: 'input', type: 'search', placeholder: `Search ${first.bankSize} problems (e.g. VaR, VQE, QEC, routing, GDPR)…`, style: 'flex:1;min-width:220px' });
+      const domSel = h('select', { class: 'input', style: 'max-width:260px' },
+        h('option', { value: 'All' }, `All domains (${first.bankSize})`),
+        ...first.domains.map((d) => h('option', { value: d }, d)));
+      const statusEl = h('span', { class: 'small muted' }, '');
+      const listEl = h('div', { style: 'max-height:54vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px' });
+      const prevBtn = btn('Prev', { sm: true, kind: 'ghost', onClick: () => { offset = Math.max(0, offset - limit); refresh(); } });
+      const nextBtn = btn('Next', { sm: true, kind: 'ghost', onClick: () => { offset += limit; refresh(); } });
+      const body = h('div',
+        h('div', { class: 'row gap8', style: 'flex-wrap:wrap;align-items:center' }, searchIn, domSel),
+        h('div', { class: 'row gap8', style: 'margin-top:8px;align-items:center;justify-content:space-between' },
+          statusEl, h('div', { class: 'row gap4' }, prevBtn, nextBtn)),
+        listEl);
+      const dlg = modal({ title: `${first.bankSize} Practical Problems & Compilable Visual Solutions`, wide: true, body, actions: [{ label: 'Close' }] });
+
+      async function refresh() {
+        const res = await ctx.api.get(`/api/v4/flow/problems?domain=${encodeURIComponent(domain)}&q=${encodeURIComponent(q)}&offset=${offset}&limit=${limit}`);
+        clear(listEl);
+        const end = Math.min(offset + res.items.length, res.total);
+        statusEl.textContent = res.total ? `Showing ${offset + 1}–${end} of ${res.total} matching problems` : 'No matching problems';
+        prevBtn.disabled = offset <= 0;
+        nextBtn.disabled = offset + limit >= res.total;
+        for (const p of res.items) {
+          listEl.appendChild(h('div', { class: 'card pad', style: 'display:flex;flex-direction:column;gap:6px' },
+            h('div', { class: 'row gap4', style: 'flex-wrap:wrap;align-items:center' },
+              h('span', { class: 'tag blue' }, p.id),
+              h('strong', {}, p.title),
+              h('span', { class: 'tag' }, p.domain),
+              h('span', { class: 'tag green' }, p.compileTarget),
+              h('span', { class: 'tag' }, `${p.blocks} blocks`)),
+            h('div', { class: 'small muted' }, p.statement),
+            h('div', { class: 'row gap4', style: 'margin-top:2px' },
+              btn('Use in Flow Canvas', { sm: true, kind: 'primary', onClick: async () => {
+                const one = await ctx.api.get(`/api/v4/flow/problem/${encodeURIComponent(p.id)}`);
+                dlg.close();
+                load(one.flow, '');
+                toast(`Loaded ${p.id}: ${p.title}. Press Run to execute.`, 'ok');
+              } }),
+              btn('Compile & Rust', { sm: true, kind: 'ghost', onClick: async () => {
+                const c = await ctx.api.post(`/api/v4/flow/problem/${encodeURIComponent(p.id)}/compile`, {});
+                modal({
+                  title: `${p.id}: ${p.title} — ${c.ok ? 'Compiled & Validated' : 'Validation Issues'}`,
+                  wide: true,
+                  body: h('div',
+                    h('div', { class: 'small', style: 'margin-bottom:8px' }, c.ok ? 'Flow graph validated (0 errors) and compiled to standalone Flowable-style Rust.' : JSON.stringify(c.problems)),
+                    h('pre', { class: 'mono small', style: 'max-height:46vh;overflow:auto' }, c.rust.slice(0, 5000))),
+                  actions: [{ label: 'Close' }],
+                });
+              } }))));
+        }
+      }
+      searchIn.oninput = () => { q = searchIn.value; offset = 0; refresh(); };
+      domSel.onchange = () => { domain = domSel.value; offset = 0; refresh(); };
+      await refresh();
+    }
 
     // ── menus ───────────────────────────────────────────────────────────────
     function appendMenu(id, port, at) {
@@ -310,6 +369,7 @@ export default {
         btn('', { icon: 'plus', kind: 'ghost', title: 'Zoom in', onClick: () => canvas.zoomBy(1.15) }),
       ),
       h('div', { class: 'fc-head-right' },
+        btn('500 Problems', { icon: 'catalog', kind: 'ghost', onClick: () => problemBank().catch((e) => toast(e.message, 'err')) }),
         btn('Examples', { icon: 'book', kind: 'ghost', onClick: () => examples().catch((e) => toast(e.message, 'err')) }),
         btn('Open', { icon: 'folder', kind: 'ghost', onClick: () => openDialog().catch((e) => toast(e.message, 'err')) }),
         btn('Save', { icon: 'save', kind: 'ghost', onClick: () => save().catch((e) => toast(e.message, 'err')) }),

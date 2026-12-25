@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T09:40:15.587Z",
+ "at": "2026-12-25T12:27:43.195Z",
  "totals": {
-  "files": 1464,
-  "bytes": 28928974
+  "files": 1466,
+  "bytes": 28979940
  },
- "digest": "40940cd9efcdc96c5766a47602e10abaa9f91c1566fac2485f0b0374b50d2b72",
+ "digest": "b167d8f4fa1fb9d88b0ea24eca49a43790e55da8666bcbfbcc70720d6041d9cc",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 237850,
-   "sha256": "1bca3962c6a140cd702bba81939677d5e122e03a7b2df878af29ea510fa5fce8"
+   "bytes": 237996,
+   "sha256": "8f20f1d08d08b2dbd8a98feceb3760cf9f43ae529d63fb14882d914cf8bf3629"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "823dbdd45e87583f1e174dbeb16785cad1d12218a9f6958221380f6b12a9b2b0"
+   "sha256": "57912f390370e40eabc03481ab0ab7ce06ff3e256b95e7f1e8c8ccfe39543ca5"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4823,8 +4823,8 @@
   },
   {
    "path": "public/app/pages/flow.js",
-   "bytes": 28366,
-   "sha256": "d7cf4fc078ea4a0185af5c41f8ac0554fb4a73d3cea40ffad51cecac673bd70a"
+   "bytes": 32556,
+   "sha256": "ce6da4be9a3448bc5eb471d0d0ba79197ef7d3b50aeac0094dfb0b557edb0658"
   },
   {
    "path": "public/app/pages/functions.js",
@@ -6967,6 +6967,11 @@
    "sha256": "a2e3c30e6f1c9ccdeaaeeb21d119adab85920f4c546adb75433197a9bc276b56"
   },
   {
+   "path": "src/flow/problems500.js",
+   "bytes": 40937,
+   "sha256": "34eb475da0872829322bb00c8392930cfa09b0cd8f5f759b0c61bf4c783d9fa4"
+  },
+  {
    "path": "src/flow/services.js",
    "bytes": 14907,
    "sha256": "cabeb446ba2921f56eb70a3ec6cfdd369d9f1302d0476a5e3b09e68a391c0a13"
@@ -7043,8 +7048,8 @@
   },
   {
    "path": "src/server/flow_api.js",
-   "bytes": 6542,
-   "sha256": "dda6ec8f775fcf90430ac504970eb703da2f01bf8590dcf5f0422b6eca04cc20"
+   "bytes": 8952,
+   "sha256": "eadac09442b611a721aedc4e6bee3753719d82e5643612bcbb5cbb25efa59549"
   },
   {
    "path": "src/server/ibm.js",
@@ -7360,6 +7365,11 @@
    "path": "tests/pool.js",
    "bytes": 1060,
    "sha256": "f7386312fe0ed5a810029a2dd4eb904597f93d233923c1c7c6d5a2d13ecb5db4"
+  },
+  {
+   "path": "tests/problems500.js",
+   "bytes": 3283,
+   "sha256": "b1a4bf4144d2cb4e3f3396b3c52a4df5d7b713ac9747d206454b310806092485"
   },
   {
    "path": "tests/public_api.js",

@@ -73,6 +73,46 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
     const tail = url.slice('/api/v4/flow'.length) || '/';
     if (method === 'GET' && tail === '/catalog') { ctx.send(200, await catalogue()); return true; }
     if (method === 'GET' && tail === '/examples') { ctx.send(200, { examples: examples() }); return true; }
+    if (method === 'GET' && tail === '/problems') {
+      const { getProblemBank, PROBLEM_DOMAINS } = await import('../flow/problems500.js');
+      const u = new URL(ctx.url, 'http://localhost');
+      const dom = u.searchParams.get('domain') || '';
+      const q = (u.searchParams.get('q') || '').trim().toLowerCase();
+      const offset = Math.max(0, Number(u.searchParams.get('offset') || 0));
+      const limit = Math.min(200, Math.max(1, Number(u.searchParams.get('limit') || 50)));
+      const all = getProblemBank().filter((p) => (!dom || dom === 'All' || p.domain === dom)
+        && (!q || `${p.id} ${p.title} ${p.domain} ${p.statement} ${p.tags.join(' ')}`.toLowerCase().includes(q)));
+      const items = all.slice(offset, offset + limit).map(({ id, domain, title, statement, difficulty, compileTarget, tags, flow }) => ({
+        id, domain, title, statement, difficulty, compileTarget, tags, blocks: flow.nodes.length,
+      }));
+      ctx.send(200, { total: all.length, bankSize: getProblemBank().length, domains: PROBLEM_DOMAINS, items });
+      return true;
+    }
+    if (method === 'GET' && tail.startsWith('/problem/')) {
+      const { getProblemById } = await import('../flow/problems500.js');
+      const id = decodeURIComponent(tail.slice('/problem/'.length).replace(/\/$/, ''));
+      const p = getProblemById(id);
+      if (!p) { ctx.send(404, { error: 'No such problem' }); return true; }
+      const { rust, cargoToml } = p.compileRust();
+      ctx.send(200, {
+        problem: { id: p.id, domain: p.domain, title: p.title, statement: p.statement, difficulty: p.difficulty, compileTarget: p.compileTarget, tags: p.tags },
+        flow: p.flow,
+        bpmn: p.toBpmn(),
+        rust,
+        cargoToml,
+      });
+      return true;
+    }
+    if (method === 'POST' && tail.startsWith('/problem/') && tail.endsWith('/compile')) {
+      const { getProblemById } = await import('../flow/problems500.js');
+      const id = decodeURIComponent(tail.slice('/problem/'.length, -'/compile'.length));
+      const p = getProblemById(id);
+      if (!p) { ctx.send(404, { error: 'No such problem' }); return true; }
+      const val = await ask({ kind: 'validate', flow: p.flow });
+      const { rust, cargoToml } = p.compileRust();
+      ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml });
+      return true;
+    }
     if (method === 'GET' && tail.startsWith('/example/')) {
       const name = path.basename(tail.slice('/example/'.length));
       const file = path.join(EXAMPLES, name.endsWith('.flow') ? name : `${name}.flow`);
