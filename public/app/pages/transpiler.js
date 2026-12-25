@@ -286,7 +286,12 @@ export default {
           try {
             const angle = v.gate === 'x' ? Math.PI : v.gate === 'sx' ? Math.PI / 2 : Math.PI;
             const against = pulse.validateAgainstGate(v.calibration, { gate: v.gate, angle, profile });
-            return { gate: v.gate, area: against.pulseArea.toFixed(4), drive: against.impliedDriveStrength.toFixed(4), note: against.reading };
+            return {
+              gate: v.gate,
+              area: Number.isFinite(against.pulseArea) ? against.pulseArea.toFixed(4) : '0 (virtual)',
+              drive: Number.isFinite(against.impliedDriveStrength) ? against.impliedDriveStrength.toFixed(4) : '—',
+              note: against.reading,
+            };
           } catch (e) { return { gate: v.gate, area: '—', drive: '—', note: e.message }; }
         });
         let lowered = null, loweringError = null;

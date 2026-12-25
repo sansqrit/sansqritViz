@@ -682,6 +682,18 @@ mod tests {
         assert_eq!((s.arr("atoms").unwrap().len(), s.arr("bonds").unwrap().len()), (3, 2));
         assert!(crate::call("molecule_file", &obj! {"text" => "5\n\nH 0 0 0\n"}).is_err());
     }
+    /// rows: DATA-014
+    #[test]
+    fn molecule_file__preserves_units_dimensions_and_metadata() {
+        let x = ex("molecule_file");
+        assert_eq!(x.get("result").unwrap().s("units").unwrap(), "hartree, bohr");
+        assert_eq!(x.arr("atoms").unwrap().len(), 2);
+        assert!(x.get("result").unwrap().has("reference_energies"));
+        let sdf = "h2\n  test\n\n  2  1  0  0  0  0  0  0  0  0999 V2000\n    0.0000    0.0000    0.0000 H   0  0\n    0.0000    0.0000    0.7400 H   0  0\n  1  2  1  0\nM  END\n";
+        let parsed = crate::call("molecule_file", &obj! {"text" => sdf}).unwrap();
+        assert_eq!(parsed.arr("atoms").unwrap().len(), 2);
+        assert_eq!(parsed.arr("bonds").unwrap().len(), 1);
+    }
     /// rows: IND-014
     #[test]
     fn molecular_vqe__h2_fci_error_vs_hartree_fock_baseline() {

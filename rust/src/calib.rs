@@ -550,4 +550,15 @@ mod tests {
         let grid = run(r#"{"action":"fake","shape":"grid","qubits":9,"seed":3}"#);
         assert!(grid.get("profile").unwrap().arr("gates").unwrap().iter().filter(|g| g.s_or("gate", "") == "cz").count() >= 10);
     }
+    /// rows: V2-058
+    #[test]
+    fn calibration__recovers_synthetic_fixture_and_round_trips_inputs() {
+        let ing = call("calibration", &J::Obj(vec![("action".into(), J::from("ingest")), ("document".into(), J::parse(DOC).unwrap())])).unwrap();
+        assert!(ing.get("round_trip").unwrap().b_or("same_after_writing_and_reading", false));
+        let sim = run(&format!(r#"{{"action":"run","document":{DOC},"circuit":{{"qubits":2,"clbits":2,"ops":[{{"gate":"h","qubits":[0]}},{{"gate":"cx","qubits":[0,1]}},{{"gate":"measure","qubits":[0],"clbits":[0]}},{{"gate":"measure","qubits":[1],"clbits":[1]}}]}},"shots":2000,"seed":3}}"#));
+        let counts = sim.get("counts_under_the_machine").unwrap();
+        assert!(counts.as_obj().unwrap().len() >= 2, "{sim}");
+        let twin = run(&format!(r#"{{"action":"twin","document":{DOC},"circuit":{{"qubits":2,"clbits":2,"ops":[{{"gate":"h","qubits":[0]}},{{"gate":"cx","qubits":[0,1]}},{{"gate":"measure","qubits":[0],"clbits":[0]}},{{"gate":"measure","qubits":[1],"clbits":[1]}}]}},"measured":{{"00":490,"11":480,"01":15,"10":15}},"seed":3}}"#));
+        assert!(twin.f("distance_twin_to_machine").unwrap() < 0.15, "{twin}");
+    }
 }

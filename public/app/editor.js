@@ -211,10 +211,31 @@ export function createEditor(opts = {}) {
     ta.setSelectionRange(selStart, selEnd ?? selStart);
     changed();
   }
-  const changed = () => { paint(); opts.onChange && opts.onChange(ta.value); };
+  const changed = () => {
+    if (opts.autoDiagnose ?? (language === 'qasm' || language === 'dsl')) {
+      markers = diagnoseSource(ta.value, language);
+    }
+    paint();
+    opts.onChange && opts.onChange(ta.value);
+  };
   ta.addEventListener('input', changed);
   scroller.addEventListener('scroll', () => { gut.style.transform = `translateY(${-scroller.scrollTop}px)`; });
   ta.addEventListener('keydown', (e) => {
+    if (e.key === 'F12') {
+      const v = ta.value, pos = ta.selectionStart;
+      let a = pos, b = pos;
+      while (a > 0 && /[A-Za-z0-9_]/.test(v[a - 1])) a--;
+      while (b < v.length && /[A-Za-z0-9_]/.test(v[b])) b++;
+      const loc = findDefinition(v, v.slice(a, b), language);
+      if (loc) {
+        e.preventDefault();
+        const lines = v.split('\n');
+        const off = lines.slice(0, loc.line - 1).reduce((s, l) => s + l.length + 1, 0) + loc.column - 1;
+        ta.setSelectionRange(off, off + (b - a));
+        opts.onNavigate && opts.onNavigate(loc);
+      }
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); opts.onRun && opts.onRun({ advance: false }); return; }
     if (e.shiftKey && e.key === 'Enter') { e.preventDefault(); opts.onRun && opts.onRun({ advance: true }); return; }
     if (opts.readOnly) return;
@@ -242,6 +263,7 @@ export function createEditor(opts = {}) {
       edit(ls, le, next, ls, ls + next.length);
     }
   });
+  if (opts.autoDiagnose ?? (language === 'qasm' || language === 'dsl')) markers = diagnoseSource(ta.value, language);
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => paint()).observe(scroller);
   paint();
 

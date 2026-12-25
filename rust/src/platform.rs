@@ -694,6 +694,19 @@ mod tests {
         let bad = call("lockfile", r#"{"verify":{"functions":{"gone":"x"}}}"#).unwrap();
         assert!(!bad.b_or("compatible", true));
     }
+    /// rows: API-042
+    #[test]
+    fn lockfile__pinned_calls_reproducible_and_drift_reported() {
+        let lock = ex("lockfile");
+        let funcs = lock.get("functions").unwrap().as_obj().unwrap();
+        assert!(funcs.len() >= 270);
+        let pinned_a = call("shot_budget", r#"{"precision":0.05,"confidence":0.95,"observable_groups":3}"#).unwrap();
+        let pinned_b = call("shot_budget", r#"{"precision":0.05,"confidence":0.95,"observable_groups":3}"#).unwrap();
+        assert_eq!(pinned_a, pinned_b);
+        let drifted = call("lockfile", r#"{"verify":{"functions":{"shot_budget":"0000"}}}"#).unwrap();
+        assert!(!drifted.b_or("compatible", true));
+        assert!(drifted.arr("changed").unwrap().iter().any(|x| x.as_str() == Some("shot_budget")));
+    }
     #[test]
     fn run_circuit__chooses_and_refuses() {
         let r = ex("run_circuit");
@@ -891,6 +904,14 @@ mod tests {
         assert!(ex("drift_monitor").b_or("alert", false));
         let same = call("drift_monitor", r#"{"reference":[1,2,3,4,5,6,7,8,9,10],"current":[1,2,3,4,5,6,7,8,9,10]}"#).unwrap();
         assert_eq!(same.s("status").unwrap(), "stable");
+    }
+    /// rows: DATA-059
+    #[test]
+    fn drift_monitor__alerts_on_psi_and_latency_slo_thresholds() {
+        let r = call("drift_monitor", r#"{"reference":[1,2,3,4,5,6,7,8,9,10],"current":[100,101,102,103,104,105,106,107,108,109],"max_latency_ms":50,"latencies_ms":[10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,120,130]}"#).unwrap();
+        assert!(r.b_or("alert", false));
+        assert_eq!(r.s("status").unwrap(), "large shift");
+        assert!(!r.get("service_level").unwrap().b_or("met", true));
     }
     #[test]
     fn model_registry__promote_and_rollback() {

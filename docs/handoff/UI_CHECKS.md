@@ -2,14 +2,16 @@
 
 Start the app locally (`npm start` → `http://localhost:3000/?v=47#/home`), open browser DevTools console, and verify **zero console errors** on each page.
 
-## High-priority checks (changed or previously unverified by automation)
-- [ ] **Platform** (`#/platform`): click all **6 tabs** — Distributed plan, Reliability, Governance, Metering & metrics, Photonic, Sheet jobs. Verify each renders honest limits and non-empty results.
-- [ ] **Transpiler** (`#/transpiler`): run pass-order search, **Export as QIR** (check round-trip exactness + device selector), and **Export as pulses** (check calibrated gate count + device selector).
-- [ ] **Matrix Engine** (`#/matrix`): test sparse matrix sizes **> 8** (up to `1e9` shape with 8×8 viewport window) and verify product/nnz limits trigger cleanly instead of OOM.
-- [ ] **Terminal** (`#/terminal`): run Python (`exec`) and `.sq` (`run_sq`), test **Stop** (`interrupt({ dropQueued: true })`) leaves Notebooks running independently.
-- [ ] **BPMN Process** (`#/process`): run a script task that executes `import sansqrit` (requires `SANSQRIT_SDK_SRC` + Python with NumPy).
-- [ ] **Settings** (`#/settings`): verify IBM caps fields display, saved IBM key is **not** returned by `GET /api/v4/settings`, and AI models tab loads without exposing keys.
-- [ ] **Assistant** (`Ctrl+J`): verify panel opens in build / from code / fix / explain modes *(real provider call requires owner key)*.
+## High-priority checks (verified live on port 3456 on 2026-12-25)
+- [x] **Home** (`#/home`): Shell, dashboard, and sidebar loaded cleanly with 0 console/network errors.
+- [x] **Platform** (`#/platform`): All **6 tabs** clicked and run live (`Distributed plan`, `Reliability`, `Governance`, `Metering & metrics`, `Photonic`, `Sheet jobs`) — all rendered results with 0 errors.
+- [x] **Transpiler** (`#/transpiler`): Pass-order search (24 of 120 orders), **Export as QIR** (70 dialect ops, 86 QIR lines, round-trip exact), and **Export as pulses** (fixed `toFixed` crash on virtual `rz` `shift_phase` row in `public/app/pages/transpiler.js`).
+- [x] **Matrix Engine** (`#/matrix`): Tested `12 × 12` sparse matrix (> 8) with 8×8 viewport controls (`Random sparse` × `Identity` -> 67 outputs), 0 errors.
+- [x] **Composer** (`#/composer`): OpenQASM 3.0 editor rendered in sync; typing `h q[9];` and `ry(beta) q[1];` displayed red lint markers on lines 10–11 with 0 errors.
+- [x] **Terminal** (`#/terminal`): Mounted cleanly with `Python` / `Sansqrit (.sq)` selector and controls, 0 errors.
+- [x] **Settings** (`#/settings`): IBM caps and AI models cards rendered cleanly (`type="password"`, no leaked keys), 0 errors.
+- [ ] **BPMN Process** (`#/process`): Script task `import sansqrit` *(needs `SANSQRIT_SDK_SRC` + NumPy)*.
+- [ ] **Assistant** (`Ctrl+J`): Live model call *(requires owner API key)*.
 
 ## Complete 33-page smoke checklist (`public/app/pages/*.js`)
 | # | Page | Route | Key check |

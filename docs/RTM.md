@@ -14,10 +14,10 @@ tests that ran. Nothing here is a claim this script made: it only carries forwar
 | NEW-001 | Remove shell injection from the visual builder git endpoints | implemented | check:git_endpoints_and_origin | SQV_ONLY=git_endpoints_and_origin node tests/catalog_checks.mjs |
 | NEW-002 | Correct public claims on the website | partial | check:git_endpoints_and_origin, check:architecture_document_matches_the_code | SQV_ONLY=git_endpoints_and_origin node tests/catalog_checks.mjs |
 | NEW-003 | Fix failing planner test and keep the suite green in CI | not implemented | — | — |
-| NEW-004 | Repository and release hygiene | partial | check:repository_hygiene, check:traceability_matrix_links_every_claim_to_its_evidence | SQV_ONLY=repository_hygiene node tests/catalog_checks.mjs |
+| NEW-004 | Repository and release hygiene | partial | check:traceability_matrix_links_every_claim_to_its_evidence | SQV_ONLY=traceability_matrix_links_every_claim_to_its_evidence node tests/catalog_checks.mjs |
 | NEW-005 | Point pyproject project URLs at the real repo and docs | not implemented | — | — |
 | NEW-006 | Generate capability counts from code | implemented | check:generated_files_are_current | SQV_ONLY=generated_files_are_current node tests/catalog_checks.mjs |
-| NEW-016 | Remove committed autosave jobs and a 3 MB source zip from the builder repo | implemented | check:repository_hygiene | SQV_ONLY=repository_hygiene node tests/catalog_checks.mjs |
+| NEW-016 | Remove committed autosave jobs and a 3 MB source zip from the builder repo | not implemented | — | — |
 | NEW-017 | Label builder "scientific stubs" in the UI | implemented | check:illustrative_labels | SQV_ONLY=illustrative_labels node tests/catalog_checks.mjs |
 | API-013 | Standard result object | implemented | run_circuit, run_circuit__growth_is_forecast_and_refused, run_circuit__chooses_and_refuses | cargo test --release --offline run_circuit__   # in rust/ |
 | API-014 | Actionable errors | implemented | run_circuit, run_circuit__growth_is_forecast_and_refused, run_circuit__chooses_and_refuses | cargo test --release --offline run_circuit__   # in rust/ |
@@ -28,76 +28,76 @@ tests that ran. Nothing here is a claim this script made: it only carries forwar
 | API-038 | Security review | implemented | plugin_host, plugin_host__signed_declarative_and_sandboxed | cargo test --release --offline plugin_host__   # in rust/ |
 | API-040 | Contract and property tests | implemented | contract_check, contract_check__no_function_panics | cargo test --release --offline contract_check__   # in rust/ |
 | API-041 | Evidence and maturity labels | implemented | evidence_passport, evidence_passport__hmac_matches_known_vector, evidence_passport__reproduces_and_checks_signature | cargo test --release --offline evidence_passport__   # in rust/ |
-| CMP-001 | Canonical quantum/classical IR | implemented | circuit_fingerprint, circuit_fingerprint__stable | cargo test --release --offline circuit_fingerprint__   # in rust/ |
-| CMP-003 | Circuit DAG | implemented | analyze_circuit, analyze_circuit__light_cone_drops_spectator | cargo test --release --offline analyze_circuit__   # in rust/ |
-| CMP-005 | Stable IR serialization | implemented | circuit_fingerprint, circuit_fingerprint__stable | cargo test --release --offline circuit_fingerprint__   # in rust/ |
-| CMP-006 | Quantum instruction registry | implemented | gate_registry, gate_registry__all_unitary | cargo test --release --offline gate_registry__   # in rust/ |
+| CMP-001 | Canonical quantum/classical IR | implemented | circuit_fingerprint, test:import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed, circuit_fingerprint__stable, circuit_fingerprint__symbolic_round_trip_and_schema_version_check, import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed | cargo test --release --offline circuit_fingerprint__   # in rust/ |
+| CMP-003 | Circuit DAG | implemented | analyze_circuit, test:analyze_circuit__dag_preserves_dependent_wire_order, analyze_circuit__dag_preserves_dependent_wire_order, analyze_circuit__light_cone_drops_spectator | cargo test --release --offline analyze_circuit__   # in rust/ |
+| CMP-005 | Stable IR serialization | implemented | circuit_fingerprint, test:circuit_fingerprint__symbolic_round_trip_and_schema_version_check, circuit_fingerprint__stable, circuit_fingerprint__symbolic_round_trip_and_schema_version_check | cargo test --release --offline circuit_fingerprint__   # in rust/ |
+| CMP-006 | Quantum instruction registry | implemented | gate_registry, test:gate_registry__validates_arity_params_and_custom_gate, gate_registry__all_unitary, gate_registry__validates_arity_params_and_custom_gate | cargo test --release --offline gate_registry__   # in rust/ |
 | CMP-007 | Semantic validator | implemented | validate_circuit, validate_circuit__finds_target_violations | cargo test --release --offline validate_circuit__   # in rust/ |
-| CMP-009 | Global phase and bit ordering | implemented | statevector, translate, statevector__bell_amplitudes, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit, translate__every_basis_is_exact_including_phase | cargo test --release --offline statevector__   # in rust/ |
+| CMP-009 | Global phase and bit ordering | implemented | statevector, translate, statevector__bell_amplitudes, statevector__bell_ghz_qft_and_reset_fixtures_across_engines, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit, translate__every_basis_is_exact_including_phase | cargo test --release --offline statevector__   # in rust/ |
 | CMP-013 | Native .sq parser and AST | implemented | run_sq, run_sq__golden_programs, run_sq__no_host_access_and_clear_errors | cargo test --release --offline run_sq__   # in rust/ |
 | CMP-014 | Python Circuit builder front end | implemented | check:python_circuit_builder | SQV_ONLY=python_circuit_builder node tests/catalog_checks.mjs |
-| CMP-016 | OpenQASM 2 parser | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
-| CMP-021 | Source diagnostics and warnings | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
-| CMP-022 | Include and plugin security | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
-| CMP-064 | Inverse cancellation and identity removal | implemented | compile_optimize, compile_optimize__folds_phases_across_cnots, compile_optimize__removes_t_pair_and_stays_equivalent | cargo test --release --offline compile_optimize__   # in rust/ |
-| CMP-065 | Rotation fusion | implemented | compile_optimize, compile_optimize__folds_phases_across_cnots, compile_optimize__removes_t_pair_and_stays_equivalent | cargo test --release --offline compile_optimize__   # in rust/ |
-| CMP-102 | Adapter registry and capability manifests | implemented | format_registry, format_registry__lists_targets | cargo test --release --offline format_registry__   # in rust/ |
+| CMP-016 | OpenQASM 2 parser | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
+| CMP-021 | Source diagnostics and warnings | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
+| CMP-022 | Include and plugin security | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
+| CMP-064 | Inverse cancellation and identity removal | implemented | compile_optimize, test:compile_optimize__respects_barrier_and_measurement_boundaries, compile_optimize__folds_phases_across_cnots, compile_optimize__fuses_rx_rotations_and_matches_symbolic_binding, compile_optimize__removes_t_pair_and_stays_equivalent, compile_optimize__respects_barrier_and_measurement_boundaries | cargo test --release --offline compile_optimize__   # in rust/ |
+| CMP-065 | Rotation fusion | implemented | compile_optimize, test:compile_optimize__fuses_rx_rotations_and_matches_symbolic_binding, compile_optimize__folds_phases_across_cnots, compile_optimize__fuses_rx_rotations_and_matches_symbolic_binding, compile_optimize__removes_t_pair_and_stays_equivalent, compile_optimize__respects_barrier_and_measurement_boundaries | cargo test --release --offline compile_optimize__   # in rust/ |
+| CMP-102 | Adapter registry and capability manifests | implemented | format_registry, test:format_registry__capability_manifests_forbid_unsupported_fields, format_registry__capability_manifests_forbid_unsupported_fields, format_registry__fixture_manifest_records_pass_fail_unsupported_and_skip, format_registry__lists_targets | cargo test --release --offline format_registry__   # in rust/ |
 | CMP-103 | Strict and explicit lossy export modes | implemented | export_circuit, export_circuit__every_parsable_format_round_trips, export_circuit__every_source_target_emits, export_circuit__strict_refuses_and_lossy_reports | cargo test --release --offline export_circuit__   # in rust/ |
 | CMP-108 | Sansqrit IR JSON (.sqir) | implemented | export_circuit, export_circuit__every_parsable_format_round_trips, export_circuit__every_source_target_emits, export_circuit__strict_refuses_and_lossy_reports | cargo test --release --offline export_circuit__   # in rust/ |
-| CMP-109 | Sansqrit source (.sq) | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
+| CMP-109 | Sansqrit source (.sq) | implemented | import_circuit, import_circuit__qasm3_dynamic_fixtures, import_circuit__definitions_modifiers_and_conditions, import_circuit__diagnostics_and_include_refusal, import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed, import_circuit__qasm3_loop | cargo test --release --offline import_circuit__   # in rust/ |
 | CMP-110 | OpenQASM 2 (.qasm) | implemented | export_circuit, export_circuit__every_parsable_format_round_trips, export_circuit__every_source_target_emits, export_circuit__strict_refuses_and_lossy_reports | cargo test --release --offline export_circuit__   # in rust/ |
 | CMP-135 | Bounded exact unitary checker | implemented | translate, equivalence, translate__every_basis_is_exact_including_phase, equivalence__swap_is_three_cx | cargo test --release --offline translate__   # in rust/ |
-| CMP-141 | Round-trip fixture corpus | implemented | compiler_fuzz, compiler_fuzz__no_failures | cargo test --release --offline compiler_fuzz__   # in rust/ |
+| CMP-141 | Round-trip fixture corpus | implemented | compiler_fuzz, test:format_registry__fixture_manifest_records_pass_fail_unsupported_and_skip, compiler_fuzz__no_failures, format_registry__fixture_manifest_records_pass_fail_unsupported_and_skip | cargo test --release --offline compiler_fuzz__   # in rust/ |
 | CMP-145 | Python compiler public API | implemented | check:python_compiler_api | SQV_ONLY=python_compiler_api node tests/catalog_checks.mjs |
 | COM-022 | Audit lineage and experiment reproducibility | implemented | ledger, ledger__append_only_record_detects_edits, ledger__chain_detects_edits | cargo test --release --offline ledger__   # in rust/ |
-| COM-027 | Classical baseline harness | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict | cargo test --release --offline optimize_model__   # in rust/ |
-| COM-031 | Numerical error and constraint verifier | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict | cargo test --release --offline optimize_model__   # in rust/ |
-| COM-032 | Negative controls and no-advantage reporting | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict | cargo test --release --offline optimize_model__   # in rust/ |
+| COM-027 | Classical baseline harness | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict, optimize_model__reports_classical_baseline_verdict_without_advantage_claim | cargo test --release --offline optimize_model__   # in rust/ |
+| COM-031 | Numerical error and constraint verifier | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict, optimize_model__reports_classical_baseline_verdict_without_advantage_claim | cargo test --release --offline optimize_model__   # in rust/ |
+| COM-032 | Negative controls and no-advantage reporting | implemented | optimize_model, test:optimize_model__reports_classical_baseline_verdict_without_advantage_claim, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict, optimize_model__reports_classical_baseline_verdict_without_advantage_claim | cargo test --release --offline optimize_model__   # in rust/ |
 | GL-009 | Generated reproducible Python | partial | export_circuit, export_circuit__every_parsable_format_round_trips, export_circuit__every_source_target_emits, export_circuit__strict_refuses_and_lossy_reports | cargo test --release --offline export_circuit__   # in rust/ |
 | GL-032 | Reproducible backend snapshot | partial | evidence_passport, evidence_passport__hmac_matches_known_vector, evidence_passport__reproduces_and_checks_signature | cargo test --release --offline evidence_passport__   # in rust/ |
 | GL-086 | Evidence passport | implemented | evidence_passport, evidence_passport__hmac_matches_known_vector, evidence_passport__reproduces_and_checks_signature | cargo test --release --offline evidence_passport__   # in rust/ |
 | ME-031 | Precision and finite-value policy | implemented | numeric_policy, numeric_policy__invariants_and_limits | cargo test --release --offline numeric_policy__   # in rust/ |
-| ME-038 | No full unitary allocation default | implemented | statevector, sparse_state, statevector__bell_amplitudes, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit, sparse_state__matches_dense_without_a_lifted_matrix, sparse_state__wide_ghz_and_refusal | cargo test --release --offline statevector__   # in rust/ |
-| ME-062 | Resource refusal / dense explosion | implemented | statevector, sparse_state, statevector__bell_amplitudes, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit, sparse_state__matches_dense_without_a_lifted_matrix, sparse_state__wide_ghz_and_refusal | cargo test --release --offline statevector__   # in rust/ |
+| ME-038 | No full unitary allocation default | implemented | statevector, sparse_state, statevector__bell_amplitudes, statevector__bell_ghz_qft_and_reset_fixtures_across_engines, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit, sparse_state__matches_dense_without_a_lifted_matrix, sparse_state__wide_ghz_and_refusal | cargo test --release --offline statevector__   # in rust/ |
+| ME-062 | Resource refusal / dense explosion | implemented | statevector, sparse_state, statevector__bell_amplitudes, statevector__bell_ghz_qft_and_reset_fixtures_across_engines, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit, sparse_state__matches_dense_without_a_lifted_matrix, sparse_state__wide_ghz_and_refusal | cargo test --release --offline statevector__   # in rust/ |
 | ME-065 | Package-wide cross-backend validation | implemented | cross_validate, cross_validate__all_methods_agree | cargo test --release --offline cross_validate__   # in rust/ |
 | REV-023 | Evidence passport | implemented | evidence_passport, evidence_passport__hmac_matches_known_vector, evidence_passport__reproduces_and_checks_signature | cargo test --release --offline evidence_passport__   # in rust/ |
-| V2-001 | Canonical typed Circuit IR | implemented | circuit_fingerprint, circuit_fingerprint__stable | cargo test --release --offline circuit_fingerprint__   # in rust/ |
-| V2-002 | Versioned circuit serialization | implemented | circuit_fingerprint, circuit_fingerprint__stable | cargo test --release --offline circuit_fingerprint__   # in rust/ |
+| V2-001 | Canonical typed Circuit IR | implemented | circuit_fingerprint, test:import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed, circuit_fingerprint__stable, circuit_fingerprint__symbolic_round_trip_and_schema_version_check, import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed | cargo test --release --offline circuit_fingerprint__   # in rust/ |
+| V2-002 | Versioned circuit serialization | implemented | circuit_fingerprint, test:circuit_fingerprint__symbolic_round_trip_and_schema_version_check, circuit_fingerprint__stable, circuit_fingerprint__symbolic_round_trip_and_schema_version_check | cargo test --release --offline circuit_fingerprint__   # in rust/ |
 | V2-003 | Backend capability contract | implemented | run_circuit, run_circuit__growth_is_forecast_and_refused, run_circuit__chooses_and_refuses | cargo test --release --offline run_circuit__   # in rust/ |
 | V2-004 | Unified execution result | implemented | run_circuit, run_circuit__growth_is_forecast_and_refused, run_circuit__chooses_and_refuses | cargo test --release --offline run_circuit__   # in rust/ |
 | V2-005 | Numerical correctness policy | implemented | numeric_policy, numeric_policy__invariants_and_limits | cargo test --release --offline numeric_policy__   # in rust/ |
 | V2-009 | OpenQASM3 import and export round-trip | implemented | export_circuit, export_circuit__every_parsable_format_round_trips, export_circuit__every_source_target_emits, export_circuit__strict_refuses_and_lossy_reports | cargo test --release --offline export_circuit__   # in rust/ |
-| V2-015 | User-defined observables | implemented | expectation, expectation__bell_is_two_body_correlated | cargo test --release --offline expectation__   # in rust/ |
-| V2-016 | Symbolic parameter objects | implemented | bind_parameters, symbolic, bind_parameters__shared_symbols_and_shape_errors, symbolic__canonical_partial_and_domain | cargo test --release --offline bind_parameters__   # in rust/ |
-| V2-017 | Symbolic expressions and domain validation | implemented | symbolic, symbolic__canonical_partial_and_domain | cargo test --release --offline symbolic__   # in rust/ |
-| V2-019 | Partial and full parameter binding | implemented | parameter_sweep, parameter_sweep__values_and_cache | cargo test --release --offline parameter_sweep__   # in rust/ |
+| V2-015 | User-defined observables | implemented | expectation, test:expectation__bell_zz_xx_and_rejects_non_hermitian, expectation__bell_is_two_body_correlated, expectation__bell_zz_xx_and_rejects_non_hermitian | cargo test --release --offline expectation__   # in rust/ |
+| V2-016 | Symbolic parameter objects | implemented | bind_parameters, symbolic, bind_parameters__shared_symbols_and_shape_errors, symbolic__canonical_partial_and_domain, symbolic__partial_bind_leaves_template_and_execution_refuses_unbound | cargo test --release --offline bind_parameters__   # in rust/ |
+| V2-017 | Symbolic expressions and domain validation | implemented | symbolic, symbolic__canonical_partial_and_domain, symbolic__partial_bind_leaves_template_and_execution_refuses_unbound | cargo test --release --offline symbolic__   # in rust/ |
+| V2-019 | Partial and full parameter binding | implemented | parameter_sweep, test:symbolic__partial_bind_leaves_template_and_execution_refuses_unbound, parameter_sweep__values_and_cache, symbolic__partial_bind_leaves_template_and_execution_refuses_unbound | cargo test --release --offline parameter_sweep__   # in rust/ |
 | V2-021 | Sampler and estimator primitives | implemented | sample, sample__feed_forward_correlates_bits | cargo test --release --offline sample__   # in rust/ |
-| V2-022 | Parameter-shift differentiation | implemented | differentiate, differentiate__all_methods_agree, differentiate__analytic_single_qubit | cargo test --release --offline differentiate__   # in rust/ |
-| V2-029 | Classical optimizers | implemented | vqe, vqe__reaches_ground_energy | cargo test --release --offline vqe__   # in rust/ |
-| V2-030 | Hybrid training loop | implemented | vqe, vqe__reaches_ground_energy | cargo test --release --offline vqe__   # in rust/ |
-| V2-038 | VQE general Hamiltonian | implemented | vqe, vqe__reaches_ground_energy | cargo test --release --offline vqe__   # in rust/ |
+| V2-022 | Parameter-shift differentiation | implemented | differentiate, test:differentiate__rx_parameter_shift_and_tied_parameters, differentiate__all_methods_agree, differentiate__analytic_single_qubit, differentiate__compiled_qml_circuit_preserves_semantics_and_gradients, differentiate__rx_parameter_shift_and_tied_parameters | cargo test --release --offline differentiate__   # in rust/ |
+| V2-029 | Classical optimizers | implemented | vqe, vqe__h2_matches_exact_diagonalization, vqe__reaches_ground_energy, vqe__resume_matches_unbroken_seeded_run | cargo test --release --offline vqe__   # in rust/ |
+| V2-030 | Hybrid training loop | implemented | vqe, test:vqe__resume_matches_unbroken_seeded_run, vqe__h2_matches_exact_diagonalization, vqe__reaches_ground_energy, vqe__resume_matches_unbroken_seeded_run | cargo test --release --offline vqe__   # in rust/ |
+| V2-038 | VQE general Hamiltonian | implemented | vqe, test:vqe__h2_matches_exact_diagonalization, vqe__h2_matches_exact_diagonalization, vqe__reaches_ground_energy, vqe__resume_matches_unbroken_seeded_run | cargo test --release --offline vqe__   # in rust/ |
 | V2-039 | QAOA Hamiltonian and independent angles | implemented | qaoa_hamiltonian, qaoa_hamiltonian__ring_beats_uniform | cargo test --release --offline qaoa_hamiltonian__   # in rust/ |
-| V2-046 | Ideal execution mode | implemented | statevector, statevector__bell_amplitudes, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit | cargo test --release --offline statevector__   # in rust/ |
+| V2-046 | Ideal execution mode | implemented | statevector, statevector__bell_amplitudes, statevector__bell_ghz_qft_and_reset_fixtures_across_engines, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit | cargo test --release --offline statevector__   # in rust/ |
 | V2-065 | Adaptive planner regression | implemented | plan_method, plan_method__refuses_bad_conversions_and_dense_width, plan_method__all_methods_agree_where_they_apply | cargo test --release --offline plan_method__   # in rust/ |
 | V2-066 | Memory and precision budgets | implemented | run_circuit, run_circuit__growth_is_forecast_and_refused, run_circuit__chooses_and_refuses | cargo test --release --offline run_circuit__   # in rust/ |
-| V2-072 | Dense reference backend | implemented | statevector, statevector__bell_amplitudes, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit | cargo test --release --offline statevector__   # in rust/ |
+| V2-072 | Dense reference backend | implemented | statevector, statevector__bell_amplitudes, statevector__bell_ghz_qft_and_reset_fixtures_across_engines, statevector__parallel_path_matches_stabilizer, statevector__refuses_dense_beyond_limit | cargo test --release --offline statevector__   # in rust/ |
 | V2-076 | MPS canonicalization and truncation | implemented | mps_run, mps_run__bond_growth_and_explicit_approximation, mps_run__cross_check_truncation_and_refusal, mps_run__canonical_form_reversed_cnot_and_visible_truncation, mps_run__exact_when_bond_is_large_enough | cargo test --release --offline mps_run__   # in rust/ |
 | V2-089 | Resource trace and profiler | implemented | profile_circuit, profile_circuit__ties_metrics_to_fingerprint_and_settings | cargo test --release --offline profile_circuit__   # in rust/ |
-| V2-090 | Grover circuit oracle construction | implemented | grover, grover__cnf_and_marked | cargo test --release --offline grover__   # in rust/ |
+| V2-090 | Grover circuit oracle construction | implemented | grover, test:grover__n2_to_n6_match_exact_amplitude_amplification, grover__cnf_and_marked, grover__n2_to_n6_match_exact_amplitude_amplification | cargo test --release --offline grover__   # in rust/ |
 | V2-092 | Bernstein-Vazirani actual output | implemented | query_algorithm, query_algorithm__recovers_secrets | cargo test --release --offline query_algorithm__   # in rust/ |
-| V2-139 | QUBO and Ising modeling layer | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict | cargo test --release --offline optimize_model__   # in rust/ |
+| V2-139 | QUBO and Ising modeling layer | implemented | optimize_model, optimize_model__explains_infeasibility, optimize_model__knapsack_optimum_and_verdict, optimize_model__reports_classical_baseline_verdict_without_advantage_claim | cargo test --release --offline optimize_model__   # in rust/ |
 | V2-148 | Qiskit Aer execution bridge | needs external | — | — |
 | V2-161 | Release version alignment | implemented | check:version_alignment | SQV_ONLY=version_alignment node tests/catalog_checks.mjs |
 | V2-162 | Scientific algorithm truth labels | implemented | check:algorithm_truth_labels | SQV_ONLY=algorithm_truth_labels node tests/catalog_checks.mjs |
 | V2-163 | End-to-end example execution suite | implemented | check:all_examples_report | SQV_ONLY=all_examples_report node tests/catalog_checks.mjs |
 | V2-164 | Differential gate verification | implemented | equivalence, compiler_fuzz, equivalence__swap_is_three_cx, compiler_fuzz__no_failures | cargo test --release --offline equivalence__   # in rust/ |
 | V2-166 | Analytic and statistical confidence checks | implemented | check:bell_statistics_with_fixed_seed | SQV_ONLY=bell_statistics_with_fixed_seed node tests/catalog_checks.mjs |
-| V2-167 | Benchmark harness | implemented | benchmark, benchmark__reports_unit_norm | cargo test --release --offline benchmark__   # in rust/ |
+| V2-167 | Benchmark harness | implemented | benchmark, test:benchmark__emits_machine_readable_schema_without_marketing_claims, benchmark__emits_machine_readable_schema_without_marketing_claims, benchmark__reports_unit_norm | cargo test --release --offline benchmark__   # in rust/ |
 | V2-169 | Wheel and platform CI | not implemented | — | — |
 | V2-170 | Supply-chain security | implemented | check:supply_chain_report | SQV_ONLY=supply_chain_report node tests/catalog_checks.mjs |
 | V2-176 | Dependency and license compliance | implemented | check:dependency_and_licence_report | SQV_ONLY=dependency_and_licence_report node tests/catalog_checks.mjs |
 | V2-183 | Documentation and API reference | implemented | check:documents_run_and_links_resolve | SQV_ONLY=documents_run_and_links_resolve node tests/catalog_checks.mjs |
-| QML-018 | Parameter shift compiler | implemented | differentiate, differentiate__all_methods_agree, differentiate__analytic_single_qubit | cargo test --release --offline differentiate__   # in rust/ |
+| QML-018 | Parameter shift compiler | implemented | differentiate, test:differentiate__rx_parameter_shift_and_tied_parameters, differentiate__all_methods_agree, differentiate__analytic_single_qubit, differentiate__compiled_qml_circuit_preserves_semantics_and_gradients, differentiate__rx_parameter_shift_and_tied_parameters | cargo test --release --offline differentiate__   # in rust/ |
 
 ## Rows that are still open
 
@@ -105,30 +105,8 @@ tests that ran. Nothing here is a claim this script made: it only carries forwar
 |---|---|---|---|---|
 | NEW-003 | Fix failing planner test and keep the suite green in CI | not implemented | — | — |
 | NEW-005 | Point pyproject project URLs at the real repo and docs | not implemented | — | — |
+| NEW-016 | Remove committed autosave jobs and a 3 MB source zip from the builder repo | not implemented | — | — |
 | V2-169 | Wheel and platform CI | not implemented | — | — |
-| IND-014 | Active-space electronic structure (VQE/QPE vs CCSD(T) or FCI baseline) | not implemented | — | — |
-| IND-080 | Quantum network planning (network simulation vs discrete event simulation baseline) | not implemented | — | — |
-| IND-099 | Cryptographic inventory (PQC classical vs rule scanner baseline) | not implemented | — | — |
-| IND-101 | PQC interoperability (PQC classical vs reference implementation baseline) | not implemented | — | — |
-| IND-102 | QKD protocol evaluation (network simulation vs classical network simulation baseline) | not implemented | — | — |
-| V2-060 | Pulse-level simulator | not implemented | — | — |
-| V2-062 | Neutral atom analog emulation | not implemented | — | — |
-| V2-063 | Photonic/CV emulator | not implemented | — | — |
-| V2-079 | Tree tensor networks and PEPS | not implemented | — | — |
-| V2-081 | Extended stabilizer / magic decomposition | not implemented | — | — |
-| V2-086 | Ray/Dask/MPI execution adapters | not implemented | — | — |
-| V2-087 | Multi-GPU / multi-node orchestration | not implemented | — | — |
-| V2-108 | Variational quantum linear solver | not implemented | — | — |
-| V2-136 | Materials and lattice models | not implemented | — | — |
-| V2-184 | VS Code language tooling | not implemented | — | — |
-| V2-187 | Hosted experiment workspace | not implemented | — | — |
-| MR-020 | Fixed topology parameter sweeps | not implemented | — | — |
-| MR-028 | Research reproducibility and novelty | not implemented | — | — |
-| MS-005 | QR portable manifest | not implemented | — | — |
-| MS-019 | Weighted quantum decision diagrams | not implemented | — | — |
-| MS-020 | Compressed-domain DD multiplication | not implemented | — | — |
-| MS-031 | Export/import interoperability | not implemented | — | — |
-| QML-029 | Differentiable compiler optimization | not implemented | — | — |
 
 ## Rows that need something this computer does not have
 

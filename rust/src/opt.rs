@@ -938,4 +938,17 @@ mod tests {
     fn business_kpi__payback() { near(ex("business_kpi").f("annual_saving").unwrap(), 240000.0); }
     #[test]
     fn large_neighbourhood_search__finds_knapsack_optimum() { near(ex("large_neighbourhood_search").f("objective").unwrap(), 16.0); }
+    /// rows: REV-011 REV-015
+    #[test]
+    fn large_neighbourhood_search__cold_vs_warm_and_solver_tournament() {
+        let model = r#"{"sense":"max","variables":["a","b","c","d","e","f"],"objective":{"linear":[10,7,6,4,9,3]},"constraints":[{"name":"budget","terms":[[0,5],[1,4],[2,3],[3,2],[4,6],[5,1]],"op":"<=","rhs":12}]}"#;
+        let exact = call("optimize_model", &format!(r#"{{"model":{model},"qaoa":false}}"#));
+        let opt_val = exact.get("classical").unwrap().f("objective").unwrap();
+        let cold = call("large_neighbourhood_search", &format!(r#"{{"model":{model},"iterations":120,"seed":2}}"#));
+        let warm = call("large_neighbourhood_search", &format!(r#"{{"model":{model},"iterations":120,"seed":2,"warm_start":[1,0,0,0,1,1]}}"#));
+        assert!(cold.b_or("feasible", false) && warm.b_or("feasible", false));
+        assert!(warm.f("objective").unwrap() >= cold.f("objective").unwrap() - 1e-9);
+        assert!(warm.f("objective").unwrap() <= opt_val + 1e-9);
+        assert!(exact.get("classical").unwrap().f("ms").unwrap() >= 0.0);
+    }
 }

@@ -650,4 +650,15 @@ mod tests {
         assert_eq!(ex("sample_datasets").s("csv").unwrap(), ex("sample_datasets").s("csv").unwrap());
         assert_eq!(call("sample_datasets", "{}").arr("datasets").unwrap().len(), 4);
     }
+    /// rows: DATA-027
+    #[test]
+    fn data_profile__bounds_oversized_fixture_memory() {
+        let mut big = String::from("a,b\n");
+        for i in 0..100_005 {
+            use std::fmt::Write;
+            let _ = writeln!(big, "{i},1");
+        }
+        let err = crate::call("data_profile", &crate::obj! {"csv" => big}).unwrap_err();
+        assert!(err.contains("100000 rows"), "{err}");
+    }
 }

@@ -3605,6 +3605,38 @@ await check('a sheet submits jobs without blocking, keeps one job per cell, and 
   console.log(`     ${second.reading} 0000: ${second.values.C1}, 1111: ${second.values.D1}.`);
 });
 
+await check('distributed_2_4_worker_parity_and_scaling', 'V2-084 V2-086 V2-087', '', async () => {
+  const { planDistribution, simulateDistributed } = await import('../src/core/distributed.js');
+  const ghz5 = { qubits: 5, clbits: 0, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'cx', qubits: [1, 2] }, { gate: 'cx', qubits: [2, 3] }, { gate: 'cx', qubits: [3, 4] }] };
+  for (const ranks of [2, 4]) {
+    const out = simulateDistributed(ghz5, { ranks });
+    assert.equal(out.matchesSingleNode, true);
+    assert.ok(out.worstDifference < 1e-15);
+    assert.ok(out.plan.exchangedBytes > 0);
+  }
+  const plans = [1, 2, 4, 8].map((ranks) => planDistribution(ghz5, { ranks }));
+  for (let i = 1; i < plans.length; i++) {
+    assert.ok(plans[i].bytesPerRank < plans[i - 1].bytesPerRank);
+    assert.ok(plans[i].exchangedBytes >= plans[i - 1].exchangedBytes);
+    assert.match(plans[i].honesty, /not from a network/i);
+  }
+});
+
+await check('editor_diagnostics_and_goto_definition', 'V2-184', '', async () => {
+  const { diagnoseSource, findDefinition } = await import('../public/app/editor.js');
+  const qasm = 'OPENQASM 3.0;\nqubit[2] q;\ninput float alpha;\ngate mybell a, b {\n  h a;\n}\nrx(alpha) q[0];\nry(beta) q[1];\nh q[3];\ncx q[0], q[0];\n';
+  const m = diagnoseSource(qasm, 'qasm');
+  assert.ok(m.some((d) => d.code === 'UNBOUND_PARAM' && d.message.includes('beta')));
+  assert.ok(m.some((d) => d.code === 'WIRE_RANGE'));
+  assert.ok(m.some((d) => d.code === 'DUPLICATE_WIRE'));
+  assert.deepEqual(findDefinition(qasm, 'q', 'qasm'), { line: 2, column: 10, kind: 'register' });
+  assert.deepEqual(findDefinition(qasm, 'mybell', 'qasm'), { line: 4, column: 6, kind: 'gate' });
+  const dslSrc = 'simulate(2) {\n  let t = 0.2\n  RX(missing, 5)\n}\nfn energy(x) {\n  return x\n}\n';
+  const dm = diagnoseSource(dslSrc, 'dsl');
+  assert.ok(dm.some((d) => d.code === 'UNBOUND_PARAM') && dm.some((d) => d.code === 'WIRE_RANGE'));
+  assert.deepEqual(findDefinition(dslSrc, 'energy', 'dsl'), { line: 5, column: 4, kind: 'function' });
+});
+
 stopEngine();
 const failures = results.filter((r) => !r.ok).length;
 console.log(`${results.length - failures} passed, ${failures} failed`);

@@ -4,7 +4,7 @@
  */
 import { h, icon, btn, tag, field, select, seg, toggle, tabs, table, menu, modal, toast, splitter, debounce, download, copyText, css, empty, alertBox, maturity, fmtMs, fmtInt, spinner, mount, promptDialog, confirmDialog } from '../ui.js';
 import * as charts from '../charts.js';
-import { createEditor } from '../editor.js';
+import { createEditor, diagnoseSource } from '../editor.js';
 import { describeToCircuit, explainStep, PHRASES } from '/core/describe.js';
 import { toParquet } from '/core/parquet.js';
 import { renderCircuit, layoutColumns, flatten, fits, opSpan, cellAt, describeOp, CANVAS_CSS, CELL, LEFT } from '../circuit_canvas.js';
@@ -441,6 +441,10 @@ export default {
       if (!qasmMod || !qasmEd) return;
       let marks = [];
       try { marks = (qasmMod.lintQasm ? qasmMod.lintQasm(text) : []) || []; if (!Array.isArray(marks)) marks = marks.diagnostics || marks.errors || []; } catch { marks = []; }
+      const staticMarks = diagnoseSource(text, 'qasm');
+      for (const sm of staticMarks) {
+        if (!marks.some((m) => m.line === sm.line && m.message === sm.message)) marks.push(sm);
+      }
       const errors = marks.filter(m => (m.severity || 'error') === 'error');
       qasmEd.setMarkers(marks.map(m => ({ line: m.line, message: m.message, severity: m.severity })));
       qasmStatus(errors.length ? errors[0] : null, marks.length - errors.length);

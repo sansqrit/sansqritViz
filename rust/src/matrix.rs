@@ -782,4 +782,15 @@ mod tests {
         if let Some(b) = bad.last_mut() { *b ^= 0xFF; }
         assert!(call("matrix_load", &format!(r#"{{"token":"smx1:{}"}}"#, super::hex(&bad))).is_err());
     }
+    /// rows: ME-025
+    #[test]
+    fn matrix_plan__refuses_incompatible_and_oversized_expansion() {
+        // Dimension mismatch must fail explicitly with a clear diagnostic.
+        let bad_dim = r#"{"a":{"rows":2,"cols":3,"entries":[[0,0,1]]},"b":{"rows":2,"cols":2,"entries":[[0,0,1]]}}"#;
+        assert!(call("matrix_plan", bad_dim).is_err());
+        // Excess bindings > 1000 are refused cleanly before allocating results.
+        let many: Vec<String> = (0..1001).map(|i| format!(r#"{{"a":[{}],"b":[1]}}"#, i as f64)).collect();
+        let over = format!(r#"{{"a":{{"rows":1,"cols":1,"entries":[[0,0,1]]}},"b":{{"rows":1,"cols":1,"entries":[[0,0,1]]}},"bindings":[{}]}}"#, many.join(","));
+        assert!(call("matrix_plan", &over).unwrap_err().contains("1000"));
+    }
 }
