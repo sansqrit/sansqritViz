@@ -239,4 +239,21 @@ export const DIAGRAMS = {
     ${box(522, 24, 214, 118, '#dcfce7', '#16a34a', 'PQC Shields (Classical!)', 'ML-KEM-768 · ML-DSA-65\nSLH-DSA · AES-256 / SHA-384', '#14532d')}
     ${box(24, 158, 712, 46, '#dbeafe', '#2563eb', 'Inside Sansqrit Visual: Simulate Attacks + Size Qubits + Audit Inventory (policy_check / IND-099)', 'Zero quantum hardware needed for PQC — compare honestly against QKD (BB84 / CHSH)!', '#1e3a8a')}
   `, 222),
+
+  emulator_twin: wrap('The Emulator Twin: Same Cockpit, Same Safety Rules, Offline on Your Laptop', `
+    ${defs}
+    ${box(20, 74, 128, 72, '#dbeafe', '#2563eb', 'Same Payload', 'circuit · shots · caps', '#1e3a8a')}
+    ${arrow(148, 110, 174, 110)}
+    ${box(176, 74, 116, 72, '#e0e7ff', '#4f46e5', 'Pre-flight', 'Same cap check', '#312e81')}
+    ${arrow(292, 96, 330, 56)}
+    ${arrow(292, 124, 330, 162)}
+    ${box(332, 24, 178, 60, '#f1f5f9', '#64748b', 'IBM Hardware (Opt-in)', 'Needs key + approval', '#0f172a')}
+    ${box(332, 134, 178, 64, '#dcfce7', '#16a34a', 'Local Emulator Twin', 'device wiring + noise\nemulated: true', '#14532d')}
+    ${arrow(510, 54, 548, 96)}
+    ${arrow(510, 166, 548, 124)}
+    ${box(550, 74, 102, 72, '#fef3c7', '#d97706', 'Same Cleaner', 'quantum_result', '#78350f')}
+    ${arrow(652, 110, 668, 110)}
+    ${box(670, 58, 74, 42, '#dcfce7', '#16a34a', 'Results', 'pass', '#14532d')}
+    ${box(670, 118, 74, 42, '#fee2e2', '#dc2626', 'Fallback', 'catch!', '#7f1d1d')}
+  `, 220),
 };

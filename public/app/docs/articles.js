@@ -631,4 +631,118 @@ For real encrypted apps, always import audited FIPS 203/204/205 libraries!`,
       tryIt: 'Open Native Engine (#/engine) → run `policy_check` with `action: "audit"` (allowed) vs `"migrate"` (blocked!), then open Flow Canvas → Examples → Group 6 (`Q126`–`Q150`)!',
     },
   ),
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PART 12 — DEDICATED QUANTUM HARDWARE EMULATOR MASTER GUIDE
+  // ═══════════════════════════════════════════════════════════════════════════
+  art(
+    'emulator-complete-guide',
+    '12. Quantum Hardware Emulator',
+    'Complete Emulator Guide',
+    'Using the Quantum Emulator Twin in Detail',
+    'Before astronauts ever fly a real rocket, they practice inside a flight simulator with the exact same switches, alarms, and pretend bumpy weather — plus a giant sticker on the dash saying "SIMULATOR!" Sansqrit Visual’s Quantum Emulator works the exact same way for IBM Quantum workflows.',
+    `## 1. What Is the Emulator Twin?
+The **Emulator** (\`src/server/quantum_step.js\`) is a local, offline twin of the **IBM Quantum hardware step**. It takes the **exact same payload**, runs through the **exact same pre-flight checks**, routes your circuit through a real **device wiring & gate set**, answers in **IBM's own raw result shape**, passes through the **exact same cleaner** (\`src/core/quantum_result.js\`), and triggers the **exact same quality gate** (\`should_fallback\`).
+
+Every emulated result clearly stamps itself with:
+- **\`emulated: true\`**
+- **\`source: "emulator"\`**
+- A plain-language warning reminding you it ran on your computer, **not** on a real IBM machine!
+
+## 2. Devices, Wiring & Noise Options
+### Supported Device Topologies (\`EMULATOR_DEVICES\`)
+The emulator compiles your circuit through a device's **gates and coupling wiring** (\`compileForBackend\`), *not* a live machine calibration:
+- \`none\` (all qubits talk directly)
+- \`line-5\` (5-qubit straight line)
+- \`ring-12\` (12-qubit circle)
+- \`grid-9\` (3×3 grid)
+- \`heavy-hex-23\`, \`heavy-hex-65\`, \`heavy-hex-127\` (IBM-style heavy-hex layouts)
+
+### Noise Models (\`EMULATOR_NOISE\`)
+- **\`ideal\`**: zero noise (fastest exact baseline)
+- **Built-in presets** from \`src/core/noise.js\` (e.g., \`light-depolarizing\`, \`superconducting-like\`, \`trapped-ion-like\`, \`neutral-atom-like\`)
+- **\`custom\`**: dial in your own probabilities (all between \`0\` and \`1\`):
+  - \`p1\`: single-qubit depolarizing error
+  - \`p2\`: two-qubit depolarizing error
+  - \`readout_error\`: symmetric \`p01\` / \`p10\` measurement flip chance
+
+## 3. Exact Qubit Limits & Internal Backends
+| Mode | Engine Inside Emulator | Qubit Limit |
+|---|---|---|
+| **Ideal + Clifford circuit** | \`sim_stabilizer.js\` (\`runStabilizer\`) | Any supported stabilizer size (exact!) |
+| **Ideal + Non-Clifford circuit** | \`statevector.js\` (\`runStatevector\`) | Up to **22 qubits** (\`EMU_IDEAL_LIMIT\`) |
+| **Noisy (preset or custom)** | \`sim_trajectory.js\` (\`runTrajectories\`) | Up to **20 qubits** (\`EMU_NOISY_LIMIT\`) |
+
+If you exceed a cap, the emulator **refuses loudly** with an \`IbmError\` explaining why — it never silently swaps to a different method!
+
+## 4. Four Ways to Use the Emulator Right Now
+### A. Flow Canvas (\`#/flow\`) — \`IBM Quantum emulator\` Block
+1. Open **Flow Canvas** (\`#/flow\`) → left rail **Run** → drag **\`IBM Quantum emulator\`** (\`ibm_emulator_step\`).
+2. Connect any \`circuit\` wire (try \`algo_bell\` or \`algo_ghz\`).
+3. Pick \`program\` (\`sampler\` or \`estimator\`), \`shots\`, \`device\` (e.g. \`line-5\`), and \`noise\` (\`superconducting-like\` or \`custom\`).
+4. Wire **\`Results\`** for trusted outputs and **\`Fallback\`** for bad runs that fail the quality gate!
+
+### B. Business Processes (\`#/process\`) — \`ibmTask\` with Boundary Error
+Load **Examples → Real-Time: Cloud QPU Dispatch & Fallback** (\`rt_qpu_dispatch\`):
+- Sets \`target: "emulator"\` and \`minTopProb: 0.25\`.
+- Attaches a \`boundaryErrorEvent\` catching **\`QUANTUM_FALLBACK\`**, automatically routing noisy failures to a **Python classical fallback** task!
+
+### C. Direct Node.js / Workflow Code
+\`\`\`js
+import { run_quantum_step } from './src/server/quantum_step.js';
+
+const res = await run_quantum_step({
+  target: 'emulator',
+  program_id: 'sampler',
+  circuit: {
+    qubits: 2,
+    clbits: 2,
+    ops: [
+      { gate: 'h', qubits: [0] },
+      { gate: 'cx', qubits: [0, 1] },
+      { gate: 'measure', qubits: [0], clbits: [0] },
+      { gate: 'measure', qubits: [1], clbits: [1] },
+    ],
+  },
+  shots: 1024,
+  device: 'line-5',
+  noise: 'custom',
+  p1: 0.01,
+  p2: 0.03,
+  readout_error: 0.02,
+  seed: 7,
+});
+console.log(res.emulated, res.source, res.should_fallback, res.counts);
+\`\`\`
+
+### D. Calibration Digital Twin (\`#/engine\` → \`calibration\`)
+When you *do* export real calibration JSON from a machine, the native Rust **\`calibration\`** op (\`Emulation\` group — \`V2-053\`, \`V2-057\`, \`V2-059\`, \`CG-005\`, \`CMP-149\`) lets you:
+- Store calibration snapshots
+- Measure drift between two snapshots
+- Run a circuit under those exported numbers
+- Compare your digital twin against real measured counts!
+Try its built-in example in **Native Engine** (\`#/engine\`):
+\`\`\`json
+{ "action": "fake", "shape": "line", "qubits": 5, "seed": 2 }
+\`\`\`
+
+## 5. How the Quality Gate (\`should_fallback\`) Protects Downstream Steps
+The emulator runs the exact same cleaner & quality gate as real hardware (\`docs/IBM_QUANTUM_STEP.md\`). \`should_fallback\` flips to \`true\` if:
+- The job failed, timed out, or returned **0 shots** / nothing after pruning
+- More than **1%** invalid bitstrings or more than **50%** dropped (\`max_dropped_fraction\`)
+- Total shots drift by more than **5%**, or below \`min_shots\`
+- Top outcome falls below \`min_top_prob\`
+- An expectation value is non-finite, out of range, or exceeds \`max_std_error\`
+
+## 6. Honest Limits
+- The emulator does **not** pretend to match a specific named IBM processor's daily calibration (use \`calibration\` with your own exported snapshot for drift checks).
+- Nothing in this repository has been run against live IBM hardware yet — tests run against recorded transports (\`tests/quantum_step.js\`).
+- Every answer carries \`emulated: true\` and \`source: "emulator"\` so no downstream report ever mistakes a simulated run for real hardware!`,
+    {
+      diagram: 'emulator_twin',
+      route: 'flow',
+      sourceDoc: 'docs/IBM_QUANTUM_STEP.md',
+      tryIt: 'Open Business Processes (#/process) → Examples → Real-Time: Cloud QPU Dispatch & Fallback (`rt_qpu_dispatch`), or run `calibration` inside Native Engine (#/engine)!',
+    },
+  ),
 ];

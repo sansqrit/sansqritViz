@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T14:35:16.503Z",
+ "at": "2026-12-25T14:37:07.187Z",
  "totals": {
   "files": 1472,
-  "bytes": 29279371
+  "bytes": 29287118
  },
- "digest": "ea44a6c6e7a81781b87d81f484fc0b9d1e24c21b8a31a23c102f3e53c54d1e39",
+ "digest": "7f0889065596085596309a9f6031e3ef6fc6f996b781f6834797e13f7d3cb85b",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 239196,
-   "sha256": "b91007409f74c3e6f2d946cd38eca176a75d46564758f6e4353845281eccadc6"
+   "bytes": 239197,
+   "sha256": "a88dac95559140f1dd858e36d61dc6d505c0611312373840ff2e429230099904"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "754f6ca4dcf322df68d42951ce9fd39a1cde4f0c4c1bb4e6dc0fa7358cf1d470"
+   "sha256": "1b12c945a3635b01a9bab5ea2533de3ec5613b1c9093f9c8d223305a7d74d328"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4713,8 +4713,8 @@
   },
   {
    "path": "public/app/docs/articles.js",
-   "bytes": 100095,
-   "sha256": "fcfa20587d4f2f30928e2d698792e891b7d74c5aa0e854db8f7ac9586d92d9f9"
+   "bytes": 106824,
+   "sha256": "47bc669ef8610d29054aa466c5bfae2ed47d3f5d487a0a66f6c19a994af2d886"
   },
   {
    "path": "public/app/docs/block_guides.js",
@@ -4723,8 +4723,8 @@
   },
   {
    "path": "public/app/docs/diagrams.js",
-   "bytes": 19696,
-   "sha256": "59a13b846ebcc03b1312e280fc96e9af177df1f4bba23c8612417af4fcf52b76"
+   "bytes": 20713,
+   "sha256": "8b98f28967ef330f9c2896a736d4820891c720578e6f84c4f2e4e4572d59a03a"
   },
   {
    "path": "public/app/editor.js",
