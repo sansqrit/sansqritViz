@@ -1,0 +1,70 @@
+{
+  "version": 5,
+  "name": "How error correction holds up",
+  "about": "Simulates a repetition code at several distances and noise levels, and draws where it starts to help.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "code_error",
+      "x": 60,
+      "y": 170,
+      "params": {
+        "code": "repetition",
+        "distances": "3, 5, 7",
+        "rates": "0.02, 0.05, 0.08, 0.12",
+        "shots": 6000
+      }
+    },
+    {
+      "id": "n2",
+      "type": "line_chart",
+      "x": 360,
+      "y": 90,
+      "params": {
+        "x": "physical_rate",
+        "y": [
+          "logical_rate"
+        ],
+        "series": "distance",
+        "title": "Logical error against physical error"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "show_table",
+      "x": 360,
+      "y": 280,
+      "params": {
+        "title": "Every point"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n1",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "Below the crossing point a longer code helps; above it, more qubits make things worse. This is a repetition code, which only catches bit flips."
+    }
+  ],
+  "groups": []
+}

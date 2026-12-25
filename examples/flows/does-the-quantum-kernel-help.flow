@@ -1,0 +1,128 @@
+{
+  "version": 5,
+  "name": "Does the quantum kernel help?",
+  "about": "Runs the engine’s own benchmarks on three cases and puts the verdicts side by side.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "engine_ml_benchmark",
+      "x": 60,
+      "y": 80,
+      "params": {
+        "x_case": "credit_risk"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "engine_ml_benchmark",
+      "x": 60,
+      "y": 230,
+      "params": {
+        "x_case": "demand_forecast"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "engine_ml_benchmark",
+      "x": 60,
+      "y": 380,
+      "params": {
+        "x_case": "quality_inspection"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "union",
+      "x": 380,
+      "y": 230,
+      "params": {
+        "mode": "all",
+        "source": "case"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "filter",
+      "x": 640,
+      "y": 230,
+      "params": {
+        "match": "any",
+        "conditions": [
+          {
+            "column": "name",
+            "op": "=",
+            "value": "verdict"
+          },
+          {
+            "column": "name",
+            "op": "=",
+            "value": "quantum_score"
+          },
+          {
+            "column": "name",
+            "op": "=",
+            "value": "baseline_score"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "type": "show_table",
+      "x": 900,
+      "y": 230,
+      "params": {
+        "title": "Quantum against the classical baseline, case by case"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n3",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n4",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n5",
+      "out": "out",
+      "to": "n6",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 10,
+      "w": 260,
+      "text": "These blocks run the benchmarks in the Rust engine. The verdict is the engine’s own, measured on data neither model was tuned on."
+    }
+  ],
+  "groups": []
+}

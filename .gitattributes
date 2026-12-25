@@ -1,0 +1,4 @@
+# Keep bytes exactly as committed: no line-ending rewriting.
+* -text
+*.xlsx binary
+*.parquet binary

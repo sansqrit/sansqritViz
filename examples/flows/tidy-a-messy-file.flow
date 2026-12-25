@@ -1,0 +1,185 @@
+{
+  "version": 5,
+  "name": "Tidy a messy file",
+  "about": "Checks rows against rules, tidies the text, fills what is missing, and profiles the result.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "inline_data",
+      "x": 60,
+      "y": 160,
+      "params": {
+        "data": "name,city,spend,joined\n  ANNE  ,  Oslo,1 200,2026-01-05\nbo,oslo,,2026-02-11\nCarlos,  LIMA ,980,2026-02-30\n,Lima,470,2026-03-02"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "quality_rules",
+      "x": 300,
+      "y": 160,
+      "params": {
+        "rules": [
+          {
+            "column": "name",
+            "op": "is not empty"
+          },
+          {
+            "column": "joined",
+            "op": "matches pattern",
+            "value": "^\\d{4}-\\d{2}-(0[1-9]|[12]\\d|3[01])$"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "clean_text",
+      "x": 560,
+      "y": 90,
+      "params": {
+        "columns": [
+          "name",
+          "city"
+        ],
+        "case": "Title Case",
+        "trim": true
+      }
+    },
+    {
+      "id": "n4",
+      "type": "replace_values",
+      "x": 800,
+      "y": 90,
+      "params": {
+        "columns": [
+          "spend"
+        ],
+        "find": " ",
+        "replace": "",
+        "mode": "part of the text"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "cast",
+      "x": 1040,
+      "y": 90,
+      "params": {
+        "types": [
+          {
+            "column": "spend",
+            "to": "number"
+          }
+        ],
+        "bad": "empty"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "fill_missing",
+      "x": 1280,
+      "y": 90,
+      "params": {
+        "columns": [
+          "spend"
+        ],
+        "method": "median"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "profile",
+      "x": 1520,
+      "y": 90,
+      "params": {}
+    },
+    {
+      "id": "n8",
+      "type": "show_table",
+      "x": 1760,
+      "y": 90,
+      "params": {
+        "title": "What the tidy table looks like"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "show_table",
+      "x": 560,
+      "y": 250,
+      "params": {
+        "title": "Rows to look at"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n3",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n4",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n5",
+      "out": "out",
+      "to": "n6",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n6",
+      "out": "out",
+      "to": "n7",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n7",
+      "out": "out",
+      "to": "n8",
+      "in": "in"
+    },
+    {
+      "id": "l8",
+      "from": "n2",
+      "out": "rest",
+      "to": "n9",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "The rules block sends rows that pass out of the top and rows to look at out of the bottom."
+    }
+  ],
+  "groups": []
+}

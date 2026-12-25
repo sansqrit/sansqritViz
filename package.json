@@ -1,0 +1,22 @@
+{
+  "name": "sansqrit-visual",
+  "version": "4.0.0",
+  "description": "Sansqrit Visual: a local quantum workspace with a circuit composer, notebooks, simulators, transpiler, error-correction lab, Matrix Engine and a Python kernel bridge.",
+  "type": "module",
+  "bin": {
+    "sqv": "bin/sqv.js"
+  },
+  "scripts": {
+    "mcp": "node bin/sqv.js mcp",
+    "start": "node src/server/server.js",
+    "open": "node src/server/server.js --open",
+    "test": "node tests/run_all.js",
+    "test:engine": "node tests/engine_server.js",
+    "test:catalog": "node tests/catalog_checks.mjs",
+    "coverage": "node scripts/coverage.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}

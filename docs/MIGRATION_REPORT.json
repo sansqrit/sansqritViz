@@ -1,0 +1,2274 @@
+{
+ "version": "4.0.0",
+ "files": [
+  {
+   "file": "api_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 16,
+   "marked": 9,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 35
+  },
+  {
+   "file": "api_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 15,
+   "marked": 10,
+   "links": 13,
+   "dropped": 11,
+   "to_wire_up": 1,
+   "notes": 36
+  },
+  {
+   "file": "api_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 12,
+   "marked": 13,
+   "links": 10,
+   "dropped": 14,
+   "to_wire_up": 2,
+   "notes": 39
+  },
+  {
+   "file": "api_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 13,
+   "marked": 12,
+   "links": 11,
+   "dropped": 13,
+   "to_wire_up": 2,
+   "notes": 38
+  },
+  {
+   "file": "api_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 13,
+   "marked": 12,
+   "links": 12,
+   "dropped": 12,
+   "to_wire_up": 3,
+   "notes": 37
+  },
+  {
+   "file": "applied_aerospace_mission_design.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 3,
+   "marked": 2,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 0,
+   "notes": 8
+  },
+  {
+   "file": "applied_climate_agriculture.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 3,
+   "marked": 2,
+   "links": 2,
+   "dropped": 2,
+   "to_wire_up": 0,
+   "notes": 7
+  },
+  {
+   "file": "applied_finance_risk_engine.sanskrit",
+   "status": "pass",
+   "blocks": 5,
+   "carried": 5,
+   "marked": 0,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 0,
+   "notes": 8
+  },
+  {
+   "file": "applied_logistics_optimizer.sanskrit",
+   "status": "pass",
+   "blocks": 5,
+   "carried": 5,
+   "marked": 0,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 0,
+   "notes": 8
+  },
+  {
+   "file": "applied_materials_energy_screen.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 1,
+   "marked": 4,
+   "links": 0,
+   "dropped": 4,
+   "to_wire_up": 1,
+   "notes": 9
+  },
+  {
+   "file": "applied_molecular_drug_discovery.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 3,
+   "marked": 2,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 1,
+   "notes": 8
+  },
+  {
+   "file": "applied_network_industrial_ops.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 3,
+   "marked": 2,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 1,
+   "notes": 8
+  },
+  {
+   "file": "applied_physics_discovery.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 3,
+   "marked": 2,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 1,
+   "notes": 8
+  },
+  {
+   "file": "applied_precision_medicine.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 1,
+   "marked": 4,
+   "links": 0,
+   "dropped": 4,
+   "to_wire_up": 1,
+   "notes": 9
+  },
+  {
+   "file": "applied_quantum_ml_pipeline.sanskrit",
+   "status": "pass",
+   "blocks": 5,
+   "carried": 5,
+   "marked": 0,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 0,
+   "notes": 8
+  },
+  {
+   "file": "applied_quantum_security_suite.sanskrit",
+   "status": "needs attention",
+   "blocks": 5,
+   "carried": 4,
+   "marked": 1,
+   "links": 1,
+   "dropped": 3,
+   "to_wire_up": 0,
+   "notes": 8
+  },
+  {
+   "file": "bio_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 5,
+   "marked": 20,
+   "links": 4,
+   "dropped": 20,
+   "to_wire_up": 1,
+   "notes": 45
+  },
+  {
+   "file": "bio_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 8,
+   "marked": 17,
+   "links": 7,
+   "dropped": 17,
+   "to_wire_up": 1,
+   "notes": 42
+  },
+  {
+   "file": "bio_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 8,
+   "marked": 17,
+   "links": 7,
+   "dropped": 17,
+   "to_wire_up": 2,
+   "notes": 42
+  },
+  {
+   "file": "bio_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 8,
+   "marked": 17,
+   "links": 7,
+   "dropped": 17,
+   "to_wire_up": 2,
+   "notes": 42
+  },
+  {
+   "file": "bio_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 8,
+   "marked": 17,
+   "links": 7,
+   "dropped": 17,
+   "to_wire_up": 3,
+   "notes": 42
+  },
+  {
+   "file": "chem_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 5,
+   "marked": 20,
+   "links": 5,
+   "dropped": 19,
+   "to_wire_up": 0,
+   "notes": 44
+  },
+  {
+   "file": "chem_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 9,
+   "marked": 16,
+   "links": 6,
+   "dropped": 18,
+   "to_wire_up": 0,
+   "notes": 43
+  },
+  {
+   "file": "chem_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 10,
+   "marked": 15,
+   "links": 5,
+   "dropped": 19,
+   "to_wire_up": 1,
+   "notes": 44
+  },
+  {
+   "file": "chem_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 9,
+   "marked": 16,
+   "links": 5,
+   "dropped": 19,
+   "to_wire_up": 1,
+   "notes": 44
+  },
+  {
+   "file": "chem_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 10,
+   "marked": 15,
+   "links": 6,
+   "dropped": 18,
+   "to_wire_up": 2,
+   "notes": 43
+  },
+  {
+   "file": "climate_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 16,
+   "marked": 9,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 35
+  },
+  {
+   "file": "climate_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 17,
+   "marked": 8,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 35
+  },
+  {
+   "file": "climate_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 16,
+   "marked": 9,
+   "links": 13,
+   "dropped": 11,
+   "to_wire_up": 3,
+   "notes": 36
+  },
+  {
+   "file": "climate_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 13,
+   "marked": 12,
+   "links": 11,
+   "dropped": 13,
+   "to_wire_up": 3,
+   "notes": 38
+  },
+  {
+   "file": "climate_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 11,
+   "marked": 14,
+   "links": 9,
+   "dropped": 15,
+   "to_wire_up": 3,
+   "notes": 40
+  },
+  {
+   "file": "complex_6g_network_autonomous_control.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 14,
+   "marked": 3,
+   "links": 7,
+   "dropped": 9,
+   "to_wire_up": 2,
+   "notes": 24
+  },
+  {
+   "file": "complex_ai_driven_materials_robot_lab.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 13,
+   "marked": 4,
+   "links": 7,
+   "dropped": 9,
+   "to_wire_up": 2,
+   "notes": 24
+  },
+  {
+   "file": "complex_air_traffic_weather_mpc.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 11,
+   "marked": 4,
+   "links": 8,
+   "dropped": 6,
+   "to_wire_up": 2,
+   "notes": 19
+  },
+  {
+   "file": "complex_airspace_satellite_logistics.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 12,
+   "marked": 3,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_autonomous_lab_reaction_pathways.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 11,
+   "marked": 4,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_bank_quant_risk_war_room.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 14,
+   "marked": 1,
+   "links": 2,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 25
+  },
+  {
+   "file": "complex_biosecurity_variant_response.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 9,
+   "marked": 8,
+   "links": 4,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 27
+  },
+  {
+   "file": "complex_blind_quantum_cloud_workflow.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 14,
+   "marked": 2,
+   "links": 5,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 24
+  },
+  {
+   "file": "complex_carbon_capture_mof_scaleup.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 8,
+   "marked": 8,
+   "links": 7,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_catalyst_to_ammonia_microkinetics.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 8,
+   "marked": 8,
+   "links": 7,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_circular_economy_materials_finance.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 13,
+   "marked": 3,
+   "links": 7,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_climate_city_resilience.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 8,
+   "marked": 7,
+   "links": 4,
+   "dropped": 10,
+   "to_wire_up": 6,
+   "notes": 23
+  },
+  {
+   "file": "complex_digital_twin_airport_city.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 10,
+   "marked": 7,
+   "links": 4,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 27
+  },
+  {
+   "file": "complex_disaster_response_logistics.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 12,
+   "marked": 5,
+   "links": 7,
+   "dropped": 9,
+   "to_wire_up": 2,
+   "notes": 24
+  },
+  {
+   "file": "complex_dynamic_asset_macro_alloc.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_edge_ai_recommender_network.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 2,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 25
+  },
+  {
+   "file": "complex_energy_grid_renewables_dispatch.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 8,
+   "marked": 7,
+   "links": 7,
+   "dropped": 7,
+   "to_wire_up": 2,
+   "notes": 20
+  },
+  {
+   "file": "complex_factory_paint_fleet_scheduler.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 7,
+   "dropped": 7,
+   "to_wire_up": 2,
+   "notes": 20
+  },
+  {
+   "file": "complex_fusion_plasma_control_room.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 9,
+   "marked": 8,
+   "links": 4,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 27
+  },
+  {
+   "file": "complex_global_supply_chain_control_tower.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_gravitational_wave_ai_pipeline.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 12,
+   "marked": 3,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_green_hydrogen_supply_chain.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 12,
+   "marked": 5,
+   "links": 6,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 25
+  },
+  {
+   "file": "complex_hft_arbitrage_execution_stack.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 14,
+   "marked": 1,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_insurance_catastrophe_capital.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 12,
+   "marked": 4,
+   "links": 3,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 26
+  },
+  {
+   "file": "complex_last_mile_weather_aware_delivery.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 12,
+   "marked": 4,
+   "links": 8,
+   "dropped": 7,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_lattice_qcd_dark_matter_detector.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 9,
+   "marked": 7,
+   "links": 7,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_launch_vehicle_multiphysics.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 9,
+   "marked": 8,
+   "links": 6,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 25
+  },
+  {
+   "file": "complex_many_body_quantum_materials.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 8,
+   "marked": 8,
+   "links": 3,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 26
+  },
+  {
+   "file": "complex_mars_transfer_mission_review.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 8,
+   "marked": 8,
+   "links": 7,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_metalloenzyme_quantum_qmmm_campaign.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 9,
+   "marked": 8,
+   "links": 2,
+   "dropped": 14,
+   "to_wire_up": 6,
+   "notes": 29
+  },
+  {
+   "file": "complex_microbiome_metabolomics_intervention.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 6,
+   "marked": 9,
+   "links": 2,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 25
+  },
+  {
+   "file": "complex_neuro_drug_delivery_pipeline.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 8,
+   "marked": 8,
+   "links": 2,
+   "dropped": 13,
+   "to_wire_up": 6,
+   "notes": 27
+  },
+  {
+   "file": "complex_nuclear_fusion_energy_market.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 11,
+   "marked": 6,
+   "links": 8,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 23
+  },
+  {
+   "file": "complex_ocean_ice_sea_level_monitor.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 10,
+   "marked": 5,
+   "links": 3,
+   "dropped": 11,
+   "to_wire_up": 6,
+   "notes": 24
+  },
+  {
+   "file": "complex_personalized_oncology_twin.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 7,
+   "marked": 10,
+   "links": 3,
+   "dropped": 13,
+   "to_wire_up": 6,
+   "notes": 28
+  },
+  {
+   "file": "complex_pesticide_to_ecosystem_safety.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 6,
+   "marked": 10,
+   "links": 5,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 24
+  },
+  {
+   "file": "complex_pharma_manufacturing_cold_chain.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 11,
+   "marked": 6,
+   "links": 2,
+   "dropped": 14,
+   "to_wire_up": 6,
+   "notes": 29
+  },
+  {
+   "file": "complex_photonic_spintronic_chip_design.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 11,
+   "marked": 6,
+   "links": 5,
+   "dropped": 11,
+   "to_wire_up": 6,
+   "notes": 26
+  },
+  {
+   "file": "complex_precision_agriculture_sustainability.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 7,
+   "marked": 10,
+   "links": 3,
+   "dropped": 13,
+   "to_wire_up": 6,
+   "notes": 28
+  },
+  {
+   "file": "complex_protein_design_safety_review.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 8,
+   "marked": 9,
+   "links": 2,
+   "dropped": 14,
+   "to_wire_up": 6,
+   "notes": 29
+  },
+  {
+   "file": "complex_qcnn_remote_sensing_climate.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 9,
+   "marked": 6,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_qgan_synthetic_trial_data.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 11,
+   "marked": 6,
+   "links": 7,
+   "dropped": 9,
+   "to_wire_up": 2,
+   "notes": 24
+  },
+  {
+   "file": "complex_qkd_satellite_secure_network.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 13,
+   "marked": 4,
+   "links": 8,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 23
+  },
+  {
+   "file": "complex_qnlp_literature_target_mining.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 11,
+   "marked": 5,
+   "links": 7,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_qrng_compliance_monitor.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_quantum_cloud_resource_scheduler.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 2,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 25
+  },
+  {
+   "file": "complex_quantum_feature_selection_fraud.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 17,
+   "marked": 0,
+   "links": 5,
+   "dropped": 11,
+   "to_wire_up": 2,
+   "notes": 26
+  },
+  {
+   "file": "complex_quantum_ml_healthcare_classifier.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 10,
+   "marked": 7,
+   "links": 6,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 25
+  },
+  {
+   "file": "complex_quantum_safe_enterprise_migration.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 14,
+   "marked": 1,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_real_time_antiviral_lead_factory.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 8,
+   "marked": 9,
+   "links": 2,
+   "dropped": 14,
+   "to_wire_up": 6,
+   "notes": 29
+  },
+  {
+   "file": "complex_realtime_fraud_aml_graph.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 14,
+   "marked": 1,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_robotic_warehouse_port_ops.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 13,
+   "marked": 2,
+   "links": 3,
+   "dropped": 11,
+   "to_wire_up": 6,
+   "notes": 24
+  },
+  {
+   "file": "complex_satellite_constellation_resilience.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 10,
+   "marked": 6,
+   "links": 6,
+   "dropped": 9,
+   "to_wire_up": 2,
+   "notes": 23
+  },
+  {
+   "file": "complex_secure_multiparty_finance.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 14,
+   "marked": 1,
+   "links": 6,
+   "dropped": 8,
+   "to_wire_up": 2,
+   "notes": 21
+  },
+  {
+   "file": "complex_smart_port_5g_operations.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 15,
+   "marked": 2,
+   "links": 3,
+   "dropped": 13,
+   "to_wire_up": 6,
+   "notes": 28
+  },
+  {
+   "file": "complex_space_based_climate_security.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 10,
+   "marked": 5,
+   "links": 3,
+   "dropped": 11,
+   "to_wire_up": 6,
+   "notes": 24
+  },
+  {
+   "file": "complex_superconductor_topology_discovery.sanskrit",
+   "status": "needs attention",
+   "blocks": 17,
+   "carried": 8,
+   "marked": 9,
+   "links": 4,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 27
+  },
+  {
+   "file": "complex_telecom_fraud_resilience.sanskrit",
+   "status": "needs attention",
+   "blocks": 15,
+   "carried": 15,
+   "marked": 0,
+   "links": 5,
+   "dropped": 9,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "complex_vaccine_response_design_loop.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 7,
+   "marked": 9,
+   "links": 3,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 26
+  },
+  {
+   "file": "complex_vehicle_safety_material_design.sanskrit",
+   "status": "needs attention",
+   "blocks": 16,
+   "carried": 8,
+   "marked": 8,
+   "links": 3,
+   "dropped": 12,
+   "to_wire_up": 6,
+   "notes": 26
+  },
+  {
+   "file": "data_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 22,
+   "marked": 3,
+   "links": 19,
+   "dropped": 5,
+   "to_wire_up": 1,
+   "notes": 30
+  },
+  {
+   "file": "data_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 22,
+   "marked": 3,
+   "links": 19,
+   "dropped": 5,
+   "to_wire_up": 1,
+   "notes": 30
+  },
+  {
+   "file": "data_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 22,
+   "marked": 3,
+   "links": 19,
+   "dropped": 5,
+   "to_wire_up": 1,
+   "notes": 30
+  },
+  {
+   "file": "data_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 22,
+   "marked": 3,
+   "links": 19,
+   "dropped": 5,
+   "to_wire_up": 2,
+   "notes": 30
+  },
+  {
+   "file": "data_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 22,
+   "marked": 3,
+   "links": 19,
+   "dropped": 5,
+   "to_wire_up": 1,
+   "notes": 30
+  },
+  {
+   "file": "finance_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 14,
+   "marked": 11,
+   "links": 11,
+   "dropped": 13,
+   "to_wire_up": 5,
+   "notes": 38
+  },
+  {
+   "file": "finance_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 17,
+   "marked": 8,
+   "links": 13,
+   "dropped": 11,
+   "to_wire_up": 7,
+   "notes": 36
+  },
+  {
+   "file": "finance_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 17,
+   "marked": 8,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 5,
+   "notes": 35
+  },
+  {
+   "file": "finance_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 17,
+   "marked": 8,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 6,
+   "notes": 35
+  },
+  {
+   "file": "finance_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 17,
+   "marked": 8,
+   "links": 13,
+   "dropped": 11,
+   "to_wire_up": 5,
+   "notes": 36
+  },
+  {
+   "file": "genai_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 9,
+   "marked": 16,
+   "links": 7,
+   "dropped": 17,
+   "to_wire_up": 2,
+   "notes": 42
+  },
+  {
+   "file": "genai_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 10,
+   "marked": 15,
+   "links": 8,
+   "dropped": 16,
+   "to_wire_up": 2,
+   "notes": 41
+  },
+  {
+   "file": "genai_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 11,
+   "marked": 14,
+   "links": 9,
+   "dropped": 15,
+   "to_wire_up": 2,
+   "notes": 40
+  },
+  {
+   "file": "genai_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 9,
+   "marked": 16,
+   "links": 7,
+   "dropped": 17,
+   "to_wire_up": 3,
+   "notes": 42
+  },
+  {
+   "file": "genai_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 7,
+   "marked": 18,
+   "links": 6,
+   "dropped": 18,
+   "to_wire_up": 3,
+   "notes": 43
+  },
+  {
+   "file": "large_qubit_001.sanskrit",
+   "status": "pass",
+   "blocks": 24,
+   "carried": 24,
+   "marked": 0,
+   "links": 22,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_002.sanskrit",
+   "status": "pass",
+   "blocks": 25,
+   "carried": 25,
+   "marked": 0,
+   "links": 23,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_003.sanskrit",
+   "status": "pass",
+   "blocks": 27,
+   "carried": 27,
+   "marked": 0,
+   "links": 25,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_004.sanskrit",
+   "status": "pass",
+   "blocks": 29,
+   "carried": 29,
+   "marked": 0,
+   "links": 27,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_005.sanskrit",
+   "status": "pass",
+   "blocks": 33,
+   "carried": 33,
+   "marked": 0,
+   "links": 31,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_006.sanskrit",
+   "status": "pass",
+   "blocks": 27,
+   "carried": 27,
+   "marked": 0,
+   "links": 25,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_007.sanskrit",
+   "status": "pass",
+   "blocks": 30,
+   "carried": 30,
+   "marked": 0,
+   "links": 28,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_008.sanskrit",
+   "status": "pass",
+   "blocks": 29,
+   "carried": 29,
+   "marked": 0,
+   "links": 27,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_009.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_010.sanskrit",
+   "status": "pass",
+   "blocks": 29,
+   "carried": 29,
+   "marked": 0,
+   "links": 27,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_011.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_012.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_013.sanskrit",
+   "status": "pass",
+   "blocks": 30,
+   "carried": 30,
+   "marked": 0,
+   "links": 28,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_014.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_015.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_016.sanskrit",
+   "status": "pass",
+   "blocks": 29,
+   "carried": 29,
+   "marked": 0,
+   "links": 27,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_017.sanskrit",
+   "status": "pass",
+   "blocks": 25,
+   "carried": 25,
+   "marked": 0,
+   "links": 23,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_018.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_019.sanskrit",
+   "status": "pass",
+   "blocks": 26,
+   "carried": 26,
+   "marked": 0,
+   "links": 24,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_020.sanskrit",
+   "status": "pass",
+   "blocks": 27,
+   "carried": 27,
+   "marked": 0,
+   "links": 25,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_021.sanskrit",
+   "status": "pass",
+   "blocks": 27,
+   "carried": 27,
+   "marked": 0,
+   "links": 25,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_022.sanskrit",
+   "status": "pass",
+   "blocks": 25,
+   "carried": 25,
+   "marked": 0,
+   "links": 23,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_023.sanskrit",
+   "status": "pass",
+   "blocks": 28,
+   "carried": 28,
+   "marked": 0,
+   "links": 26,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "large_qubit_024.sanskrit",
+   "status": "pass",
+   "blocks": 29,
+   "carried": 29,
+   "marked": 0,
+   "links": 27,
+   "dropped": 1,
+   "to_wire_up": 0,
+   "notes": 5
+  },
+  {
+   "file": "ml_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 19,
+   "marked": 6,
+   "links": 17,
+   "dropped": 7,
+   "to_wire_up": 6,
+   "notes": 32
+  },
+  {
+   "file": "ml_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 18,
+   "marked": 7,
+   "links": 16,
+   "dropped": 8,
+   "to_wire_up": 6,
+   "notes": 33
+  },
+  {
+   "file": "ml_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 21,
+   "marked": 4,
+   "links": 18,
+   "dropped": 6,
+   "to_wire_up": 6,
+   "notes": 31
+  },
+  {
+   "file": "ml_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 21,
+   "marked": 4,
+   "links": 18,
+   "dropped": 6,
+   "to_wire_up": 8,
+   "notes": 31
+  },
+  {
+   "file": "ml_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 21,
+   "marked": 4,
+   "links": 17,
+   "dropped": 7,
+   "to_wire_up": 2,
+   "notes": 32
+  },
+  {
+   "file": "physics_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 22,
+   "marked": 3,
+   "links": 9,
+   "dropped": 15,
+   "to_wire_up": 1,
+   "notes": 33
+  },
+  {
+   "file": "physics_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 23,
+   "marked": 2,
+   "links": 10,
+   "dropped": 14,
+   "to_wire_up": 2,
+   "notes": 31
+  },
+  {
+   "file": "physics_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 24,
+   "marked": 1,
+   "links": 11,
+   "dropped": 13,
+   "to_wire_up": 2,
+   "notes": 30
+  },
+  {
+   "file": "physics_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 21,
+   "marked": 4,
+   "links": 11,
+   "dropped": 13,
+   "to_wire_up": 4,
+   "notes": 30
+  },
+  {
+   "file": "physics_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 20,
+   "marked": 5,
+   "links": 12,
+   "dropped": 12,
+   "to_wire_up": 2,
+   "notes": 29
+  },
+  {
+   "file": "quantum_01.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 24,
+   "marked": 1,
+   "links": 17,
+   "dropped": 7,
+   "to_wire_up": 2,
+   "notes": 16
+  },
+  {
+   "file": "quantum_02.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 23,
+   "marked": 2,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "quantum_03.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 23,
+   "marked": 2,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "quantum_04.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 24,
+   "marked": 1,
+   "links": 14,
+   "dropped": 10,
+   "to_wire_up": 2,
+   "notes": 22
+  },
+  {
+   "file": "quantum_05.sanskrit",
+   "status": "needs attention",
+   "blocks": 25,
+   "carried": 23,
+   "marked": 2,
+   "links": 13,
+   "dropped": 11,
+   "to_wire_up": 3,
+   "notes": 23
+  }
+ ],
+ "totals": {
+  "files": 145,
+  "blocks": 2919,
+  "carried": 2127,
+  "marked": 792,
+  "links_kept": 1504,
+  "links_dropped": 1270
+ },
+ "reasons": [
+  {
+   "reason": "No model provider is called from a flow.",
+   "count": 22
+  },
+  {
+   "reason": "The canvas shows progress on each block.",
+   "count": 18
+  },
+  {
+   "reason": "Sending messages is left to you, so nothing is posted by a flow.",
+   "count": 13
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for battery chemistry lithium sulfur, so there is nothing honest to put in its place.",
+   "count": 13
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for carbon capture materials, so there is nothing honest to put in its place.",
+   "count": 12
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for high temperature superconductors, so there is nothing honest to put in its place.",
+   "count": 12
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for photovoltaic efficiency optimization, so there is nothing honest to put in its place.",
+   "count": 12
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for hydrogen storage material design, so there is nothing honest to put in its place.",
+   "count": 12
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for topological insulator discovery, so there is nothing honest to put in its place.",
+   "count": 12
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for 5g 6g signal beamforming, so there is nothing honest to put in its place.",
+   "count": 11
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for fleet maintenance scheduling, so there is nothing honest to put in its place.",
+   "count": 11
+  },
+  {
+   "reason": "No deep-learning stack ships here.",
+   "count": 11
+  },
+  {
+   "reason": "No diffusion model ships here.",
+   "count": 11
+  },
+  {
+   "reason": "There is no message broker here.",
+   "count": 9
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for polar ice sheet modeling, so there is nothing honest to put in its place.",
+   "count": 9
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for protein protein interaction networks, so there is nothing honest to put in its place.",
+   "count": 9
+  },
+  {
+   "reason": "No cheminformatics toolkit ships here.",
+   "count": 9
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for urban heat island mitigation, so there is nothing honest to put in its place.",
+   "count": 9
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for spacecraft trajectory planning, so there is nothing honest to put in its place.",
+   "count": 8
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for global climate modeling, so there is nothing honest to put in its place.",
+   "count": 8
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for ocean current simulation, so there is nothing honest to put in its place.",
+   "count": 8
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for post quantum cryptography, so there is nothing honest to put in its place.",
+   "count": 7
+  },
+  {
+   "reason": "No life-cycle database ships here.",
+   "count": 7
+  },
+  {
+   "reason": "Use the industry benchmark storage-dispatch case.",
+   "count": 7
+  },
+  {
+   "reason": "No fire model ships here.",
+   "count": 7
+  },
+  {
+   "reason": "No dispersion model ships here.",
+   "count": 7
+  },
+  {
+   "reason": "No hydrology model ships here.",
+   "count": 7
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for air traffic control management, so there is nothing honest to put in its place.",
+   "count": 7
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for pharmacokinetics modeling, so there is nothing honest to put in its place.",
+   "count": 7
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for satellite orbit optimization, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for catalyst design for nitrogen fixation, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for drug toxicity prediction, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for personalized genomic sequencing, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for cancer immunotherapy targeting, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for crispr cas9 target optimization, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "No phasing tool ships here.",
+   "count": 6
+  },
+  {
+   "reason": "No variant caller ships here.",
+   "count": 6
+  },
+  {
+   "reason": "No spectra tool ships here.",
+   "count": 6
+  },
+  {
+   "reason": "No species model ships here.",
+   "count": 6
+  },
+  {
+   "reason": "No offset registry ships here.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for neurological pathway simulation, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for antibody antigen binding dynamics, so there is nothing honest to put in its place.",
+   "count": 6
+  },
+  {
+   "reason": "Use \"Linear regression\" on your factor returns.",
+   "count": 6
+  },
+  {
+   "reason": "Use \"Correlation\" and the learning blocks.",
+   "count": 6
+  },
+  {
+   "reason": "No sentiment model ships here.",
+   "count": 6
+  },
+  {
+   "reason": "No transformer model ships here.",
+   "count": 6
+  },
+  {
+   "reason": "Every block reports how long it took.",
+   "count": 5
+  },
+  {
+   "reason": "Use flow variables, set on the canvas.",
+   "count": 5
+  },
+  {
+   "reason": "Sending mail is left to you, so nothing is sent by a flow.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for gravitational wave signal processing, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "No cryo-EM software ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No ontology database ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No protein designer ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No assembler ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No fingerprint toolkit ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No matched-pair database ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No Hessian code ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No solvation model ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No population analysis ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No TD-DFT code ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No semi-empirical code ships here.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for quantum natural language processing, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for nanomaterial electronic properties, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for spintronics material discovery, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for graphene electronic properties, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for allosteric regulation modeling, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for post translational modification modeling, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for vaccine adjuvant design, so there is nothing honest to put in its place.",
+   "count": 5
+  },
+  {
+   "reason": "Use the risk benchmark, or \"Describe\" on your own scenarios.",
+   "count": 5
+  },
+  {
+   "reason": "No curve bootstrapper ships here.",
+   "count": 5
+  },
+  {
+   "reason": "Use the ML benchmark credit-risk case, or build a model with the learning blocks.",
+   "count": 5
+  },
+  {
+   "reason": "No backtester ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No embedding model ships here.",
+   "count": 5
+  },
+  {
+   "reason": "No vector store ships here.",
+   "count": 5
+  },
+  {
+   "reason": "Delays belong to a schedule; use the engine block \"Schedule\".",
+   "count": 5
+  },
+  {
+   "reason": "Use \"Row number\" or a formula column.",
+   "count": 4
+  },
+  {
+   "reason": "There is no gRPC service here.",
+   "count": 4
+  },
+  {
+   "reason": "Long-lived sockets are not part of a flow run.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for blood brain barrier permeability, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "Use \"Network route\" or the graph blocks.",
+   "count": 4
+  },
+  {
+   "reason": "No metagenomics tool ships here.",
+   "count": 4
+  },
+  {
+   "reason": "No cytometry reader ships here.",
+   "count": 4
+  },
+  {
+   "reason": "MP2 is not implemented; \"Molecule\" gives Hartree–Fock and full CI for small molecules.",
+   "count": 4
+  },
+  {
+   "reason": "CCSD(T) is not implemented; \"Molecule\" gives Hartree–Fock and full CI for small molecules.",
+   "count": 4
+  },
+  {
+   "reason": "No spectroscopy code ships here.",
+   "count": 4
+  },
+  {
+   "reason": "No pKa model ships here.",
+   "count": 4
+  },
+  {
+   "reason": "No conformer generator ships here; the control benchmark has a conformer search case.",
+   "count": 4
+  },
+  {
+   "reason": "No pharmacophore model ships here.",
+   "count": 4
+  },
+  {
+   "reason": "No solubility model ships here.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for pesticide molecular design, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for excitation energy calculations, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for metalloenzyme inhibitor design, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for non covalent interaction analysis, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for de novo protein design, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for protein folding, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for solvent solute interaction modeling, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for metabolomics pathway analysis, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for microbiome functional analysis, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for pharmacodynamics modeling, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for protein aggregation dynamics, so there is nothing honest to put in its place.",
+   "count": 4
+  },
+  {
+   "reason": "No translation model ships here.",
+   "count": 4
+  },
+  {
+   "reason": "No keyword model ships here.",
+   "count": 4
+  },
+  {
+   "reason": "No speech model ships here.",
+   "count": 4
+  },
+  {
+   "reason": "Use \"Pull out text\" with a pattern.",
+   "count": 4
+  },
+  {
+   "reason": "Cloud storage needs credentials this project does not hold.",
+   "count": 3
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for lattice quantum chromodynamics, so there is nothing honest to put in its place.",
+   "count": 3
+  },
+  {
+   "reason": "No guide designer ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No aligner ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No tree builder ships here.",
+   "count": 3
+  },
+  {
+   "reason": "Use the learning and statistics blocks on your own counts.",
+   "count": 3
+  },
+  {
+   "reason": "No single-cell toolkit ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No interaction model ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No variant tool ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No metabolomics tool ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No epigenomics tool ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No structure predictor ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No sequence database ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No folding model ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No density-functional code ships here; \"Molecule\" computes Hartree–Fock and full CI for small molecules.",
+   "count": 3
+  },
+  {
+   "reason": "No logP model ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No retrosynthesis engine ships here.",
+   "count": 3
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for arbitrage opportunity discovery, so there is nothing honest to put in its place.",
+   "count": 3
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for quantum clustering algorithms, so there is nothing honest to put in its place.",
+   "count": 3
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for bose einstein condensate simulation, so there is nothing honest to put in its place.",
+   "count": 3
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for viral capsid assembly simulation, so there is nothing honest to put in its place.",
+   "count": 3
+  },
+  {
+   "reason": "Use the risk benchmark derivative-pricing case.",
+   "count": 3
+  },
+  {
+   "reason": "No summariser ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No parser ships here.",
+   "count": 3
+  },
+  {
+   "reason": "Use \"Random table\".",
+   "count": 3
+  },
+  {
+   "reason": "No causal estimator ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No survival model ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No active-learning loop ships here.",
+   "count": 3
+  },
+  {
+   "reason": "No sequence toolkit ships here.",
+   "count": 2
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for isomerization pathway search, so there is nothing honest to put in its place.",
+   "count": 2
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for molecular mechanics qm mm hybridization, so there is nothing honest to put in its place.",
+   "count": 2
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for dark matter detection simulations, so there is nothing honest to put in its place.",
+   "count": 2
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for superfluidity dynamics, so there is nothing honest to put in its place.",
+   "count": 2
+  },
+  {
+   "reason": "No chain data ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No flow model ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No attribution method ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No Gaussian-process model ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No finite-element solver ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No electromagnetic solver ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No solid-state DFT ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No molecular-dynamics engine ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No band-structure code ships here.",
+   "count": 2
+  },
+  {
+   "reason": "No CFD solver ships here; the field benchmark has a shipped engine-flow case.",
+   "count": 2
+  },
+  {
+   "reason": "One circuit holds every qubit; add them to \"New circuit\".",
+   "count": 2
+  },
+  {
+   "reason": "File transfer needs credentials this project does not hold.",
+   "count": 1
+  },
+  {
+   "reason": "Use \"Call a web service\" with the arXiv API address.",
+   "count": 1
+  },
+  {
+   "reason": "Use \"Call a web service\" with the PubMed API address.",
+   "count": 1
+  },
+  {
+   "reason": "No molecule viewer ships here.",
+   "count": 1
+  },
+  {
+   "reason": "No climate model ships here.",
+   "count": 1
+  },
+  {
+   "reason": "No carbon-cycle model ships here.",
+   "count": 1
+  },
+  {
+   "reason": "No ocean model ships here.",
+   "count": 1
+  },
+  {
+   "reason": "No ice model ships here.",
+   "count": 1
+  },
+  {
+   "reason": "No irradiance model ships here.",
+   "count": 1
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for transition state search, so there is nothing honest to put in its place.",
+   "count": 1
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for macroeconomic forecasting, so there is nothing honest to put in its place.",
+   "count": 1
+  },
+  {
+   "reason": "This block made up a score from a hash of its settings. No benchmark ships for enzyme substrate kinetics, so there is nothing honest to put in its place.",
+   "count": 1
+  },
+  {
+   "reason": "A flow does not open MCP servers.",
+   "count": 1
+  },
+  {
+   "reason": "There is no database server in this project. \"Read from SQLite\" opens a .db file in your workspace.",
+   "count": 1
+  },
+  {
+   "reason": "No lattice field code ships here.",
+   "count": 1
+  },
+  {
+   "reason": "Use \"Spin model\" and \"Lowest energy\".",
+   "count": 1
+  },
+  {
+   "reason": "No nuclear data ships here.",
+   "count": 1
+  },
+  {
+   "reason": "Bits come back with the measured result.",
+   "count": 1
+  }
+ ]
+}

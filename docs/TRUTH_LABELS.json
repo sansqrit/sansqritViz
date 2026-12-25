@@ -1,0 +1,233 @@
+{
+ "meanings": {
+  "exact": "The algorithm itself, run exactly for the size you ask for.",
+  "fixed_instance": "The real method, wired to one worked instance; it does not generalise as it stands.",
+  "heuristic": "A trial state or heuristic: the answer it gives has no guarantee, and depends on the angles you give it.",
+  "approximate": "An approximation with a knob: more steps means less error, and the error is reported.",
+  "demonstration": "A teaching-scale demonstration of the mechanism, not a protective code or a protocol you should rely on."
+ },
+ "counts": {
+  "exact": 30,
+  "fixed_instance": 6,
+  "heuristic": 3,
+  "approximate": 2,
+  "demonstration": 2
+ },
+ "templates": [
+  {
+   "id": "bell",
+   "name": "Bell states",
+   "kind": "exact"
+  },
+  {
+   "id": "superposition",
+   "name": "Uniform superposition",
+   "kind": "exact"
+  },
+  {
+   "id": "qrng",
+   "name": "Quantum random number generator",
+   "kind": "exact"
+  },
+  {
+   "id": "ghz",
+   "name": "GHZ state",
+   "kind": "exact"
+  },
+  {
+   "id": "w_state",
+   "name": "W state",
+   "kind": "exact"
+  },
+  {
+   "id": "chsh",
+   "name": "CHSH Bell test",
+   "kind": "exact"
+  },
+  {
+   "id": "deutsch_jozsa",
+   "name": "Deutsch–Jozsa",
+   "kind": "exact"
+  },
+  {
+   "id": "bernstein_vazirani",
+   "name": "Bernstein–Vazirani",
+   "kind": "exact"
+  },
+  {
+   "id": "simon",
+   "name": "Simon's algorithm",
+   "kind": "exact"
+  },
+  {
+   "id": "grover",
+   "name": "Grover's search",
+   "kind": "exact"
+  },
+  {
+   "id": "amplitude_amplification",
+   "name": "Amplitude amplification",
+   "kind": "exact"
+  },
+  {
+   "id": "quantum_counting",
+   "name": "Quantum counting",
+   "kind": "exact"
+  },
+  {
+   "id": "hidden_shift",
+   "name": "Hidden shift (bent function)",
+   "kind": "exact"
+  },
+  {
+   "id": "qft",
+   "name": "Quantum Fourier transform",
+   "kind": "exact"
+  },
+  {
+   "id": "iqft",
+   "name": "Inverse quantum Fourier transform",
+   "kind": "exact"
+  },
+  {
+   "id": "qpe",
+   "name": "Quantum phase estimation",
+   "kind": "exact"
+  },
+  {
+   "id": "cuccaro_adder",
+   "name": "Ripple-carry adder (Cuccaro)",
+   "kind": "exact"
+  },
+  {
+   "id": "draper_adder",
+   "name": "QFT adder (Draper)",
+   "kind": "exact"
+  },
+  {
+   "id": "modmul_15",
+   "name": "Modular multiplication mod 15",
+   "kind": "fixed_instance"
+  },
+  {
+   "id": "shor_15",
+   "name": "Shor's period finding (N = 15)",
+   "kind": "fixed_instance"
+  },
+  {
+   "id": "teleportation",
+   "name": "Quantum teleportation",
+   "kind": "exact"
+  },
+  {
+   "id": "superdense_coding",
+   "name": "Superdense coding",
+   "kind": "exact"
+  },
+  {
+   "id": "entanglement_swapping",
+   "name": "Entanglement swapping",
+   "kind": "exact"
+  },
+  {
+   "id": "bb84",
+   "name": "BB84 key distribution (sketch)",
+   "kind": "exact"
+  },
+  {
+   "id": "swap_test",
+   "name": "Swap test",
+   "kind": "exact"
+  },
+  {
+   "id": "hadamard_test",
+   "name": "Hadamard test",
+   "kind": "exact"
+  },
+  {
+   "id": "hardware_efficient_ansatz",
+   "name": "Hardware-efficient ansatz",
+   "kind": "heuristic"
+  },
+  {
+   "id": "real_amplitudes",
+   "name": "Real-amplitudes ansatz",
+   "kind": "heuristic"
+  },
+  {
+   "id": "qaoa_maxcut",
+   "name": "QAOA for MaxCut",
+   "kind": "heuristic"
+  },
+  {
+   "id": "ucc_h2",
+   "name": "UCC ansatz for H₂ (2 qubits)",
+   "kind": "fixed_instance"
+  },
+  {
+   "id": "ising_trotter",
+   "name": "Trotterised transverse-field Ising model",
+   "kind": "approximate"
+  },
+  {
+   "id": "heisenberg_xxz",
+   "name": "Heisenberg XXZ Trotter evolution",
+   "kind": "approximate"
+  },
+  {
+   "id": "repetition_code",
+   "name": "Three-qubit bit-flip code",
+   "kind": "demonstration"
+  },
+  {
+   "id": "steane_encoder",
+   "name": "Steane [[7,1,3]] encoder",
+   "kind": "demonstration"
+  },
+  {
+   "id": "quantum_volume",
+   "name": "Quantum volume model circuit",
+   "kind": "exact"
+  },
+  {
+   "id": "random_clifford",
+   "name": "Random Clifford circuit",
+   "kind": "exact"
+  },
+  {
+   "id": "mirror_circuit",
+   "name": "Mirror circuit",
+   "kind": "exact"
+  },
+  {
+   "id": "hhl_2x2",
+   "name": "HHL linear solver (2×2)",
+   "kind": "fixed_instance"
+  },
+  {
+   "id": "iterative_qpe",
+   "name": "Iterative phase estimation",
+   "kind": "exact"
+  },
+  {
+   "id": "amplitude_estimation",
+   "name": "Amplitude estimation",
+   "kind": "exact"
+  },
+  {
+   "id": "quantum_walk",
+   "name": "Coined quantum walk on a cycle",
+   "kind": "exact"
+  },
+  {
+   "id": "qsp",
+   "name": "Quantum signal processing (Chebyshev)",
+   "kind": "fixed_instance"
+  },
+  {
+   "id": "block_encoding",
+   "name": "Block encoding by linear combination of unitaries",
+   "kind": "fixed_instance"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+  "version": 5,
+  "name": "Forecast demand",
+  "about": "Compares several ways of forecasting the sample demand series and draws the best one.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 160,
+      "params": {
+        "name": "daily demand"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "forecast",
+      "x": 320,
+      "y": 160,
+      "params": {
+        "column": "demand",
+        "date": "date",
+        "steps": 21,
+        "season": 7
+      }
+    },
+    {
+      "id": "n3",
+      "type": "line_chart",
+      "x": 600,
+      "y": 90,
+      "params": {
+        "x": "when",
+        "y": [
+          "value",
+          "forecast"
+        ],
+        "title": "Demand, and the next three weeks"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "show_table",
+      "x": 600,
+      "y": 260,
+      "params": {
+        "title": "How each method did on held-out days"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n2",
+      "out": "scores",
+      "to": "n4",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "The scores table is measured on days the methods did not see, so the winner is not chosen on its own training data."
+    }
+  ],
+  "groups": []
+}

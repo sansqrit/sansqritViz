@@ -1,0 +1,1111 @@
+{
+ "version": "4.0.0",
+ "results": [
+  {
+   "example": "statevector",
+   "status": "pass"
+  },
+  {
+   "example": "sample",
+   "status": "pass"
+  },
+  {
+   "example": "expectation",
+   "status": "pass"
+  },
+  {
+   "example": "observable_grouping",
+   "status": "pass"
+  },
+  {
+   "example": "density",
+   "status": "pass"
+  },
+  {
+   "example": "trajectories",
+   "status": "pass"
+  },
+  {
+   "example": "readout_mitigation",
+   "status": "pass"
+  },
+  {
+   "example": "zne",
+   "status": "pass"
+  },
+  {
+   "example": "pec",
+   "status": "pass"
+  },
+  {
+   "example": "symmetry_verification",
+   "status": "pass"
+  },
+  {
+   "example": "stabilizer",
+   "status": "pass"
+  },
+  {
+   "example": "clifford_equivalence",
+   "status": "pass"
+  },
+  {
+   "example": "clifford_run",
+   "status": "pass"
+  },
+  {
+   "example": "benchmark",
+   "status": "pass"
+  },
+  {
+   "example": "state_analysis",
+   "status": "pass"
+  },
+  {
+   "example": "state_comparison",
+   "status": "pass"
+  },
+  {
+   "example": "schmidt",
+   "status": "pass"
+  },
+  {
+   "example": "channel",
+   "status": "pass"
+  },
+  {
+   "example": "channel_equivalence",
+   "status": "pass"
+  },
+  {
+   "example": "discrimination",
+   "status": "pass"
+  },
+  {
+   "example": "povm",
+   "status": "pass"
+  },
+  {
+   "example": "qfi",
+   "status": "pass"
+  },
+  {
+   "example": "state_tomography",
+   "status": "pass"
+  },
+  {
+   "example": "process_tomography",
+   "status": "pass"
+  },
+  {
+   "example": "classical_shadows",
+   "status": "pass"
+  },
+  {
+   "example": "translate",
+   "status": "pass"
+  },
+  {
+   "example": "compile_optimize",
+   "status": "pass"
+  },
+  {
+   "example": "equivalence",
+   "status": "pass"
+  },
+  {
+   "example": "compiler_fuzz",
+   "status": "pass"
+  },
+  {
+   "example": "route",
+   "status": "pass"
+  },
+  {
+   "example": "schedule",
+   "status": "pass"
+  },
+  {
+   "example": "analyze_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "defer_measurement",
+   "status": "pass"
+  },
+  {
+   "example": "state_preparation",
+   "status": "pass"
+  },
+  {
+   "example": "unitary_synthesis",
+   "status": "pass"
+  },
+  {
+   "example": "pauli_evolution",
+   "status": "pass"
+  },
+  {
+   "example": "arithmetic_adder",
+   "status": "pass"
+  },
+  {
+   "example": "permutation_synthesis",
+   "status": "pass"
+  },
+  {
+   "example": "t_synthesis",
+   "status": "pass"
+  },
+  {
+   "example": "circuit_fingerprint",
+   "status": "pass"
+  },
+  {
+   "example": "matrix_eval",
+   "status": "pass"
+  },
+  {
+   "example": "matrix_plan",
+   "status": "pass"
+  },
+  {
+   "example": "matrix_chain",
+   "status": "pass"
+  },
+  {
+   "example": "matrix_formats",
+   "status": "pass"
+  },
+  {
+   "example": "matrix_compress",
+   "status": "pass"
+  },
+  {
+   "example": "matrix_load",
+   "status": "pass"
+  },
+  {
+   "example": "sparse_state",
+   "status": "pass"
+  },
+  {
+   "example": "kron_apply",
+   "status": "pass"
+  },
+  {
+   "example": "cache_simulation",
+   "status": "pass"
+  },
+  {
+   "example": "formula_registry",
+   "status": "pass"
+  },
+  {
+   "example": "parameter_sweep",
+   "status": "pass"
+  },
+  {
+   "example": "optimize_model",
+   "status": "pass"
+  },
+  {
+   "example": "qubo_convert",
+   "status": "pass"
+  },
+  {
+   "example": "linear_program",
+   "status": "pass"
+  },
+  {
+   "example": "pareto_front",
+   "status": "pass"
+  },
+  {
+   "example": "scenario_optimize",
+   "status": "pass"
+  },
+  {
+   "example": "rolling_horizon",
+   "status": "pass"
+  },
+  {
+   "example": "vehicle_routing",
+   "status": "pass"
+  },
+  {
+   "example": "job_shop",
+   "status": "pass"
+  },
+  {
+   "example": "business_template",
+   "status": "pass"
+  },
+  {
+   "example": "business_kpi",
+   "status": "pass"
+  },
+  {
+   "example": "large_neighbourhood_search",
+   "status": "pass"
+  },
+  {
+   "example": "differentiate",
+   "status": "pass"
+  },
+  {
+   "example": "vqe",
+   "status": "pass"
+  },
+  {
+   "example": "ansatz_registry",
+   "status": "pass"
+  },
+  {
+   "example": "qaoa_hamiltonian",
+   "status": "pass"
+  },
+  {
+   "example": "barren_plateau",
+   "status": "pass"
+  },
+  {
+   "example": "vqc",
+   "status": "pass"
+  },
+  {
+   "example": "quantum_kernel",
+   "status": "pass"
+  },
+  {
+   "example": "born_machine",
+   "status": "pass"
+  },
+  {
+   "example": "grover",
+   "status": "pass"
+  },
+  {
+   "example": "query_algorithm",
+   "status": "pass"
+  },
+  {
+   "example": "phase_estimation",
+   "status": "pass"
+  },
+  {
+   "example": "amplitude_estimation",
+   "status": "pass"
+  },
+  {
+   "example": "interference_test",
+   "status": "pass"
+  },
+  {
+   "example": "communication",
+   "status": "pass"
+  },
+  {
+   "example": "import_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "export_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "convert",
+   "status": "pass"
+  },
+  {
+   "example": "format_registry",
+   "status": "pass"
+  },
+  {
+   "example": "gate_registry",
+   "status": "pass"
+  },
+  {
+   "example": "validate_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "draw_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "data_profile",
+   "status": "pass"
+  },
+  {
+   "example": "data_contract",
+   "status": "pass"
+  },
+  {
+   "example": "column_mapping",
+   "status": "pass"
+  },
+  {
+   "example": "unit_convert",
+   "status": "pass"
+  },
+  {
+   "example": "data_pipeline",
+   "status": "pass"
+  },
+  {
+   "example": "leakage_check",
+   "status": "pass"
+  },
+  {
+   "example": "privacy_scan",
+   "status": "pass"
+  },
+  {
+   "example": "sparse_from_table",
+   "status": "pass"
+  },
+  {
+   "example": "stream_process",
+   "status": "pass"
+  },
+  {
+   "example": "sample_datasets",
+   "status": "pass"
+  },
+  {
+   "example": "function_catalog",
+   "status": "pass"
+  },
+  {
+   "example": "lockfile",
+   "status": "pass"
+  },
+  {
+   "example": "run_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "shot_budget",
+   "status": "pass"
+  },
+  {
+   "example": "cross_validate",
+   "status": "pass"
+  },
+  {
+   "example": "evidence_passport",
+   "status": "pass"
+  },
+  {
+   "example": "ledger",
+   "status": "pass"
+  },
+  {
+   "example": "job",
+   "status": "pass"
+  },
+  {
+   "example": "workflow",
+   "status": "pass"
+  },
+  {
+   "example": "cost_preflight",
+   "status": "pass"
+  },
+  {
+   "example": "capability_check",
+   "status": "pass"
+  },
+  {
+   "example": "plugin_manifest",
+   "status": "pass"
+  },
+  {
+   "example": "policy_check",
+   "status": "pass"
+  },
+  {
+   "example": "drift_monitor",
+   "status": "pass"
+  },
+  {
+   "example": "model_registry",
+   "status": "pass"
+  },
+  {
+   "example": "qec_code",
+   "status": "pass"
+  },
+  {
+   "example": "decode",
+   "status": "pass"
+  },
+  {
+   "example": "threshold_study",
+   "status": "pass"
+  },
+  {
+   "example": "fault_analysis",
+   "status": "pass"
+  },
+  {
+   "example": "pauli_frame",
+   "status": "pass"
+  },
+  {
+   "example": "magic_states",
+   "status": "pass"
+  },
+  {
+   "example": "resource_estimate",
+   "status": "pass"
+  },
+  {
+   "example": "decision_diagram",
+   "status": "pass"
+  },
+  {
+   "example": "mps_run",
+   "status": "pass"
+  },
+  {
+   "example": "tensor_compress",
+   "status": "pass"
+  },
+  {
+   "example": "contraction_path",
+   "status": "pass"
+  },
+  {
+   "example": "pauli_propagation",
+   "status": "pass"
+  },
+  {
+   "example": "magic_analysis",
+   "status": "pass"
+  },
+  {
+   "example": "fermion_gaussian",
+   "status": "pass"
+  },
+  {
+   "example": "circuit_cut",
+   "status": "pass"
+  },
+  {
+   "example": "block_encoding",
+   "status": "pass"
+  },
+  {
+   "example": "qsvt",
+   "status": "pass"
+  },
+  {
+   "example": "imaginary_time",
+   "status": "pass"
+  },
+  {
+   "example": "krylov",
+   "status": "pass"
+  },
+  {
+   "example": "eigen_filter",
+   "status": "pass"
+  },
+  {
+   "example": "quantum_walk",
+   "status": "pass"
+  },
+  {
+   "example": "quantum_sampling",
+   "status": "pass"
+  },
+  {
+   "example": "linear_solver",
+   "status": "pass"
+  },
+  {
+   "example": "open_system",
+   "status": "pass"
+  },
+  {
+   "example": "memory_noise",
+   "status": "pass"
+  },
+  {
+   "example": "optimal_control",
+   "status": "pass"
+  },
+  {
+   "example": "noise_analysis",
+   "status": "pass"
+  },
+  {
+   "example": "error_injection",
+   "status": "pass"
+  },
+  {
+   "example": "qudit",
+   "status": "pass"
+  },
+  {
+   "example": "bosonic",
+   "status": "pass"
+  },
+  {
+   "example": "measurement_based",
+   "status": "pass"
+  },
+  {
+   "example": "annealing",
+   "status": "pass"
+  },
+  {
+   "example": "anyons",
+   "status": "pass"
+  },
+  {
+   "example": "fermion_mapping",
+   "status": "pass"
+  },
+  {
+   "example": "repeater_chain",
+   "status": "pass"
+  },
+  {
+   "example": "network_route",
+   "status": "pass"
+  },
+  {
+   "example": "distribute_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "remote_gate",
+   "status": "pass"
+  },
+  {
+   "example": "protocols",
+   "status": "pass"
+  },
+  {
+   "example": "distributed_qec",
+   "status": "pass"
+  },
+  {
+   "example": "e_graph",
+   "status": "pass"
+  },
+  {
+   "example": "zx_simplify",
+   "status": "pass"
+  },
+  {
+   "example": "path_sum",
+   "status": "pass"
+  },
+  {
+   "example": "model_count",
+   "status": "pass"
+  },
+  {
+   "example": "type_check",
+   "status": "pass"
+  },
+  {
+   "example": "hoare_check",
+   "status": "pass"
+  },
+  {
+   "example": "quantum_ssa",
+   "status": "pass"
+  },
+  {
+   "example": "pebbling",
+   "status": "pass"
+  },
+  {
+   "example": "certified_compile",
+   "status": "pass"
+  },
+  {
+   "example": "superoptimize",
+   "status": "pass"
+  },
+  {
+   "example": "decompile",
+   "status": "pass"
+  },
+  {
+   "example": "cost_model",
+   "status": "pass"
+  },
+  {
+   "example": "quantum_model",
+   "status": "pass"
+  },
+  {
+   "example": "generative",
+   "status": "pass"
+  },
+  {
+   "example": "reinforcement",
+   "status": "pass"
+  },
+  {
+   "example": "ansatz_analysis",
+   "status": "pass"
+  },
+  {
+   "example": "variational_study",
+   "status": "pass"
+  },
+  {
+   "example": "characterize",
+   "status": "pass"
+  },
+  {
+   "example": "bind_parameters",
+   "status": "pass"
+  },
+  {
+   "example": "control_flow",
+   "status": "pass"
+  },
+  {
+   "example": "gate_fusion",
+   "status": "pass"
+  },
+  {
+   "example": "estimator",
+   "status": "pass"
+  },
+  {
+   "example": "artifact_store",
+   "status": "pass"
+  },
+  {
+   "example": "regression_gate",
+   "status": "pass"
+  },
+  {
+   "example": "read_spreadsheet",
+   "status": "pass"
+  },
+  {
+   "example": "contract_check",
+   "status": "pass"
+  },
+  {
+   "example": "write_columns",
+   "status": "pass"
+  },
+  {
+   "example": "read_columns",
+   "status": "pass"
+  },
+  {
+   "example": "research_report",
+   "status": "pass"
+  },
+  {
+   "example": "term_catalog",
+   "status": "pass"
+  },
+  {
+   "example": "run_sq",
+   "status": "pass"
+  },
+  {
+   "example": "symbolic",
+   "status": "pass"
+  },
+  {
+   "example": "expression_cache",
+   "status": "pass"
+  },
+  {
+   "example": "symbolic_gradient",
+   "status": "pass"
+  },
+  {
+   "example": "exact_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "scalar_table",
+   "status": "pass"
+  },
+  {
+   "example": "simplify_condition",
+   "status": "pass"
+  },
+  {
+   "example": "compact_format",
+   "status": "pass"
+  },
+  {
+   "example": "molecule",
+   "status": "pass"
+  },
+  {
+   "example": "molecular_vqe",
+   "status": "pass"
+  },
+  {
+   "example": "potential_curve",
+   "status": "pass"
+  },
+  {
+   "example": "geometry_optimize",
+   "status": "pass"
+  },
+  {
+   "example": "reaction_energy",
+   "status": "pass"
+  },
+  {
+   "example": "molecule_file",
+   "status": "pass"
+  },
+  {
+   "example": "industry_benchmark",
+   "status": "pass"
+  },
+  {
+   "example": "risk_benchmark",
+   "status": "pass"
+  },
+  {
+   "example": "iterative_amplitude",
+   "status": "pass"
+  },
+  {
+   "example": "control_benchmark",
+   "status": "pass"
+  },
+  {
+   "example": "field_benchmark",
+   "status": "pass"
+  },
+  {
+   "example": "verify_result",
+   "status": "pass"
+  },
+  {
+   "example": "claim_gate",
+   "status": "pass"
+  },
+  {
+   "example": "numeric_policy",
+   "status": "pass"
+  },
+  {
+   "example": "plan_method",
+   "status": "pass"
+  },
+  {
+   "example": "planner_study",
+   "status": "pass"
+  },
+  {
+   "example": "profile_circuit",
+   "status": "pass"
+  },
+  {
+   "example": "explain_run",
+   "status": "pass"
+  },
+  {
+   "example": "error_budget",
+   "status": "pass"
+  },
+  {
+   "example": "plugin_host",
+   "status": "pass"
+  },
+  {
+   "example": "instance_import",
+   "status": "pass"
+  },
+  {
+   "example": "classroom",
+   "status": "pass"
+  },
+  {
+   "example": "diagram_file",
+   "status": "pass"
+  },
+  {
+   "example": "pilot_brief",
+   "status": "pass"
+  },
+  {
+   "example": "problem_draft",
+   "status": "pass"
+  },
+  {
+   "example": "experiment",
+   "status": "pass"
+  },
+  {
+   "example": "provider_job",
+   "status": "pass"
+  },
+  {
+   "example": "job_portability",
+   "status": "pass"
+  },
+  {
+   "example": "secrets_vault",
+   "status": "pass"
+  },
+  {
+   "example": "approval_inbox",
+   "status": "pass"
+  },
+  {
+   "example": "value_ledger",
+   "status": "pass"
+  },
+  {
+   "example": "tenant_admin",
+   "status": "pass"
+  },
+  {
+   "example": "telemetry",
+   "status": "pass"
+  },
+  {
+   "example": "kak",
+   "status": "pass"
+  },
+  {
+   "example": "clifford_synthesis",
+   "status": "pass"
+  },
+  {
+   "example": "linear_synthesis",
+   "status": "pass"
+  },
+  {
+   "example": "clifford_t_lower",
+   "status": "pass"
+  },
+  {
+   "example": "pass_pipeline",
+   "status": "pass"
+  },
+  {
+   "example": "layout_study",
+   "status": "pass"
+  },
+  {
+   "example": "remote_cx",
+   "status": "pass"
+  },
+  {
+   "example": "parallel_swaps",
+   "status": "pass"
+  },
+  {
+   "example": "profile_lowering",
+   "status": "pass"
+  },
+  {
+   "example": "rank_objectives",
+   "status": "pass"
+  },
+  {
+   "example": "sat_synthesis",
+   "status": "pass"
+  },
+  {
+   "example": "sat_equivalence",
+   "status": "pass"
+  },
+  {
+   "example": "reversible_compile",
+   "status": "pass"
+  },
+  {
+   "example": "compiled_sweep",
+   "status": "pass"
+  },
+  {
+   "example": "check_equivalence",
+   "status": "pass"
+  },
+  {
+   "example": "ml_benchmark",
+   "status": "pass"
+  },
+  {
+   "example": "auto_ml",
+   "status": "pass"
+  },
+  {
+   "example": "qml_study",
+   "status": "pass"
+  },
+  {
+   "example": "ml_contract",
+   "status": "pass"
+  },
+  {
+   "example": "time_windows",
+   "status": "pass"
+  },
+  {
+   "example": "feature_reduction",
+   "status": "pass"
+  },
+  {
+   "example": "fairness_report",
+   "status": "pass"
+  },
+  {
+   "example": "stream_inference",
+   "status": "pass"
+  },
+  {
+   "example": "evaluation_gate",
+   "status": "pass"
+  },
+  {
+   "example": "workload_matrix",
+   "status": "pass"
+  },
+  {
+   "example": "factorized_state",
+   "status": "pass"
+  },
+  {
+   "example": "product_study",
+   "status": "pass"
+  },
+  {
+   "example": "selected_output",
+   "status": "pass"
+  },
+  {
+   "example": "width_catalog",
+   "status": "pass"
+  },
+  {
+   "example": "fusion_study",
+   "status": "pass"
+  },
+  {
+   "example": "pruning_study",
+   "status": "pass"
+  },
+  {
+   "example": "amplitude_codec",
+   "status": "pass"
+  },
+  {
+   "example": "sweep_snapshots",
+   "status": "pass"
+  },
+  {
+   "example": "wide_rows",
+   "status": "pass"
+  },
+  {
+   "example": "chunk_study",
+   "status": "pass"
+  },
+  {
+   "example": "circuit_plan",
+   "status": "pass"
+  },
+  {
+   "example": "code_protocol",
+   "status": "pass"
+  },
+  {
+   "example": "detector_model",
+   "status": "pass"
+  },
+  {
+   "example": "lattice_surgery",
+   "status": "pass"
+  },
+  {
+   "example": "bosonic_code",
+   "status": "pass"
+  },
+  {
+   "example": "decoder_study",
+   "status": "pass"
+  },
+  {
+   "example": "cultivation",
+   "status": "pass"
+  },
+  {
+   "example": "pauli_compile",
+   "status": "pass"
+  },
+  {
+   "example": "logical_placement",
+   "status": "pass"
+  },
+  {
+   "example": "ft_estimate",
+   "status": "pass"
+  },
+  {
+   "example": "gradient_methods",
+   "status": "pass"
+  },
+  {
+   "example": "tensor_network",
+   "status": "pass"
+  },
+  {
+   "example": "qir",
+   "status": "pass"
+  },
+  {
+   "example": "calibration",
+   "status": "pass"
+  },
+  {
+   "example": "repeatability",
+   "status": "pass"
+  },
+  {
+   "example": "backend_choice",
+   "status": "pass"
+  },
+  {
+   "example": "cache_benefit",
+   "status": "pass"
+  },
+  {
+   "example": "decompose_problem",
+   "status": "pass"
+  },
+  {
+   "example": "compile_report",
+   "status": "pass"
+  },
+  {
+   "example": "exact_or_approximate",
+   "status": "pass"
+  },
+  {
+   "example": "negative_control",
+   "status": "pass"
+  },
+  {
+   "example": "algorithm_library",
+   "status": "pass"
+  }
+ ],
+ "passed": 276,
+ "failed": 0
+}

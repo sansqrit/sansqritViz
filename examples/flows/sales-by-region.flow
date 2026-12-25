@@ -1,0 +1,138 @@
+{
+  "version": 5,
+  "name": "Sales by region",
+  "about": "Reads the sample sales file, works out the margin, and draws it by region and by month.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "read_file",
+      "x": 60,
+      "y": 160,
+      "params": {
+        "path": "samples/sales.csv"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "formula",
+      "x": 300,
+      "y": 160,
+      "params": {
+        "name": "margin",
+        "formula": "revenue - cost"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "group_by",
+      "x": 540,
+      "y": 90,
+      "params": {
+        "by": [
+          "region"
+        ],
+        "values": [
+          {
+            "column": "revenue",
+            "fn": "sum",
+            "as": "revenue"
+          },
+          {
+            "column": "margin",
+            "fn": "sum",
+            "as": "margin"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "type": "bar_chart",
+      "x": 790,
+      "y": 90,
+      "params": {
+        "x": "region",
+        "y": [
+          "revenue",
+          "margin"
+        ],
+        "title": "Revenue and margin by region"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "time_groups",
+      "x": 540,
+      "y": 250,
+      "params": {
+        "column": "date",
+        "value": "margin",
+        "period": "month",
+        "fn": "sum"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "line_chart",
+      "x": 790,
+      "y": 250,
+      "params": {
+        "x": "month",
+        "y": [
+          "sum_margin"
+        ],
+        "title": "Margin by month",
+        "area": true
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n3",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n2",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n5",
+      "out": "out",
+      "to": "n6",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "Press Run. Every block shows how many rows it passed on and how long it took."
+    }
+  ],
+  "groups": []
+}

@@ -1,0 +1,123 @@
+{
+  "version": 5,
+  "name": "Branch on data quality",
+  "about": "Sends sound readings one way and the odd ones the other, and only draws the odd ones if there are any.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 200,
+      "params": {
+        "name": "sensor readings"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "outliers",
+      "x": 300,
+      "y": 200,
+      "params": {
+        "column": "temperature",
+        "method": "mad",
+        "limit": 3.5,
+        "action": "split"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "decision",
+      "x": 560,
+      "y": 320,
+      "params": {
+        "mode": "rows",
+        "n": 0
+      }
+    },
+    {
+      "id": "n4",
+      "type": "line_chart",
+      "x": 820,
+      "y": 110,
+      "params": {
+        "x": "time",
+        "y": [
+          "temperature"
+        ],
+        "series": "sensor",
+        "title": "Readings that look sound"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "bar_chart",
+      "x": 820,
+      "y": 320,
+      "params": {
+        "x": "time",
+        "y": [
+          "temperature"
+        ],
+        "title": "Readings to check"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "show_table",
+      "x": 820,
+      "y": 460,
+      "params": {
+        "title": "Nothing looked odd"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n2",
+      "out": "rest",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n3",
+      "out": "yes",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n3",
+      "out": "no",
+      "to": "n6",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 80,
+      "w": 260,
+      "text": "Only one side of the question runs: the other is marked as a branch that was not taken."
+    }
+  ],
+  "groups": []
+}

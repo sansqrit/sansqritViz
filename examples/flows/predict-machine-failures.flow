@@ -1,0 +1,141 @@
+{
+  "version": 5,
+  "name": "Predict machine failures",
+  "about": "Trains on part of the data, measures on the rest, and shows which signals matter.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 170,
+      "params": {
+        "name": "machine failures"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "split",
+      "x": 300,
+      "y": 170,
+      "params": {
+        "share": 70,
+        "mode": "same",
+        "by": "failed"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "random_forest",
+      "x": 540,
+      "y": 90,
+      "params": {
+        "target": "failed",
+        "trees": 60
+      }
+    },
+    {
+      "id": "n4",
+      "type": "apply_model",
+      "x": 800,
+      "y": 230,
+      "params": {
+        "name": "predicted"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "evaluate",
+      "x": 1040,
+      "y": 230,
+      "params": {
+        "truth": "failed",
+        "prediction": "predicted"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "bar_chart",
+      "x": 1300,
+      "y": 230,
+      "params": {
+        "x": "measure",
+        "y": [
+          "value"
+        ],
+        "title": "How well it does on rows it never saw"
+      }
+    },
+    {
+      "id": "n7",
+      "type": "show_table",
+      "x": 1300,
+      "y": 60,
+      "params": {
+        "title": "What it got right and wrong"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n3",
+      "out": "model",
+      "to": "n4",
+      "in": "model"
+    },
+    {
+      "id": "l4",
+      "from": "n2",
+      "out": "test",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n4",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n5",
+      "out": "out",
+      "to": "n6",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n5",
+      "out": "matrix",
+      "to": "n7",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "The model is trained on 70% of the rows and measured on the other 30%, which it never sees."
+    }
+  ],
+  "groups": []
+}

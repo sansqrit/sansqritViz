@@ -1,0 +1,49 @@
+{
+  "about": "One recorded run of public/app/webgpu.js against the CPU state-vector simulator, measured in the browser on the machine named below. These are the numbers that machine produced on that day; they are not a benchmark of WebGPU, of this project, or of any other hardware. Re-run it from Matrix Lab -> 'Compare GPU and CPU' to get your own.",
+  "measuredAt": "2026-12-24",
+  "measuredIn": "Chromium-based browser pane (Claude desktop app) on Windows 11",
+  "adapter": "intel gen-9",
+  "maxQubitsOnThisDevice": 27,
+  "bufferLimitMiB": 2048,
+  "precision": "single (float32) on the GPU, double (float64) on the CPU",
+  "parityTolerance": 1e-5,
+  "circuit": "6 layers of random rx/ry/rz on every qubit plus a brickwork of cx/rzz, seed 1",
+  "runs": [
+    {
+      "qubits": 12,
+      "gates": 105,
+      "backend": "gpu",
+      "gpuMs": 394.2,
+      "cpuMs": 13.7,
+      "maxError": 2.587809496551463e-8,
+      "transfer": { "uploadMs": 3.8, "computeMs": 381.9, "readbackMs": 2.2, "uploadBytes": 16808, "readbackBytes": 32768, "share": 0.015 },
+      "verdict": "the GPU is far slower here: 105 dispatches of 16 workgroups each is almost all launch overhead"
+    },
+    {
+      "qubits": 16,
+      "gates": 141,
+      "backend": "gpu",
+      "gpuMs": 63.1,
+      "cpuMs": 69.6,
+      "maxError": 1.3034238459386227e-8,
+      "transfer": { "uploadMs": 1.9, "computeMs": 59.7, "readbackMs": 1.2, "uploadBytes": 22568, "readbackBytes": 524288, "share": 0.049 },
+      "verdict": "about even with the CPU"
+    },
+    {
+      "qubits": 20,
+      "gates": 177,
+      "backend": "gpu",
+      "gpuMs": 324.0,
+      "cpuMs": 1438.1,
+      "maxError": 9.979157500773078e-9,
+      "transfer": { "uploadMs": 2.3, "computeMs": 310.2, "readbackMs": 11.0, "uploadBytes": 28328, "readbackBytes": 8388608, "share": 0.041 },
+      "verdict": "4.4x faster than the CPU; moving data was 4% of the GPU path"
+    }
+  ],
+  "fallbacks": [
+    { "case": "a gate on three target qubits", "backend": "cpu", "why": "1 operation(s) need more than 2 target qubits (unitary); decompose them first (transpile) or run on the CPU" },
+    { "case": "a 26-qubit state on a 128 MiB buffer limit", "backend": "cpu", "why": "a 26-qubit state needs 512.0 MiB and this device allows 128 MiB, so at most 24 qubits: the run falls back to the CPU rather than truncating the state" },
+    { "case": "no WebGPU adapter at all", "backend": "cpu", "why": "this machine has no WebGPU adapter, so the run stays on the CPU" }
+  ],
+  "readAlso": "src/core/gpu_plan.js holds the decision logic and is tested in tests/gpu_plan.js; the GPU itself cannot be exercised from Node, so the rows that depend on it rest on this recorded run."
+}

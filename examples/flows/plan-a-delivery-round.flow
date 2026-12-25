@@ -1,0 +1,97 @@
+{
+  "version": 5,
+  "name": "Plan a delivery round",
+  "about": "Builds routes for one van per load limit, and shows the stops in the order they are visited.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 170,
+      "params": {
+        "name": "delivery stops"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "routes",
+      "x": 320,
+      "y": 170,
+      "params": {
+        "capacity": 10
+      }
+    },
+    {
+      "id": "n3",
+      "type": "scatter_chart",
+      "x": 600,
+      "y": 90,
+      "params": {
+        "x": "x",
+        "y": "y",
+        "series": "vehicle",
+        "title": "Stops, coloured by van"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "show_table",
+      "x": 600,
+      "y": 270,
+      "params": {
+        "title": "Stop by stop"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "show_table",
+      "x": 600,
+      "y": 400,
+      "params": {
+        "title": "Distance and load"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n2",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n2",
+      "out": "report",
+      "to": "n5",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "The report says what the plan costs and which method found it, so it can be compared with another."
+    }
+  ],
+  "groups": []
+}

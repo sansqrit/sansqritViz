@@ -1,0 +1,124 @@
+{
+  "version": 5,
+  "name": "Lowest energy of a spin chain",
+  "about": "Works out the exact lowest energy, then looks for it with a variational circuit, and shows the gap.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "spin_model",
+      "x": 60,
+      "y": 170,
+      "params": {
+        "model": "ising",
+        "sites": 4,
+        "j": 1,
+        "h": 0.8
+      }
+    },
+    {
+      "id": "n2",
+      "type": "lowest_energy",
+      "x": 320,
+      "y": 70,
+      "params": {}
+    },
+    {
+      "id": "n3",
+      "type": "vqe",
+      "x": 320,
+      "y": 260,
+      "params": {
+        "layers": 2,
+        "restarts": 2,
+        "optimizer": "l-bfgs"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "show_table",
+      "x": 60,
+      "y": 330,
+      "params": {
+        "title": "The Hamiltonian, term by term"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "union",
+      "x": 600,
+      "y": 160,
+      "params": {
+        "source": "from"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "bar_chart",
+      "x": 860,
+      "y": 160,
+      "params": {
+        "x": "from",
+        "y": [
+          "energy"
+        ],
+        "title": "Exact energy against the circuit’s best"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n1",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n1",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n2",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n3",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n5",
+      "out": "out",
+      "to": "n6",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "Four sites is small enough to solve exactly, which is the only honest way to say how close the circuit got."
+    }
+  ],
+  "groups": []
+}

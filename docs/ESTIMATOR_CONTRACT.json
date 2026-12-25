@@ -1,0 +1,41 @@
+{
+ "learners": [
+  {
+   "learner": "quantum kernel",
+   "method": "quantum kernel SVM (zz feature map, 2 qubits, simulated)",
+   "train": 0.8571428571428571,
+   "test": 0.8888888888888888,
+   "baselines": [
+    {
+     "model": "RBF kernel SVM",
+     "test": 1
+    },
+    {
+     "model": "logistic regression (quadratic features)",
+     "test": 1
+    }
+   ]
+  },
+  {
+   "learner": "variational classifier",
+   "method": "variational classifier (2 qubits, 3 layers, parameter-shift, simulated)",
+   "train": 0.8333333333333334,
+   "test": 0.8333333333333334,
+   "baselines": [
+    {
+     "model": "logistic regression",
+     "test": 1
+    },
+    {
+     "model": "logistic regression (quadratic features)",
+     "test": 1
+    }
+   ]
+  }
+ ],
+ "gradient": {
+  "parameters": 18,
+  "worst_difference": 3.874823378824388e-11,
+  "method": "parameter shift against central finite differences, step 1e-5"
+ }
+}

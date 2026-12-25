@@ -1,0 +1,30 @@
+{
+  "for_benchmark": "sansqrit-codegen v1",
+  "written_by": "hand, to exercise the evaluation harness. No model wrote any of these, and none of them is evidence about any model.",
+  "about": "Three attempts at each task, chosen so that every category the harness reports actually occurs: a right answer, a wrong one, a program the language cannot read, one that raises, one that never finishes, and one that is empty. The near-misses are the mistakes a reader actually makes — an off-by-one range, counting the fields of a result object instead of the outcomes inside it, quoting inside an f-string.",
+  "candidates": [
+    { "task": "arith-1", "code": "x=5\ny=x*2\nprint(y)" },
+    { "task": "arith-1", "code": "x=5\ny=x+2\nprint(y)" },
+    { "task": "arith-1", "code": "x=5\ny=x*2\nprint(y" },
+
+    { "task": "loop-sum", "code": "s=0\nfor i in range(1,11):\n    s+=i\nprint(s)" },
+    { "task": "loop-sum", "code": "s=0\nfor i in range(10):\n    s+=i\nprint(s)" },
+    { "task": "loop-sum", "code": "" },
+
+    { "task": "bell-counts", "code": "q=qubits(2)\nH(q[0])\nCNOT(q[0],q[1])\nc=measure_all(q,shots=1000)\nprint(len(c.histogram))" },
+    { "task": "bell-counts", "code": "q=qubits(2)\nH(q[0])\nc=measure_all(q,shots=1000)\nprint(len(c))" },
+    { "task": "bell-counts", "code": "q=qubits(2)\nprint(undefined_helper(q))" },
+
+    { "task": "string-join", "code": "a=\"quantum\"\nb=\"visual\"\nprint(a+\" \"+b)" },
+    { "task": "string-join", "code": "print(f\"{'quantum'} {'visual'}\")" },
+    { "task": "string-join", "code": "print(\"quantum-visual\")" },
+
+    { "task": "condition", "code": "if 7>3:\n    print(\"bigger\")\nelse:\n    print(\"smaller\")" },
+    { "task": "condition", "code": "if 7<3:\n    print(\"bigger\")\nelse:\n    print(\"smaller\")" },
+    { "task": "condition", "code": "n=1\nwhile n>0:\n    n=n+1\nprint(\"bigger\")" },
+
+    { "task": "list-max", "code": "xs=[3,11,7,2]\nprint(max(xs))" },
+    { "task": "list-max", "code": "xs=[3,11,7,2]\nbest=xs[0]\nfor x in xs:\n    if x>best:\n        best=x\nprint(best)" },
+    { "task": "list-max", "code": "xs=[3,11,7,2]\nprint(min(xs))" }
+  ]
+}

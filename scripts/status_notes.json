@@ -1,0 +1,191 @@
+{
+  "asOf": "2026-12-24",
+  "requests": [
+    [
+      "Turn sansqritPy and the research folder into an up-to-date visual quantum environment",
+      "Done",
+      "Built as a new project, sansqrit-visual 4.0.0.",
+      "The original Python repository was not changed and nothing was pushed to it."
+    ],
+    [
+      "Add features found in IBM and competitor tools",
+      "Partial",
+      "Market research and plan in docs/MARKET_AND_PLAN.md; many features added.",
+      "Not every competitor feature. Rows needing hosted services or third-party libraries are listed on 'Needs external'."
+    ],
+    [
+      "Matrix engine and the advanced features",
+      "Partial",
+      "Matrix engine, storage and matrix lab built.",
+      "Some Matrix Research and Matrix Storage rows are partial or missing."
+    ],
+    [
+      "User interface like Databricks, then ocean blue and white, atom logo, dark mode",
+      "Done",
+      "All applied; dark mode is chosen in Settings.",
+      ""
+    ],
+    [
+      "Go through every catalog row and mark the sheet",
+      "Done",
+      "Every row has a status on 'All features'.",
+      "Implemented is the author's reading of each acceptance text, not an independent review."
+    ],
+    [
+      "Implement it in Rust for speed",
+      "Partial",
+      "Rust engine with 276 operations covers most rows.",
+      "Newer features are JavaScript. See the 'Built in' column."
+    ],
+    [
+      "Flow canvas as clean as bpmn.io, better blocks, more examples, tested",
+      "Done",
+      "New canvas, 14 example flows run, every block has a test.",
+      ""
+    ],
+    [
+      "IBM Quantum Cloud REST service with saved credentials",
+      "Done",
+      "Credentials, backends, transpile, submit, poll, errors.",
+      "Never run against real IBM hardware."
+    ],
+    [
+      "BPMN diagrams with conditions on connections, Python script tasks, run on IBM",
+      "Partial",
+      "BPMN editor, conditions, script tasks, IBM task with fallback error.",
+      "Script tasks import the Sansqrit SDK from the folder set on the Compute page (tested on this computer). The IBM task has never run against real IBM hardware."
+    ],
+    [
+      "Terminal tab to write and run code",
+      "Done",
+      "Python and Sansqrit (.sq) lines run in their own Python process, with output, errors, charts, variables, Stop and Restart. The five examples on the page are run by a test.",
+      "It cannot ask for input, and a run is stopped after 2 minutes."
+    ],
+    [
+      "IBM hardware block and emulator block with the five sets of safety checks",
+      "Done",
+      "Both blocks, pre-flight checks, token refresh, retries, result cleaning, fallback output.",
+      "Never run on real hardware. Estimator result format and job lookup by tag are unconfirmed."
+    ],
+    [
+      "Full checks and release gate",
+      "Done",
+      "All suites pass; release gate passes with numpy, scipy and pyarrow.",
+      "With a Python that lacks SciPy, 17 Python bridge checks only test the error messages."
+    ],
+    [
+      "This report in Excel form",
+      "Done",
+      "This workbook, rebuilt with node scripts/status_report.mjs.",
+      ""
+    ],
+    [
+      "AI agent with your own model keys (Claude, OpenAI, Qwen, DeepSeek, Grok and others) that builds and explains flows",
+      "Partial",
+      "Keys in Settings; Assistant panel (Ctrl+J) builds flows from a description or code, fixes and explains, showing each step. Tested with a stand-in model.",
+      "Never run against a real provider, so no real model's answers are checked. Replies arrive whole, not word by word. It builds flows, not BPMN diagrams, and keeps no chat history."
+    ],
+    [
+      "Fix found on the way: the settings address sent the saved IBM key back to the browser",
+      "Done",
+      "The key is left out of the reply and cannot be overwritten through it. Covered by a test.",
+      ""
+    ],
+    [
+      "Fix found on the way: a leftover test setting pointed Python at a deleted folder",
+      "Done",
+      "The setting is cleared, so the app uses the Python on this computer again.",
+      ""
+    ]
+  ],
+  "pending": [
+    [
+      "1",
+      "Keep the project: move it to a permanent folder",
+      "The project is in a folder the app made for this session and is not under version control. Deleting the session deletes it.",
+      "You"
+    ],
+    [
+      "2",
+      "First run on real IBM hardware",
+      "Confirms the estimator result format, job lookup by tag and the API version header. Uses your IBM account.",
+      "You"
+    ],
+    [
+      "2a",
+      "First run of the Assistant with a real model",
+      "Add your key under Settings → AI models, press List models, then ask for a small flow. The provider charges your account. Only Claude's and OpenAI-style request shapes are tested, against stand-ins.",
+      "You"
+    ],
+    [
+      "3",
+      "Install SciPy for the Python on this computer",
+      "The app reads the Sansqrit package from your research folder, but the Python it uses has no SciPy, so QASM export, typed circuits and the function list fail in Notebooks and the Terminal.",
+      "You, or on your say-so"
+    ],
+    [
+      "4",
+      "Close the rows that only lack a comparison with NumPy or Qiskit",
+      "NumPy is now installed in a temporary environment; Qiskit is not.",
+      "Next build"
+    ],
+    [
+      "5",
+      "The three top-priority rows (NEW-003, NEW-005, V2-169)",
+      "They change the original Python repository and its CI.",
+      "Needs your go-ahead to change that repository"
+    ],
+    [
+      "6",
+      "Build the remaining not-implemented rows",
+      "See the 'Not implemented' sheet.",
+      "Next build"
+    ],
+    [
+      "7",
+      "Rows asking for user studies, usability tests or hardware calibration",
+      "Code cannot produce this evidence.",
+      "You"
+    ],
+    [
+      "8",
+      "Rows needing accounts, hosted services or third-party libraries",
+      "See the 'Needs external' sheet.",
+      "You"
+    ],
+    [
+      "9",
+      "GPU rows CG-018, V2-075, CMP-097",
+      "There is no GPU backend in this build, so they stay partial.",
+      "Needs a GPU backend"
+    ]
+  ],
+  "missing": {
+    "NEW-003": "Needs the original Python repository and its GitHub Actions; nothing was pushed there.",
+    "NEW-005": "A pyproject change in the original Python repository; not made.",
+    "V2-169": "No wheel build or platform CI for the Python package.",
+    "IND-014": "No active-space benchmark case. A full-CI baseline is computable here, so this can be built.",
+    "IND-080": "Repeater-chain simulation exists; the comparison with a discrete-event baseline does not.",
+    "IND-099": "No cryptographic inventory scanner or rule-scanner baseline.",
+    "IND-101": "No PQC implementation or reference implementation to compare with.",
+    "IND-102": "BB84 and E91 simulations exist; no comparison with classical network simulation.",
+    "V2-060": "Pulse export with rotation by integration exists; no Rabi or Ramsey simulator checked against a reference.",
+    "V2-062": "Rydberg array dynamics exist; the small energy spectrum is not reproduced.",
+    "V2-063": "The photonic module is single-photon only; no Gaussian or continuous-variable emulator.",
+    "V2-079": "No tree tensor network or PEPS engine.",
+    "V2-081": "No extended stabilizer or magic-state decomposition simulator.",
+    "V2-086": "No Ray, Dask or MPI adapters.",
+    "V2-087": "No GPU or multi-node orchestration.",
+    "V2-108": "No variational quantum linear solver.",
+    "V2-136": "No materials or lattice model library with verified spectra.",
+    "V2-184": "No VS Code extension.",
+    "V2-187": "No hosted workspace; the app runs on this computer only.",
+    "MR-020": "Parameter-sweep comparison with gradient timing not built.",
+    "MR-028": "No published reproducibility package.",
+    "MS-005": "No QR manifest format.",
+    "MS-019": "No weighted quantum decision diagrams.",
+    "MS-020": "No decision-diagram multiplication.",
+    "MS-031": "No reference import and export with version compatibility.",
+    "QML-029": "No differentiable compiler optimisation."
+  }
+}

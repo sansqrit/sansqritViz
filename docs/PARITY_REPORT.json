@@ -1,0 +1,306 @@
+{
+ "version": "4.0.0",
+ "what": "the builder's own simulator against the engine the Python package calls",
+ "circuits": [
+  {
+   "circuit": "parity_01",
+   "qubits": 2,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_02",
+   "qubits": 3,
+   "gates": 5,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_03",
+   "qubits": 4,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_04",
+   "qubits": 5,
+   "gates": 7,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_05",
+   "qubits": 6,
+   "gates": 8,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_06",
+   "qubits": 2,
+   "gates": 9,
+   "worst_difference": 5.551115123125783e-17
+  },
+  {
+   "circuit": "parity_07",
+   "qubits": 3,
+   "gates": 10,
+   "worst_difference": 2.710505431213761e-20
+  },
+  {
+   "circuit": "parity_08",
+   "qubits": 4,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_09",
+   "qubits": 5,
+   "gates": 5,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_10",
+   "qubits": 6,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_11",
+   "qubits": 2,
+   "gates": 7,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_12",
+   "qubits": 3,
+   "gates": 8,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_13",
+   "qubits": 4,
+   "gates": 9,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_14",
+   "qubits": 5,
+   "gates": 10,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_15",
+   "qubits": 6,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_16",
+   "qubits": 2,
+   "gates": 5,
+   "worst_difference": 5.551115123125783e-17
+  },
+  {
+   "circuit": "parity_17",
+   "qubits": 3,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_18",
+   "qubits": 4,
+   "gates": 7,
+   "worst_difference": 1.1102230246251565e-16
+  },
+  {
+   "circuit": "parity_19",
+   "qubits": 5,
+   "gates": 8,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_20",
+   "qubits": 6,
+   "gates": 9,
+   "worst_difference": 1.1102230246251565e-16
+  },
+  {
+   "circuit": "parity_21",
+   "qubits": 2,
+   "gates": 10,
+   "worst_difference": 1.6653345369377348e-16
+  },
+  {
+   "circuit": "parity_22",
+   "qubits": 3,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_23",
+   "qubits": 4,
+   "gates": 5,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_24",
+   "qubits": 5,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_25",
+   "qubits": 6,
+   "gates": 7,
+   "worst_difference": 1.1102230246251565e-16
+  },
+  {
+   "circuit": "parity_26",
+   "qubits": 2,
+   "gates": 8,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_27",
+   "qubits": 3,
+   "gates": 9,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_28",
+   "qubits": 4,
+   "gates": 10,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_29",
+   "qubits": 5,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_30",
+   "qubits": 6,
+   "gates": 5,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_31",
+   "qubits": 2,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_32",
+   "qubits": 3,
+   "gates": 7,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_33",
+   "qubits": 4,
+   "gates": 8,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_34",
+   "qubits": 5,
+   "gates": 9,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_35",
+   "qubits": 6,
+   "gates": 10,
+   "worst_difference": 5.551115123125783e-17
+  },
+  {
+   "circuit": "parity_36",
+   "qubits": 2,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_37",
+   "qubits": 3,
+   "gates": 5,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_38",
+   "qubits": 4,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_39",
+   "qubits": 5,
+   "gates": 7,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_40",
+   "qubits": 6,
+   "gates": 8,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_41",
+   "qubits": 2,
+   "gates": 9,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_42",
+   "qubits": 3,
+   "gates": 10,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_43",
+   "qubits": 4,
+   "gates": 4,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_44",
+   "qubits": 5,
+   "gates": 5,
+   "worst_difference": 1.1102230246251565e-16
+  },
+  {
+   "circuit": "parity_45",
+   "qubits": 6,
+   "gates": 6,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_46",
+   "qubits": 2,
+   "gates": 7,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_47",
+   "qubits": 3,
+   "gates": 8,
+   "worst_difference": 1.3877787807814457e-16
+  },
+  {
+   "circuit": "parity_48",
+   "qubits": 4,
+   "gates": 9,
+   "worst_difference": 1.1102230246251565e-16
+  },
+  {
+   "circuit": "parity_49",
+   "qubits": 5,
+   "gates": 10,
+   "worst_difference": 0
+  },
+  {
+   "circuit": "parity_50",
+   "qubits": 6,
+   "gates": 4,
+   "worst_difference": 0
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "sansqrit-codegen",
+  "version": 1,
+  "written": "2026-12-24",
+  "about": "Held-out tasks for judging programs written in the Sansqrit language: each task is a plain instruction, and the checks are the lines the program must print. The tasks are deliberately small and mechanical, because the point is to judge whether generated code runs and is right, not to judge the language.",
+  "how_to_read": "A task is passed by a candidate program only when every check matches. Partial credit is not given: a program that prints two of three required lines has not done the task.",
+  "held_out": "These tasks are not used anywhere else in this repository, and no candidate program in this benchmark was written by a model. The candidate sets shipped alongside are handwritten, to exercise the harness itself.",
+  "tasks": [
+    {
+      "id": "arith-1",
+      "prompt": "Set x to 5, double it into y, and print y.",
+      "expect": ["10"]
+    },
+    {
+      "id": "loop-sum",
+      "prompt": "Add up the whole numbers from 1 to 10 and print the total.",
+      "expect": ["55"]
+    },
+    {
+      "id": "bell-counts",
+      "prompt": "Make two qubits, put the first in superposition, entangle them with a CNOT, measure both with 1000 shots, and print how many different outcomes the histogram holds.",
+      "expect": ["2"]
+    },
+    {
+      "id": "string-join",
+      "prompt": "Join the words quantum and visual with a space between them and print the result.",
+      "expect": ["quantum visual"]
+    },
+    {
+      "id": "condition",
+      "prompt": "If 7 is greater than 3, print bigger, otherwise print smaller.",
+      "expect": ["bigger"]
+    },
+    {
+      "id": "list-max",
+      "prompt": "Print the largest number in the list 3, 11, 7, 2.",
+      "expect": ["11"]
+    }
+  ]
+}

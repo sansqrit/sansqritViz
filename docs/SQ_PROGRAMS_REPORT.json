@@ -1,0 +1,4898 @@
+{
+ "version": "4.0.0",
+ "counts": {
+  "pass": 375,
+  "pass_with_notes": 387,
+  "skip": 58
+ },
+ "programs": [
+  {
+   "program": "001_bell_state.sq",
+   "status": "pass"
+  },
+  {
+   "program": "002_ghz_chain_8.sq",
+   "status": "pass"
+  },
+  {
+   "program": "003_qft_three_qubits.sq",
+   "status": "pass"
+  },
+  {
+   "program": "004_inverse_qft_roundtrip.sq",
+   "status": "pass"
+  },
+  {
+   "program": "005_sharded_bell.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "shards"
+   ]
+  },
+  {
+   "program": "006_threaded_superposition.sq",
+   "status": "pass"
+  },
+  {
+   "program": "007_lookup_sx_inverse.sq",
+   "status": "pass"
+  },
+  {
+   "program": "008_toffoli_adder_bit.sq",
+   "status": "pass"
+  },
+  {
+   "program": "009_fredkin_swap.sq",
+   "status": "pass"
+  },
+  {
+   "program": "010_rzz_entangler.sq",
+   "status": "pass"
+  },
+  {
+   "program": "011_ms_gate.sq",
+   "status": "pass"
+  },
+  {
+   "program": "012_qasm_export.sq",
+   "status": "pass"
+  },
+  {
+   "program": "013_pipeline_statistics.sq",
+   "status": "pass"
+  },
+  {
+   "program": "014_classical_function.sq",
+   "status": "pass"
+  },
+  {
+   "program": "015_json_csv_io.sq",
+   "status": "pass"
+  },
+  {
+   "program": "016_grover_search.sq",
+   "status": "pass"
+  },
+  {
+   "program": "017_grover_multi.sq",
+   "status": "pass"
+  },
+  {
+   "program": "018_bernstein_vazirani.sq",
+   "status": "pass"
+  },
+  {
+   "program": "019_deutsch_jozsa_balanced.sq",
+   "status": "pass"
+  },
+  {
+   "program": "020_deutsch_jozsa_constant.sq",
+   "status": "pass"
+  },
+  {
+   "program": "021_qaoa_triangle.sq",
+   "status": "pass"
+  },
+  {
+   "program": "022_qaoa_square.sq",
+   "status": "pass"
+  },
+  {
+   "program": "023_vqe_h2.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "vqe_h2"
+   ]
+  },
+  {
+   "program": "024_phase_estimation.sq",
+   "status": "pass"
+  },
+  {
+   "program": "025_hhl_2x2.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "hhl_solve"
+   ]
+  },
+  {
+   "program": "026_teleport_one.sq",
+   "status": "pass"
+  },
+  {
+   "program": "027_superdense_coding.sq",
+   "status": "pass"
+  },
+  {
+   "program": "028_bb84_qkd.sq",
+   "status": "pass"
+  },
+  {
+   "program": "029_bb84_with_eavesdropper.sq",
+   "status": "pass"
+  },
+  {
+   "program": "030_shor_factor_15.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "shor_factor"
+   ]
+  },
+  {
+   "program": "031_amplitude_estimation.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "amplitude_estimation"
+   ]
+  },
+  {
+   "program": "032_quantum_counting.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "quantum_counting"
+   ]
+  },
+  {
+   "program": "033_variational_classifier.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "variational_classifier"
+   ]
+  },
+  {
+   "program": "034_variational_pattern_34.sq",
+   "status": "pass"
+  },
+  {
+   "program": "035_variational_pattern_35.sq",
+   "status": "pass"
+  },
+  {
+   "program": "036_variational_pattern_36.sq",
+   "status": "pass"
+  },
+  {
+   "program": "037_variational_pattern_37.sq",
+   "status": "pass"
+  },
+  {
+   "program": "038_variational_pattern_38.sq",
+   "status": "pass"
+  },
+  {
+   "program": "039_variational_pattern_39.sq",
+   "status": "pass"
+  },
+  {
+   "program": "040_variational_pattern_40.sq",
+   "status": "pass"
+  },
+  {
+   "program": "041_variational_pattern_41.sq",
+   "status": "pass"
+  },
+  {
+   "program": "042_variational_pattern_42.sq",
+   "status": "pass"
+  },
+  {
+   "program": "043_variational_pattern_43.sq",
+   "status": "pass"
+  },
+  {
+   "program": "044_variational_pattern_44.sq",
+   "status": "pass"
+  },
+  {
+   "program": "045_variational_pattern_45.sq",
+   "status": "pass"
+  },
+  {
+   "program": "046_variational_pattern_46.sq",
+   "status": "pass"
+  },
+  {
+   "program": "047_variational_pattern_47.sq",
+   "status": "pass"
+  },
+  {
+   "program": "048_variational_pattern_48.sq",
+   "status": "pass"
+  },
+  {
+   "program": "049_variational_pattern_49.sq",
+   "status": "pass"
+  },
+  {
+   "program": "050_variational_pattern_50.sq",
+   "status": "pass"
+  },
+  {
+   "program": "051_variational_pattern_51.sq",
+   "status": "pass"
+  },
+  {
+   "program": "052_variational_pattern_52.sq",
+   "status": "pass"
+  },
+  {
+   "program": "053_variational_pattern_53.sq",
+   "status": "pass"
+  },
+  {
+   "program": "054_variational_pattern_54.sq",
+   "status": "pass"
+  },
+  {
+   "program": "055_variational_pattern_55.sq",
+   "status": "pass"
+  },
+  {
+   "program": "056_variational_pattern_56.sq",
+   "status": "pass"
+  },
+  {
+   "program": "057_variational_pattern_57.sq",
+   "status": "pass"
+  },
+  {
+   "program": "058_variational_pattern_58.sq",
+   "status": "pass"
+  },
+  {
+   "program": "059_variational_pattern_59.sq",
+   "status": "pass"
+  },
+  {
+   "program": "060_variational_pattern_60.sq",
+   "status": "pass"
+  },
+  {
+   "program": "061_variational_pattern_61.sq",
+   "status": "pass"
+  },
+  {
+   "program": "062_variational_pattern_62.sq",
+   "status": "pass"
+  },
+  {
+   "program": "063_variational_pattern_63.sq",
+   "status": "pass"
+  },
+  {
+   "program": "064_variational_pattern_64.sq",
+   "status": "pass"
+  },
+  {
+   "program": "065_variational_pattern_65.sq",
+   "status": "pass"
+  },
+  {
+   "program": "066_variational_pattern_66.sq",
+   "status": "pass"
+  },
+  {
+   "program": "067_variational_pattern_67.sq",
+   "status": "pass"
+  },
+  {
+   "program": "068_variational_pattern_68.sq",
+   "status": "pass"
+  },
+  {
+   "program": "069_variational_pattern_69.sq",
+   "status": "pass"
+  },
+  {
+   "program": "070_variational_pattern_70.sq",
+   "status": "pass"
+  },
+  {
+   "program": "071_phase_kickback.sq",
+   "status": "pass"
+  },
+  {
+   "program": "072_hidden_shift.sq",
+   "status": "pass"
+  },
+  {
+   "program": "073_qft_phase_grid.sq",
+   "status": "pass"
+  },
+  {
+   "program": "074_entangled_ladder.sq",
+   "status": "pass"
+  },
+  {
+   "program": "075_hardware_efficient_ansatz.sq",
+   "status": "pass"
+  },
+  {
+   "program": "076_maxcut_ansatz.sq",
+   "status": "pass"
+  },
+  {
+   "program": "077_qml_feature_map.sq",
+   "status": "pass"
+  },
+  {
+   "program": "078_controlled_rotation_bank.sq",
+   "status": "pass"
+  },
+  {
+   "program": "079_multi_control_demo.sq",
+   "status": "pass"
+  },
+  {
+   "program": "080_sparse_large_index.sq",
+   "status": "pass"
+  },
+  {
+   "program": "081_phase_kickback.sq",
+   "status": "pass"
+  },
+  {
+   "program": "082_hidden_shift.sq",
+   "status": "pass"
+  },
+  {
+   "program": "083_qft_phase_grid.sq",
+   "status": "pass"
+  },
+  {
+   "program": "084_entangled_ladder.sq",
+   "status": "pass"
+  },
+  {
+   "program": "085_hardware_efficient_ansatz.sq",
+   "status": "pass"
+  },
+  {
+   "program": "086_maxcut_ansatz.sq",
+   "status": "pass"
+  },
+  {
+   "program": "087_qml_feature_map.sq",
+   "status": "pass"
+  },
+  {
+   "program": "088_controlled_rotation_bank.sq",
+   "status": "pass"
+  },
+  {
+   "program": "089_multi_control_demo.sq",
+   "status": "pass"
+  },
+  {
+   "program": "090_sparse_large_index.sq",
+   "status": "pass"
+  },
+  {
+   "program": "091_phase_kickback.sq",
+   "status": "pass"
+  },
+  {
+   "program": "092_hidden_shift.sq",
+   "status": "pass"
+  },
+  {
+   "program": "093_qft_phase_grid.sq",
+   "status": "pass"
+  },
+  {
+   "program": "094_entangled_ladder.sq",
+   "status": "pass"
+  },
+  {
+   "program": "095_hardware_efficient_ansatz.sq",
+   "status": "pass"
+  },
+  {
+   "program": "096_maxcut_ansatz.sq",
+   "status": "pass"
+  },
+  {
+   "program": "097_qml_feature_map.sq",
+   "status": "pass"
+  },
+  {
+   "program": "098_controlled_rotation_bank.sq",
+   "status": "pass"
+  },
+  {
+   "program": "099_multi_control_demo.sq",
+   "status": "pass"
+  },
+  {
+   "program": "100_sparse_large_index.sq",
+   "status": "pass"
+  },
+  {
+   "program": "101_stabilizer_ghz_1000.sq",
+   "status": "pass"
+  },
+  {
+   "program": "102_mps_low_entanglement_chain.sq",
+   "status": "pass"
+  },
+  {
+   "program": "103_density_depolarizing_noise.sq",
+   "status": "pass"
+  },
+  {
+   "program": "104_density_amplitude_damping.sq",
+   "status": "pass"
+  },
+  {
+   "program": "105_hybrid_backend_selection.sq",
+   "status": "pass"
+  },
+  {
+   "program": "106_optimizer_cancel_rotations.sq",
+   "status": "pass"
+  },
+  {
+   "program": "107_gpu_backend_small.sq",
+   "status": "pass"
+  },
+  {
+   "program": "108_qiskit_interop_reference.sq",
+   "status": "pass"
+  },
+  {
+   "program": "109_large_sparse_150_qubits.sq",
+   "status": "pass"
+  },
+  {
+   "program": "110_mps_qft_lite.sq",
+   "status": "pass"
+  },
+  {
+   "program": "111_150q_sensor_fusion_111.sq",
+   "status": "pass"
+  },
+  {
+   "program": "112_150q_satellite_telemetry_112.sq",
+   "status": "pass"
+  },
+  {
+   "program": "113_150q_network_intrusion_113.sq",
+   "status": "pass"
+  },
+  {
+   "program": "114_150q_portfolio_risk_114.sq",
+   "status": "pass"
+  },
+  {
+   "program": "115_150q_drug_screening_115.sq",
+   "status": "pass"
+  },
+  {
+   "program": "116_150q_battery_material_116.sq",
+   "status": "pass"
+  },
+  {
+   "program": "117_150q_smart_grid_117.sq",
+   "status": "pass"
+  },
+  {
+   "program": "118_150q_robotics_path_118.sq",
+   "status": "pass"
+  },
+  {
+   "program": "119_150q_climate_event_119.sq",
+   "status": "pass"
+  },
+  {
+   "program": "120_150q_factory_quality_120.sq",
+   "status": "pass"
+  },
+  {
+   "program": "121_150q_traffic_routing_121.sq",
+   "status": "pass"
+  },
+  {
+   "program": "122_150q_fraud_detection_122.sq",
+   "status": "pass"
+  },
+  {
+   "program": "123_150q_genomics_variant_123.sq",
+   "status": "pass"
+  },
+  {
+   "program": "124_150q_seismic_monitor_124.sq",
+   "status": "pass"
+  },
+  {
+   "program": "125_150q_iot_edge_125.sq",
+   "status": "pass"
+  },
+  {
+   "program": "126_150q_cyber_key_health_126.sq",
+   "status": "pass"
+  },
+  {
+   "program": "127_150q_medical_triage_127.sq",
+   "status": "pass"
+  },
+  {
+   "program": "128_150q_supply_chain_128.sq",
+   "status": "pass"
+  },
+  {
+   "program": "129_150q_water_network_129.sq",
+   "status": "pass"
+  },
+  {
+   "program": "130_150q_energy_market_130.sq",
+   "status": "pass"
+  },
+  {
+   "program": "131_150q_sensor_fusion_131.sq",
+   "status": "pass"
+  },
+  {
+   "program": "132_150q_satellite_telemetry_132.sq",
+   "status": "pass"
+  },
+  {
+   "program": "133_150q_network_intrusion_133.sq",
+   "status": "pass"
+  },
+  {
+   "program": "134_150q_portfolio_risk_134.sq",
+   "status": "pass"
+  },
+  {
+   "program": "135_150q_drug_screening_135.sq",
+   "status": "pass"
+  },
+  {
+   "program": "136_150q_battery_material_136.sq",
+   "status": "pass"
+  },
+  {
+   "program": "137_150q_smart_grid_137.sq",
+   "status": "pass"
+  },
+  {
+   "program": "138_150q_robotics_path_138.sq",
+   "status": "pass"
+  },
+  {
+   "program": "139_150q_climate_event_139.sq",
+   "status": "pass"
+  },
+  {
+   "program": "140_150q_factory_quality_140.sq",
+   "status": "pass"
+  },
+  {
+   "program": "141_stabilizer_clifford_comm_141.sq",
+   "status": "pass"
+  },
+  {
+   "program": "142_stabilizer_graph_state_142.sq",
+   "status": "pass"
+  },
+  {
+   "program": "143_stabilizer_cluster_state_143.sq",
+   "status": "pass"
+  },
+  {
+   "program": "144_stabilizer_parity_monitor_144.sq",
+   "status": "pass"
+  },
+  {
+   "program": "145_stabilizer_surface_code_syndrome_145.sq",
+   "status": "pass"
+  },
+  {
+   "program": "146_stabilizer_clifford_comm_146.sq",
+   "status": "pass"
+  },
+  {
+   "program": "147_stabilizer_graph_state_147.sq",
+   "status": "pass"
+  },
+  {
+   "program": "148_stabilizer_cluster_state_148.sq",
+   "status": "pass"
+  },
+  {
+   "program": "149_stabilizer_parity_monitor_149.sq",
+   "status": "pass"
+  },
+  {
+   "program": "150_stabilizer_surface_code_syndrome_150.sq",
+   "status": "pass"
+  },
+  {
+   "program": "151_stabilizer_clifford_comm_151.sq",
+   "status": "pass"
+  },
+  {
+   "program": "152_stabilizer_graph_state_152.sq",
+   "status": "pass"
+  },
+  {
+   "program": "153_stabilizer_cluster_state_153.sq",
+   "status": "pass"
+  },
+  {
+   "program": "154_stabilizer_parity_monitor_154.sq",
+   "status": "pass"
+  },
+  {
+   "program": "155_stabilizer_surface_code_syndrome_155.sq",
+   "status": "pass"
+  },
+  {
+   "program": "156_stabilizer_clifford_comm_156.sq",
+   "status": "pass"
+  },
+  {
+   "program": "157_stabilizer_graph_state_157.sq",
+   "status": "pass"
+  },
+  {
+   "program": "158_stabilizer_cluster_state_158.sq",
+   "status": "pass"
+  },
+  {
+   "program": "159_stabilizer_parity_monitor_159.sq",
+   "status": "pass"
+  },
+  {
+   "program": "160_stabilizer_surface_code_syndrome_160.sq",
+   "status": "pass"
+  },
+  {
+   "program": "161_stabilizer_clifford_comm_161.sq",
+   "status": "pass"
+  },
+  {
+   "program": "162_stabilizer_graph_state_162.sq",
+   "status": "pass"
+  },
+  {
+   "program": "163_stabilizer_cluster_state_163.sq",
+   "status": "pass"
+  },
+  {
+   "program": "164_stabilizer_parity_monitor_164.sq",
+   "status": "pass"
+  },
+  {
+   "program": "165_stabilizer_surface_code_syndrome_165.sq",
+   "status": "pass"
+  },
+  {
+   "program": "166_mps_adiabatic_line_166.sq",
+   "status": "pass"
+  },
+  {
+   "program": "167_mps_qft_lite_167.sq",
+   "status": "pass"
+  },
+  {
+   "program": "168_mps_bond_dimension_probe_168.sq",
+   "status": "pass"
+  },
+  {
+   "program": "169_mps_matrix_product_feature_map_169.sq",
+   "status": "pass"
+  },
+  {
+   "program": "170_mps_spin_chain_170.sq",
+   "status": "pass"
+  },
+  {
+   "program": "171_mps_adiabatic_line_171.sq",
+   "status": "pass"
+  },
+  {
+   "program": "172_mps_qft_lite_172.sq",
+   "status": "pass"
+  },
+  {
+   "program": "173_mps_bond_dimension_probe_173.sq",
+   "status": "pass"
+  },
+  {
+   "program": "174_mps_matrix_product_feature_map_174.sq",
+   "status": "pass"
+  },
+  {
+   "program": "175_mps_spin_chain_175.sq",
+   "status": "pass"
+  },
+  {
+   "program": "176_mps_adiabatic_line_176.sq",
+   "status": "pass"
+  },
+  {
+   "program": "177_mps_qft_lite_177.sq",
+   "status": "pass"
+  },
+  {
+   "program": "178_mps_bond_dimension_probe_178.sq",
+   "status": "pass"
+  },
+  {
+   "program": "179_mps_matrix_product_feature_map_179.sq",
+   "status": "pass"
+  },
+  {
+   "program": "180_mps_spin_chain_180.sq",
+   "status": "pass"
+  },
+  {
+   "program": "181_mps_adiabatic_line_181.sq",
+   "status": "pass"
+  },
+  {
+   "program": "182_mps_qft_lite_182.sq",
+   "status": "pass"
+  },
+  {
+   "program": "183_mps_bond_dimension_probe_183.sq",
+   "status": "pass"
+  },
+  {
+   "program": "184_mps_matrix_product_feature_map_184.sq",
+   "status": "pass"
+  },
+  {
+   "program": "185_mps_spin_chain_185.sq",
+   "status": "pass"
+  },
+  {
+   "program": "186_mps_adiabatic_line_186.sq",
+   "status": "pass"
+  },
+  {
+   "program": "187_mps_qft_lite_187.sq",
+   "status": "pass"
+  },
+  {
+   "program": "188_mps_bond_dimension_probe_188.sq",
+   "status": "pass"
+  },
+  {
+   "program": "189_mps_matrix_product_feature_map_189.sq",
+   "status": "pass"
+  },
+  {
+   "program": "190_mps_spin_chain_190.sq",
+   "status": "pass"
+  },
+  {
+   "program": "191_noise_readout_channel_191.sq",
+   "status": "pass"
+  },
+  {
+   "program": "192_noise_amplitude_decay_192.sq",
+   "status": "pass"
+  },
+  {
+   "program": "193_noise_phase_noise_193.sq",
+   "status": "pass"
+  },
+  {
+   "program": "194_noise_depolarizing_benchmark_194.sq",
+   "status": "pass"
+  },
+  {
+   "program": "195_noise_noisy_bell_195.sq",
+   "status": "pass"
+  },
+  {
+   "program": "196_noise_readout_channel_196.sq",
+   "status": "pass"
+  },
+  {
+   "program": "197_noise_amplitude_decay_197.sq",
+   "status": "pass"
+  },
+  {
+   "program": "198_noise_phase_noise_198.sq",
+   "status": "pass"
+  },
+  {
+   "program": "199_noise_depolarizing_benchmark_199.sq",
+   "status": "pass"
+  },
+  {
+   "program": "200_noise_noisy_bell_200.sq",
+   "status": "pass"
+  },
+  {
+   "program": "201_noise_readout_channel_201.sq",
+   "status": "pass"
+  },
+  {
+   "program": "202_noise_amplitude_decay_202.sq",
+   "status": "pass"
+  },
+  {
+   "program": "203_noise_phase_noise_203.sq",
+   "status": "pass"
+  },
+  {
+   "program": "204_noise_depolarizing_benchmark_204.sq",
+   "status": "pass"
+  },
+  {
+   "program": "205_noise_noisy_bell_205.sq",
+   "status": "pass"
+  },
+  {
+   "program": "206_noise_readout_channel_206.sq",
+   "status": "pass"
+  },
+  {
+   "program": "207_noise_amplitude_decay_207.sq",
+   "status": "pass"
+  },
+  {
+   "program": "208_noise_phase_noise_208.sq",
+   "status": "pass"
+  },
+  {
+   "program": "209_noise_depolarizing_benchmark_209.sq",
+   "status": "pass"
+  },
+  {
+   "program": "210_noise_noisy_bell_210.sq",
+   "status": "pass"
+  },
+  {
+   "program": "211_algorithm_grover_cyber_signature_211.sq",
+   "status": "pass"
+  },
+  {
+   "program": "212_algorithm_qaoa_logistics_triangle_212.sq",
+   "status": "pass"
+  },
+  {
+   "program": "213_algorithm_vqe_molecule_scan_213.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "vqe_h2"
+   ]
+  },
+  {
+   "program": "214_algorithm_phase_estimation_sensor_214.sq",
+   "status": "pass"
+  },
+  {
+   "program": "215_algorithm_hhl_toy_linear_system_215.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "hhl_solve"
+   ]
+  },
+  {
+   "program": "216_algorithm_bernstein_vazirani_secret_216.sq",
+   "status": "pass"
+  },
+  {
+   "program": "217_algorithm_deutsch_jozsa_balanced_217.sq",
+   "status": "pass"
+  },
+  {
+   "program": "218_algorithm_quantum_counting_inventory_218.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "quantum_counting"
+   ]
+  },
+  {
+   "program": "219_algorithm_amplitude_estimation_risk_219.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "amplitude_estimation"
+   ]
+  },
+  {
+   "program": "220_algorithm_bb84_key_distribution_220.sq",
+   "status": "pass"
+  },
+  {
+   "program": "221_algorithm_grover_cyber_signature_221.sq",
+   "status": "pass"
+  },
+  {
+   "program": "222_algorithm_qaoa_logistics_triangle_222.sq",
+   "status": "pass"
+  },
+  {
+   "program": "223_algorithm_vqe_molecule_scan_223.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "vqe_h2"
+   ]
+  },
+  {
+   "program": "224_algorithm_phase_estimation_sensor_224.sq",
+   "status": "pass"
+  },
+  {
+   "program": "225_algorithm_hhl_toy_linear_system_225.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "hhl_solve"
+   ]
+  },
+  {
+   "program": "226_algorithm_bernstein_vazirani_secret_226.sq",
+   "status": "pass"
+  },
+  {
+   "program": "227_algorithm_deutsch_jozsa_balanced_227.sq",
+   "status": "pass"
+  },
+  {
+   "program": "228_algorithm_quantum_counting_inventory_228.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "quantum_counting"
+   ]
+  },
+  {
+   "program": "229_algorithm_amplitude_estimation_risk_229.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "amplitude_estimation"
+   ]
+  },
+  {
+   "program": "230_algorithm_bb84_key_distribution_230.sq",
+   "status": "pass"
+  },
+  {
+   "program": "231_qml_feature_map_231.sq",
+   "status": "pass"
+  },
+  {
+   "program": "232_qml_feature_map_232.sq",
+   "status": "pass"
+  },
+  {
+   "program": "233_qml_feature_map_233.sq",
+   "status": "pass"
+  },
+  {
+   "program": "234_qml_feature_map_234.sq",
+   "status": "pass"
+  },
+  {
+   "program": "235_qml_feature_map_235.sq",
+   "status": "pass"
+  },
+  {
+   "program": "236_qml_feature_map_236.sq",
+   "status": "pass"
+  },
+  {
+   "program": "237_qml_feature_map_237.sq",
+   "status": "pass"
+  },
+  {
+   "program": "238_qml_feature_map_238.sq",
+   "status": "pass"
+  },
+  {
+   "program": "239_qml_feature_map_239.sq",
+   "status": "pass"
+  },
+  {
+   "program": "240_qml_feature_map_240.sq",
+   "status": "pass"
+  },
+  {
+   "program": "241_qasm3_export_climate_circuit.sq",
+   "status": "pass"
+  },
+  {
+   "program": "242_qasm2_export_network_circuit.sq",
+   "status": "pass"
+  },
+  {
+   "program": "243_distributed_cluster_template.sq",
+   "status": "pass"
+  },
+  {
+   "program": "244_gpu_cuda_template.sq",
+   "status": "pass"
+  },
+  {
+   "program": "245_hybrid_backend_template.sq",
+   "status": "pass"
+  },
+  {
+   "program": "246_formal_verification_qasm_reference.sq",
+   "status": "pass"
+  },
+  {
+   "program": "247_optimizer_cancel_pairs.sq",
+   "status": "pass"
+  },
+  {
+   "program": "248_ai_training_minimal_pair.sq",
+   "status": "pass"
+  },
+  {
+   "program": "249_large_sparse_oracle_150q.sq",
+   "status": "pass"
+  },
+  {
+   "program": "250_large_stabilizer_4096q.sq",
+   "status": "pass"
+  },
+  {
+   "program": "251_precomputed_lookup_10q.sq",
+   "status": "pass"
+  },
+  {
+   "program": "252_lookup_vs_sparse_150q.sq",
+   "status": "pass"
+  },
+  {
+   "program": "253_qec_bit_flip_correct.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_decode",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "254_qec_phase_flip_correct.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_correct",
+    "qec_decode",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_syndrome"
+   ]
+  },
+  {
+   "program": "255_qec_repetition5_layout.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "256_qec_shor9_encode.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_x",
+    "qec_encode",
+    "qec_logical"
+   ],
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "257_qec_steane7_syndrome_circuit.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical",
+    "qec_syndrome_circuit"
+   ]
+  },
+  {
+   "program": "258_qec_five_qubit_lookup_decoder.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "259_qec_surface3_lattice.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_surface_lattice"
+   ]
+  },
+  {
+   "program": "260_qec_surface3_code.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical",
+    "qec_syndrome_circuit"
+   ]
+  },
+  {
+   "program": "261_qec_logical_cnot_bitflip.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_cx",
+    "logical_x",
+    "qec_encode",
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "262_qec_noise_density_bitflip.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_encode",
+    "qec_logical"
+   ],
+   "sdk_reports": [
+    "current_engine"
+   ]
+  },
+  {
+   "program": "263_qec_codes_index.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "qec_codes"
+   ]
+  },
+  {
+   "program": "264_auto_backend_plan_120q.sq",
+   "status": "pass"
+  },
+  {
+   "program": "265_lookup_profile_10q.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "266_qec_stabilizer_syndrome_terms.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical",
+    "qec_syndrome_circuit"
+   ]
+  },
+  {
+   "program": "267_qec_repetition7_terms.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "268_qec_surface5_metadata.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_surface_lattice"
+   ]
+  },
+  {
+   "program": "269_qec_bitflip_manual_syndrome.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_correct",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_syndrome"
+   ]
+  },
+  {
+   "program": "270_qec_logical_gates.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_h",
+    "logical_s",
+    "logical_x",
+    "logical_z",
+    "qec_encode",
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "271_qec_shor9_terms.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "272_qec_steane7_terms.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "273_qec_five_qubit_terms.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_logical"
+   ]
+  },
+  {
+   "program": "274_qec_surface_decoder_interface.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_logical",
+    "qec_syndrome_circuit"
+   ]
+  },
+  {
+   "program": "275_qec_ai_training_record.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code"
+   ]
+  },
+  {
+   "program": "276_hierarchical_120q_local_blocks.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report"
+   ]
+  },
+  {
+   "program": "277_hierarchical_120q_bridge_mps.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report"
+   ]
+  },
+  {
+   "program": "278_climate_128q_sparse_sensors.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "279_supply_chain_160q_route_flags.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "shards"
+   ]
+  },
+  {
+   "program": "280_finance_128q_portfolio_sparse_risk.sq",
+   "status": "pass"
+  },
+  {
+   "program": "281_cyber_144q_stabilizer_threat_graph.sq",
+   "status": "pass"
+  },
+  {
+   "program": "282_telecom_130q_hierarchical_blocks.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report"
+   ]
+  },
+  {
+   "program": "283_hierarchical_120q_bridge_iot.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report"
+   ]
+  },
+  {
+   "program": "284_drug_discovery_124q_mps_feature_map.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "sansqrit_backends"
+   ]
+  },
+  {
+   "program": "285_satellite_132q_qec_link.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "286_hardware_export_121q_openqasm3.sq",
+   "status": "pass"
+  },
+  {
+   "program": "287_distributed_120q_readiness_report.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_targets",
+    "sansqrit_doctor",
+    "troubleshooting"
+   ]
+  },
+  {
+   "program": "288_troubleshooting_lookup_profile.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_architecture",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "289_ai_training_dataset_record.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "research_gaps"
+   ]
+  },
+  {
+   "program": "290_surface_code_121q_control_register.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_logical",
+    "qec_stim_syndrome_text"
+   ]
+  },
+  {
+   "program": "291_robotics_150q_sparse_path_flags.sq",
+   "status": "pass"
+  },
+  {
+   "program": "292_power_grid_150q_fault_localization.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "shards"
+   ]
+  },
+  {
+   "program": "293_port_logistics_150q_hierarchical_yards.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report"
+   ]
+  },
+  {
+   "program": "294_qkd_128q_stabilizer_network.sq",
+   "status": "pass"
+  },
+  {
+   "program": "295_aerospace_140q_sensor_fusion.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "explain_120_qubits_dense"
+   ]
+  },
+  {
+   "program": "296_lookup_profile_10q_block_kernel.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "297_openqasm2_3_export_122q.sq",
+   "status": "pass"
+  },
+  {
+   "program": "298_azure_payload_123q_sparse.sq",
+   "status": "pass"
+  },
+  {
+   "program": "299_pennylane_export_124q_fallback.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "300_city_1000q_stabilizer_graph.sq",
+   "status": "pass"
+  },
+  {
+   "program": "301_scenario_climate_risk_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "302_scenario_climate_risk_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "303_scenario_climate_risk_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "304_scenario_climate_risk_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "305_scenario_climate_risk_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "306_scenario_climate_risk_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "307_scenario_climate_risk_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "308_scenario_climate_risk_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "309_scenario_climate_risk_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "310_scenario_climate_risk_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "311_scenario_climate_risk_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "312_scenario_climate_risk_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "313_scenario_climate_risk_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "314_scenario_climate_risk_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "315_scenario_climate_risk_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "316_scenario_climate_risk_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "317_scenario_climate_risk_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "318_scenario_climate_risk_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "319_scenario_climate_risk_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "320_scenario_climate_risk_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "321_scenario_smart_grid_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "322_scenario_smart_grid_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "323_scenario_smart_grid_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "324_scenario_smart_grid_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "325_scenario_smart_grid_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "326_scenario_smart_grid_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "327_scenario_smart_grid_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "328_scenario_smart_grid_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "329_scenario_smart_grid_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "330_scenario_smart_grid_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "331_scenario_smart_grid_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "332_scenario_smart_grid_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "333_scenario_smart_grid_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "334_scenario_smart_grid_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "335_scenario_smart_grid_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "336_scenario_smart_grid_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "337_scenario_smart_grid_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "338_scenario_smart_grid_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "339_scenario_smart_grid_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "340_scenario_smart_grid_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "341_scenario_portfolio_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "342_scenario_portfolio_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "343_scenario_portfolio_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "344_scenario_portfolio_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "345_scenario_portfolio_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "346_scenario_portfolio_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "347_scenario_portfolio_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "348_scenario_portfolio_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "349_scenario_portfolio_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "350_scenario_portfolio_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "351_scenario_portfolio_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "352_scenario_portfolio_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "353_scenario_portfolio_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "354_scenario_portfolio_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "355_scenario_portfolio_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "356_scenario_portfolio_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "357_scenario_portfolio_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "358_scenario_portfolio_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "359_scenario_portfolio_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "360_scenario_portfolio_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "361_scenario_cybersecurity_01.sq",
+   "status": "pass"
+  },
+  {
+   "program": "362_scenario_cybersecurity_02.sq",
+   "status": "pass"
+  },
+  {
+   "program": "363_scenario_cybersecurity_03.sq",
+   "status": "pass"
+  },
+  {
+   "program": "364_scenario_cybersecurity_04.sq",
+   "status": "pass"
+  },
+  {
+   "program": "365_scenario_cybersecurity_05.sq",
+   "status": "pass"
+  },
+  {
+   "program": "366_scenario_cybersecurity_06.sq",
+   "status": "pass"
+  },
+  {
+   "program": "367_scenario_cybersecurity_07.sq",
+   "status": "pass"
+  },
+  {
+   "program": "368_scenario_cybersecurity_08.sq",
+   "status": "pass"
+  },
+  {
+   "program": "369_scenario_cybersecurity_09.sq",
+   "status": "pass"
+  },
+  {
+   "program": "370_scenario_cybersecurity_10.sq",
+   "status": "pass"
+  },
+  {
+   "program": "371_scenario_cybersecurity_11.sq",
+   "status": "pass"
+  },
+  {
+   "program": "372_scenario_cybersecurity_12.sq",
+   "status": "pass"
+  },
+  {
+   "program": "373_scenario_cybersecurity_13.sq",
+   "status": "pass"
+  },
+  {
+   "program": "374_scenario_cybersecurity_14.sq",
+   "status": "pass"
+  },
+  {
+   "program": "375_scenario_cybersecurity_15.sq",
+   "status": "pass"
+  },
+  {
+   "program": "376_scenario_cybersecurity_16.sq",
+   "status": "pass"
+  },
+  {
+   "program": "377_scenario_cybersecurity_17.sq",
+   "status": "pass"
+  },
+  {
+   "program": "378_scenario_cybersecurity_18.sq",
+   "status": "pass"
+  },
+  {
+   "program": "379_scenario_cybersecurity_19.sq",
+   "status": "pass"
+  },
+  {
+   "program": "380_scenario_cybersecurity_20.sq",
+   "status": "pass"
+  },
+  {
+   "program": "381_scenario_supply_chain_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "382_scenario_supply_chain_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "383_scenario_supply_chain_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "384_scenario_supply_chain_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "385_scenario_supply_chain_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "386_scenario_supply_chain_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "387_scenario_supply_chain_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "388_scenario_supply_chain_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "389_scenario_supply_chain_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "390_scenario_supply_chain_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "391_scenario_supply_chain_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "392_scenario_supply_chain_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "393_scenario_supply_chain_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "394_scenario_supply_chain_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "395_scenario_supply_chain_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "396_scenario_supply_chain_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "397_scenario_supply_chain_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "398_scenario_supply_chain_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "399_scenario_supply_chain_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "400_scenario_supply_chain_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "401_scenario_traffic_01.sq",
+   "status": "pass"
+  },
+  {
+   "program": "402_scenario_traffic_02.sq",
+   "status": "pass"
+  },
+  {
+   "program": "403_scenario_traffic_03.sq",
+   "status": "pass"
+  },
+  {
+   "program": "404_scenario_traffic_04.sq",
+   "status": "pass"
+  },
+  {
+   "program": "405_scenario_traffic_05.sq",
+   "status": "pass"
+  },
+  {
+   "program": "406_scenario_traffic_06.sq",
+   "status": "pass"
+  },
+  {
+   "program": "407_scenario_traffic_07.sq",
+   "status": "pass"
+  },
+  {
+   "program": "408_scenario_traffic_08.sq",
+   "status": "pass"
+  },
+  {
+   "program": "409_scenario_traffic_09.sq",
+   "status": "pass"
+  },
+  {
+   "program": "410_scenario_traffic_10.sq",
+   "status": "pass"
+  },
+  {
+   "program": "411_scenario_traffic_11.sq",
+   "status": "pass"
+  },
+  {
+   "program": "412_scenario_traffic_12.sq",
+   "status": "pass"
+  },
+  {
+   "program": "413_scenario_traffic_13.sq",
+   "status": "pass"
+  },
+  {
+   "program": "414_scenario_traffic_14.sq",
+   "status": "pass"
+  },
+  {
+   "program": "415_scenario_traffic_15.sq",
+   "status": "pass"
+  },
+  {
+   "program": "416_scenario_traffic_16.sq",
+   "status": "pass"
+  },
+  {
+   "program": "417_scenario_traffic_17.sq",
+   "status": "pass"
+  },
+  {
+   "program": "418_scenario_traffic_18.sq",
+   "status": "pass"
+  },
+  {
+   "program": "419_scenario_traffic_19.sq",
+   "status": "pass"
+  },
+  {
+   "program": "420_scenario_traffic_20.sq",
+   "status": "pass"
+  },
+  {
+   "program": "421_scenario_satellite_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "422_scenario_satellite_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "423_scenario_satellite_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "424_scenario_satellite_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "425_scenario_satellite_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "426_scenario_satellite_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "427_scenario_satellite_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "428_scenario_satellite_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "429_scenario_satellite_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "430_scenario_satellite_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "431_scenario_satellite_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "432_scenario_satellite_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "433_scenario_satellite_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "434_scenario_satellite_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "435_scenario_satellite_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "436_scenario_satellite_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "437_scenario_satellite_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "438_scenario_satellite_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "439_scenario_satellite_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "440_scenario_satellite_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "441_scenario_telecom_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "442_scenario_telecom_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "443_scenario_telecom_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "444_scenario_telecom_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "445_scenario_telecom_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "446_scenario_telecom_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "447_scenario_telecom_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "448_scenario_telecom_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "449_scenario_telecom_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "450_scenario_telecom_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "451_scenario_telecom_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "452_scenario_telecom_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "453_scenario_telecom_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "454_scenario_telecom_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "455_scenario_telecom_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "456_scenario_telecom_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "457_scenario_telecom_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "458_scenario_telecom_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "459_scenario_telecom_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "460_scenario_telecom_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "461_scenario_drug_discovery_01.sq",
+   "status": "pass"
+  },
+  {
+   "program": "462_scenario_drug_discovery_02.sq",
+   "status": "pass"
+  },
+  {
+   "program": "463_scenario_drug_discovery_03.sq",
+   "status": "pass"
+  },
+  {
+   "program": "464_scenario_drug_discovery_04.sq",
+   "status": "pass"
+  },
+  {
+   "program": "465_scenario_drug_discovery_05.sq",
+   "status": "pass"
+  },
+  {
+   "program": "466_scenario_drug_discovery_06.sq",
+   "status": "pass"
+  },
+  {
+   "program": "467_scenario_drug_discovery_07.sq",
+   "status": "pass"
+  },
+  {
+   "program": "468_scenario_drug_discovery_08.sq",
+   "status": "pass"
+  },
+  {
+   "program": "469_scenario_drug_discovery_09.sq",
+   "status": "pass"
+  },
+  {
+   "program": "470_scenario_drug_discovery_10.sq",
+   "status": "pass"
+  },
+  {
+   "program": "471_scenario_drug_discovery_11.sq",
+   "status": "pass"
+  },
+  {
+   "program": "472_scenario_drug_discovery_12.sq",
+   "status": "pass"
+  },
+  {
+   "program": "473_scenario_drug_discovery_13.sq",
+   "status": "pass"
+  },
+  {
+   "program": "474_scenario_drug_discovery_14.sq",
+   "status": "pass"
+  },
+  {
+   "program": "475_scenario_drug_discovery_15.sq",
+   "status": "pass"
+  },
+  {
+   "program": "476_scenario_drug_discovery_16.sq",
+   "status": "pass"
+  },
+  {
+   "program": "477_scenario_drug_discovery_17.sq",
+   "status": "pass"
+  },
+  {
+   "program": "478_scenario_drug_discovery_18.sq",
+   "status": "pass"
+  },
+  {
+   "program": "479_scenario_drug_discovery_19.sq",
+   "status": "pass"
+  },
+  {
+   "program": "480_scenario_drug_discovery_20.sq",
+   "status": "pass"
+  },
+  {
+   "program": "481_scenario_materials_01.sq",
+   "status": "pass"
+  },
+  {
+   "program": "482_scenario_materials_02.sq",
+   "status": "pass"
+  },
+  {
+   "program": "483_scenario_materials_03.sq",
+   "status": "pass"
+  },
+  {
+   "program": "484_scenario_materials_04.sq",
+   "status": "pass"
+  },
+  {
+   "program": "485_scenario_materials_05.sq",
+   "status": "pass"
+  },
+  {
+   "program": "486_scenario_materials_06.sq",
+   "status": "pass"
+  },
+  {
+   "program": "487_scenario_materials_07.sq",
+   "status": "pass"
+  },
+  {
+   "program": "488_scenario_materials_08.sq",
+   "status": "pass"
+  },
+  {
+   "program": "489_scenario_materials_09.sq",
+   "status": "pass"
+  },
+  {
+   "program": "490_scenario_materials_10.sq",
+   "status": "pass"
+  },
+  {
+   "program": "491_scenario_materials_11.sq",
+   "status": "pass"
+  },
+  {
+   "program": "492_scenario_materials_12.sq",
+   "status": "pass"
+  },
+  {
+   "program": "493_scenario_materials_13.sq",
+   "status": "pass"
+  },
+  {
+   "program": "494_scenario_materials_14.sq",
+   "status": "pass"
+  },
+  {
+   "program": "495_scenario_materials_15.sq",
+   "status": "pass"
+  },
+  {
+   "program": "496_scenario_materials_16.sq",
+   "status": "pass"
+  },
+  {
+   "program": "497_scenario_materials_17.sq",
+   "status": "pass"
+  },
+  {
+   "program": "498_scenario_materials_18.sq",
+   "status": "pass"
+  },
+  {
+   "program": "499_scenario_materials_19.sq",
+   "status": "pass"
+  },
+  {
+   "program": "500_scenario_materials_20.sq",
+   "status": "pass"
+  },
+  {
+   "program": "501_scenario_genomics_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "502_scenario_genomics_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "503_scenario_genomics_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "504_scenario_genomics_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "505_scenario_genomics_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "506_scenario_genomics_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "507_scenario_genomics_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "508_scenario_genomics_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "509_scenario_genomics_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "510_scenario_genomics_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "511_scenario_genomics_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "512_scenario_genomics_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "513_scenario_genomics_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "514_scenario_genomics_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "515_scenario_genomics_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "516_scenario_genomics_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "517_scenario_genomics_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "518_scenario_genomics_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "519_scenario_genomics_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "520_scenario_genomics_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "521_scenario_healthcare_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "522_scenario_healthcare_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "523_scenario_healthcare_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "524_scenario_healthcare_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "525_scenario_healthcare_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "526_scenario_healthcare_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "527_scenario_healthcare_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "528_scenario_healthcare_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "529_scenario_healthcare_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "530_scenario_healthcare_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "531_scenario_healthcare_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "532_scenario_healthcare_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "533_scenario_healthcare_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "534_scenario_healthcare_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "535_scenario_healthcare_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "536_scenario_healthcare_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "537_scenario_healthcare_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "538_scenario_healthcare_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "539_scenario_healthcare_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "540_scenario_healthcare_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "541_scenario_aerospace_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "542_scenario_aerospace_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "543_scenario_aerospace_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "544_scenario_aerospace_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "545_scenario_aerospace_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "546_scenario_aerospace_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "547_scenario_aerospace_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "548_scenario_aerospace_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "549_scenario_aerospace_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "550_scenario_aerospace_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "551_scenario_aerospace_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "552_scenario_aerospace_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "553_scenario_aerospace_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "554_scenario_aerospace_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "555_scenario_aerospace_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "556_scenario_aerospace_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "557_scenario_aerospace_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "558_scenario_aerospace_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "559_scenario_aerospace_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "560_scenario_aerospace_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "561_scenario_robotics_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "562_scenario_robotics_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "563_scenario_robotics_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "564_scenario_robotics_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "565_scenario_robotics_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "566_scenario_robotics_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "567_scenario_robotics_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "568_scenario_robotics_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "569_scenario_robotics_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "570_scenario_robotics_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "571_scenario_robotics_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "572_scenario_robotics_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "573_scenario_robotics_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "574_scenario_robotics_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "575_scenario_robotics_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "576_scenario_robotics_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "577_scenario_robotics_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "578_scenario_robotics_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "579_scenario_robotics_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "580_scenario_robotics_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "581_scenario_water_network_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "582_scenario_water_network_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "583_scenario_water_network_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "584_scenario_water_network_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "585_scenario_water_network_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "586_scenario_water_network_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "587_scenario_water_network_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "588_scenario_water_network_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "589_scenario_water_network_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "590_scenario_water_network_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "591_scenario_water_network_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "592_scenario_water_network_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "593_scenario_water_network_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "594_scenario_water_network_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "595_scenario_water_network_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "596_scenario_water_network_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "597_scenario_water_network_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "598_scenario_water_network_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "599_scenario_water_network_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "600_scenario_water_network_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "601_scenario_agriculture_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "602_scenario_agriculture_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "603_scenario_agriculture_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "604_scenario_agriculture_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "605_scenario_agriculture_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "606_scenario_agriculture_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "607_scenario_agriculture_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "608_scenario_agriculture_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "609_scenario_agriculture_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "610_scenario_agriculture_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "611_scenario_agriculture_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "612_scenario_agriculture_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "613_scenario_agriculture_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "614_scenario_agriculture_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "615_scenario_agriculture_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "616_scenario_agriculture_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "617_scenario_agriculture_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "618_scenario_agriculture_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "619_scenario_agriculture_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "620_scenario_agriculture_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "621_scenario_manufacturing_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "622_scenario_manufacturing_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "623_scenario_manufacturing_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "624_scenario_manufacturing_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "625_scenario_manufacturing_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "626_scenario_manufacturing_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "627_scenario_manufacturing_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "628_scenario_manufacturing_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "629_scenario_manufacturing_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "630_scenario_manufacturing_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "631_scenario_manufacturing_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "632_scenario_manufacturing_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "633_scenario_manufacturing_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "634_scenario_manufacturing_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "635_scenario_manufacturing_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "636_scenario_manufacturing_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "637_scenario_manufacturing_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "638_scenario_manufacturing_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "639_scenario_manufacturing_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "640_scenario_manufacturing_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "641_scenario_fraud_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "642_scenario_fraud_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "643_scenario_fraud_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "644_scenario_fraud_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "645_scenario_fraud_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "646_scenario_fraud_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "647_scenario_fraud_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "648_scenario_fraud_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "649_scenario_fraud_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "650_scenario_fraud_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "651_scenario_fraud_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "652_scenario_fraud_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "653_scenario_fraud_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "654_scenario_fraud_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "655_scenario_fraud_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "656_scenario_fraud_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "657_scenario_fraud_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "658_scenario_fraud_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "659_scenario_fraud_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "660_scenario_fraud_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "661_scenario_iot_edge_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "662_scenario_iot_edge_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "663_scenario_iot_edge_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "664_scenario_iot_edge_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "665_scenario_iot_edge_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "666_scenario_iot_edge_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "667_scenario_iot_edge_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "668_scenario_iot_edge_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "669_scenario_iot_edge_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "670_scenario_iot_edge_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "671_scenario_iot_edge_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "672_scenario_iot_edge_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "673_scenario_iot_edge_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "674_scenario_iot_edge_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "675_scenario_iot_edge_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "676_scenario_iot_edge_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "677_scenario_iot_edge_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "678_scenario_iot_edge_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "679_scenario_iot_edge_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "680_scenario_iot_edge_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "681_scenario_quantum_network_01.sq",
+   "status": "pass"
+  },
+  {
+   "program": "682_scenario_quantum_network_02.sq",
+   "status": "pass"
+  },
+  {
+   "program": "683_scenario_quantum_network_03.sq",
+   "status": "pass"
+  },
+  {
+   "program": "684_scenario_quantum_network_04.sq",
+   "status": "pass"
+  },
+  {
+   "program": "685_scenario_quantum_network_05.sq",
+   "status": "pass"
+  },
+  {
+   "program": "686_scenario_quantum_network_06.sq",
+   "status": "pass"
+  },
+  {
+   "program": "687_scenario_quantum_network_07.sq",
+   "status": "pass"
+  },
+  {
+   "program": "688_scenario_quantum_network_08.sq",
+   "status": "pass"
+  },
+  {
+   "program": "689_scenario_quantum_network_09.sq",
+   "status": "pass"
+  },
+  {
+   "program": "690_scenario_quantum_network_10.sq",
+   "status": "pass"
+  },
+  {
+   "program": "691_scenario_quantum_network_11.sq",
+   "status": "pass"
+  },
+  {
+   "program": "692_scenario_quantum_network_12.sq",
+   "status": "pass"
+  },
+  {
+   "program": "693_scenario_quantum_network_13.sq",
+   "status": "pass"
+  },
+  {
+   "program": "694_scenario_quantum_network_14.sq",
+   "status": "pass"
+  },
+  {
+   "program": "695_scenario_quantum_network_15.sq",
+   "status": "pass"
+  },
+  {
+   "program": "696_scenario_quantum_network_16.sq",
+   "status": "pass"
+  },
+  {
+   "program": "697_scenario_quantum_network_17.sq",
+   "status": "pass"
+  },
+  {
+   "program": "698_scenario_quantum_network_18.sq",
+   "status": "pass"
+  },
+  {
+   "program": "699_scenario_quantum_network_19.sq",
+   "status": "pass"
+  },
+  {
+   "program": "700_scenario_quantum_network_20.sq",
+   "status": "pass"
+  },
+  {
+   "program": "701_scenario_pqc_migration_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "702_scenario_pqc_migration_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "703_scenario_pqc_migration_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "704_scenario_pqc_migration_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "705_scenario_pqc_migration_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "706_scenario_pqc_migration_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "707_scenario_pqc_migration_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "708_scenario_pqc_migration_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "709_scenario_pqc_migration_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "710_scenario_pqc_migration_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "711_scenario_pqc_migration_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "712_scenario_pqc_migration_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "713_scenario_pqc_migration_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "714_scenario_pqc_migration_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "715_scenario_pqc_migration_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "716_scenario_pqc_migration_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "717_scenario_pqc_migration_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "718_scenario_pqc_migration_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "719_scenario_pqc_migration_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "720_scenario_pqc_migration_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "721_scenario_qec_satellite_01.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "722_scenario_qec_satellite_02.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "723_scenario_qec_satellite_03.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "724_scenario_qec_satellite_04.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "725_scenario_qec_satellite_05.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "726_scenario_qec_satellite_06.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "727_scenario_qec_satellite_07.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "728_scenario_qec_satellite_08.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "729_scenario_qec_satellite_09.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "730_scenario_qec_satellite_10.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "731_scenario_qec_satellite_11.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "732_scenario_qec_satellite_12.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "733_scenario_qec_satellite_13.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "734_scenario_qec_satellite_14.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "735_scenario_qec_satellite_15.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "736_scenario_qec_satellite_16.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "737_scenario_qec_satellite_17.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "738_scenario_qec_satellite_18.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "739_scenario_qec_satellite_19.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "740_scenario_qec_satellite_20.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "logical_z",
+    "qec_encode",
+    "qec_inject_error",
+    "qec_logical",
+    "qec_stim_syndrome_text",
+    "qec_syndrome_and_correct"
+   ]
+  },
+  {
+   "program": "741_scenario_hardware_calibration_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "742_scenario_hardware_calibration_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "743_scenario_hardware_calibration_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "744_scenario_hardware_calibration_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "745_scenario_hardware_calibration_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "746_scenario_hardware_calibration_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "747_scenario_hardware_calibration_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "748_scenario_hardware_calibration_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "749_scenario_hardware_calibration_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "750_scenario_hardware_calibration_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "751_scenario_hardware_calibration_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "752_scenario_hardware_calibration_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "753_scenario_hardware_calibration_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "754_scenario_hardware_calibration_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "755_scenario_hardware_calibration_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "756_scenario_hardware_calibration_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "757_scenario_hardware_calibration_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "758_scenario_hardware_calibration_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "759_scenario_hardware_calibration_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "760_scenario_hardware_calibration_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary"
+   ]
+  },
+  {
+   "program": "761_scenario_semiconductor_01.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "762_scenario_semiconductor_02.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "763_scenario_semiconductor_03.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "764_scenario_semiconductor_04.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "765_scenario_semiconductor_05.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "766_scenario_semiconductor_06.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "767_scenario_semiconductor_07.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "768_scenario_semiconductor_08.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "769_scenario_semiconductor_09.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "770_scenario_semiconductor_10.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "771_scenario_semiconductor_11.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "772_scenario_semiconductor_12.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "773_scenario_semiconductor_13.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "774_scenario_semiconductor_14.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "775_scenario_semiconductor_15.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "776_scenario_semiconductor_16.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "777_scenario_semiconductor_17.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "778_scenario_semiconductor_18.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "779_scenario_semiconductor_19.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "780_scenario_semiconductor_20.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hierarchical_report",
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "781_scenario_seismology_01.sq",
+   "status": "pass"
+  },
+  {
+   "program": "782_scenario_seismology_02.sq",
+   "status": "pass"
+  },
+  {
+   "program": "783_scenario_seismology_03.sq",
+   "status": "pass"
+  },
+  {
+   "program": "784_scenario_seismology_04.sq",
+   "status": "pass"
+  },
+  {
+   "program": "785_scenario_seismology_05.sq",
+   "status": "pass"
+  },
+  {
+   "program": "786_scenario_seismology_06.sq",
+   "status": "pass"
+  },
+  {
+   "program": "787_scenario_seismology_07.sq",
+   "status": "pass"
+  },
+  {
+   "program": "788_scenario_seismology_08.sq",
+   "status": "pass"
+  },
+  {
+   "program": "789_scenario_seismology_09.sq",
+   "status": "pass"
+  },
+  {
+   "program": "790_scenario_seismology_10.sq",
+   "status": "pass"
+  },
+  {
+   "program": "791_scenario_seismology_11.sq",
+   "status": "pass"
+  },
+  {
+   "program": "792_scenario_seismology_12.sq",
+   "status": "pass"
+  },
+  {
+   "program": "793_scenario_seismology_13.sq",
+   "status": "pass"
+  },
+  {
+   "program": "794_scenario_seismology_14.sq",
+   "status": "pass"
+  },
+  {
+   "program": "795_scenario_seismology_15.sq",
+   "status": "pass"
+  },
+  {
+   "program": "796_scenario_seismology_16.sq",
+   "status": "pass"
+  },
+  {
+   "program": "797_scenario_seismology_17.sq",
+   "status": "pass"
+  },
+  {
+   "program": "798_scenario_seismology_18.sq",
+   "status": "pass"
+  },
+  {
+   "program": "799_scenario_seismology_19.sq",
+   "status": "pass"
+  },
+  {
+   "program": "800_scenario_seismology_20.sq",
+   "status": "pass"
+  },
+  {
+   "program": "801_adaptive_planner_120q_sparse.sq",
+   "status": "pass"
+  },
+  {
+   "program": "802_extended_stabilizer_500q_few_t.sq",
+   "status": "pass"
+  },
+  {
+   "program": "803_hierarchical_components_160q_lookup.sq",
+   "status": "pass"
+  },
+  {
+   "program": "804_qasm3_mid_circuit_control.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "qasm3_mid_circuit_template"
+   ]
+  },
+  {
+   "program": "805_gpu_cuquantum_planning.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "cuquantum_recommendation",
+    "gpu_capabilities",
+    "gpu_memory_estimate"
+   ]
+  },
+  {
+   "program": "806_distributed_cluster_capabilities.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "distributed_capabilities"
+   ]
+  },
+  {
+   "program": "807_qec_stim_surface_task.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "qec_stim_surface_task"
+   ]
+  },
+  {
+   "program": "808_qec_threshold_sweep_plan.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_threshold_sweep"
+   ]
+  },
+  {
+   "program": "809_qec_resource_estimate_satellite.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "qec_logical_resource_estimate"
+   ]
+  },
+  {
+   "program": "810_conformance_report_bell.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "conformance_report"
+   ]
+  },
+  {
+   "program": "811_finance_140q_sparse_portfolio.sq",
+   "status": "pass"
+  },
+  {
+   "program": "812_cybersecurity_1000q_stabilizer.sq",
+   "status": "pass"
+  },
+  {
+   "program": "813_supply_chain_180q_mps_bridge.sq",
+   "status": "pass"
+  },
+  {
+   "program": "814_drug_discovery_124q_mps_feature_map.sq",
+   "status": "pass"
+  },
+  {
+   "program": "815_azure_openqasm3_payload.sq",
+   "status": "pass"
+  },
+  {
+   "program": "816_cudaq_export_payload.sq",
+   "status": "pass"
+  },
+  {
+   "program": "817_surface_code_matching_adapter.sq",
+   "status": "skip",
+   "needs_sdk": [
+    "qec_code",
+    "qec_threshold_sweep"
+   ]
+  },
+  {
+   "program": "818_dense_refusal_120q_explanation.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "explain_120_qubits_dense"
+   ]
+  },
+  {
+   "program": "819_lookup_profile_10q_kernel.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "lookup_profile"
+   ]
+  },
+  {
+   "program": "820_multicloud_export_summary.sq",
+   "status": "pass_with_notes",
+   "sdk_reports": [
+    "hardware_payload_summary",
+    "hardware_targets"
+   ]
+  }
+ ]
+}

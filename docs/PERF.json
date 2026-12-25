@@ -1,0 +1,61 @@
+{
+  "recorded": "2026-12-23T21:54:55.513Z",
+  "threshold_default": 1.3,
+  "fingerprint": {
+    "machine": "win32-x64-Intel(R) Core(TM) i5-7500T CPU @ 2.70GHz-4x",
+    "engine": "cb81d70e5c1f9ff4",
+    "node": "v25.6.1"
+  },
+  "cases": [
+    {
+      "name": "statevector_12",
+      "operation": "run_circuit",
+      "median_ms": 0.736,
+      "spread": 0.218,
+      "repeats": 5
+    },
+    {
+      "name": "sample_10_20k",
+      "operation": "run_circuit",
+      "median_ms": 1.304,
+      "spread": 0.148,
+      "repeats": 5
+    },
+    {
+      "name": "compile_optimize_8",
+      "operation": "compile_optimize",
+      "median_ms": 1586.101,
+      "spread": 0.141,
+      "repeats": 5
+    },
+    {
+      "name": "tensor_network_8",
+      "operation": "tensor_network",
+      "median_ms": 3.192,
+      "spread": 0.204,
+      "repeats": 5
+    },
+    {
+      "name": "gradients_4",
+      "operation": "gradient_methods",
+      "median_ms": 2.42,
+      "spread": 0.14,
+      "repeats": 5
+    },
+    {
+      "name": "matrix_eval_kron",
+      "operation": "matrix_eval",
+      "median_ms": 0.616,
+      "spread": 0.124,
+      "repeats": 5
+    },
+    {
+      "name": "optimize_model_lp",
+      "operation": "optimize_model",
+      "median_ms": 34.335,
+      "spread": 0.018,
+      "repeats": 5
+    }
+  ],
+  "about": "Medians in milliseconds on the machine named above. Timings from another machine, or another engine build, are not comparable and are not used."
+}

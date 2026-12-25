@@ -1,0 +1,86 @@
+{
+  "version": 5,
+  "name": "A quantum step with a fallback",
+  "about": "Runs a Bell pair on the IBM Quantum emulator, cleans and grades the result, and takes the fallback branch when it cannot be trusted.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "circuit_text",
+      "x": 60,
+      "y": 190,
+      "params": {
+        "text": "OPENQASM 3.0;\ninclude \"stdgates.inc\";\nqubit[2] q;\nbit[2] c;\nh q[0];\ncx q[0], q[1];\nc[0] = measure q[0];\nc[1] = measure q[1];"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "ibm_emulator_step",
+      "x": 320,
+      "y": 190,
+      "params": {
+        "shots": 2000,
+        "device": "line-5",
+        "noise": "superconducting-like",
+        "minTopProb": 0.3,
+        "workflowId": "example-bell"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "bar_chart",
+      "x": 620,
+      "y": 90,
+      "params": {
+        "x": "bits",
+        "y": [
+          "count"
+        ],
+        "title": "Cleaned counts (emulated)"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "show_table",
+      "x": 620,
+      "y": 300,
+      "params": {
+        "title": "Why the fallback ran"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "circuit",
+      "to": "n2",
+      "in": "circuit"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n2",
+      "out": "fallback",
+      "to": "n4",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 40,
+      "w": 420,
+      "text": "Only one branch runs. Raise \"Gate: top outcome at least\" to 0.9 in the emulator's settings to see the fallback. Swap in the IBM Quantum hardware block to send the same circuit to IBM with the key saved in Settings."
+    }
+  ],
+  "groups": []
+}

@@ -1,0 +1,106 @@
+{
+  "version": 5,
+  "name": "Quantum or classical?",
+  "about": "Runs a quantum kernel and three ordinary models on the same rows and reports what each scored.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 170,
+      "params": {
+        "name": "machine failures"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "select",
+      "x": 300,
+      "y": 170,
+      "params": {
+        "mode": "keep",
+        "columns": [
+          "age_years",
+          "load",
+          "temperature",
+          "failed"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "type": "quantum_or_classical",
+      "x": 560,
+      "y": 170,
+      "params": {
+        "target": "failed",
+        "epochs": 12
+      }
+    },
+    {
+      "id": "n4",
+      "type": "bar_chart",
+      "x": 840,
+      "y": 90,
+      "params": {
+        "x": "model",
+        "y": [
+          "test accuracy"
+        ],
+        "title": "Score on rows none of them saw",
+        "style": "horizontal"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "show_table",
+      "x": 840,
+      "y": 270,
+      "params": {
+        "title": "Each method, in full"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n3",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n3",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "Every method is measured the same way, on the same held-out rows. The quantum kernel is not given an easier test."
+    }
+  ],
+  "groups": []
+}

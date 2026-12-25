@@ -1,0 +1,646 @@
+{
+ "version": "4.0.0",
+ "at": "2026-12-25T06:12:14.335Z",
+ "gates": [
+  {
+   "gate": "id",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "x",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "y",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "z",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "h",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "s",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "sdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "t",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "tdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "sx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "sxdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "rx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "ry",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "rz",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "p",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "u",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "u2",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "r",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "swap",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "iswap",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "iswapdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "ecr",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "dcx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "dcxdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "rxx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "ryy",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "rzz",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "rzx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cy",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cz",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "ch",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cs",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "csdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "csx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "csxdg",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cp",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "crx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cry",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "crz",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cu",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "ccx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "ccz",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "cswap",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "mcx",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "mcz",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "mcp",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "measure",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "reset",
+   "backend": "factorised",
+   "dynamic": true,
+   "worst_difference": null
+  },
+  {
+   "gate": "barrier",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "delay",
+   "backend": "factorised",
+   "worst_difference": null
+  },
+  {
+   "gate": "unitary",
+   "backend": "factorised",
+   "worst_difference": null
+  }
+ ],
+ "templates": [
+  {
+   "id": "bell",
+   "kind": "exact",
+   "qubits": 2,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "superposition",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "qrng",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "ghz",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "w_state",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "chsh",
+   "kind": "exact",
+   "qubits": 8,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "deutsch_jozsa",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "bernstein_vazirani",
+   "kind": "exact",
+   "qubits": 5,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "simon",
+   "kind": "exact",
+   "qubits": 6,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "grover",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "amplitude_amplification",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "quantum_counting",
+   "kind": "exact",
+   "qubits": 7,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "hidden_shift",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "qft",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "iqft",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "qpe",
+   "kind": "exact",
+   "qubits": 5,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "cuccaro_adder",
+   "kind": "exact",
+   "qubits": 8,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "draper_adder",
+   "kind": "exact",
+   "qubits": 7,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "modmul_15",
+   "kind": "fixed_instance",
+   "qubits": 4,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "shor_15",
+   "kind": "fixed_instance",
+   "qubits": 8,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "teleportation",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": true
+  },
+  {
+   "id": "superdense_coding",
+   "kind": "exact",
+   "qubits": 2,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "entanglement_swapping",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": true
+  },
+  {
+   "id": "bb84",
+   "kind": "exact",
+   "qubits": 6,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "swap_test",
+   "kind": "exact",
+   "qubits": 3,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "hadamard_test",
+   "kind": "exact",
+   "qubits": 2,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "hardware_efficient_ansatz",
+   "kind": "heuristic",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "real_amplitudes",
+   "kind": "heuristic",
+   "qubits": 3,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "qaoa_maxcut",
+   "kind": "heuristic",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "ucc_h2",
+   "kind": "fixed_instance",
+   "qubits": 2,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "ising_trotter",
+   "kind": "approximate",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "heisenberg_xxz",
+   "kind": "approximate",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "repetition_code",
+   "kind": "demonstration",
+   "qubits": 5,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": true
+  },
+  {
+   "id": "steane_encoder",
+   "kind": "demonstration",
+   "qubits": 7,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "quantum_volume",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "random_clifford",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "stabilizer",
+   "clifford": true,
+   "dynamic": false
+  },
+  {
+   "id": "mirror_circuit",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "hhl_2x2",
+   "kind": "fixed_instance",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "iterative_qpe",
+   "kind": "exact",
+   "qubits": 2,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": true
+  },
+  {
+   "id": "amplitude_estimation",
+   "kind": "exact",
+   "qubits": 6,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "quantum_walk",
+   "kind": "exact",
+   "qubits": 4,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "qsp",
+   "kind": "fixed_instance",
+   "qubits": 1,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  },
+  {
+   "id": "block_encoding",
+   "kind": "fixed_instance",
+   "qubits": 2,
+   "backend": "statevector",
+   "clifford": false,
+   "dynamic": false
+  }
+ ],
+ "backends": [
+  {
+   "id": "statevector",
+   "exact": true,
+   "maxQubits": 26
+  },
+  {
+   "id": "density",
+   "exact": true,
+   "maxQubits": 12
+  },
+  {
+   "id": "trajectory",
+   "exact": false,
+   "maxQubits": 26
+  },
+  {
+   "id": "stabilizer",
+   "exact": true,
+   "maxQubits": 10000
+  },
+  {
+   "id": "mps",
+   "exact": false,
+   "maxQubits": 2000
+  },
+  {
+   "id": "sparse",
+   "exact": true,
+   "maxQubits": 4096
+  }
+ ],
+ "skipped": []
+}

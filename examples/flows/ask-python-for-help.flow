@@ -1,0 +1,96 @@
+{
+  "version": 5,
+  "name": "Ask Python for help",
+  "about": "Hands a table to Python for a step the blocks do not cover, and carries on with what comes back.",
+  "needs": "Python",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 170,
+      "params": {
+        "name": "sales"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "python",
+      "x": 320,
+      "y": 170,
+      "params": {
+        "code": "# data is a list of dicts; set `result` to a list of dicts.\nby = {}\nfor row in data:\n    key = row[\"region\"]\n    by[key] = by.get(key, 0) + (row[\"revenue\"] or 0)\nresult = [{\"region\": k, \"revenue\": round(v, 2)} for k, v in sorted(by.items())]"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "bar_chart",
+      "x": 640,
+      "y": 90,
+      "params": {
+        "x": "region",
+        "y": [
+          "revenue"
+        ],
+        "title": "Worked out in Python"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "value_to_table",
+      "x": 640,
+      "y": 270,
+      "params": {}
+    },
+    {
+      "id": "n5",
+      "type": "show_table",
+      "x": 900,
+      "y": 270,
+      "params": {
+        "title": "What Python printed"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n2",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n2",
+      "out": "text",
+      "to": "n4",
+      "in": "value"
+    },
+    {
+      "id": "l4",
+      "from": "n4",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "Python must be set up under Settings. Without it this block says so instead of quietly skipping the step."
+    }
+  ],
+  "groups": []
+}

@@ -1,0 +1,8 @@
+{
+  "version": "4.0.0",
+  "engineOperations": 276,
+  "engineGroups": 32,
+  "rustTests": 380,
+  "javascriptCoreModules": 64,
+  "appPages": 33
+}

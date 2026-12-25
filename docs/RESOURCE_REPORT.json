@@ -1,0 +1,650 @@
+{
+ "what": "gate counts, depth and an estimate for every template; counts are checked against the circuit itself",
+ "templates": [
+  {
+   "id": "bell",
+   "qubits": 2,
+   "logical_qubits": 2,
+   "two_qubit": 1,
+   "measurements": 2,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 5,
+    "physical_qubits": 450,
+    "runtime": "4 µs"
+   }
+  },
+  {
+   "id": "superposition",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 0,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 5,
+    "physical_qubits": 600,
+    "runtime": "2 µs"
+   }
+  },
+  {
+   "id": "qrng",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 0,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1470,
+    "runtime": "11.2 µs"
+   }
+  },
+  {
+   "id": "ghz",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 2,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1176,
+    "runtime": "8.4 µs"
+   }
+  },
+  {
+   "id": "w_state",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 4,
+   "measurements": 3,
+   "t_count": 2,
+   "rotations": 2,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 86184,
+    "runtime": "112 µs"
+   }
+  },
+  {
+   "id": "chsh",
+   "qubits": 8,
+   "logical_qubits": 8,
+   "two_qubit": 4,
+   "measurements": 8,
+   "t_count": 4,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 19730,
+    "runtime": "43.2 µs"
+   }
+  },
+  {
+   "id": "deutsch_jozsa",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 2,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1470,
+    "runtime": "8.4 µs"
+   }
+  },
+  {
+   "id": "bernstein_vazirani",
+   "qubits": 5,
+   "logical_qubits": 5,
+   "two_qubit": 3,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1764,
+    "runtime": "11.2 µs"
+   }
+  },
+  {
+   "id": "simon",
+   "qubits": 6,
+   "logical_qubits": 6,
+   "two_qubit": 5,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1960,
+    "runtime": "8.4 µs"
+   }
+  },
+  {
+   "id": "grover",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 0,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 64664,
+    "runtime": "54 µs"
+   }
+  },
+  {
+   "id": "amplitude_amplification",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 0,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 39,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 302984,
+    "runtime": "1.2 ms"
+   }
+  },
+  {
+   "id": "quantum_counting",
+   "qubits": 7,
+   "logical_qubits": 8,
+   "two_qubit": 8,
+   "measurements": 4,
+   "t_count": 9,
+   "rotations": 9,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 13,
+    "physical_qubits": 143970,
+    "runtime": "2.88 ms"
+   }
+  },
+  {
+   "id": "hidden_shift",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 4,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1470,
+    "runtime": "11.2 µs"
+   }
+  },
+  {
+   "id": "qft",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 8,
+   "measurements": 0,
+   "t_count": 9,
+   "rotations": 9,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 74910,
+    "runtime": "634 µs"
+   }
+  },
+  {
+   "id": "iqft",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 8,
+   "measurements": 0,
+   "t_count": 9,
+   "rotations": 9,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 74910,
+    "runtime": "634 µs"
+   }
+  },
+  {
+   "id": "qpe",
+   "qubits": 5,
+   "logical_qubits": 5,
+   "two_qubit": 12,
+   "measurements": 4,
+   "t_count": 12,
+   "rotations": 15,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 130196,
+    "runtime": "1.06 ms"
+   }
+  },
+  {
+   "id": "cuccaro_adder",
+   "qubits": 8,
+   "logical_qubits": 8,
+   "two_qubit": 13,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 159570,
+    "runtime": "79.2 µs"
+   }
+  },
+  {
+   "id": "draper_adder",
+   "qubits": 7,
+   "logical_qubits": 7,
+   "two_qubit": 21,
+   "measurements": 4,
+   "t_count": 27,
+   "rotations": 27,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 141086,
+    "runtime": "1.73 ms"
+   }
+  },
+  {
+   "id": "modmul_15",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 3,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1470,
+    "runtime": "11.2 µs"
+   }
+  },
+  {
+   "id": "shor_15",
+   "qubits": 8,
+   "logical_qubits": 8,
+   "two_qubit": 12,
+   "measurements": 4,
+   "t_count": 9,
+   "rotations": 9,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 131890,
+    "runtime": "717 µs"
+   }
+  },
+  {
+   "id": "teleportation",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 2,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 4,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 170424,
+    "runtime": "119 µs"
+   }
+  },
+  {
+   "id": "superdense_coding",
+   "qubits": 2,
+   "logical_qubits": 2,
+   "two_qubit": 2,
+   "measurements": 2,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 5,
+    "physical_qubits": 450,
+    "runtime": "4 µs"
+   }
+  },
+  {
+   "id": "entanglement_swapping",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 4,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1470,
+    "runtime": "11.2 µs"
+   }
+  },
+  {
+   "id": "bb84",
+   "qubits": 6,
+   "logical_qubits": 6,
+   "two_qubit": 0,
+   "measurements": 6,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1960,
+    "runtime": "16.8 µs"
+   }
+  },
+  {
+   "id": "swap_test",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 0,
+   "measurements": 1,
+   "t_count": 0,
+   "rotations": 4,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 183384,
+    "runtime": "122 µs"
+   }
+  },
+  {
+   "id": "hadamard_test",
+   "qubits": 2,
+   "logical_qubits": 2,
+   "two_qubit": 1,
+   "measurements": 1,
+   "t_count": 0,
+   "rotations": 4,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 85698,
+    "runtime": "205 µs"
+   }
+  },
+  {
+   "id": "hardware_efficient_ansatz",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 6,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 24,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 410190,
+    "runtime": "475 µs"
+   }
+  },
+  {
+   "id": "real_amplitudes",
+   "qubits": 3,
+   "logical_qubits": 3,
+   "two_qubit": 4,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 9,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 274104,
+    "runtime": "184 µs"
+   }
+  },
+  {
+   "id": "qaoa_maxcut",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 4,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 8,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 107310,
+    "runtime": "361 µs"
+   }
+  },
+  {
+   "id": "ucc_h2",
+   "qubits": 2,
+   "logical_qubits": 2,
+   "two_qubit": 1,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 1,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 48498,
+    "runtime": "46.8 µs"
+   }
+  },
+  {
+   "id": "ising_trotter",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 12,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 28,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 245630,
+    "runtime": "924 µs"
+   }
+  },
+  {
+   "id": "heisenberg_xxz",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 36,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 36,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 177870,
+    "runtime": "1.74 ms"
+   }
+  },
+  {
+   "id": "repetition_code",
+   "qubits": 5,
+   "logical_qubits": 5,
+   "two_qubit": 8,
+   "measurements": 5,
+   "t_count": 0,
+   "rotations": 2,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 80676,
+    "runtime": "112 µs"
+   }
+  },
+  {
+   "id": "steane_encoder",
+   "qubits": 7,
+   "logical_qubits": 7,
+   "two_qubit": 11,
+   "measurements": 0,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 5,
+    "physical_qubits": 1150,
+    "runtime": "2 µs"
+   }
+  },
+  {
+   "id": "quantum_volume",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 24,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 128,
+   "transpiled_first": true,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 612030,
+    "runtime": "3.12 ms"
+   }
+  },
+  {
+   "id": "random_clifford",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 10,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 7,
+    "physical_qubits": 1470,
+    "runtime": "11.2 µs"
+   }
+  },
+  {
+   "id": "mirror_circuit",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 16,
+   "measurements": 4,
+   "t_count": 0,
+   "rotations": 96,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 679630,
+    "runtime": "2.02 ms"
+   }
+  },
+  {
+   "id": "hhl_2x2",
+   "qubits": 4,
+   "logical_qubits": 4,
+   "two_qubit": 10,
+   "measurements": 2,
+   "t_count": 12,
+   "rotations": 2,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 80190,
+    "runtime": "144 µs"
+   }
+  },
+  {
+   "id": "iterative_qpe",
+   "qubits": 2,
+   "logical_qubits": 2,
+   "two_qubit": 4,
+   "measurements": 4,
+   "t_count": 5,
+   "rotations": 7,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 79218,
+    "runtime": "396 µs"
+   }
+  },
+  {
+   "id": "amplitude_estimation",
+   "qubits": 6,
+   "logical_qubits": 6,
+   "two_qubit": 17,
+   "measurements": 5,
+   "t_count": 12,
+   "rotations": 29,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 140360,
+    "runtime": "1.8 ms"
+   }
+  },
+  {
+   "id": "quantum_walk",
+   "qubits": 4,
+   "logical_qubits": 5,
+   "two_qubit": 0,
+   "measurements": 3,
+   "t_count": 0,
+   "rotations": 0,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 11,
+    "physical_qubits": 101556,
+    "runtime": "436 µs"
+   }
+  },
+  {
+   "id": "qsp",
+   "qubits": 1,
+   "logical_qubits": 1,
+   "two_qubit": 0,
+   "measurements": 1,
+   "t_count": 0,
+   "rotations": 5,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 85212,
+    "runtime": "256 µs"
+   }
+  },
+  {
+   "id": "block_encoding",
+   "qubits": 2,
+   "logical_qubits": 2,
+   "two_qubit": 2,
+   "measurements": 2,
+   "t_count": 0,
+   "rotations": 3,
+   "transpiled_first": false,
+   "estimate": {
+    "code_distance": 9,
+    "physical_qubits": 131058,
+    "runtime": "112 µs"
+   }
+  }
+ ]
+}

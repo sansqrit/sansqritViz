@@ -1,0 +1,85 @@
+/* The BPMN canvas. The shapes follow the BPMN 2.0 notation — thin ring for a start event, thick for
+   an end, rounded box for an activity, diamond for a gateway — in this app's own colours. */
+.pc-page { display: flex; flex-direction: column; height: 100%; min-height: 0; outline: none; }
+.pc-main { display: flex; flex: 1; min-height: 0; }
+.pc-stage { position: relative; flex: 1; min-width: 0; background: var(--bg); }
+.pc-host { position: absolute; inset: 0; overflow: hidden; outline: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pc-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pc-host.is-panning { cursor: grabbing; }
+.pc-host.is-connecting { cursor: crosshair; }
+
+.pc-head { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--border); background: var(--chrome); flex-wrap: wrap; }
+.pc-title { font: 600 15px/1.2 var(--font); color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r1); padding: 4px 6px; width: 240px; }
+.pc-title:hover { border-color: var(--border2); }
+.pc-title:focus { border-color: var(--primary); outline: none; background: var(--bg); }
+.pc-sep { width: 1px; height: 20px; background: var(--border2); margin: 0 2px; }
+
+/* palette */
+.pc-palette { width: 232px; border-right: 1px solid var(--border); background: var(--bg2); display: flex; flex-direction: column; min-height: 0; }
+.pc-palette .pc-search { margin: 8px; width: calc(100% - 16px); }
+.pc-palette-list { overflow: auto; padding: 0 8px 12px; }
+.pc-pal-group { font: 600 11px/1 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--text3); margin: 12px 4px 6px; }
+.pc-pal-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 6px 8px; border-radius: var(--r1); border: 1px solid transparent; background: transparent; cursor: grab; color: var(--text); font: 500 12.5px/1.3 var(--font); }
+.pc-pal-item:hover { background: var(--primary-tint2); border-color: var(--primary-tint); }
+.pc-pal-item:focus-visible { outline: 2px solid var(--primary); }
+.pc-pal-item svg { flex: none; }
+.pc-pal-item .pc-pal-sub { color: var(--text3); font-size: 11px; }
+.pc-pal-draw { opacity: .72; }
+
+/* nodes */
+.pc-node { cursor: grab; }
+.pc-node .pc-shell { fill: var(--bg); stroke: var(--text2); stroke-width: 2; }
+.pc-node.shape-event .pc-shell { fill: var(--bg2); }
+.pc-node.ring-thick .pc-shell { stroke-width: 3.6; }
+.pc-node.ring-double .pc-inner { fill: none; stroke: var(--text2); stroke-width: 1.6; }
+.pc-node.is-filled .pc-mark { fill: var(--text2); stroke: var(--text2); }
+.pc-node .pc-mark { fill: none; stroke: var(--text2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pc-node .pc-label { font: 500 12px/1.3 var(--font); fill: var(--text); }
+.pc-node .pc-type { font: 400 10.5px/1 var(--font); fill: var(--text3); }
+.pc-node:hover .pc-shell { stroke: var(--primary); }
+.pc-node.is-selected .pc-shell { stroke: var(--primary); stroke-width: 2.6; }
+.pc-node.is-selected .pc-mark { stroke: var(--primary); }
+.pc-node.is-draw-only .pc-shell { stroke-dasharray: 5 4; }
+.pc-node.has-problem .pc-shell { stroke: var(--danger); }
+.pc-node.state-running .pc-shell { stroke: var(--primary); stroke-dasharray: 6 4; animation: pc-dash 1s linear infinite; }
+.pc-node.state-done .pc-shell { stroke: var(--success, #1a7f4b); }
+.pc-node.state-failed .pc-shell { stroke: var(--danger); }
+.pc-node.state-waiting .pc-shell { stroke: var(--warning); }
+.pc-node.is-group .pc-shell { fill: none; stroke-dasharray: 8 5 2 5; }
+.pc-node.is-pool .pc-shell { fill: none; }
+@keyframes pc-dash { to { stroke-dashoffset: -20; } }
+.pc-visits { font: 600 10px/1 var(--mono); fill: var(--primary); }
+
+/* connections */
+.pc-flow { fill: none; stroke: var(--text2); stroke-width: 1.8; }
+.pc-flow.kind-messageFlow { stroke-dasharray: 8 5; }
+.pc-flow.kind-association, .pc-flow.kind-dataAssociation { stroke-dasharray: 2 4; }
+.pc-flow.is-selected, .pc-flow.is-lit { stroke: var(--primary); stroke-width: 2.4; }
+.pc-flow-hit { stroke: transparent; stroke-width: 14; fill: none; cursor: pointer; }
+.pc-arrow { fill: var(--text2); }
+.pc-arrow.is-selected { fill: var(--primary); }
+.pc-arrow.open { fill: none; stroke: var(--text2); stroke-width: 1.6; }
+.pc-cond-mark { fill: var(--bg); stroke: var(--text2); stroke-width: 1.6; }
+.pc-cond-label { font: 500 11px/1 var(--font); fill: var(--text2); }
+.pc-cond-label.is-selected { fill: var(--primary); }
+.pc-label-bg { fill: var(--bg); opacity: .92; }
+.pc-port { fill: var(--bg); stroke: var(--primary); stroke-width: 1.6; opacity: 0; cursor: crosshair; }
+.pc-node:hover .pc-port, .pc-node.is-selected .pc-port { opacity: 1; }
+.pc-ghost { stroke: var(--primary); stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
+
+/* side panel and bottom */
+.pc-side { width: 340px; border-left: 1px solid var(--border); background: var(--bg2); overflow: auto; padding: 12px; }
+.pc-side h3 { font: 600 13px/1.3 var(--font); margin: 0 0 2px; }
+.pc-side .pc-about { color: var(--text2); font-size: 12px; margin-bottom: 12px; }
+.pc-field { margin-bottom: 10px; }
+.pc-field > label { display: block; font: 500 11.5px/1.4 var(--font); color: var(--text2); margin-bottom: 3px; }
+.pc-code { width: 100%; min-height: 150px; font: 12px/1.5 var(--mono); tab-size: 2; }
+.pc-bottom { height: 230px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; min-height: 0; }
+.pc-bottom-body { overflow: auto; padding: 10px 12px; flex: 1; min-height: 0; }
+.pc-trace { font: 12px/1.6 var(--mono); }
+.pc-trace-line { display: flex; gap: 8px; align-items: baseline; padding: 1px 0; }
+.pc-trace-line .pc-kind { width: 72px; flex: none; color: var(--text3); }
+.pc-trace-line.is-failed { color: var(--danger); }
+.pc-trace-line.is-sim { color: var(--text2); font-style: italic; }
+.pc-rule-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+.pc-cond-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }

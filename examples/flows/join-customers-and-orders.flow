@@ -1,0 +1,181 @@
+{
+  "version": 5,
+  "name": "Join customers and orders",
+  "about": "Joins two sample tables, finds the best customers, and checks nothing was lost.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "sample_data",
+      "x": 60,
+      "y": 100,
+      "params": {
+        "name": "customers"
+      }
+    },
+    {
+      "id": "n2",
+      "type": "sample_data",
+      "x": 60,
+      "y": 260,
+      "params": {
+        "name": "orders"
+      }
+    },
+    {
+      "id": "n3",
+      "type": "join",
+      "x": 320,
+      "y": 170,
+      "params": {
+        "on": [
+          {
+            "a": "customer_id",
+            "b": "customer_id"
+          }
+        ],
+        "how": "inner"
+      }
+    },
+    {
+      "id": "n4",
+      "type": "formula",
+      "x": 580,
+      "y": 170,
+      "params": {
+        "name": "amount",
+        "formula": "units * price"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "group_by",
+      "x": 820,
+      "y": 100,
+      "params": {
+        "by": [
+          "name"
+        ],
+        "values": [
+          {
+            "column": "amount",
+            "fn": "sum",
+            "as": "spend"
+          },
+          {
+            "column": "order_id",
+            "fn": "count",
+            "as": "orders"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "type": "sort",
+      "x": 1060,
+      "y": 100,
+      "params": {
+        "by": [
+          {
+            "column": "spend",
+            "dir": "descending"
+          }
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "type": "limit",
+      "x": 1300,
+      "y": 100,
+      "params": {
+        "n": 10
+      }
+    },
+    {
+      "id": "n8",
+      "type": "bar_chart",
+      "x": 1540,
+      "y": 100,
+      "params": {
+        "x": "name",
+        "y": [
+          "spend"
+        ],
+        "title": "Top customers",
+        "style": "horizontal"
+      }
+    },
+    {
+      "id": "n9",
+      "type": "show_table",
+      "x": 820,
+      "y": 300,
+      "params": {
+        "title": "Orders with no customer"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "out",
+      "to": "n3",
+      "in": "a"
+    },
+    {
+      "id": "l2",
+      "from": "n2",
+      "out": "out",
+      "to": "n3",
+      "in": "b"
+    },
+    {
+      "id": "l3",
+      "from": "n3",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n4",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n5",
+      "out": "out",
+      "to": "n6",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n6",
+      "out": "out",
+      "to": "n7",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n7",
+      "out": "out",
+      "to": "n8",
+      "in": "in"
+    },
+    {
+      "id": "l8",
+      "from": "n3",
+      "out": "rest",
+      "to": "n9",
+      "in": "in"
+    }
+  ],
+  "notes": [],
+  "groups": []
+}

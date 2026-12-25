@@ -1,0 +1,116 @@
+{
+  "version": 5,
+  "name": "A Bell pair, with and without noise",
+  "about": "Runs the same two-qubit circuit on the exact simulator and on a noisy one, and compares the counts.",
+  "needs": "",
+  "vars": {},
+  "nodes": [
+    {
+      "id": "n1",
+      "type": "algo_bell",
+      "x": 60,
+      "y": 170,
+      "params": {}
+    },
+    {
+      "id": "n2",
+      "type": "simulate",
+      "x": 320,
+      "y": 80,
+      "params": {
+        "shots": 4000
+      }
+    },
+    {
+      "id": "n3",
+      "type": "noisy_run",
+      "x": 320,
+      "y": 260,
+      "params": {
+        "noise": "superconducting-like",
+        "shots": 4000
+      }
+    },
+    {
+      "id": "n4",
+      "type": "bar_chart",
+      "x": 580,
+      "y": 80,
+      "params": {
+        "x": "bits",
+        "y": [
+          "share"
+        ],
+        "title": "Exact"
+      }
+    },
+    {
+      "id": "n5",
+      "type": "bar_chart",
+      "x": 580,
+      "y": 260,
+      "params": {
+        "x": "bits",
+        "y": [
+          "share",
+          "share without noise"
+        ],
+        "title": "Noise moves weight onto 01 and 10"
+      }
+    },
+    {
+      "id": "n6",
+      "type": "circuit_picture",
+      "x": 60,
+      "y": 330,
+      "params": {}
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n1",
+      "out": "circuit",
+      "to": "n2",
+      "in": "circuit"
+    },
+    {
+      "id": "l2",
+      "from": "n1",
+      "out": "circuit",
+      "to": "n3",
+      "in": "circuit"
+    },
+    {
+      "id": "l3",
+      "from": "n1",
+      "out": "circuit",
+      "to": "n6",
+      "in": "circuit"
+    },
+    {
+      "id": "l4",
+      "from": "n2",
+      "out": "out",
+      "to": "n4",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n3",
+      "out": "out",
+      "to": "n5",
+      "in": "in"
+    }
+  ],
+  "notes": [
+    {
+      "id": "t1",
+      "x": 60,
+      "y": 60,
+      "w": 260,
+      "text": "Both runs use the same circuit block, so the only difference is the noise model."
+    }
+  ],
+  "groups": []
+}

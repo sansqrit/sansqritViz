@@ -1,0 +1,238 @@
+{
+ "environment": {
+  "product": "sansqrit-visual",
+  "version": "4.0.0",
+  "node": "v25.6.1",
+  "platform": "win32 10.0.26100 x64",
+  "release_digest": "1cc2db28f35ee22cc82f7d8ca7e396d35d5ad7026648edc272f058283378db6a",
+  "rebuild": "node scripts/supply_chain.mjs"
+ },
+ "at": "2026-12-25T06:12:11.504Z",
+ "cards": [
+  {
+   "id": "h2_ground_energy",
+   "title": "H₂ ground-state energy at 0.735 Å",
+   "what": "The two-qubit parity-reduced STO-3G Hamiltonian of H₂, diagonalised exactly.",
+   "not": "Not a general electronic-structure solver: one molecule, one bond length, one minimal basis, a 4×4 matrix any laptop diagonalises directly.",
+   "how": "node -e \"import('./src/core/variational.js').then(V => console.log(V.exactGroundState(V.h2Hamiltonian(0.735)).energy + V.h2Metadata(0.735).nuclearRepulsion))\"",
+   "checked_against": "The published STO-3G full-CI total energy of H₂ at 0.735 Å, −1.1373 Ha.",
+   "kind": "exact",
+   "ms": 1,
+   "ok": true,
+   "error": null,
+   "measured": -1.1373060357765297,
+   "reference": -1.1373,
+   "tolerance": 0.001,
+   "unit": "hartree",
+   "extra": {
+    "electronic": -1.85727503020238,
+    "nuclear_repulsion": 0.7199689944258503,
+    "source": "Qiskit Nature ground-state tutorials (PySCF driver, STO-3G, ParityMapper with two-qubit reduction)"
+   }
+  },
+  {
+   "id": "h2_vqe",
+   "title": "VQE on the same H₂ Hamiltonian",
+   "what": "The one-parameter UCC circuit, optimised by Nelder–Mead from seed 1, energy by exact expectation.",
+   "not": "Not evidence that VQE beats anything: the same answer comes out of a 4×4 eigenvalue problem instantly, and there is no noise here.",
+   "how": "node -e \"import('./src/core/variational.js').then(async V => { const A = await import('./src/core/algorithms.js'); console.log(V.vqe({ ansatz: A.buildAlgorithm('ucc_h2', {}), observable: V.h2Hamiltonian(0.735), optimizer: 'nelder-mead', seed: 1 }).energy); })\"",
+   "checked_against": "The exact ground energy of the same Hamiltonian, computed independently by diagonalisation.",
+   "kind": "exact",
+   "ms": 12,
+   "ok": true,
+   "error": null,
+   "measured": -1.857275029864705,
+   "reference": -1.85727503020238,
+   "tolerance": 0.000001,
+   "unit": "hartree",
+   "extra": {
+    "optimizer": "nelder-mead",
+    "iterations": 12,
+    "evaluations": 26,
+    "converged": true
+   }
+  },
+  {
+   "id": "grover_success",
+   "title": "Grover search success probability",
+   "what": "Three qubits, one marked state, the number of iterations the template chooses; the probability of reading the marked state.",
+   "not": "Not a search over real data: the oracle is built from the answer, so this measures the amplitude amplification, nothing else.",
+   "how": "node -e \"import('./src/core/algorithms.js').then(A => console.log(JSON.stringify(A.runAlgorithm('grover', {}).check.details)))\"",
+   "checked_against": "The closed form sin²((2k+1)θ) for the same oracle and iteration count.",
+   "kind": "exact",
+   "ms": 7,
+   "ok": true,
+   "error": null,
+   "measured": 0.9453125000000014,
+   "reference": 0.9453124999999999,
+   "tolerance": 1e-9,
+   "unit": "probability",
+   "extra": {
+    "iterations": 2
+   }
+  },
+  {
+   "id": "trotter_error",
+   "title": "Trotter splitting error falls like 1/steps",
+   "what": "First-order Trotter evolution of the transverse-field Ising chain, compared with the exact evolution of the same Hamiltonian at 1, 2, 4 and 8 steps.",
+   "not": "Not a claim about large systems: a small chain, exactly simulable, where the error can be measured rather than bounded.",
+   "how": "node tests/core/dynamics.test.js",
+   "checked_against": "The ratio of successive errors, which must approach 2 as the step count doubles.",
+   "kind": "exact",
+   "ms": 37,
+   "ok": true,
+   "error": null,
+   "measured": 1.9972630621874465,
+   "reference": 1.5,
+   "tolerance": null,
+   "atLeast": 1.5,
+   "unit": "ratio of successive errors",
+   "extra": {
+    "errors": [
+     {
+      "steps": 1,
+      "error": 1.3017374914820774
+     },
+     {
+      "steps": 2,
+      "error": 0.5295310797761722
+     },
+     {
+      "steps": 4,
+      "error": 0.25724731272602375
+     },
+     {
+      "steps": 8,
+      "error": 0.12879991504187777
+     }
+    ],
+    "ratios": [
+     2.458283453413744,
+     2.058451356264075,
+     1.9972630621874465
+    ]
+   }
+  },
+  {
+   "id": "surface_code_distance",
+   "title": "Surface-code logical error rate against distance",
+   "what": "Code-capacity bit-flip noise at p = 0.05, minimum-weight matching decoder, 4000 shots at distance 3 and 5 from seed 1.",
+   "not": "Not a hardware threshold study: one noise model, no circuit-level errors, no measurement rounds unless asked for.",
+   "how": "node -e \"import('./src/core/qec.js').then(Q => console.log(JSON.stringify([3,5].map(d => Q.logicalErrorRate({ code: 'surface', distance: d, p: 0.05, shots: 4000, seed: 1 })))))\"",
+   "checked_against": "Below threshold the longer code must fail less often; the two rates are compared with their own standard errors.",
+   "kind": "statistical",
+   "ms": 11,
+   "ok": true,
+   "error": null,
+   "measured": 0.0255,
+   "reference": 0.0375,
+   "tolerance": null,
+   "atMost": 0.0375,
+   "unit": "logical failures per shot",
+   "extra": {
+    "distance_3": {
+     "rate": 0.0375,
+     "stderr": 0.0030039037101744787,
+     "shots": 4000
+    },
+    "distance_5": {
+     "rate": 0.0255,
+     "stderr": 0.0024924761784217717,
+     "shots": 4000
+    },
+    "decoder": "mwpm",
+    "noise": "bitflip",
+    "seed": 1
+   }
+  },
+  {
+   "id": "quantum_kernel_vs_classical",
+   "title": "Quantum kernel against a classical baseline",
+   "what": "A ZZ feature map kernel SVM on 60 \"moons\" points from seed 1, beside the classical baselines on the same split.",
+   "not": "Not an advantage claim: the classical baseline is given first and usually wins here; the point is to compare them honestly on one small dataset.",
+   "how": "node -e \"import('./src/core/qml.js').then(M => console.log(JSON.stringify(M.trainKernel(M.makeDataset('moons', 60, 1, 0.1), { map: 'zz', reps: 2 }))))\"",
+   "checked_against": "The same numbers on a second run with the same seed, and the classical baselines beside them.",
+   "kind": "statistical",
+   "ms": 20,
+   "ok": true,
+   "error": null,
+   "measured": 0.8888888888888888,
+   "reference": 0.8888888888888888,
+   "tolerance": 0,
+   "unit": "test accuracy",
+   "extra": {
+    "method": "quantum kernel SVM (zz feature map, 2 qubits, simulated)",
+    "trainAccuracy": 0.8571428571428571,
+    "baselines": [
+     {
+      "model": "RBF kernel SVM",
+      "trainAccuracy": 0.9761904761904762,
+      "testAccuracy": 1
+     },
+     {
+      "model": "logistic regression (quadratic features)",
+      "trainAccuracy": 0.9285714285714286,
+      "testAccuracy": 1
+     }
+    ],
+    "best_classical": {
+     "model": "RBF kernel SVM",
+     "trainAccuracy": 0.9761904761904762,
+     "testAccuracy": 1
+    },
+    "seed": 1,
+    "honest_reading": "the classical baseline is at least as good here"
+   }
+  },
+  {
+   "id": "depolarising_channel",
+   "title": "Depolarising channel is a channel",
+   "what": "The Kraus operators of the single-qubit depolarising channel at p = 0.1, checked for completeness.",
+   "not": "Not a device noise model: one idealised channel, not calibration data of any machine.",
+   "how": "node -e \"import('./src/core/noise.js').then(N => console.log(N.isCPTP(N.depolarizing(0.1))))\"",
+   "checked_against": "Σ K†K = I to within 1e-12, and the probability of reading 0 afterwards against the closed form 1 − p/2 for ρ → (1−p)ρ + p·I/2, the convention this project uses (Qiskit’s).",
+   "kind": "exact",
+   "ms": 1,
+   "ok": true,
+   "error": null,
+   "measured": 0.9500000000000001,
+   "reference": 0.95,
+   "tolerance": 1e-12,
+   "unit": "probability of reading 0",
+   "extra": {
+    "kraus_operators": 4,
+    "p": 0.1,
+    "convention": "ρ → (1−p)ρ + p·I/2, so each of X, Y, Z lands with probability p/4"
+   }
+  },
+  {
+   "id": "shor_15_order",
+   "title": "Shor's period finding on 15",
+   "what": "Phase estimation on multiplication by 7 mod 15, four counting qubits; the order recovered from the peaks.",
+   "not": "Not factoring: the multipliers are hand-built for 15, so this says nothing about numbers that matter.",
+   "how": "node -e \"import('./src/core/algorithms.js').then(A => console.log(JSON.stringify(A.runAlgorithm('shor_15', {}).check.details)))\"",
+   "checked_against": "The order of 7 modulo 15 found by brute force, which is 4.",
+   "kind": "exact",
+   "ms": 3,
+   "ok": true,
+   "error": null,
+   "measured": 4,
+   "reference": 4,
+   "tolerance": 0,
+   "unit": "order r",
+   "extra": {
+    "message": "Recovered period r = 4 (brute force: 4); a single shot yields r directly with probability 0.5; factors 3 × 5.",
+    "details": {
+     "period": 4,
+     "order": 4,
+     "factors": [
+      3,
+      5
+     ],
+     "singleShotSuccess": 0.5000000000000002,
+     "deviation": 1.1102230246251565e-16
+    }
+   }
+  }
+ ]
+}
