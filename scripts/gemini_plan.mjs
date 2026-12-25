@@ -24,7 +24,6 @@ const steps = [
   ['Build the not-implemented rows', 'docs/COVERAGE.csv', 'Ask the owner before anything that needs hardware, money or an account.', 'Implemented, or marked needs external with the reason'],
   ['First real Assistant run', 'src/agent', 'OWNER ACTION: they enter their own key in Settings. Fix what the real provider does differently.', 'One real flow built and checked'],
   ['First real IBM hardware run', 'src/server/quantum_step.js, docs/IBM_QUANTUM_STEP.md', 'OWNER ACTION: their key and their yes (it can cost money). Compare with the emulator.', 'One cleaned result reaches the next block'],
-  ['Decide the licence', 'LICENSE, LICENSE-MIT, package.json, rust/Cargo.toml', 'OWNER DECISION: Apache-2.0 or MIT. Keep the MIT notice for code that arrived under it.', 'The files agree'],
 ];
 
 const head = (list) => list.map((v) => ({ v, s: 'head' }));

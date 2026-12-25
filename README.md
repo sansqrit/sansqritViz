@@ -176,6 +176,5 @@ Server listens on 127.0.0.1; write, Python and git endpoints need a per-session 
 <!-- counts:end -->
 
 ## Licence
-`LICENSE` is Apache-2.0 (chosen when this repository was created). The code came with an MIT licence, kept in
-`LICENSE-MIT`; `package.json` and `Cargo.toml` still say MIT. The owner still has to decide which applies.
+Apache-2.0: see `LICENSE`. Parts of the code first arrived under the MIT licence; that notice is kept in `LICENSE-MIT`, as MIT requires.
 The original visual builder's own manual is in [docs/LEGACY_README.md](docs/LEGACY_README.md).

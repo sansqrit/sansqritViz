@@ -1,6 +1,6 @@
 # SansqritPy — Sanskrit Visual Builder
 
-[!\[License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](../LICENSE-MIT)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](../LICENSE)
 [!\[Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-green.svg)](https://nodejs.org/)
 
 SansqritPy is a hybrid quantum-classical visual programming environment for building, simulating, exporting, and explaining quantum circuits and data workflows. It combines a drag-and-drop visual canvas with a Python-inspired Sanskrit DSL, a JavaScript quantum engine, ETL/data-science blocks, live visualizations, file upload support, project autosave, and a local web server.
@@ -198,7 +198,7 @@ sansqritPy/
 ├── BLOCK\_CATALOG.json                # Generated block catalog
 ├── CONTRIBUTING.md                   # Contributor guide
 ├── INSTALL.txt                       # Existing install notes
-├── LICENSE                           # MIT license
+├── LICENSE                           # Apache 2.0 license
 ├── package.json                      # Node package metadata
 ├── precompute.py                     # Precomputed data generator
 ├── settings.json                     # UI/runtime settings
@@ -1093,5 +1093,5 @@ node tests/test\_dsl\_advanced.js
 
   ## License
 
-  This project is licensed under the MIT License. See [LICENSE](../LICENSE-MIT).
+  This project is licensed under the Apache License 2.0. See [LICENSE](../LICENSE).
 

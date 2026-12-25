@@ -10,14 +10,14 @@
       "licenses": [
         {
           "license": {
-            "id": "MIT"
+            "id": "Apache-2.0"
           }
         }
       ],
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "44d2bb3ecd0681543d78f4d6dbb647a309798ea8a208a82c0d83b183386a4cf9"
+          "content": "afb5af34abd3f710bc7d51ccab8f21d82a9294688456cd0b37b41d0348c47e0e"
         }
       ]
     }
@@ -30,7 +30,7 @@
       "licenses": [
         {
           "license": {
-            "id": "MIT"
+            "id": "Apache-2.0"
           }
         }
       ],

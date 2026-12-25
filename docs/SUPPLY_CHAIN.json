@@ -1,13 +1,13 @@
 {
  "name": "sansqrit-visual",
  "version": "4.0.0",
- "licence": "MIT",
- "at": "2026-12-25T06:16:11.764Z",
+ "licence": "Apache-2.0",
+ "at": "2026-12-25T06:23:03.208Z",
  "totals": {
   "files": 1454,
-  "bytes": 28571196
+  "bytes": 28570794
  },
- "digest": "c65bd551a0acbcd6d526a91f1110700c9ee8a9b0abf0ecb85324cba96a593f54",
+ "digest": "74b767c954536874f57d0856280ed556db4223080f73d6b2f49b0405e0f15393",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -92,7 +92,7 @@
    "kind": "generated",
    "present": true,
    "files": 1,
-   "sha256": "5c5ab53b5cfd5d65335061504357422741263e409b161c87fe687a2d2f9172db"
+   "sha256": "1ade689b95dbf94c9dfa3bc1d59b95944607e866c66ba26ead59afaa6c6c628e"
   },
   {
    "path": "python/sqv_functions.py",
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 8,
-   "bytes": 48623
+   "files": 10,
+   "bytes": 54239
   },
   {
    "path": "workspace",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "5cc862476e75002bb79f46ad7d209dedc2b5148260b907cb36f5e16c507e83bc"
+   "sha256": "35ed787807b61d5422e31b958d58d6358da467d131fd588c2dfb7f6141b07d5d"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -279,7 +279,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153782,
-   "sha256": "933478f0e734a650365b04d06bd5eaf6201bb3e9a446361b8dedd0031ed99d14"
+   "sha256": "ec60a63e438f8fd14ed325f661222c0d3fac123e2cff437ea2a1135a2580dc9c"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -298,8 +298,8 @@
   },
   {
    "path": "docs/handoff/NEXT_STEPS.md",
-   "bytes": 3777,
-   "sha256": "010a5ea25d6e00d12c9371a16f9d1ffc38a71ad49616824db6cef1f412676395"
+   "bytes": 3566,
+   "sha256": "0b1657f37f7084ae42d2eb3a3579c4230e6ad6f0155d478bf3ac3b10466c41ab"
   },
   {
    "path": "docs/handoff/TEMPLATES.md",
@@ -313,8 +313,8 @@
   },
   {
    "path": "docs/LEGACY_README.md",
-   "bytes": 28024,
-   "sha256": "5fecdc1bbdddb20f6346006fda6e96fcff8543eb4632b4ef3460005d8d846de6"
+   "bytes": 28045,
+   "sha256": "675d4d89f7ce31c4d2041e6ab34d4f5f359943c78b06908135c01e3a59940d67"
   },
   {
    "path": "docs/MARKET_AND_PLAN.md",
@@ -333,13 +333,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8995,
-   "sha256": "e0611ce307361fdd65be9b720d110535dec341747728c2079c59761d52c0a346"
+   "bytes": 8996,
+   "sha256": "5e23c80bd93826b4136426db8be150de13f1749a8d8e94bd140e35988551e4a0"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8673,
-   "sha256": "953c0b19ab478542cf8e275cb50e36457767844229df9f21565021825e9c6f99"
+   "bytes": 8674,
+   "sha256": "94306981966bb83198a8af4603aa63451b3c76c6ac6439b0fd3cf41644980585"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -373,8 +373,8 @@
   },
   {
    "path": "docs/SBOM.cdx.json",
-   "bytes": 855,
-   "sha256": "5c5ab53b5cfd5d65335061504357422741263e409b161c87fe687a2d2f9172db"
+   "bytes": 869,
+   "sha256": "1ade689b95dbf94c9dfa3bc1d59b95944607e866c66ba26ead59afaa6c6c628e"
   },
   {
    "path": "docs/SQ_PROGRAMS_REPORT.json",
@@ -383,13 +383,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 236495,
-   "sha256": "2833a8ec1644bb3990a50086b386ed9a72fdf53327c9be49e397ca8cfba90c3a"
+   "bytes": 236502,
+   "sha256": "ddc42aa2d3cac13c125050c6e7e31c581ea037fc9473e6f12ab28932ec992c24"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
-   "bytes": 2751,
-   "sha256": "57d926e20b509a729ed0abd1bf0927fbf385e913da533307c0a47eae6869289b"
+   "bytes": 2758,
+   "sha256": "8e5b22584c691701c82b4b98fa9d1fef51e14fdb252d71dd6d885507f326f4aa"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4613,13 +4613,13 @@
   },
   {
    "path": "package-lock.json",
-   "bytes": 324,
-   "sha256": "156a04ef93aaf04d504a151b7b73cd74e1f048fc7c87d2feffdc579ea7d3ec05"
+   "bytes": 331,
+   "sha256": "66a2e07ef59640360e66c7c6d4079d67aa1c6a8ab4b103259c332fe5c6343a9d"
   },
   {
    "path": "package.json",
-   "bytes": 692,
-   "sha256": "44d2bb3ecd0681543d78f4d6dbb647a309798ea8a208a82c0d83b183386a4cf9"
+   "bytes": 699,
+   "sha256": "afb5af34abd3f710bc7d51ccab8f21d82a9294688456cd0b37b41d0348c47e0e"
   },
   {
    "path": "precompute.py",
@@ -6013,8 +6013,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 9154,
-   "sha256": "7b19392b9c8b7dda2c7841b0c7525637000272b28255fbadd7c5eba6da61d68f"
+   "bytes": 9074,
+   "sha256": "0aa0d322768921a9a7bd06017222c9bac1c7e99f9307e9e4bd8b17bfda51c01f"
   },
   {
    "path": "rust/bin/sqv-engine.exe",
@@ -6028,8 +6028,8 @@
   },
   {
    "path": "rust/Cargo.toml",
-   "bytes": 468,
-   "sha256": "8ee4427330a8f842a2f80b6fae68ca978c07fb3ce6ab6054b8a401119424c6fb"
+   "bytes": 475,
+   "sha256": "073b4537f11c6f4e693343039c97d054e60f30ecd4d3e4f8199cc02fc3173a8d"
   },
   {
    "path": "rust/src/algo.rs",
@@ -6308,8 +6308,8 @@
   },
   {
    "path": "scripts/gemini_plan.mjs",
-   "bytes": 6567,
-   "sha256": "1f26f0bd883e9866d472e343bb6e3d5d0a8ccf3066669f10112ae4b6c43d017c"
+   "bytes": 6377,
+   "sha256": "d58cb6b8e51bd40992c32644dcf4146fe32a8d1ab21de13aac78565b4d64ccc2"
   },
   {
    "path": "scripts/mcp_server.mjs",
@@ -6328,8 +6328,8 @@
   },
   {
    "path": "scripts/project_files.mjs",
-   "bytes": 5946,
-   "sha256": "e97e303dcf79981594d96f54e2c645b460f1c3aa5e1ff7c9a0e102f2d3c20a2d"
+   "bytes": 5953,
+   "sha256": "61544f41e4f4b9d38b0928e49a29ec8bd3c24d321a82908768feed940a98bca9"
   },
   {
    "path": "scripts/release.mjs",

@@ -56,7 +56,7 @@ export async function generate() {
     bomFormat: 'CycloneDX', specVersion: '1.5', version: 1,
     metadata: { component: component(pkg.name, pkg.version, pkg.license, 'package.json') },
     components: [
-      ...cargoPackages.map((p) => component(p.name, p.version, p.name === 'sqv-engine' ? 'MIT' : '', p.name === 'sqv-engine' ? 'rust/Cargo.lock' : null)),
+      ...cargoPackages.map((p) => component(p.name, p.version, p.name === 'sqv-engine' ? 'Apache-2.0' : '', p.name === 'sqv-engine' ? 'rust/Cargo.lock' : null)),
       ...npmDeps.map((p) => component(p.name, p.version, p.license)),
     ],
   };
