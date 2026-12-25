@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T13:13:54.929Z",
+ "at": "2026-12-25T13:48:29.196Z",
  "totals": {
-  "files": 1469,
-  "bytes": 29145155
+  "files": 1472,
+  "bytes": 29270092
  },
- "digest": "3537deaf418ffdb3a81f78973950171aa765cd46f0ac38fe8b3dbda4e93a1242",
+ "digest": "3572d9445d85a446f3fc25835ace57c7d682d7e3d6d1b917443e7abe27881b36",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 238284,
-   "sha256": "012467066f8f9f041291735e5d14c27d2eefab9cf6ee8a7e59c5c08e02e2c674"
+   "bytes": 238742,
+   "sha256": "dfe8b417c86ea1999094ebbbc3c8674f5118b09879ce6bc738fa9f059b5be5ba"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "1fbfaeb1a0dd2f0fbfa93b9a9f0334aa30c0dd1278194f3eaf0c7b554e8fdc5c"
+   "sha256": "0e7bd610ffbae3284caf0b8005e0b28f990d7af3dcc314a19e3ffc6429c18e71"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4712,6 +4712,21 @@
    "sha256": "bb3cca5c9d6891bcf8cda662e4914660efb0fda6c5ee263c3a790960e25c7953"
   },
   {
+   "path": "public/app/docs/articles.js",
+   "bytes": 92210,
+   "sha256": "731999deafd899b17bdcc58c352902c10f8033f54f60ded42c76bd802ac22b81"
+  },
+  {
+   "path": "public/app/docs/block_guides.js",
+   "bytes": 5801,
+   "sha256": "c663ac2e4fd5bb4f4d32f0b86ead7c548585643b3cf5406482f28054281624de"
+  },
+  {
+   "path": "public/app/docs/diagrams.js",
+   "bytes": 18805,
+   "sha256": "4a6989c26701674dae0c7a8c05e98b11bc18beebbba52e4d99ed5fa8d179a654"
+  },
+  {
    "path": "public/app/editor.js",
    "bytes": 15236,
    "sha256": "f640286d6ddf7cd5e7045212b4647218ba9f154437da8c95847e5b0611fd9b26"
@@ -4853,8 +4868,8 @@
   },
   {
    "path": "public/app/pages/learn.js",
-   "bytes": 3107,
-   "sha256": "0fa1c6954cdd6f26ca7b8c20adb1efdcb1de774cb8deffdd612a83da8c137f4c"
+   "bytes": 10770,
+   "sha256": "5c650bf4d41b4c146d31d5c9ac987781c705b79eadc9c9dc8bdac1301e5b0cb5"
   },
   {
    "path": "public/app/pages/matrix.js",
