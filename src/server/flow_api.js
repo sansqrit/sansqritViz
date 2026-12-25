@@ -72,52 +72,115 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
     if (!url.startsWith('/api/v4/flow')) return false;
     const tail = url.slice('/api/v4/flow'.length) || '/';
     if (method === 'GET' && tail === '/catalog') { ctx.send(200, await catalogue()); return true; }
-    if (method === 'GET' && tail === '/examples') { ctx.send(200, { examples: examples() }); return true; }
-    if (method === 'GET' && tail === '/problems') {
-      const { getProblemBank, PROBLEM_DOMAINS } = await import('../flow/problems500.js');
-      const u = new URL(ctx.url, 'http://localhost');
-      const dom = u.searchParams.get('domain') || '';
-      const q = (u.searchParams.get('q') || '').trim().toLowerCase();
-      const offset = Math.max(0, Number(u.searchParams.get('offset') || 0));
-      const limit = Math.min(200, Math.max(1, Number(u.searchParams.get('limit') || 50)));
-      const all = getProblemBank().filter((p) => (!dom || dom === 'All' || p.domain === dom)
-        && (!q || `${p.id} ${p.title} ${p.domain} ${p.statement} ${p.tags.join(' ')}`.toLowerCase().includes(q)));
-      const items = all.slice(offset, offset + limit).map(({ id, domain, title, statement, difficulty, compileTarget, tags, flow }) => ({
-        id, domain, title, statement, difficulty, compileTarget, tags, blocks: flow.nodes.length,
+    if (method === 'GET' && tail === '/examples') {
+      const { getQuantumExamples, QUANTUM_GROUP_META } = await import('../flow/quantum_examples_500.js');
+      const qGet = (k) => String((ctx.query?.get ? ctx.query.get(k) : ctx.query?.[k]) || '');
+      const groupFilter = qGet('group');
+      const q = qGet('q').trim().toLowerCase();
+      const offset = Math.max(0, Number(qGet('offset') || 0));
+      const rawLimit = qGet('limit');
+      const limit = rawLimit ? Math.min(600, Math.max(1, Number(rawLimit))) : 600;
+
+      const flagship = examples().map((e) => ({
+        ...e,
+        id: e.file.replace(/\.flow$/, ''),
+        group: 'Flagship Guides',
+        groupSlug: 'flagship',
+        kind: 'flagship',
       }));
-      ctx.send(200, { total: all.length, bankSize: getProblemBank().length, domains: PROBLEM_DOMAINS, items });
-      return true;
-    }
-    if (method === 'GET' && tail.startsWith('/problem/')) {
-      const { getProblemById } = await import('../flow/problems500.js');
-      const id = decodeURIComponent(tail.slice('/problem/'.length).replace(/\/$/, ''));
-      const p = getProblemById(id);
-      if (!p) { ctx.send(404, { error: 'No such problem' }); return true; }
-      const { rust, cargoToml } = p.compileRust();
+      const quantum = getQuantumExamples().map(({ id, file, name, about, blocks, group, groupSlug, arch, target, noise, format, algo, kind }) => ({
+        id, file, name, about, blocks, group, groupSlug, arch, target, noise, format, algo, kind,
+      }));
+      const merged = [...flagship, ...quantum];
+      const filtered = merged.filter((e) => (!groupFilter || groupFilter === 'All' || e.group === groupFilter || e.groupSlug === groupFilter)
+        && (!q || `${e.id || ''} ${e.name} ${e.group} ${e.about} ${e.algo || ''} ${e.target || ''} ${e.noise || ''} ${e.format || ''}`.toLowerCase().includes(q)));
+      const groups = [
+        { group: 'Flagship Guides', slug: 'flagship', arch: 'mixed', summary: 'Curated starter flows covering data wrangling, forecasting, ML, routing, error correction, and hardware fallback.', count: flagship.length },
+        ...QUANTUM_GROUP_META,
+      ];
       ctx.send(200, {
-        problem: { id: p.id, domain: p.domain, title: p.title, statement: p.statement, difficulty: p.difficulty, compileTarget: p.compileTarget, tags: p.tags },
-        flow: p.flow,
-        bpmn: p.toBpmn(),
-        rust,
-        cargoToml,
+        total: filtered.length,
+        bankSize: merged.length,
+        flagshipCount: flagship.length,
+        quantumCount: quantum.length,
+        groups,
+        examples: filtered.slice(offset, offset + limit),
       });
       return true;
     }
-    if (method === 'POST' && tail.startsWith('/problem/') && tail.endsWith('/compile')) {
-      const { getProblemById } = await import('../flow/problems500.js');
-      const id = decodeURIComponent(tail.slice('/problem/'.length, -'/compile'.length));
-      const p = getProblemById(id);
-      if (!p) { ctx.send(404, { error: 'No such problem' }); return true; }
-      const val = await ask({ kind: 'validate', flow: p.flow });
-      const { rust, cargoToml } = p.compileRust();
-      ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml });
+    if (method === 'POST' && tail.startsWith('/example/') && tail.endsWith('/compile')) {
+      const { getQuantumExampleById } = await import('../flow/quantum_examples_500.js');
+      const raw = decodeURIComponent(tail.slice('/example/'.length, -'/compile'.length));
+      if (/^quantum:/i.test(raw)) {
+        const ex = getQuantumExampleById(raw);
+        if (!ex) { ctx.send(404, { error: 'No such quantum example' }); return true; }
+        const val = await ask({ kind: 'validate', flow: ex.flow });
+        const { rust, cargoToml } = ex.compileRust();
+        ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml, target: ex.target, format: ex.format, blocks: ex.blocks });
+        return true;
+      }
+      const name = path.basename(raw);
+      const file = path.join(EXAMPLES, name.endsWith('.flow') ? name : `${name}.flow`);
+      if (!file.startsWith(EXAMPLES) || !fs.existsSync(file)) { ctx.send(404, { error: 'No such example' }); return true; }
+      const flow = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const val = await ask({ kind: 'validate', flow });
+      const rust = `//! Flagship flow: ${flow.name || name}\n//! Blocks: ${(flow.nodes || []).length}\nfn main() { println!("Validated ${(flow.nodes || []).length} blocks for ${String(flow.name || name).replace(/"/g, '\\"')}"); }\n`;
+      ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml: `[package]\nname = "flagship_flow"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n`, blocks: (flow.nodes || []).length });
       return true;
     }
     if (method === 'GET' && tail.startsWith('/example/')) {
-      const name = path.basename(tail.slice('/example/'.length));
+      const { getQuantumExampleById } = await import('../flow/quantum_examples_500.js');
+      const raw = decodeURIComponent(tail.slice('/example/'.length));
+      if (/^quantum:/i.test(raw)) {
+        const ex = getQuantumExampleById(raw);
+        if (!ex) { ctx.send(404, { error: 'No such quantum example' }); return true; }
+        const { rust, cargoToml } = ex.compileRust();
+        ctx.send(200, {
+          flow: ex.flow,
+          meta: { id: ex.id, group: ex.group, target: ex.target, noise: ex.noise, format: ex.format, algo: ex.algo, blocks: ex.blocks },
+          rust,
+          cargoToml,
+        });
+        return true;
+      }
+      const name = path.basename(raw);
       const file = path.join(EXAMPLES, name.endsWith('.flow') ? name : `${name}.flow`);
       if (!file.startsWith(EXAMPLES) || !fs.existsSync(file)) { ctx.send(404, { error: 'No such example' }); return true; }
       ctx.send(200, { flow: JSON.parse(fs.readFileSync(file, 'utf8')) }); return true;
+    }
+    if (method === 'GET' && tail === '/problems') {
+      const { getQuantumExamples, QUANTUM_GROUP_META } = await import('../flow/quantum_examples_500.js');
+      const qGet = (k) => String((ctx.query?.get ? ctx.query.get(k) : ctx.query?.[k]) || '');
+      const dom = qGet('domain') || qGet('group');
+      const q = qGet('q').trim().toLowerCase();
+      const offset = Math.max(0, Number(qGet('offset') || 0));
+      const limit = Math.min(600, Math.max(1, Number(qGet('limit') || 50)));
+      const all = getQuantumExamples().filter((p) => (!dom || dom === 'All' || p.group === dom || p.groupSlug === dom)
+        && (!q || `${p.id} ${p.title} ${p.group} ${p.statement} ${p.algo} ${p.target} ${p.format}`.toLowerCase().includes(q)));
+      const items = all.slice(offset, offset + limit).map(({ id, file, group, title, statement, blocks, target, noise, format, algo }) => ({
+        id, file, domain: group, title, statement, blocks, target, noise, format, algo,
+      }));
+      ctx.send(200, { total: all.length, bankSize: getQuantumExamples().length, domains: QUANTUM_GROUP_META.map((g) => g.group), items });
+      return true;
+    }
+    if (method === 'POST' && tail.startsWith('/problem/') && tail.endsWith('/compile')) {
+      const { getQuantumExampleById } = await import('../flow/quantum_examples_500.js');
+      const id = decodeURIComponent(tail.slice('/problem/'.length, -'/compile'.length));
+      const ex = getQuantumExampleById(id);
+      if (!ex) { ctx.send(404, { error: 'No such problem' }); return true; }
+      const val = await ask({ kind: 'validate', flow: ex.flow });
+      const { rust, cargoToml } = ex.compileRust();
+      ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml });
+      return true;
+    }
+    if (method === 'GET' && tail.startsWith('/problem/')) {
+      const { getQuantumExampleById } = await import('../flow/quantum_examples_500.js');
+      const id = decodeURIComponent(tail.slice('/problem/'.length).replace(/\/$/, ''));
+      const ex = getQuantumExampleById(id);
+      if (!ex) { ctx.send(404, { error: 'No such problem' }); return true; }
+      const { rust, cargoToml } = ex.compileRust();
+      ctx.send(200, { problem: { id: ex.id, domain: ex.group, title: ex.title, statement: ex.statement, blocks: ex.blocks }, flow: ex.flow, rust, cargoToml });
+      return true;
     }
     if (method === 'POST' && tail === '/validate') { const b = await ctx.readJson(); const r = await ask({ kind: 'validate', flow: b.flow || {} }); ctx.send(r.kind === 'failed' ? 400 : 200, r.kind === 'failed' ? { error: r.error } : { problems: r.problems }); return true; }
     if (method === 'POST' && tail === '/convert') { const b = await ctx.readJson(); const r = await ask({ kind: 'convert', old: b.flow, name: b.name || 'flow' }); ctx.send(r.kind === 'failed' ? 400 : 200, r.kind === 'failed' ? { error: r.error } : { flow: r.flow, notes: r.notes }); return true; }

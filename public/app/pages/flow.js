@@ -215,71 +215,83 @@ export default {
       }
     }
     async function examples() {
-      const r = await ctx.flow.examples();
-      const body = h('div', { class: 'fc-open-list' });
-      const dlg = modal({ title: 'Examples', wide: true, body, actions: [{ label: 'Close' }] });
-      for (const e of r.examples) {
-        body.appendChild(h('button', { class: 'fc-open-row', type: 'button', onclick: async () => { dlg.close(); const one = await ctx.flow.example(e.file); load(one.flow, ''); toast(`Opened “${e.name}”. Press Run to see it work.`, 'ok'); } },
-          icon('flow', 15), h('span', {}, h('strong', {}, e.name), h('span', { class: 'small muted' }, ` ${e.about}`)), h('span', { class: 'tag' }, `${e.blocks} blocks`)));
-      }
-    }
-    async function problemBank() {
-      let domain = 'All', q = '', offset = 0;
-      const limit = 25;
-      const first = await ctx.api.get(`/api/v4/flow/problems?limit=${limit}`);
-      const searchIn = h('input', { class: 'input', type: 'search', placeholder: `Search ${first.bankSize} problems (e.g. VaR, VQE, QEC, routing, GDPR)…`, style: 'flex:1;min-width:220px' });
-      const domSel = h('select', { class: 'input', style: 'max-width:260px' },
-        h('option', { value: 'All' }, `All domains (${first.bankSize})`),
-        ...first.domains.map((d) => h('option', { value: d }, d)));
+      const meta = await ctx.api.get('/api/v4/flow/examples?limit=50');
+      let group = 'All', q = '', offset = 0, limit = 50;
+      const groups = meta.groups || [];
+      const searchIn = h('input', { class: 'input', type: 'search', placeholder: `Search ${meta.bankSize} examples (VQE, QAOA, QEC, BB84, Shor, finance, routing, qasm3…)`, style: 'flex:1;min-width:220px' });
+      const groupSel = h('select', { class: 'input', style: 'max-width:280px' },
+        h('option', { value: 'All' }, `All groups (${meta.bankSize})`),
+        ...groups.map((g) => h('option', { value: g.group }, `${g.group} (${g.count})`)));
+      const sizeSel = h('select', { class: 'input', style: 'width:110px' },
+        h('option', { value: '25' }, '25 / page'),
+        h('option', { value: '50', selected: true }, '50 / page'),
+        h('option', { value: '100' }, '100 / page'),
+        h('option', { value: '600' }, 'Show all'));
+      const summaryEl = h('div', { class: 'small muted', style: 'margin-top:6px;padding:6px 10px;background:var(--bg2);border-radius:6px' },
+        `${meta.flagshipCount} Flagship Guides + ${meta.quantumCount} real-time quantum use cases (21–24 blocks each, zero BPMN, compilable to native Rust & target SDKs) across ${groups.length} groups.`);
       const statusEl = h('span', { class: 'small muted' }, '');
-      const listEl = h('div', { style: 'max-height:54vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px' });
+      const listEl = h('div', { style: 'max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px' });
       const prevBtn = btn('Prev', { sm: true, kind: 'ghost', onClick: () => { offset = Math.max(0, offset - limit); refresh(); } });
       const nextBtn = btn('Next', { sm: true, kind: 'ghost', onClick: () => { offset += limit; refresh(); } });
       const body = h('div',
-        h('div', { class: 'row gap8', style: 'flex-wrap:wrap;align-items:center' }, searchIn, domSel),
+        h('div', { class: 'row gap8', style: 'flex-wrap:wrap;align-items:center' }, searchIn, groupSel, sizeSel),
+        summaryEl,
         h('div', { class: 'row gap8', style: 'margin-top:8px;align-items:center;justify-content:space-between' },
           statusEl, h('div', { class: 'row gap4' }, prevBtn, nextBtn)),
         listEl);
-      const dlg = modal({ title: `${first.bankSize} Practical Problems & Compilable Visual Solutions`, wide: true, body, actions: [{ label: 'Close' }] });
+      const dlg = modal({ title: `Examples (${meta.bankSize})`, wide: true, body, actions: [{ label: 'Close' }] });
 
       async function refresh() {
-        const res = await ctx.api.get(`/api/v4/flow/problems?domain=${encodeURIComponent(domain)}&q=${encodeURIComponent(q)}&offset=${offset}&limit=${limit}`);
+        const gObj = groups.find((g) => g.group === group);
+        summaryEl.textContent = gObj
+          ? `${gObj.group} (${gObj.count}): ${gObj.summary}`
+          : `${meta.flagshipCount} Flagship Guides + ${meta.quantumCount} real-time quantum use cases (21–24 blocks each, zero BPMN, compilable to native Rust & target SDKs) across ${groups.length} groups.`;
+        const res = await ctx.api.get(`/api/v4/flow/examples?group=${encodeURIComponent(group)}&q=${encodeURIComponent(q)}&offset=${offset}&limit=${limit}`);
         clear(listEl);
-        const end = Math.min(offset + res.items.length, res.total);
-        statusEl.textContent = res.total ? `Showing ${offset + 1}–${end} of ${res.total} matching problems` : 'No matching problems';
+        const end = Math.min(offset + res.examples.length, res.total);
+        statusEl.textContent = res.total ? `Showing ${offset + 1}–${end} of ${res.total} examples` : 'No matching examples';
         prevBtn.disabled = offset <= 0;
         nextBtn.disabled = offset + limit >= res.total;
-        for (const p of res.items) {
+        for (const e of res.examples) {
           listEl.appendChild(h('div', { class: 'card pad', style: 'display:flex;flex-direction:column;gap:6px' },
             h('div', { class: 'row gap4', style: 'flex-wrap:wrap;align-items:center' },
-              h('span', { class: 'tag blue' }, p.id),
-              h('strong', {}, p.title),
-              h('span', { class: 'tag' }, p.domain),
-              h('span', { class: 'tag green' }, p.compileTarget),
-              h('span', { class: 'tag' }, `${p.blocks} blocks`)),
-            h('div', { class: 'small muted' }, p.statement),
+              h('span', { class: e.kind === 'quantum' ? 'tag blue' : 'tag green' }, e.kind === 'quantum' ? e.id : 'Flagship'),
+              h('strong', {}, e.name),
+              h('span', { class: 'tag' }, e.group),
+              h('span', { class: 'tag green' }, `${e.blocks} blocks`),
+              e.target ? h('span', { class: 'tag' }, e.target) : null,
+              e.format ? h('span', { class: 'tag' }, e.format) : null,
+              e.noise ? h('span', { class: 'tag' }, e.noise) : null),
+            h('div', { class: 'small muted' }, e.about),
             h('div', { class: 'row gap4', style: 'margin-top:2px' },
-              btn('Use in Flow Canvas', { sm: true, kind: 'primary', onClick: async () => {
-                const one = await ctx.api.get(`/api/v4/flow/problem/${encodeURIComponent(p.id)}`);
+              btn('Open in Canvas', { sm: true, kind: 'primary', onClick: async () => {
                 dlg.close();
+                const one = await ctx.flow.example(e.file);
                 load(one.flow, '');
-                toast(`Loaded ${p.id}: ${p.title}. Press Run to execute.`, 'ok');
+                toast(`Opened “${e.name}” (${e.blocks} blocks). Press Run to execute.`, 'ok');
               } }),
               btn('Compile & Rust', { sm: true, kind: 'ghost', onClick: async () => {
-                const c = await ctx.api.post(`/api/v4/flow/problem/${encodeURIComponent(p.id)}/compile`, {});
+                const c = await ctx.api.post(`/api/v4/flow/example/${encodeURIComponent(e.file)}/compile`, {});
                 modal({
-                  title: `${p.id}: ${p.title} — ${c.ok ? 'Compiled & Validated' : 'Validation Issues'}`,
+                  title: `${e.id || e.name} — ${c.ok ? `Compiled (${c.blocks} blocks, 0 errors)` : 'Validation Issues'}`,
                   wide: true,
                   body: h('div',
-                    h('div', { class: 'small', style: 'margin-bottom:8px' }, c.ok ? 'Flow graph validated (0 errors) and compiled to standalone Flowable-style Rust.' : JSON.stringify(c.problems)),
-                    h('pre', { class: 'mono small', style: 'max-height:46vh;overflow:auto' }, c.rust.slice(0, 5000))),
-                  actions: [{ label: 'Close' }],
+                    h('div', { class: 'small', style: 'margin-bottom:8px' }, c.ok
+                      ? `Validated all ${c.blocks} blocks with 0 errors${c.target ? ` · Target: ${c.target}` : ''}${c.format ? ` · SDK: ${c.format}` : ''}. Standalone zero-crate Rust invokes native sqv-engine directly.`
+                      : JSON.stringify(c.problems)),
+                    h('pre', { class: 'mono small', style: 'max-height:46vh;overflow:auto' }, c.rust.slice(0, 6000))),
+                  actions: [
+                    { label: 'Download .rs', onClick: () => download(`${e.id || 'example'}.rs`, c.rust, 'text/plain') },
+                    { label: 'Download Cargo.toml', onClick: () => download('Cargo.toml', c.cargoToml, 'text/plain') },
+                    { label: 'Close' },
+                  ],
                 });
               } }))));
         }
       }
       searchIn.oninput = () => { q = searchIn.value; offset = 0; refresh(); };
-      domSel.onchange = () => { domain = domSel.value; offset = 0; refresh(); };
+      groupSel.onchange = () => { group = groupSel.value; offset = 0; refresh(); };
+      sizeSel.onchange = () => { limit = Number(sizeSel.value) || 50; offset = 0; refresh(); };
       await refresh();
     }
 
@@ -369,7 +381,6 @@ export default {
         btn('', { icon: 'plus', kind: 'ghost', title: 'Zoom in', onClick: () => canvas.zoomBy(1.15) }),
       ),
       h('div', { class: 'fc-head-right' },
-        btn('500 Problems', { icon: 'catalog', kind: 'ghost', onClick: () => problemBank().catch((e) => toast(e.message, 'err')) }),
         btn('Examples', { icon: 'book', kind: 'ghost', onClick: () => examples().catch((e) => toast(e.message, 'err')) }),
         btn('Open', { icon: 'folder', kind: 'ghost', onClick: () => openDialog().catch((e) => toast(e.message, 'err')) }),
         btn('Save', { icon: 'save', kind: 'ghost', onClick: () => save().catch((e) => toast(e.message, 'err')) }),

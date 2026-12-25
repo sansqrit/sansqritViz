@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T12:27:43.195Z",
+ "at": "2026-12-25T13:13:54.929Z",
  "totals": {
-  "files": 1466,
-  "bytes": 28979940
+  "files": 1469,
+  "bytes": 29145155
  },
- "digest": "b167d8f4fa1fb9d88b0ea24eca49a43790e55da8666bcbfbcc70720d6041d9cc",
+ "digest": "3537deaf418ffdb3a81f78973950171aa765cd46f0ac38fe8b3dbda4e93a1242",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 237996,
-   "sha256": "8f20f1d08d08b2dbd8a98feceb3760cf9f43ae529d63fb14882d914cf8bf3629"
+   "bytes": 238284,
+   "sha256": "012467066f8f9f041291735e5d14c27d2eefab9cf6ee8a7e59c5c08e02e2c674"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "57912f390370e40eabc03481ab0ab7ce06ff3e256b95e7f1e8c8ccfe39543ca5"
+   "sha256": "1fbfaeb1a0dd2f0fbfa93b9a9f0334aa30c0dd1278194f3eaf0c7b554e8fdc5c"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4823,8 +4823,8 @@
   },
   {
    "path": "public/app/pages/flow.js",
-   "bytes": 32556,
-   "sha256": "ce6da4be9a3448bc5eb471d0d0ba79197ef7d3b50aeac0094dfb0b557edb0658"
+   "bytes": 33534,
+   "sha256": "c0313ebe04aa58a135fbf95ef4af13fb8a422ae6bf6fa369de5f3f6c7479c1fe"
   },
   {
    "path": "public/app/pages/functions.js",
@@ -6972,6 +6972,16 @@
    "sha256": "34eb475da0872829322bb00c8392930cfa09b0cd8f5f759b0c61bf4c783d9fa4"
   },
   {
+   "path": "src/flow/quantum_domains.js",
+   "bytes": 121985,
+   "sha256": "9db49eba248e08be62a0ff826d490926b17b20a0f502593f049e935ce9fec54a"
+  },
+  {
+   "path": "src/flow/quantum_examples_500.js",
+   "bytes": 31976,
+   "sha256": "b425ead7190eb4ddc883b6bcf43ecab35856116abf422a247f86d6dc1934afc9"
+  },
+  {
    "path": "src/flow/services.js",
    "bytes": 14907,
    "sha256": "cabeb446ba2921f56eb70a3ec6cfdd369d9f1302d0476a5e3b09e68a391c0a13"
@@ -7048,8 +7058,8 @@
   },
   {
    "path": "src/server/flow_api.js",
-   "bytes": 8952,
-   "sha256": "eadac09442b611a721aedc4e6bee3753719d82e5643612bcbb5cbb25efa59549"
+   "bytes": 13056,
+   "sha256": "8b53811b8179ac5a3ce3f9c08bdc66bbe771f2b2cfecf2cf69dbbbbb9eb3dc3d"
   },
   {
    "path": "src/server/ibm.js",
@@ -7390,6 +7400,11 @@
    "path": "tests/qpy.js",
    "bytes": 3787,
    "sha256": "95d614e38b8ed2bb0c8ac7c23bf47b00ae0b075ca95ed82d6bd8241c7aa5ee0b"
+  },
+  {
+   "path": "tests/quantum_examples_500.js",
+   "bytes": 5884,
+   "sha256": "6f084d50c8d649468cda793a3cbf2df173f52824cf4981167d928ed5e15bbeab"
   },
   {
    "path": "tests/quantum_step.js",
