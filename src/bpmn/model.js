@@ -155,7 +155,7 @@ export function validate(process) {
       if (!o.length) say('warning', n.id, 'This step leads nowhere, so the token stops here.');
     }
     if (n.type === 'exclusiveGateway' && o.length > 1) {
-      const conditioned = o.filter((f) => f.condition && String(f.condition).trim());
+      const conditioned = o.filter((f) => (f.condition && String(f.condition).trim()) || (f.filter && f.filter.conditions?.length));
       if (conditioned.length < o.length - 1) say('warning', n.id, 'An either/or gateway needs a condition on all but one way out; the one without is the default.');
     }
     if (def.runs === 'draw') say('warning', n.id, `"${def.name}" can be drawn and exported, but a run stops when a token reaches it.`);

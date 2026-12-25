@@ -602,7 +602,7 @@ const EXAMPLES = [
       version: 1, kind: 'bpmn', id: 'Process_quantum', name: 'Quantum decision', variables: { budget: 50000 },
       nodes: [
         { id: 'start', type: 'startEvent', name: 'Start', x: 60, y: 180, w: 36, h: 36, config: {} },
-        { id: 'opt', type: 'quantumTask', name: 'Sample the model', x: 150, y: 158, w: 120, h: 80, config: { circuit: 'circuits/bell.sqc', shots: 2000, seed: 1, into: 'counts' } },
+        { id: 'opt', type: 'quantumTask', name: 'Sample the model', x: 150, y: 158, w: 120, h: 80, config: { circuit: { qubits: 2, clbits: 2, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }] }, shots: 2000, seed: 1, into: 'counts' } },
         { id: 'gate', type: 'exclusiveGateway', name: 'Clear answer?', x: 330, y: 173, w: 50, h: 50, config: {} },
         { id: 'act', type: 'scriptTask', name: 'Act on it', x: 440, y: 70, w: 120, h: 80, config: { language: 'expression', code: 'budget * counts_share', into: 'commit' } },
         { id: 'again', type: 'manualTask', name: 'Look at it by hand', x: 440, y: 250, w: 120, h: 80, config: {} },
@@ -625,9 +625,9 @@ const EXAMPLES = [
       version: 1, kind: 'bpmn', id: 'Process_ibm', name: 'Hardware run', variables: {},
       nodes: [
         { id: 'start', type: 'startEvent', name: 'Start', x: 60, y: 200, w: 36, h: 36, config: {} },
-        { id: 'sim', type: 'quantumTask', name: 'Check on a simulator', x: 140, y: 178, w: 130, h: 80, config: { circuit: 'circuits/bell.sqc', shots: 4000, seed: 1, into: 'sim' } },
+        { id: 'sim', type: 'quantumTask', name: 'Check on a simulator', x: 140, y: 178, w: 130, h: 80, config: { circuit: { qubits: 2, clbits: 2, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }] }, shots: 4000, seed: 1, into: 'sim' } },
         { id: 'gate', type: 'exclusiveGateway', name: 'Worth the time?', x: 330, y: 193, w: 50, h: 50, config: {} },
-        { id: 'hw', type: 'ibmTask', name: 'Run on IBM', x: 440, y: 100, w: 130, h: 80, config: { circuit: 'circuits/bell.sqc', shots: 1024, waitMinutes: 20, into: 'hardware' } },
+        { id: 'hw', type: 'ibmTask', name: 'Run on IBM', x: 440, y: 100, w: 130, h: 80, config: { circuit: { qubits: 2, clbits: 2, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }] }, shots: 1024, waitMinutes: 20, into: 'hardware' } },
         { id: 'slow', type: 'boundaryTimerEvent', name: 'Took too long', x: 487, y: 162, w: 36, h: 36, attachedTo: 'hw', config: { timer: 'PT20M' } },
         { id: 'compare', type: 'scriptTask', name: 'Compare the two', x: 640, y: 100, w: 130, h: 80, config: { language: 'python', code: 'sim = vars["sim"]\nhw = vars["hardware"]\nkeys = set(sim) | set(hw)\ntotal_sim = sum(sim.values()) or 1\ntotal_hw = sum(hw.values()) or 1\ngap = max(abs(sim.get(k, 0) / total_sim - hw.get(k, 0) / total_hw) for k in keys)\nresult = {"largest_gap": gap}\n' } },
         { id: 'later', type: 'endEvent', name: 'Come back later', x: 640, y: 260, w: 36, h: 36, config: {} },

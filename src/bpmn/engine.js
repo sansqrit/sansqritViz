@@ -128,8 +128,16 @@ export async function runProcess(process, opts = {}) {
           say({ kind: 'note', id: node.id, message: ready ? `The message on "${nodes.get(chosen[0].to).name}" was already here, so that way won.` : 'No message was waiting, so the timer path was taken.' });
         }
       } catch (e) {
-        if (!(e instanceof ProcessError)) throw e;
-        status = 'failed'; say({ kind: 'failed', id: node.id, message: e.message }); break;
+        if (e instanceof ConditionError && (opts.dryRun || trace.some((t) => t.simulated))) {
+          const defOut = out.filter((f) => f.default);
+          chosen = defOut.length ? defOut : (out.length ? [out[0]] : []);
+          if (!chosen.length) { status = 'failed'; say({ kind: 'failed', id: node.id, message: e.message }); break; }
+          say({ kind: 'note', id: node.id, message: `Dry run: ${e.message} Taking the default path.` });
+        } else if (e instanceof ProcessError || e instanceof ConditionError) {
+          status = 'failed'; say({ kind: 'failed', id: node.id, message: e.message }); break;
+        } else {
+          throw e;
+        }
       }
       say({ kind: 'gateway', id: node.id, name: node.name || def.name, type: node.type, took: chosen.length });
       takeFlows(node, chosen, token);

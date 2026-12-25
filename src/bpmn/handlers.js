@@ -27,7 +27,7 @@ export function createHandlers(services, opts = {}) {
   const circuitOf = (node) => {
     const name = node.config?.circuit;
     if (!name) throw new ProcessError(`"${node.name}" has no circuit chosen.`);
-    const file = readJson(name, 'The circuit');
+    const file = typeof name === 'object' ? name : readJson(name, 'The circuit');
     const c = Circuit.from(file.circuit || file);
     const bind = node.config?.parameters || {};
     const bound = Object.keys(bind).length ? c.bind(bind) : c;
