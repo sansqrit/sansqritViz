@@ -10,6 +10,127 @@
  */
 import { h, esc } from './ui.js';
 
+const MATH_CONSTS = new Set(['pi', 'tau', 'euler', 'e', 'sin', 'cos', 'tan', 'exp', 'ln', 'log', 'sqrt', 'abs', 'acos', 'asin', 'atan']);
+
+/**
+ * Pure static diagnostics for OpenQASM and Sansqrit DSL source text (V2-184).
+ * Flags out-of-range wires, repeated qubits on a gate, undeclared registers, and unbound parameters.
+ */
+export function diagnoseSource(src, language = 'qasm') {
+  const lines = String(src || '').split('\n');
+  const markers = [];
+  const regs = new Map();
+  const params = new Set();
+  const push = (line, code, message, severity = 'error') => markers.push({ line, code, message, severity });
+
+  if (language === 'qasm') {
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i].replace(/\/\/.*$/, '').trim();
+      const ln = i + 1;
+      if (!raw) continue;
+      let m;
+      if ((m = /^(?:qreg|creg)\s+([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]/.exec(raw))) { regs.set(m[1], Number(m[2])); continue; }
+      if ((m = /^(?:qubit|bit)\s*\[\s*(\d+)\s*\]\s*([A-Za-z_]\w*)/.exec(raw))) { regs.set(m[2], Number(m[1])); continue; }
+      if ((m = /^(?:qubit|bit)\s+([A-Za-z_]\w*)\s*;/.exec(raw))) { regs.set(m[1], 1); continue; }
+      if ((m = /^(?:input|const|let)\s+(?:[A-Za-z_]\w*(?:\[[^\]]+\])?\s+)?([A-Za-z_]\w*)/.exec(raw))) { params.add(m[1]); continue; }
+      if ((m = /^gate\s+([A-Za-z_]\w*)(?:\s*\(([^)]*)\))?/.exec(raw))) {
+        params.add(m[1]);
+        if (m[2]) m[2].split(',').map((s) => s.trim()).filter(Boolean).forEach((p) => params.add(p));
+        continue;
+      }
+      // Parameter expressions on gate calls: rx(theta) q[0];
+      const pCall = /^[A-Za-z_]\w*\s*\(([^)]+)\)\s+/.exec(raw);
+      if (pCall) {
+        for (const id of pCall[1].match(/[A-Za-z_]\w*/g) || []) {
+          if (!MATH_CONSTS.has(id) && !params.has(id)) {
+            push(ln, 'UNBOUND_PARAM', `Parameter '${id}' is not declared`, 'warning');
+          }
+        }
+      }
+      // Wire references on gate/measure statements.
+      if (!/^(OPENQASM|include|if|for|while|def|return|barrier|reset|\})/.test(raw) && !raw.includes('=') ) {
+        const rhs = raw.replace(/^[A-Za-z_]\w*(?:\s*\([^)]*\))?\s+/, '').replace(/;$/, '');
+        const seen = new Set();
+        for (const ref of rhs.matchAll(/([A-Za-z_]\w*)\s*\[\s*(\d+)\s*\]/g)) {
+          const [, name, idxStr] = ref;
+          const idx = Number(idxStr);
+          if (!regs.has(name)) { push(ln, 'UNDECLARED_REG', `Register '${name}' is not declared`); continue; }
+          if (idx >= regs.get(name)) push(ln, 'WIRE_RANGE', `Wire ${name}[${idx}] is out of range (size ${regs.get(name)})`);
+          const key = `${name}[${idx}]`;
+          if (seen.has(key)) push(ln, 'DUPLICATE_WIRE', `Wire ${key} is used twice in the same gate`);
+          seen.add(key);
+        }
+      }
+    }
+  } else if (language === 'dsl') {
+    let width = null;
+    for (let i = 0; i < lines.length; i++) {
+      const raw = lines[i].replace(/#.*$/, '').replace(/\/\/.*$/, '').trim();
+      const ln = i + 1;
+      if (!raw) continue;
+      let m;
+      if ((m = /^simulate\s*\(\s*(\d+)/.exec(raw))) { width = Number(m[1]); continue; }
+      if ((m = /^(?:let\s+)?([A-Za-z_]\w*)\s*=/.exec(raw))) { params.add(m[1]); }
+      if ((m = /^(?:fn|def)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/.exec(raw))) {
+        params.add(m[1]);
+        m[2].split(',').map((s) => s.trim()).filter(Boolean).forEach((p) => params.add(p));
+        continue;
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\(([^)]*)\)/.exec(raw)) && GATE_RE.test(m[1])) {
+        const args = m[2].split(',').map((s) => s.trim()).filter(Boolean);
+        const wires = [];
+        for (const a of args) {
+          if (/^\d+$/.test(a)) {
+            const idx = Number(a);
+            if (width !== null && idx >= width) push(ln, 'WIRE_RANGE', `Qubit ${idx} is out of range for simulate(${width})`);
+            wires.push(String(idx));
+          } else if ((m = /^[A-Za-z_]\w*\[\s*(\d+)\s*\]$/.exec(a))) {
+            const idx = Number(m[1]);
+            if (width !== null && idx >= width) push(ln, 'WIRE_RANGE', `Qubit ${idx} is out of range for simulate(${width})`);
+            wires.push(a);
+          } else if (/^[A-Za-z_]\w*$/.test(a) && !MATH_CONSTS.has(a) && !params.has(a)) {
+            push(ln, 'UNBOUND_PARAM', `Symbol '${a}' is not defined`, 'warning');
+          }
+        }
+        if (wires.length > 1 && new Set(wires).size !== wires.length) {
+          push(ln, 'DUPLICATE_WIRE', `Gate reuses the same qubit (${wires.join(', ')})`);
+        }
+      }
+    }
+  }
+  return markers;
+}
+
+/**
+ * Locate the definition of a gate, function, variable, register, or parameter (V2-184).
+ * Returns `{ line, column, kind }` (1-indexed) or `null`.
+ */
+export function findDefinition(src, symbol, language = 'qasm') {
+  if (!symbol) return null;
+  const escSym = symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const patterns = language === 'qasm'
+    ? [
+        ['gate', new RegExp(`^\\s*gate\\s+(${escSym})\\b`)],
+        ['function', new RegExp(`^\\s*def\\s+(${escSym})\\b`)],
+        ['register', new RegExp(`^\\s*(?:qreg|creg)\\s+(${escSym})\\s*\\[`)],
+        ['register', new RegExp(`^\\s*(?:qubit|bit)(?:\\s*\\[\\s*\\d+\\s*\\])?\\s+(${escSym})\\b`)],
+        ['param', new RegExp(`^\\s*(?:input|const|let)\\s+(?:[A-Za-z_]\\w*(?:\\[[^\\]]+\\])?\\s+)?(${escSym})\\b`)],
+      ]
+    : [
+        ['function', new RegExp(`^\\s*(?:fn|def)\\s+(${escSym})\\b`)],
+        ['variable', new RegExp(`^\\s*let\\s+(${escSym})\\s*=`)],
+        ['variable', new RegExp(`^\\s*(${escSym})\\s*=`)],
+      ];
+  const lines = String(src || '').split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    for (const [kind, re] of patterns) {
+      const m = re.exec(lines[i]);
+      if (m) return { line: i + 1, column: m.index + m[0].lastIndexOf(m[1]) + 1, kind };
+    }
+  }
+  return null;
+}
+
 const KW = {
   python: 'and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield True False None print range len',
   dsl: 'and as break class continue def elif else for from if import in is not or pass return while True False None print range len let fn simulate qubits measure measure_all shots',
@@ -131,6 +252,8 @@ export function createEditor(opts = {}) {
     setLanguage(l) { language = l; paint(); },
     setMarkers(m) { markers = m || []; paint(); },
     setReadOnly(f) { ta.readOnly = !!f; },
+    diagnose() { const m = diagnoseSource(ta.value, language); markers = m; paint(); return m; },
+    goToDefinition(symbol) { return findDefinition(ta.value, symbol, language); },
     focus: () => ta.focus(),
     refresh: paint,
   };

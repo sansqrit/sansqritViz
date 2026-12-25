@@ -430,6 +430,17 @@ mod tests {
         near(r.f("value").unwrap(), 1.5, 1e-12);
         near(r.f("variance").unwrap(), 0.0, 1e-12);
     }
+    /// rows: V2-015
+    #[test]
+    fn expectation__bell_zz_xx_and_rejects_non_hermitian() {
+        let zz = call("expectation", r#"{"observable":[["ZZ",1.0]],"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}}"#);
+        let xx = call("expectation", r#"{"observable":[["XX",1.0]],"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}}"#);
+        near(zz.f("value").unwrap(), 1.0, 1e-12);
+        near(xx.f("value").unwrap(), 1.0, 1e-12);
+        let non_herm = r#"{"observable":[["ZZ",{"re":1.0,"im":0.5}]],"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}}"#;
+        let err = crate::call("expectation", &J::parse(non_herm).unwrap()).unwrap_err();
+        assert!(err.contains("Hermitian"), "{err}");
+    }
     #[test]
     fn observable_grouping__qubitwise() { assert_eq!(ex("observable_grouping").f("measurement_settings").unwrap(), 2.0); }
     #[test]
@@ -487,4 +498,18 @@ mod tests {
     fn clifford_run__measures_one() { assert_eq!(ex("clifford_run").arr("classical_bits").unwrap()[0].as_f64(), Some(1.0)); }
     #[test]
     fn benchmark__reports_unit_norm() { near(ex("benchmark").arr("results").unwrap()[0].f("norm").unwrap(), 1.0, 1e-9); }
+    /// rows: V2-167
+    #[test]
+    fn benchmark__emits_machine_readable_schema_without_marketing_claims() {
+        let r = ex("benchmark");
+        assert!(r.f("threads").unwrap() >= 1.0);
+        assert!(matches!(r.s("profile").unwrap(), "debug" | "release"));
+        let row = &r.arr("results").unwrap()[0];
+        for k in ["qubits", "gates", "ms", "amplitude_updates_per_second", "norm"] {
+            assert!(row.has(k), "missing {k}: {row}");
+        }
+        assert!(row.f("ms").unwrap() >= 0.0);
+        near(row.f("norm").unwrap(), 1.0, 1e-9);
+        assert!(!r.to_string().to_lowercase().contains("speedup"));
+    }
 }

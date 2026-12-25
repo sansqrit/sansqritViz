@@ -836,4 +836,29 @@ mod tests {
         assert!(r.f("largest_error_vs_uncut").unwrap() < 1e-9, "{r}");
         assert_eq!(r.uints("fragments").unwrap(), vec![2, 2]);
     }
+    /// rows: V2-081
+    #[test]
+    fn magic_analysis__clifford_t_matches_statevector_with_magic_overhead() {
+        let cliff_t = r#"{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"t","qubits":[0]},{"gate":"h","qubits":[1]},{"gate":"t","qubits":[1]},{"gate":"cx","qubits":[0,1]}]}"#;
+        let circ = crate::circuit::Circuit::from_json(&J::parse(cliff_t).unwrap(), None).unwrap();
+        let sv = crate::sim::statevector(&circ).unwrap();
+        let want = crate::sim::Pauli::parse("ZZ", 1.0, 2).unwrap().expect(&sv);
+        let pp = crate::call("pauli_propagation", &J::parse(&format!(r#"{{"circuit":{cliff_t},"observable":[{{"pauli":"ZZ"}}]}}"#)).unwrap()).unwrap();
+        assert!((pp.f("expectation").unwrap() - want).abs() < 1e-8);
+        let magic_t = crate::call("magic_analysis", &J::parse(&format!(r#"{{"circuit":{cliff_t}}}"#)).unwrap()).unwrap();
+        let cliff_only = r#"{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}"#;
+        let magic_c = crate::call("magic_analysis", &J::parse(&format!(r#"{{"circuit":{cliff_only}}}"#)).unwrap()).unwrap();
+        assert!(magic_t.f("stabilizer_renyi_entropy_m2").unwrap() > magic_c.f("stabilizer_renyi_entropy_m2").unwrap(), "{magic_t} vs {magic_c}");
+        assert!(magic_c.f("stabilizer_renyi_entropy_m2").unwrap() < 1e-9);
+    }
+    /// rows: MS-019
+    #[test]
+    fn decision_diagram__ghz_compact_vs_random_adversary() {
+        let ghz = r#"{"qubits":6,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]},{"gate":"cx","qubits":[1,2]},{"gate":"cx","qubits":[2,3]},{"gate":"cx","qubits":[3,4]},{"gate":"cx","qubits":[4,5]}]}"#;
+        let d_ghz = crate::call("decision_diagram", &J::parse(&format!(r#"{{"circuit":{ghz}}}"#)).unwrap()).unwrap();
+        let rand_c = random(6, 30, 17).to_json();
+        let d_rand = crate::call("decision_diagram", &crate::obj! {"circuit" => rand_c}).unwrap();
+        assert!(d_ghz.f("distinct_weights").unwrap() < d_rand.f("distinct_weights").unwrap(), "GHZ weights vs random weights: {} vs {}", d_ghz, d_rand);
+        assert!(d_ghz.f("nodes").unwrap() < 64.0, "GHZ must stay much smaller than dense 2^6=64");
+    }
 }

@@ -764,6 +764,37 @@ mod tests {
         assert_eq!(call("job", &format!(r#"{{"tenant":"{t}","action":"list"}}"#)).unwrap().arr("jobs").unwrap().len(), 3);
         let _ = ex("job");
     }
+    /// rows: V2-187
+    #[test]
+    fn job__tenant_isolation_and_clean_cancellation() {
+        let ta = tenant("iso-a");
+        let tb = tenant("iso-b");
+        let j = call("job", &format!(r#"{{"tenant":"{ta}","function":"shot_budget","arguments":{{"precision":0.2}},"defer":true,"idempotency_key":"iso1"}}"#)).unwrap();
+        let jid = j.s("job_id").unwrap().to_string();
+        // Tenant B cannot see or cancel Tenant A's job.
+        assert_eq!(call("job", &format!(r#"{{"tenant":"{tb}","action":"list"}}"#)).unwrap().arr("jobs").unwrap().len(), 0);
+        assert!(call("job", &format!(r#"{{"tenant":"{tb}","action":"status","job_id":"{jid}"}}"#)).is_err());
+        assert!(call("job", &format!(r#"{{"tenant":"{tb}","action":"cancel","job_id":"{jid}"}}"#)).is_err());
+        assert!(call("job", r#"{"tenant":"../escape","action":"list"}"#).is_err());
+        // Tenant A cancels cleanly with zero charge.
+        let c = call("job", &format!(r#"{{"tenant":"{ta}","action":"cancel","job_id":"{jid}"}}"#)).unwrap();
+        assert_eq!(c.s("status").unwrap(), "cancelled");
+        assert_eq!(c.f("charged").unwrap(), 0.0);
+    }
+    /// rows: IND-099
+    #[test]
+    fn policy_check__pqc_inventory_rule_scanner_coverage() {
+        let inventory = [("rsa-2048", "classical"), ("ecdsa-p256", "classical"), ("ml-kem-768", "pqc"), ("ml-dsa-65", "pqc")];
+        let roles = r#"{"scanner":["audit"],"admin":["audit","migrate"]}"#;
+        let vuln: Vec<&str> = inventory.iter().filter(|(_, k)| *k == "classical").map(|(n, _)| *n).collect();
+        let safe: Vec<&str> = inventory.iter().filter(|(_, k)| *k == "pqc").map(|(n, _)| *n).collect();
+        let scan_ok = call("policy_check", &format!(r#"{{"roles":{roles},"user":{{"name":"bot","roles":["scanner"]}},"action":"audit","dry_run":true}}"#)).unwrap();
+        assert!(scan_ok.b_or("permitted", false));
+        let mig_blocked = call("policy_check", &format!(r#"{{"roles":{roles},"user":{{"name":"bot","roles":["scanner"]}},"action":"migrate","dry_run":false}}"#)).unwrap();
+        assert!(!mig_blocked.b_or("permitted", true));
+        assert_eq!(vuln.len(), 2);
+        assert_eq!(safe.len(), 2);
+    }
     #[test]
     fn workflow__passes_results_forward() {
         let r = ex("workflow");

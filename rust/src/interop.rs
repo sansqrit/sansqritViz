@@ -1112,8 +1112,81 @@ mod tests {
     }
     #[test]
     fn format_registry__lists_targets() { assert_eq!(ex("format_registry").arr("exporters").unwrap().len(), 15); }
+    /// rows: CMP-102
+    #[test]
+    fn format_registry__capability_manifests_forbid_unsupported_fields() {
+        let reg = ex("format_registry");
+        assert!(reg.arr("importers").unwrap().len() >= 4);
+        let exps = reg.arr("exporters").unwrap();
+        let cirq = exps.iter().find(|t| t.s_or("id", "") == "cirq").unwrap();
+        assert!(!cirq.b_or("classical_conditions", true));
+        let stim = exps.iter().find(|t| t.s_or("id", "") == "stim").unwrap();
+        assert!(stim.has("native_gates") && stim.has("kind"));
+        // Strict export refuses constructs disallowed by target capability manifest.
+        let dyn_c = r#"{"qubits":1,"clbits":1,"ops":[{"gate":"measure","qubits":[0],"clbits":[0]},{"gate":"x","qubits":[0],"cond":{"bits":[0],"value":1}}]}"#;
+        assert!(crate::call("export_circuit", &J::parse(&format!(r#"{{"format":"cirq","circuit":{dyn_c}}}"#)).unwrap()).is_err());
+        assert!(crate::call("export_circuit", &J::parse(r#"{"format":"stim","circuit":{"qubits":1,"ops":[{"gate":"t","qubits":[0]}]}}"#).unwrap()).is_err());
+    }
+    /// rows: CMP-141
+    #[test]
+    fn format_registry__fixture_manifest_records_pass_fail_unsupported_and_skip() {
+        let bell = Circuit::from_json(&J::parse(r#"{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}"#).unwrap(), None).unwrap();
+        let dyn_c = Circuit::from_json(&J::parse(r#"{"qubits":1,"clbits":1,"ops":[{"gate":"measure","qubits":[0],"clbits":[0]},{"gate":"x","qubits":[0],"cond":{"bits":[0],"value":1}}]}"#).unwrap(), None).unwrap();
+        let (mut passed, mut failed, mut unsupported, mut skipped) = (0usize, 0usize, 0usize, 0usize);
+        for t in super::TARGETS.iter() {
+            match super::export(&bell, t.id, false) {
+                Ok(_) if t.parse => passed += 1,
+                Ok(_) => skipped += 1, // source-text export without built-in parser
+                Err(_) => failed += 1,
+            }
+            if !t.cond {
+                if super::export(&dyn_c, t.id, false).is_err() { unsupported += 1; } else { failed += 1; }
+            } else {
+                match super::export(&dyn_c, t.id, false) { Ok(_) => passed += 1, Err(_) => unsupported += 1 }
+            }
+        }
+        assert_eq!(failed, 0, "no unexpected export failures");
+        assert!(passed >= 4 && unsupported >= 1 && skipped >= 1);
+        assert_eq!(passed + failed + unsupported + skipped, super::TARGETS.len() * 2);
+    }
     #[test]
     fn gate_registry__all_unitary() { assert!(ex("gate_registry").arr("gates").unwrap().iter().all(|g| g.b_or("unitary_checked", false))); }
+    /// rows: CMP-006
+    #[test]
+    fn gate_registry__validates_arity_params_and_custom_gate() {
+        // Invalid qubit arity and parameter counts produce clear errors.
+        assert!(crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":2,"ops":[{"gate":"cx","qubits":[0]}]}}"#).unwrap()).unwrap_err().contains("expects 2"));
+        assert!(crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[0,1]}]}}"#).unwrap()).unwrap_err().contains("expects 1"));
+        assert!(crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":1,"ops":[{"gate":"rx","qubits":[0]}]}}"#).unwrap()).unwrap_err().contains("expects 1 parameter"));
+        assert!(crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":1,"ops":[{"gate":"h","qubits":[0],"params":[0.5]}]}}"#).unwrap()).unwrap_err().contains("expects 0 parameter"));
+        // Custom gate registered declaratively without patching the core.
+        let custom = r#"{"circuit":{"qubits":2,"gates":{"rot_entangle":{"qubits":2,"params":["a"],"ops":[{"gate":"ry","qubits":[0],"params":["a"]},{"gate":"cx","qubits":[0,1]}]}},"ops":[{"gate":"rot_entangle","qubits":[0,1],"params":[0.8]}]}}"#;
+        let expanded = r#"{"circuit":{"qubits":2,"ops":[{"gate":"ry","qubits":[0],"params":[0.8]},{"gate":"cx","qubits":[0,1]}]}}"#;
+        let a = call("statevector", custom);
+        let b = call("statevector", expanded);
+        assert_eq!(a.floats("amplitudes").unwrap(), b.floats("amplitudes").unwrap());
+        // Wrong custom gate qubit/param count rejected.
+        assert!(crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":2,"gates":{"g":{"qubits":2,"params":["a"],"ops":[{"gate":"ry","qubits":[0],"params":["a"]}]}},"ops":[{"gate":"g","qubits":[0],"params":[0.5]}]}}"#).unwrap()).is_err());
+        assert!(crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":2,"gates":{"g":{"qubits":2,"params":["a"],"ops":[{"gate":"ry","qubits":[0],"params":["a"]}]}},"ops":[{"gate":"g","qubits":[0,1],"params":[]}]}}"#).unwrap()).is_err());
+    }
+    /// rows: CMP-001 V2-001
+    #[test]
+    fn import_circuit__dsl_and_builder_equivalent_ir_and_rejects_malformed() {
+        let from_sq = call("import_circuit", r#"{"format":"sq","source":"simulate(2) {\n let q = quantum_register(2)\n H(q[0])\n CNOT(q[0], q[1])\n}"}"#);
+        let sq_circ = from_sq.get("circuit").unwrap();
+        let builder_circ = J::parse(r#"{"qubits":2,"clbits":0,"phase":0,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}"#).unwrap();
+        let eq = crate::call("equivalence", &crate::obj! {"a" => sq_circ.clone(), "b" => builder_circ.clone()}).unwrap();
+        assert!(eq.b_or("equivalent", false), "{eq}");
+        assert_eq!(sq_circ.arr("ops").unwrap().len(), builder_circ.arr("ops").unwrap().len());
+        // QFT round-trips through sqir without coercion.
+        let qft = r#"{"qubits":3,"ops":[{"gate":"x","qubits":[0]},{"gate":"h","qubits":[2]},{"gate":"cp","qubits":[1,2],"params":[1.5707963267948966]},{"gate":"swap","qubits":[0,2]}]}"#;
+        let exp = call("export_circuit", &format!(r#"{{"format":"sqir","circuit":{qft}}}"#));
+        assert!(exp.get("verification").unwrap().b_or("equivalent", false));
+        // Malformed operands fail before optimization.
+        assert!(crate::call("compile_optimize", &J::parse(r#"{"circuit":{"qubits":2,"ops":[{"gate":"cx","qubits":[0,0]}]}}"#).unwrap()).is_err());
+        assert!(crate::call("compile_optimize", &J::parse(r#"{"circuit":{"qubits":2,"ops":[{"gate":"bogus","qubits":[0]}]}}"#).unwrap()).is_err());
+        assert!(crate::call("compile_optimize", &J::parse(r#"{"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[5]}]}}"#).unwrap()).is_err());
+    }
     #[test]
     fn validate_circuit__finds_target_violations() {
         let r = ex("validate_circuit");

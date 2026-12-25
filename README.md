@@ -172,7 +172,7 @@ Server listens on 127.0.0.1; write, Python and git endpoints need a per-session 
 ## Counts
 
 <!-- counts:begin -->
-276 native engine operations in 32 groups, 380 Rust tests, 64 JavaScript core modules and 33 app pages. Which catalog rows these cover is listed in [docs/COVERAGE_SUMMARY.md](docs/COVERAGE_SUMMARY.md); the API is in [docs/ENGINE_API.md](docs/ENGINE_API.md) and [docs/COMPILER_SDK.md](docs/COMPILER_SDK.md).
+276 native engine operations in 32 groups, 417 Rust tests, 64 JavaScript core modules and 33 app pages. Which catalog rows these cover is listed in [docs/COVERAGE_SUMMARY.md](docs/COVERAGE_SUMMARY.md); the API is in [docs/ENGINE_API.md](docs/ENGINE_API.md) and [docs/COMPILER_SDK.md](docs/COMPILER_SDK.md).
 <!-- counts:end -->
 
 ## Licence

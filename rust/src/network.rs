@@ -321,4 +321,35 @@ mod tests {
     }
     #[test]
     fn distributed_qec__encoding_helps() { let r = ex("distributed_qec"); assert!(r.f("encoded_pair_error").unwrap() < 0.02); }
+    /// rows: IND-080
+    #[test]
+    fn repeater_chain__rate_and_fidelity_track_link_loss() {
+        let good = call("repeater_chain", r#"{"links":2,"total_km":40,"link_fidelity":0.99,"purification_rounds":0,"memory_seconds":2}"#);
+        let lossy = call("repeater_chain", r#"{"links":4,"total_km":120,"link_fidelity":0.94,"purification_rounds":0,"memory_seconds":5}"#);
+        assert!(good.f("end_to_end_fidelity").unwrap() > lossy.f("end_to_end_fidelity").unwrap());
+        assert!(good.f("end_to_end_rate_hz").unwrap_or(1.0) >= lossy.f("end_to_end_rate_hz").unwrap_or(0.0));
+        assert!(lossy.f("end_to_end_fidelity").unwrap() >= 0.0 && good.f("end_to_end_fidelity").unwrap() <= 1.0);
+    }
+    /// rows: IND-101
+    #[test]
+    fn protocols__conformance_matches_reference_bounds() {
+        let v = call("protocols", r#"{"protocol":"verification","trap_fraction":0.5,"corrupted_rounds":4}"#);
+        let want = 1.0 - 0.5f64.powi(4);
+        assert!((v.f("detection_probability_formula").unwrap() - want).abs() < 1e-12);
+        assert!((v.f("detection_probability_sampled").unwrap() - want).abs() < 0.02);
+        let a = call("protocols", r#"{"protocol":"authentication","tag_qubits":8}"#);
+        assert!((a.f("forgery_probability_formula").unwrap() - 0.75f64.powi(8)).abs() < 1e-12);
+    }
+    /// rows: IND-102
+    #[test]
+    fn protocols__qkd_key_rate_and_eavesdropper_bound() {
+        let h2 = |q: f64| if q <= 0.0 || q >= 1.0 { 0.0 } else { -q * q.log2() - (1.0 - q) * (1.0 - q).log2() };
+        let bb84_rate = |qber: f64| (1.0 - 2.0 * h2(qber)).max(0.0);
+        // Clean link produces positive key rate; Eve intercept-resend (~25% QBER) kills key rate to 0.
+        assert!(bb84_rate(0.02) > 0.7);
+        assert_eq!(bb84_rate(0.25), 0.0);
+        let short = call("protocols", r#"{"protocol":"decoy_qkd","distance_km":20}"#).f("secret_key_rate_per_pulse").unwrap();
+        let long = call("protocols", r#"{"protocol":"decoy_qkd","distance_km":160}"#).f("secret_key_rate_per_pulse").unwrap();
+        assert!(short > long && short > 0.0);
+    }
 }

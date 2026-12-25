@@ -755,4 +755,31 @@ mod tests {
         near(v[1], -1.0);
         assert_eq!(r.f("value_cache_hits").unwrap(), 1.0);
     }
+    /// rows: MR-028 MS-020
+    #[test]
+    fn matrix_formats__spgemm_factorized_and_dense_evidence_agree() {
+        let f = call("matrix_formats", r#"{"matrix":{"rows":4,"cols":4,"entries":[[0,0,2],[0,3,1],[1,1,3],[2,2,4],[3,0,1],[3,3,5]]}}"#).unwrap();
+        assert!(f.has("coo") && f.has("csr"));
+        assert!(f.f("nnz").unwrap() == 6.0);
+        // Factorized Kronecker product matches explicit dense vector.
+        let k = ex("kron_apply");
+        let v = k.floats("vector").unwrap();
+        near(v.iter().map(|x| x * x).sum(), 2.0);
+        // Generic plan/eval agrees with explicit product without fabricating speedups.
+        assert!(ex("formula_registry").b_or("matches_generic_product", false));
+    }
+    /// rows: MS-005 MS-031
+    #[test]
+    fn matrix_load__payload_codec_version_and_tamper_refusal() {
+        let token = format!("smx1:{}", super::hex(&super::smx_encode(&super::Sparse::id(3))));
+        let loaded = call("matrix_load", &format!(r#"{{"token":"{token}"}}"#)).unwrap();
+        assert_eq!(loaded.get("matrix").unwrap().f("nnz").unwrap(), 3.0);
+        // Missing/unknown version prefix and corrupt payloads must be rejected (no silent fallback).
+        assert!(call("matrix_load", r#"{"token":"smx99:001122"}"#).is_err());
+        assert!(call("matrix_load", r#"{"token":"smx1:zzzz"}"#).is_err());
+        assert!(call("matrix_load", r#"{"token":""}"#).is_err());
+        let mut bad = super::smx_encode(&super::Sparse::id(3));
+        if let Some(b) = bad.last_mut() { *b ^= 0xFF; }
+        assert!(call("matrix_load", &format!(r#"{{"token":"smx1:{}"}}"#, super::hex(&bad))).is_err());
+    }
 }

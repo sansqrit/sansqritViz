@@ -467,6 +467,15 @@ mod tests {
         for bad in ["2 +", "foo(1)", "a $ b", "import os", "1/0", "(1", "__import__(1)", "a;b"] { assert!(call("symbolic", &format!(r#"{{"expressions":{{"e":"{bad}"}}}}"#)).is_err(), "{bad}"); }
         assert!(call("symbolic", r#"{"expressions":{"e":"ln(x)"},"bind":{"x":-1}}"#).unwrap_err().contains("not defined"));
     }
+    /// rows: V2-019
+    #[test]
+    fn symbolic__partial_bind_leaves_template_and_execution_refuses_unbound() {
+        let p = call("symbolic", r#"{"expressions":{"e":"a*b + a"},"bind":{"a":0.5}}"#).unwrap();
+        assert_eq!(g(&p, "expressions/e/free_symbols").to_string(), r#"["b"]"#);
+        assert_eq!(g(&p, "expressions/e/canonical").as_str(), Some("a + a*b"));
+        let err = call("statevector", r#"{"circuit":{"qubits":1,"ops":[{"gate":"rx","qubits":[0],"params":["a*b + a"]}]},"bind":{"a":0.5}}"#).unwrap_err();
+        assert!(err.contains("parameter 'b' has no value"), "{err}");
+    }
     #[test]
     fn expression_cache__only_affected_nodes() {
         let r = ex("expression_cache");

@@ -850,6 +850,14 @@ mod tests {
         assert!(c.b_or("proven_optimal", false));
         assert!(r.s("verdict").unwrap().len() > 10);
     }
+    /// rows: COM-032
+    #[test]
+    fn optimize_model__reports_classical_baseline_verdict_without_advantage_claim() {
+        let r = ex("optimize_model");
+        let verdict = r.s("verdict").unwrap().to_lowercase();
+        assert!(r.get("classical").unwrap().b_or("proven_optimal", false));
+        assert!(!verdict.contains("quantum advantage") && !verdict.contains("exponential speedup"), "{verdict}");
+    }
     #[test]
     fn optimize_model__explains_infeasibility() {
         let r = call("optimize_model", r#"{"model":{"objective":{"linear":[1,1]},"constraints":[{"name":"need two","terms":[[0,1],[1,1]],"op":">=","rhs":2},{"name":"at most one","terms":[[0,1],[1,1]],"op":"<=","rhs":1},{"name":"irrelevant","terms":[[0,1]],"op":"<=","rhs":1}]}}"#);
@@ -868,6 +876,15 @@ mod tests {
         let r = ex("linear_program");
         near(r.f("objective").unwrap(), 36.0);
         assert!(r.b_or("proven_optimal", false));
+    }
+    /// rows: NEW-007
+    #[test]
+    fn linear_program__reports_proven_optimality_and_handles_infeasible() {
+        let r = ex("linear_program");
+        assert!(r.b_or("proven_optimal", false));
+        near(r.f("objective").unwrap(), 36.0);
+        let inf = crate::call("linear_program", &J::parse(r#"{"sense":"max","objective":[1,1],"constraints":[{"a":[1,1],"op":"<=","rhs":1},{"a":[1,1],"op":">=","rhs":2}]}"#).unwrap()).unwrap_err();
+        assert!(inf.contains("infeasible"), "{inf}");
     }
     #[test]
     fn pareto_front__three_trade_offs() { assert_eq!(ex("pareto_front").arr("points").unwrap().len(), 3); }

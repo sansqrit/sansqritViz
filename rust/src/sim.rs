@@ -231,12 +231,25 @@ impl Pauli {
 /// [["ZZ", 0.5], ["XI", -1]] or {"ZZ": 0.5}
 pub fn observable(j: &crate::json::J, n: usize) -> R<Vec<Pauli>> {
     use crate::json::J;
+    let real_coef = |v: &J| -> R<f64> {
+        if let Some(x) = v.as_f64() {
+            if !x.is_finite() { return Err("observable coefficient must be finite".into()); }
+            return Ok(x);
+        }
+        if let Some(im) = v.get("im").and_then(J::as_f64) {
+            if im.abs() > 1e-12 {
+                return Err("observable is not Hermitian: Pauli coefficients must be real".into());
+            }
+            return v.get("re").and_then(J::as_f64).ok_or_else(|| "coefficient must be a number".into());
+        }
+        Err("observable coefficient must be a real number (Hermitian Pauli expansion)".into())
+    };
     match j {
         J::Arr(a) => a.iter().map(|t| {
             let t = t.as_arr().filter(|t| t.len() == 2).ok_or("each term is [word, coefficient]")?;
-            Pauli::parse(t[0].as_str().ok_or("term word must be text")?, t[1].as_f64().ok_or("coefficient must be a number")?, n)
+            Pauli::parse(t[0].as_str().ok_or("term word must be text")?, real_coef(&t[1])?, n)
         }).collect(),
-        J::Obj(m) => m.iter().map(|(k, v)| Pauli::parse(k, v.as_f64().ok_or("coefficient must be a number")?, n)).collect(),
+        J::Obj(m) => m.iter().map(|(k, v)| Pauli::parse(k, real_coef(v)?, n)).collect(),
         _ => Err("observable must be a list of [word, coefficient]".into()),
     }
 }

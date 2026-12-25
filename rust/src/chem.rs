@@ -682,4 +682,18 @@ mod tests {
         assert_eq!((s.arr("atoms").unwrap().len(), s.arr("bonds").unwrap().len()), (3, 2));
         assert!(crate::call("molecule_file", &obj! {"text" => "5\n\nH 0 0 0\n"}).is_err());
     }
+    /// rows: IND-014
+    #[test]
+    fn molecular_vqe__h2_fci_error_vs_hartree_fock_baseline() {
+        let t0 = std::time::Instant::now();
+        let hf = ex("molecule");
+        let vqe = ex("molecular_vqe");
+        let _elapsed = t0.elapsed().as_secs_f64();
+        let fci_e = f(&hf, "reference_energies/0");
+        let hf_e = fci_e - f(&hf, "correlation_energy");
+        let vqe_e = f(&vqe, "energy");
+        assert!(hf_e >= fci_e - 1e-9, "variational HF must lie above FCI");
+        assert!(f(&vqe, "error").abs() < 1e-6, "UCCSD must match FCI: {vqe}");
+        assert!((vqe_e - fci_e).abs() < (hf_e - fci_e).abs());
+    }
 }

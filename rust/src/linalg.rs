@@ -530,4 +530,23 @@ mod tests {
         let mg = call("linear_solver", r#"{"problem":"multigrid","rhs":[1,1,1,1,1,1,1]}"#);
         assert!(mg.floats("residual_history").unwrap().last().unwrap() < &1e-6);
     }
+    /// rows: V2-108
+    #[test]
+    fn linear_solver__small_system_residual_fidelity_and_block_encoding_resources() {
+        let s = call("linear_solver", r#"{"problem":"solve","matrix":[[3,1],[1,2]],"b":[1,0]}"#);
+        let x = s.floats("solution").unwrap();
+        assert!(s.f("residual").unwrap() < 1e-9);
+        // Exact solution of [[3,1],[1,2]] x = [1,0] is [2/5, -1/5].
+        let exact = [0.4f64, -0.2f64];
+        let dot: f64 = x.iter().zip(exact).map(|(a, b)| a * b).sum();
+        let nx: f64 = x.iter().map(|a| a * a).sum::<f64>().sqrt();
+        let ne: f64 = exact.iter().map(|b| b * b).sum::<f64>().sqrt();
+        let fidelity = (dot / (nx * ne)).powi(2);
+        assert!(fidelity > 1.0 - 1e-12, "fidelity {fidelity}");
+        // Resource estimate via LCU block encoding of the Hermitian matrix A = 2.5 II + 0.5 ZI + 1.0 XI.
+        let be = call("block_encoding", r#"{"hamiltonian":{"I":2.5,"Z":0.5,"X":1.0}}"#);
+        assert!(be.b_or("is_unitary", false));
+        // Spectral norm of 2.5 I + 0.5 Z + 1.0 X is 2.5 + sqrt(1.25) ≈ 3.618.
+        assert!(be.f("alpha").unwrap() >= 3.6 && be.f("block_error").unwrap() < 1e-9);
+    }
 }

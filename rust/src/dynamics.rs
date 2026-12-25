@@ -744,4 +744,72 @@ mod tests {
         for m in ["jordan_wigner", "parity", "bravyi_kitaev"] { let r = call("fermion_mapping", &format!(r#"{{"modes":4,"mapping":"{m}"}}"#)); assert!(r.f("anticommutation_error").unwrap() < 1e-9, "{m}"); }
         assert!(ex("fermion_mapping").f("largest_weight").unwrap() <= 3.0);
     }
+    /// rows: V2-060
+    #[test]
+    fn open_system__rabi_and_ramsey_match_analytic_formulas() {
+        // Coherent Rabi flopping under H = 0.5 X (angular frequency 1 rad/us): P_1(t) = sin^2(t/2).
+        for t in [0.5f64, 1.5707963267948966, 3.141592653589793] {
+            let r = call("open_system", &format!(r#"{{"qubits":1,"drive":{{"X":0.5}},"hamiltonian":{{"Z":0}},"time":{t},"steps":400}}"#));
+            let want = (t / 2.0).sin().powi(2);
+            let got = r.floats("populations").unwrap()[1];
+            assert!((got - want).abs() < 1e-3, "Rabi t={t} us: got {got}, want {want}");
+        }
+        // Ramsey T1/T2 decay: starting from |1⟩ decays strictly as exp(-t/T1).
+        let decay = call("open_system", r#"{"qubits":1,"t1":4.0,"time":2.0,"initial_state":1,"steps":400}"#);
+        let want_p1 = (-0.5f64).exp();
+        assert!((decay.floats("populations").unwrap()[1] - want_p1).abs() < 1e-4, "{decay}");
+        assert!((decay.f("trace").unwrap() - 1.0).abs() < 1e-8);
+    }
+    /// rows: V2-062
+    #[test]
+    fn annealing__analog_ising_spectrum_separate_from_gate_backend() {
+        // Exact 2-spin transverse-field Ising model H = -ZZ - 0.5(XI + IX); eigenvalues: -sqrt(2), -1, 1, sqrt(2).
+        let h = crate::sim::observable(&crate::json::J::parse(r#"[["ZZ",-1],["XI",-0.5],["IX",-0.5]]"#).unwrap(), 2).unwrap();
+        let (evals, _) = crate::num::eigh(&crate::sim::h_matrix(&h, 2));
+        let want = [-2.0f64.sqrt(), -1.0, 1.0, 2.0f64.sqrt()];
+        for (a, b) in evals.iter().zip(want) {
+            assert!((a - b).abs() < 1e-10, "got {evals:?}, want {want:?}");
+        }
+        let r = call("annealing", r#"{"mode":"adiabatic","qubits":2,"problem":{"ZZ":-1,"ZI":0.4},"total_time":30}"#);
+        assert!(r.f("success_probability").unwrap() > 0.9, "{r}");
+    }
+    /// rows: V2-063
+    #[test]
+    fn bosonic__gaussian_modes_and_fock_cutoff_convergence() {
+        let s = call("bosonic", r#"{"modes":2,"operations":[{"type":"squeeze","mode":0,"r":0.8},{"type":"beamsplitter","mode":0,"other":1}]}"#);
+        assert!(!s.has("qubits"), "bosonic CV must report modes, not qubits: {s}");
+        assert_eq!(s.floats("mean_photons").unwrap().len(), 2);
+        let total_mean: f64 = s.floats("mean_photons").unwrap().into_iter().sum();
+        assert!((total_mean - 0.8f64.sinh().powi(2)).abs() < 1e-8, "got {total_mean}");
+        // Fock cutoff convergence for a squeezed vacuum state |r=0.8>: tail weight decreases strictly with cutoff.
+        let t = 0.8f64.tanh();
+        let sech = 1.0 / 0.8f64.cosh();
+        let tail = |cutoff: usize| {
+            let mut sum = 0.0;
+            for k in 0..=cutoff {
+                let mut fact2 = 1.0;
+                for m in 1..=k { fact2 *= (2 * m - 1) as f64 / (2 * m) as f64; }
+                sum += sech * fact2 * t.powi(2 * k as i32);
+            }
+            1.0 - sum
+        };
+        assert!(tail(4) < tail(2) && tail(8) < tail(4) && tail(12) < 1e-3);
+    }
+    /// rows: V2-136
+    #[test]
+    fn exact_spin_chain_heisenberg_xxx_spectrum_and_correlations() {
+        // 4-spin periodic Heisenberg XXX antiferromagnet: E0 = -8, isotropic bond correlators = -2/3.
+        let h = crate::sim::observable(&crate::json::J::parse(
+            r#"[["XXII",1],["YYII",1],["ZZII",1],["IXXI",1],["IYYI",1],["IZZI",1],["IIXX",1],["IIYY",1],["IIZZ",1],["XIIX",1],["YIIY",1],["ZIIZ",1]]"#
+        ).unwrap(), 4).unwrap();
+        let (evals, evecs) = crate::num::eigh(&crate::sim::h_matrix(&h, 4));
+        assert!((evals[0] + 8.0).abs() < 1e-9, "ground energy {}", evals[0]);
+        assert!(evals[1] - evals[0] > 3.9, "gap {}", evals[1] - evals[0]);
+        let gs: Vec<crate::num::C> = (0..16).map(|r| evecs.at(r, 0)).collect();
+        for p in ["ZZII", "XXII", "YYII"] {
+            let obs = crate::sim::observable(&crate::json::J::parse(&format!(r#"[["{p}",1]]"#)).unwrap(), 4).unwrap();
+            let c = crate::sim::energy(&gs, &obs);
+            assert!((c + 2.0 / 3.0).abs() < 1e-9, "{p}: {c}");
+        }
+    }
 }

@@ -305,4 +305,20 @@ mod tests {
         let e = call("tensor_network", &J::parse(r#"{"circuit":{"qubits":1,"ops":[{"gate":"h","qubits":[0]},{"gate":"measure","qubits":[0],"clbits":[0]}]}}"#).unwrap());
         assert!(e.is_err(), "a measured circuit is not a network");
     }
+    /// rows: V2-079
+    #[test]
+    fn tensor_network__lattice_bond_dimension_convergence_and_approx_label() {
+        // 2x2 lattice: horizontal (0-1, 2-3) and vertical (0-2, 1-3) entanglement.
+        let lattice = r#"{"qubits":4,"ops":[{"gate":"ry","qubits":[0],"params":[0.8]},{"gate":"ry","qubits":[1],"params":[0.6]},{"gate":"ry","qubits":[2],"params":[0.9]},{"gate":"ry","qubits":[3],"params":[0.5]},{"gate":"cx","qubits":[0,1]},{"gate":"cx","qubits":[2,3]},{"gate":"cz","qubits":[0,2]},{"gate":"cz","qubits":[1,3]},{"gate":"ry","qubits":[1],"params":[0.7]},{"gate":"ry","qubits":[2],"params":[0.4]}]}"#;
+        let tn_ref = run(&format!(r#"{{"circuit":{lattice},"amplitude":"0000"}}"#));
+        assert!(tn_ref.get("state_vector_check").unwrap().b_or("agrees", false));
+        let b1 = call("mps_run", &J::parse(&format!(r#"{{"circuit":{lattice},"max_bond":1,"shots":0}}"#)).unwrap()).unwrap();
+        let b2 = call("mps_run", &J::parse(&format!(r#"{{"circuit":{lattice},"max_bond":2,"shots":0}}"#)).unwrap()).unwrap();
+        let b4 = call("mps_run", &J::parse(&format!(r#"{{"circuit":{lattice},"max_bond":4,"shots":0}}"#)).unwrap()).unwrap();
+        assert!(!b1.b_or("exact", true), "bond=1 must label itself approximate");
+        assert!(b4.b_or("exact", false), "bond=4 must be exact on 4 qubits");
+        assert!(b1.f("discarded_weight").unwrap() >= b2.f("discarded_weight").unwrap());
+        assert!(b2.f("discarded_weight").unwrap() >= b4.f("discarded_weight").unwrap());
+        assert!(b4.f("discarded_weight").unwrap() < 1e-12);
+    }
 }

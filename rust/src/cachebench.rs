@@ -233,4 +233,19 @@ mod tests {
         assert!(!roomy.b_or("budget_was_reached", true), "{roomy}");
         assert!(roomy.f("state_vectors_avoided").unwrap() > r.f("state_vectors_avoided").unwrap(), "a bigger budget should avoid more work");
     }
+    /// rows: MR-020
+    #[test]
+    fn cache_benefit__cold_warm_gradient_and_zero_crossings() {
+        let cb = run(&format!(r#"{{"circuit":{CIRC},"observable":{{"ZZ":1.0}},"distinct_bindings":4,"repeats":3}}"#));
+        assert!(cb.b_or("same_answers_both_ways", false));
+        assert_eq!(cb.get("with_caches").unwrap().f("value_misses").unwrap(), 4.0);
+        assert_eq!(cb.get("with_caches").unwrap().f("value_hits").unwrap(), 8.0);
+        // Validate parameter identity and expectation sign across a zero crossing (theta = -0.2, 0.0, +0.2).
+        let vals: Vec<f64> = [-0.2, 0.0, 0.2].iter().map(|t| {
+            let r = call("differentiate", &J::parse(&format!(r#"{{"circuit":{{"qubits":1,"ops":[{{"gate":"ry","qubits":[0],"params":["theta"]}}]}},"bind":{{"theta":{t}}},"observable":[["Z",1]]}}"#)).unwrap()).unwrap();
+            assert!(r.f("max_disagreement").unwrap() < 1e-5);
+            r.floats("parameter_shift").unwrap()[0]
+        }).collect();
+        assert!(vals[0] > 0.0 && vals[1].abs() < 1e-7 && vals[2] < 0.0, "zero crossing mismatch: {vals:?}");
+    }
 }

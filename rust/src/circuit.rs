@@ -293,7 +293,18 @@ impl Circuit {
     }
 
     /// From composer JSON, binding symbolic parameters from `bind`.
+    /// Rejects incompatible major `schema_version` values if supplied.
     pub fn from_json(j: &J, bind: Option<&J>) -> R<Circuit> {
+        if let Some(sv) = j.get("schema_version") {
+            let major = match sv {
+                J::Num(x) if x.is_finite() && *x >= 0.0 => *x as u64,
+                J::Str(s) => s.split('.').next().and_then(|p| p.parse::<u64>().ok()).ok_or_else(|| format!("invalid schema_version '{s}'"))?,
+                _ => return Err("invalid schema_version: expected major version number or semver string".into()),
+            };
+            if major != 1 && major != 4 {
+                return Err(format!("incompatible schema_version major {major}; supported major versions are 1 and 4"));
+            }
+        }
         let n = j.u_max("qubits", 0, MAX_QUBITS)?;
         if n == 0 { return Err("circuit needs 'qubits'".into()); }
         let ncl = j.u_max("clbits", 0, MAX_QUBITS)?;

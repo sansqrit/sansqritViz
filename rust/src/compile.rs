@@ -410,7 +410,7 @@ pub fn phase_fold(circ: &Circuit) -> R<Circuit> {
                 t.1 ^= sneg;
             }
             "x" if g.cond.is_none() => parity[q0].1 ^= true,
-            "barrier" | "delay" => {}
+            "delay" => {}
             _ => for &q in &g.qubits { parity[q] = ([next].into(), false); next += 1; },
         }
     }
@@ -1095,6 +1095,30 @@ mod tests {
         let r = call("compile_optimize", r#"{"level":2,"circuit":{"qubits":2,"ops":[{"gate":"t","qubits":[1]},{"gate":"cx","qubits":[0,1]},{"gate":"cx","qubits":[0,1]},{"gate":"t","qubits":[1]},{"gate":"t","qubits":[0]},{"gate":"x","qubits":[0]},{"gate":"t","qubits":[0]},{"gate":"x","qubits":[0]}]}}"#);
         assert_eq!(r.get("after").unwrap().f("t_count").unwrap(), 0.0);
     }
+    /// rows: CMP-064
+    #[test]
+    fn compile_optimize__respects_barrier_and_measurement_boundaries() {
+        let bar = call("compile_optimize", r#"{"level":3,"circuit":{"qubits":1,"ops":[{"gate":"t","qubits":[0]},{"gate":"barrier","qubits":[0]},{"gate":"tdg","qubits":[0]}]}}"#);
+        assert_eq!(bar.get("after").unwrap().f("t_count").unwrap(), 2.0, "must not cancel across barrier: {bar}");
+        let meas = call("compile_optimize", r#"{"level":3,"circuit":{"qubits":1,"clbits":1,"ops":[{"gate":"x","qubits":[0]},{"gate":"measure","qubits":[0],"clbits":[0]},{"gate":"x","qubits":[0]}]}}"#);
+        assert_eq!(meas.get("after").unwrap().f("operations").unwrap(), 3.0, "must not cancel across measurement: {meas}");
+    }
+    /// rows: CMP-065
+    #[test]
+    fn compile_optimize__fuses_rx_rotations_and_matches_symbolic_binding() {
+        for (a, b) in [(0.3, 0.7), (-0.4, 1.1), (0.8, -0.8)] {
+            let two = format!(r#"{{"qubits":1,"ops":[{{"gate":"rx","qubits":[0],"params":["a"]}},{{"gate":"rx","qubits":[0],"params":["b"]}}]}}"#);
+            let one = format!(r#"{{"qubits":1,"ops":[{{"gate":"rx","qubits":[0],"params":["a+b"]}}]}}"#);
+            let opt = call("compile_optimize", &format!(r#"{{"level":3,"circuit":{two},"bind":{{"a":{a},"b":{b}}}}}"#));
+            let after = opt.get("after").unwrap();
+            assert!(after.f("operations").unwrap() <= 1.0, "RX(a)RX(b) must fuse to <= 1 gate: {opt}");
+            let eq = crate::call("equivalence", &crate::obj! {
+                "a" => opt.get("circuit").unwrap().clone(),
+                "b" => crate::circuit::Circuit::from_json(&J::parse(&one).unwrap(), Some(&J::parse(&format!(r#"{{"a":{a},"b":{b}}}"#)).unwrap())).unwrap().to_json()
+            }).unwrap();
+            assert!(eq.b_or("equivalent", false), "({a},{b}): {eq}");
+        }
+    }
     #[test]
     fn equivalence__swap_is_three_cx() { assert!(ex("equivalence").b_or("equivalent", false)); }
     #[test]
@@ -1117,6 +1141,19 @@ mod tests {
     }
     #[test]
     fn analyze_circuit__light_cone_drops_spectator() { assert_eq!(ex("analyze_circuit").get("light_cone").unwrap().f("removed").unwrap(), 1.0); }
+    /// rows: CMP-003
+    #[test]
+    fn analyze_circuit__dag_preserves_dependent_wire_order() {
+        let r = call("analyze_circuit", r#"{"circuit":{"qubits":3,"ops":[{"gate":"h","qubits":[0]},{"gate":"t","qubits":[2]},{"gate":"cx","qubits":[0,1]},{"gate":"z","qubits":[1]}]}}"#);
+        let edges: Vec<(usize, usize)> = r.get("dag").unwrap().arr("edges").unwrap().iter()
+            .map(|e| (e.as_arr().unwrap()[0].as_f64().unwrap() as usize, e.as_arr().unwrap()[1].as_f64().unwrap() as usize))
+            .collect();
+        // Dependent edges: h(0)->cx(0,1) is (0,2), cx(0,1)->z(1) is (2,3).
+        assert!(edges.contains(&(0, 2)), "{edges:?}");
+        assert!(edges.contains(&(2, 3)), "{edges:?}");
+        // Spectator t(2) (node 1) must have no dependency edge with h(0), cx(0,1), or z(1).
+        assert!(!edges.iter().any(|&(a, b)| a == 1 || b == 1), "{edges:?}");
+    }
     /// rows: AR-211
     #[test]
     fn defer_measurement__preserves_distribution() {
@@ -1179,4 +1216,21 @@ mod tests {
     }
     #[test]
     fn circuit_fingerprint__stable() { assert_eq!(ex("circuit_fingerprint").s("content_sha256").unwrap(), ex("circuit_fingerprint").s("content_sha256").unwrap()); }
+    /// rows: CMP-005 V2-002
+    #[test]
+    fn circuit_fingerprint__symbolic_round_trip_and_schema_version_check() {
+        // Symbolic circuit binds identically after JSON serialize/restore round-trip.
+        let orig = r#"{"schema_version":1,"qubits":2,"ops":[{"gate":"rx","qubits":[0],"params":["2*theta + 0.1"]},{"gate":"cx","qubits":[0,1]}]}"#;
+        let round_tripped = J::parse(&J::parse(orig).unwrap().to_string()).unwrap();
+        let bind = J::parse(r#"{"theta":0.35}"#).unwrap();
+        let a = crate::call("circuit_fingerprint", &crate::obj! {"circuit" => J::parse(orig).unwrap(), "bind" => bind.clone()}).unwrap();
+        let b = crate::call("circuit_fingerprint", &crate::obj! {"circuit" => round_tripped, "bind" => bind}).unwrap();
+        assert_eq!(a.s("content_sha256").unwrap(), b.s("content_sha256").unwrap());
+        assert_eq!(a.s("structure_sha256").unwrap(), b.s("structure_sha256").unwrap());
+        // Incompatible major schema versions are explicitly rejected.
+        let bad_num = r#"{"schema_version":2,"qubits":1,"ops":[{"gate":"h","qubits":[0]}]}"#;
+        let bad_str = r#"{"schema_version":"99.0.0","qubits":1,"ops":[{"gate":"h","qubits":[0]}]}"#;
+        assert!(crate::call("circuit_fingerprint", &J::parse(&format!(r#"{{"circuit":{bad_num}}}"#)).unwrap()).unwrap_err().contains("incompatible schema_version"));
+        assert!(crate::call("circuit_fingerprint", &J::parse(&format!(r#"{{"circuit":{bad_str}}}"#)).unwrap()).unwrap_err().contains("incompatible schema_version"));
+    }
 }

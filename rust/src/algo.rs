@@ -251,8 +251,17 @@ fn vqe(a: &J) -> R {
     let count = param_len(kind, n, layers)?;
     let seed = a.u_max("seed", 1, u32::MAX as usize)? as u64;
     let mut rng = Rng::new(seed);
-    let start: Vec<f64> = if a.has("initial") { a.floats("initial")? } else { (0..count).map(|_| rng.range(-0.4, 0.4)).collect() };
+    let resume = a.get("resume");
+    let start: Vec<f64> = if let Some(r) = resume {
+        r.floats("parameters")?
+    } else if a.has("initial") {
+        a.floats("initial")?
+    } else {
+        (0..count).map(|_| rng.range(-0.4, 0.4)).collect()
+    };
     if start.len() != count { return Err(format!("'initial' needs {count} values")); }
+    let prior_history: Vec<f64> = resume.and_then(|r| r.floats("history").ok()).unwrap_or_default();
+    let prior_evals: usize = resume.and_then(|r| r.get("evaluations").and_then(J::as_f64)).map(|x| x as usize).unwrap_or(0);
     let build = |p: &[f64]| ansatz(kind, n, layers, p).map(|c| state_of(&c)).unwrap_or_default();
     let f = |p: &[f64]| energy(&build(p), &h);
     let method = a.s_or("optimizer", "adam");
@@ -264,7 +273,7 @@ fn vqe(a: &J) -> R {
         let g: Vec<f64> = adjoint_gradient(&circ, &h).unwrap_or_default().into_iter().map(|x| x.2).collect();
         if kind == "excitation" { g.chunks(2).map(|c| c.iter().sum()).collect() } else { g }
     };
-    let trace = if method == "natural_gradient" {
+    let mut trace = if method == "natural_gradient" {
         if count > 40 { return Err("natural gradient is limited to 40 parameters here".into()); }
         let mut x = start.clone();
         let mut history = vec![f(&x)];
@@ -280,8 +289,24 @@ fn vqe(a: &J) -> R {
     } else {
         minimize(&f, Some(&exact_grad), &start, method, iters, rate, seed)?
     };
+    if !prior_history.is_empty() {
+        let mut merged = prior_history;
+        merged.extend(trace.history.iter().skip(1).copied());
+        trace.history = merged;
+        trace.evaluations += prior_evals.saturating_sub(1);
+    }
     let exact = (n <= 8).then(|| eigh(&sim::h_matrix(&h, n)).0[0]);
+    let checkpoint = obj! {
+        "parameters" => trace.x.clone(),
+        "history" => trace.history.clone(),
+        "evaluations" => trace.evaluations,
+        "optimizer" => method,
+        "seed" => seed as usize,
+        "ansatz" => kind,
+        "layers" => layers,
+    };
     Ok(obj! {"energy" => trace.value, "exact_ground_energy" => exact, "error" => exact.map(|e| trace.value - e), "ansatz" => kind, "optimizer" => method, "parameters" => trace.x, "history" => trace.history, "evaluations" => trace.evaluations,
+        "checkpoint" => checkpoint, "resumed" => resume.is_some(),
         "note" => "simulated exactly; the exact value comes from diagonalising the Hamiltonian"})
 }
 
@@ -1099,6 +1124,33 @@ mod tests {
         let r = call("differentiate", r#"{"circuit":{"qubits":1,"ops":[{"gate":"ry","qubits":[0],"params":["t"]}]},"bind":{"t":0.6},"observable":[["Z",1]]}"#);
         near(r.floats("adjoint").unwrap()[0], -(0.6f64).sin(), 1e-7);
     }
+    /// rows: V2-022 QML-018
+    #[test]
+    fn differentiate__rx_parameter_shift_and_tied_parameters() {
+        let single = call("differentiate", r#"{"circuit":{"qubits":1,"ops":[{"gate":"rx","qubits":[0],"params":["t"]}]},"bind":{"t":0.7},"observable":[["Z",1]]}"#);
+        near(single.floats("parameter_shift").unwrap()[0], -(0.7f64).sin(), 1e-7);
+        near(single.floats("adjoint").unwrap()[0], -(0.7f64).sin(), 1e-7);
+        // Shared/tied parameter across two qubits: d/dt (<Z0> + <Z1>) = -2 sin(t).
+        let tied = call("differentiate", r#"{"circuit":{"qubits":2,"ops":[{"gate":"rx","qubits":[0],"params":["t"]},{"gate":"rx","qubits":[1],"params":["2*t"]}]},"bind":{"t":0.4},"observable":[["ZI",1],["IZ",1]]}"#);
+        let want = -(0.4f64).sin() - 2.0 * (0.8f64).sin();
+        near(tied.floats("parameter_shift").unwrap()[0], want, 1e-5);
+        near(tied.floats("adjoint").unwrap()[0], want, 1e-5);
+    }
+    /// rows: QML-029
+    #[test]
+    fn differentiate__compiled_qml_circuit_preserves_semantics_and_gradients() {
+        let circ = r#"{"qubits":2,"ops":[{"gate":"ry","qubits":[0],"params":["a"]},{"gate":"rx","qubits":[0],"params":["0.0"]},{"gate":"cx","qubits":[0,1]},{"gate":"ry","qubits":[1],"params":["b"]},{"gate":"rz","qubits":[1],"params":["0.2"]},{"gate":"rz","qubits":[1],"params":["-0.2"]}]}"#;
+        let bind = r#"{"a":0.5,"b":0.9}"#;
+        let t0 = std::time::Instant::now();
+        let opt = call("compile_optimize", &format!(r#"{{"level":3,"circuit":{circ},"bind":{bind}}}"#));
+        let _compile_ms = t0.elapsed().as_secs_f64() * 1e3;
+        let g_orig = call("differentiate", &format!(r#"{{"circuit":{circ},"bind":{bind},"observable":[["ZZ",1]]}}"#));
+        let obs = r#"[["ZZ",1]]"#;
+        let e_opt = call("expectation", &format!(r#"{{"circuit":{},"observable":{obs}}}"#, opt.get("circuit").unwrap())).f("value").unwrap();
+        near(e_opt, g_orig.f("value").unwrap(), 1e-9);
+        assert!(opt.get("after").unwrap().f("operations").unwrap() < opt.get("before").unwrap().f("operations").unwrap());
+        assert!(g_orig.f("max_disagreement").unwrap() < 1e-5);
+    }
     #[test]
     fn vqe__reaches_ground_energy() {
         let r = ex("vqe");
@@ -1107,6 +1159,28 @@ mod tests {
             let r = call("vqe", &format!(r#"{{"qubits":1,"hamiltonian":[["Z",1]],"ansatz":"real_amplitudes","layers":0,"optimizer":"{m}","initial":[0.5],"iterations":200}}"#));
             near(r.f("energy").unwrap(), -1.0, 0.02);
         }
+    }
+    /// rows: V2-030
+    #[test]
+    fn vqe__resume_matches_unbroken_seeded_run() {
+        let full = call("vqe", r#"{"qubits":2,"hamiltonian":[["ZZ",1],["XX",0.5]],"ansatz":"real_amplitudes","layers":1,"optimizer":"natural_gradient","seed":7,"iterations":40}"#);
+        let part1 = call("vqe", r#"{"qubits":2,"hamiltonian":[["ZZ",1],["XX",0.5]],"ansatz":"real_amplitudes","layers":1,"optimizer":"natural_gradient","seed":7,"iterations":20}"#);
+        let ckpt = part1.get("checkpoint").unwrap().to_string();
+        let part2 = call("vqe", &format!(r#"{{"qubits":2,"hamiltonian":[["ZZ",1],["XX",0.5]],"ansatz":"real_amplitudes","layers":1,"optimizer":"natural_gradient","seed":7,"iterations":20,"resume":{ckpt}}}"#));
+        assert!(part2.b_or("resumed", false));
+        near(part2.f("energy").unwrap(), full.f("energy").unwrap(), 1e-12);
+        assert_eq!(part2.floats("history").unwrap().len(), full.floats("history").unwrap().len());
+        for (a, b) in part2.floats("parameters").unwrap().iter().zip(full.floats("parameters").unwrap()) {
+            near(*a, b, 1e-12);
+        }
+    }
+    /// rows: V2-038
+    #[test]
+    fn vqe__h2_matches_exact_diagonalization() {
+        let h2 = r#"[["II",-1.0523732],["IZ",0.3979374],["ZI",-0.3979374],["ZZ",-0.0112801],["XX",0.1809312]]"#;
+        let r = call("vqe", &format!(r#"{{"qubits":2,"hamiltonian":{h2},"ansatz":"real_amplitudes","layers":2,"optimizer":"gradient","seed":3,"iterations":300,"learning_rate":0.25}}"#));
+        assert!(r.f("error").unwrap() < 0.02, "{r}");
+        near(r.f("exact_ground_energy").unwrap(), -1.857275, 1e-4);
     }
     #[test]
     fn ansatz_registry__counts_match_circuit() {
@@ -1151,6 +1225,19 @@ mod tests {
         assert!(r.f("success_probability").unwrap() > 0.7);
         let m = call("grover", r#"{"marked":["101"]}"#);
         near(m.f("success_probability").unwrap(), 0.9453125, 1e-9);
+    }
+    /// rows: V2-090
+    #[test]
+    fn grover__n2_to_n6_match_exact_amplitude_amplification() {
+        for n in 2..=6usize {
+            let target = format!("{:0width$b}", 1usize, width = n);
+            let r = call("grover", &format!(r#"{{"marked":["{target}"]}}"#));
+            let k = ((std::f64::consts::FRAC_PI_4) * ((1usize << n) as f64).sqrt()).floor().max(1.0);
+            let theta = (1.0 / ((1usize << n) as f64).sqrt()).asin();
+            let want = ((2.0 * k + 1.0) * theta).sin().powi(2);
+            assert!(r.b_or("most_likely_is_marked", false), "n={n}: {r}");
+            near(r.f("success_probability").unwrap(), want, 1e-2);
+        }
     }
     #[test]
     fn query_algorithm__recovers_secrets() {

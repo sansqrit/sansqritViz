@@ -49,6 +49,20 @@ await check('the split changes with the rank count, and an impossible count is r
   assert.equal(reduction.bytes, 2 * 8);
 });
 
+await check('V2-086/V2-087: 2-worker workload parity and honest interconnect scaling', () => {
+  const two = simulateDistributed(GHZ5, { ranks: 2 });
+  assert.equal(two.matchesSingleNode, true);
+  assert.ok(two.worstDifference < 1e-15);
+  assert.ok(two.plan.exchangedBytes > 0);
+  const counts = [1, 2, 4, 8].map((ranks) => planDistribution(GHZ5, { ranks }));
+  // Memory per rank shrinks strictly while interconnect traffic rises or stays non-decreasing.
+  for (let i = 1; i < counts.length; i++) {
+    assert.ok(counts[i].bytesPerRank < counts[i - 1].bytesPerRank, 'per-rank memory must shrink');
+    assert.ok(counts[i].exchangedBytes >= counts[i - 1].exchangedBytes, 'exchange overhead must not vanish');
+    assert.match(counts[i].honesty, /no .*network|not from a network/i);
+  }
+});
+
 await check('a target that is not built is named as not built, not quietly simulated', async () => {
   for (const [id, spec] of Object.entries(TARGETS)) {
     const plan = targetPlan(GHZ5, { target: id, ranks: 4 });
