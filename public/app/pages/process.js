@@ -11,6 +11,7 @@
  */
 import { h, btn, icon, tag, field, select, mount, toast, modal, spinner, empty, alertBox, confirmDialog, promptDialog, download, css, table, debounce, fmtMs } from '../ui.js';
 import { drawNode, routeFlow, pathOf, arrowHead, flowDecoration, MARKS } from '../process/shapes.js';
+import { REALTIME_EXAMPLES } from '../process/examples.js';
 
 const CSS_URL = new URL('../process/canvas.css', import.meta.url).href;
 const OPS = ['=', '≠', '>', '≥', '<', '≤', 'contains', 'does not contain', 'starts with', 'ends with', 'is empty', 'is not empty', 'is one of', 'is not one of', 'matches pattern'];
@@ -28,7 +29,10 @@ export default {
     const defOf = (type) => ELEMENTS[type] || { type, name: type, shape: 'task', runs: 'draw' };
 
     // ── the diagram ─────────────────────────────────────────────────────────
-    let P = ctx.store.get('process.draft', null) || starter();
+    const requestedId = sessionStorage.getItem('sqv.loadExample');
+    if (requestedId) sessionStorage.removeItem('sqv.loadExample');
+    const requestedEx = requestedId && EXAMPLES.find((e) => e.id === requestedId);
+    let P = requestedEx ? requestedEx.make() : (ctx.store.get('process.draft', null) || starter());
     let selected = null, selectedFlow = null, problems = [], runState = null, zoom = 1, pan = { x: 0, y: 0 };
     const undo = [], redo = [];
     const edit = (fn) => { undo.push(JSON.stringify(P)); if (undo.length > 80) undo.shift(); redo.length = 0; fn(); save(); draw(); };
@@ -610,8 +614,12 @@ export default {
     function examples() {
       const m = modal({
         title: 'Example processes',
-        body: h('div', ...EXAMPLES.map((ex) => h('div', { class: 'card pad', style: 'margin-bottom:8px;cursor:pointer', onclick: () => { edit(() => { P = ex.make(); title.value = P.name; selected = selectedFlow = null; runState = null; problems = []; }); fit(); m.close(); } },
-          h('div', { style: 'font-weight:600' }, ex.name), h('div', { class: 'small muted' }, ex.about)))),
+        wide: true,
+        body: h('div', { style: 'max-height:62vh;overflow:auto' }, ...EXAMPLES.map((ex) => h('div', { class: 'card pad', style: 'margin-bottom:8px;cursor:pointer', onclick: () => { edit(() => { P = ex.make(); title.value = P.name; selected = selectedFlow = null; runState = null; problems = []; }); fit(); m.close(); } },
+          h('div', { class: 'row gap4', style: 'align-items:center;margin-bottom:4px' },
+            h('span', { style: 'font-weight:600' }, ex.name),
+            ex.badge ? tag(ex.badge, 'accent') : null),
+          h('div', { class: 'small muted' }, ex.about)))),
         actions: [{ label: 'Close' }],
       });
     }
@@ -658,6 +666,7 @@ const describe = (f) => {
 
 /** Processes that show what the canvas can do, each one runnable as it stands. */
 const EXAMPLES = [
+  ...REALTIME_EXAMPLES,
   {
     name: 'Order approval',
     about: 'A gateway with a filter on one way out and "otherwise" on the other, a user task, and a rule table.',

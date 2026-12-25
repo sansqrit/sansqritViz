@@ -604,6 +604,45 @@ test('pools and embedded lanes export BPMN laneSet and compile to runnable Flowa
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('all real-time BPMN workflow examples validate, export XML laneSet, execute end-to-end, and compile to Rust', async () => {
+  const { REALTIME_EXAMPLES } = await import('../public/app/process/examples.js');
+  const { toBpmnXml } = await import('../src/bpmn/xml.js');
+  const { generateRustWorkflow } = await import('../src/bpmn/rust_codegen.js');
+  const { createHandlers } = await import('../src/bpmn/handlers.js');
+  const { createServices } = await import('../src/flow/services.js');
+  const { spawnSync } = await import('node:child_process');
+
+  const svc = createServices();
+  const handlers = createHandlers({ python: svc.python, runEngine: svc.runEngine, ibm: async () => null, readText: () => '' });
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sqv-rt-rust-'));
+  try {
+    for (const ex of REALTIME_EXAMPLES) {
+      const proc = ex.make();
+      const probs = validate(proc);
+      assert.equal(probs.filter((p) => p.level === 'error').length, 0, `${ex.id} validation errors: ${JSON.stringify(probs)}`);
+
+      const xml = toBpmnXml(proc);
+      assert.ok(xml.includes('<bpmn:laneSet') && xml.includes('<bpmn:lane') && xml.includes('<bpmn:flowNodeRef>'), `${ex.id} missing laneSet`);
+
+      const run = await runProcess(proc, {
+        handlers,
+        answers: ex.id === 'rt_chemistry' ? { review: { approved: true } } : {},
+      });
+      assert.equal(run.status, 'completed', `${ex.id} ended with ${run.status}: ${JSON.stringify(run.trace.slice(-3))}`);
+
+      const { rust } = generateRustWorkflow(proc);
+      const rs = path.join(tmp, `${ex.id}.rs`);
+      const exe = path.join(tmp, process.platform === 'win32' ? `${ex.id}.exe` : ex.id);
+      fs.writeFileSync(rs, rust);
+      const comp = spawnSync('rustc', ['--edition', '2021', rs, '-o', exe], { encoding: 'utf8' });
+      assert.equal(comp.status, 0, `${ex.id} rustc failed: ${comp.stderr}`);
+      const exec = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: path.resolve('rust/bin/sqv-engine.exe') } });
+      assert.equal(exec.status, 0, `${ex.id} rust binary failed: ${exec.stderr}`);
+      assert.ok(exec.stdout.includes('"steps":'), `${ex.id} unexpected stdout: ${exec.stdout}`);
+    }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 let failed = 0;
 for (const t of tests) {
   try { await t.fn(); console.log(`ok   ${t.name}`); }

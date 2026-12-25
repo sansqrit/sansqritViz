@@ -6,6 +6,7 @@
  * and includes an interactive `Cargo.toml` + `use` header builder.
  */
 import { h, btn, tag, select, mount, copyText, toast, css } from '../ui.js';
+import { ENGINE_WORKFLOW_SNIPPETS } from '../process/examples.js';
 
 css('packages', `
 .pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin:12px 0 20px}
@@ -163,7 +164,31 @@ export default {
           btn('Copy use imports', { icon: 'copy', sm: true, onClick: () => copyText(useOut.textContent).then(() => toast('Copied imports', 'ok', 1400)) })),
         cargoOut,
         h('div', { style: 'height:8px' }),
-        useOut));
+        useOut),
+      h('div', { class: 'card pad', style: 'margin-top:14px' },
+        h('div', { class: 'row gap8', style: 'margin-bottom:8px;flex-wrap:wrap' },
+          h('strong', 'Real-Time BPMN & sqv-engine Workflow Code Samples'),
+          tag('End-to-end runnable', 'green')),
+        h('div', { class: 'small muted', style: 'margin-bottom:12px' },
+          'Each real-time workflow combines BPMN 2.0 Pools/Lanes, native sqv-engine service tasks, Python script tasks, and Flowable-style Rust codegen. Click "Load Full BPMN in Studio" to open and run the complete diagram.'),
+        h('div', { class: 'pkg-grid' }, ...ENGINE_WORKFLOW_SNIPPETS.map((s) => {
+          const payloadText = JSON.stringify(s.payload, null, 2);
+          return h('div', { class: 'pkg-card' },
+            h('div', { class: 'pkg-hdr' },
+              h('strong', s.title),
+              tag(s.category, 'blue'),
+              tag(s.operation, 'green')),
+            h('div', { class: 'row gap8', style: 'margin:4px 0' },
+              btn('Load Full BPMN in Studio', { icon: 'bpmn', sm: true, kind: 'primary', onClick: () => { sessionStorage.setItem('sqv.loadExample', s.id); ctx.nav('process'); } }),
+              btn('Copy Python', { icon: 'copy', sm: true, onClick: () => copyText(s.pythonCode).then(() => toast('Copied Python snippet', 'ok', 1400)) }),
+              btn('Copy Rust', { icon: 'copy', sm: true, onClick: () => copyText(s.rustCode).then(() => toast('Copied Rust snippet', 'ok', 1400)) })),
+            h('div', { class: 'small muted' }, 'BPMN Service Task (sqv-engine JSON payload):'),
+            h('pre', { class: 'pkg-code' }, payloadText),
+            h('div', { class: 'small muted' }, 'BPMN Script Task (Python):'),
+            h('pre', { class: 'pkg-code' }, s.pythonCode),
+            h('div', { class: 'small muted' }, 'Flowable-Style Rust (call_sqv_engine):'),
+            h('pre', { class: 'pkg-code' }, s.rustCode));
+        }))));
 
     el.append(head, body);
     renderList();
