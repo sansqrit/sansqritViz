@@ -1,0 +1,41 @@
+{
+  "name": "sansqrit-com-quantum-corpus",
+  "source_site": "https://www.sansqrit.com",
+  "version": "1.0.0",
+  "license": "apache-2.0",
+  "pages_count": 51,
+  "code_examples_count": 1779,
+  "sft_total": 1830,
+  "files": [
+    {
+      "file": "pages.jsonl",
+      "rows": 51,
+      "bytes": 978096,
+      "sha256": "701948badcff065272cd79901876adf351c25fefd9960510aafb1606527ac8ad"
+    },
+    {
+      "file": "code_examples.jsonl",
+      "rows": 1779,
+      "bytes": 856199,
+      "sha256": "5bc948055006b41e854c3c3e34b78a2b1276a419a72f1df2e0131d01415ada8d"
+    },
+    {
+      "file": "sft_instruction_all.jsonl",
+      "rows": 1830,
+      "bytes": 3038349,
+      "sha256": "528a44acf8bb7d74f46b645e1ea7527584dc7b507b65975b4a85ecf37f0f45f9"
+    },
+    {
+      "file": "sft_train.jsonl",
+      "rows": 1647,
+      "bytes": 2758692,
+      "sha256": "f6878b2d9d4184d0c91eae98ec6f45f6f007821e9ab6e7e78ed86e853bf0dc46"
+    },
+    {
+      "file": "sft_val.jsonl",
+      "rows": 183,
+      "bytes": 279657,
+      "sha256": "14c3fcd717c3ea16d9070a2bb6cf0e7128efcef5f54bf8c69bf67df39a502ec5"
+    }
+  ]
+}

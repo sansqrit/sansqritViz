@@ -1,6 +1,6 @@
 {
  "version": "4.0.0",
- "at": "2026-12-25T14:32:47.547Z",
+ "at": "2026-12-25T15:48:10.631Z",
  "families": {
   "sq program": {
    "pass": 375,
@@ -19,9 +19,9 @@
    "skip": 0
   },
   "python example": {
-   "pass": 0,
+   "pass": 1,
    "fail": 0,
-   "skip": 1
+   "skip": 0
   }
  },
  "items": [
@@ -6023,8 +6023,7 @@
   {
    "family": "python example",
    "name": "loc_benchmark.py",
-   "status": "skip",
-   "reason": "Python is not set up on this machine"
+   "status": "pass"
   }
  ],
  "total": 1111,

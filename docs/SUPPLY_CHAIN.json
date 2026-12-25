@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T15:45:56.475Z",
+ "at": "2026-12-25T16:07:31.355Z",
  "totals": {
-  "files": 2519,
-  "bytes": 34594018
+  "files": 2520,
+  "bytes": 34605105
  },
- "digest": "dad54793b7e4235480dbffba3dc0ff8a4a6596ac839650dd796f9ec8ae2d8988",
+ "digest": "e931a8e416870a302d36690824787b50cc6cde756402e8a871fac878f4692800",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 10,
-   "bytes": 39816
+   "files": 12,
+   "bytes": 49541
   },
   {
    "path": "workspace",
@@ -224,7 +224,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "daa124de217e4ce3eaa597b384f657285ba408f20aad7b82c87a0399b64ac308"
+   "sha256": "f4a5da4e24f429b800d831ef670ee48b8c3f0b12281e8261c80394a7d87904fc"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "33d1999a059556db1f449039a635e413cd366546320b2cc8094d1043bb92ca18"
+   "sha256": "14dfc32feefe3552b894b2e7cedfba75b3252e68e7a72a51e75bdee709611325"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -278,8 +278,8 @@
   },
   {
    "path": "docs/EXAMPLES_ALL.json",
-   "bytes": 153835,
-   "sha256": "11c0fb302930de00a00bbc83afb527a72392edc533feff743f70c2dff65ed56f"
+   "bytes": 153782,
+   "sha256": "29dc4bace1ae7b80abda6ef1dc2e63d4213ec8d7c023f87cbe60313f1635b12a"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -363,13 +363,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8994,
-   "sha256": "41b3e1619a33dc72b61ff079c8c863dfd1320957c69963acf4678fb20a5db89e"
+   "bytes": 8999,
+   "sha256": "7484618982ade1082294bcb105b1ca03cc275bf8334f79d957002fdb0ca4db15"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8672,
-   "sha256": "0d7453cbdc49e4635d82116b06d2ec34bf67cd3e462f3361bc1df8672157d1ce"
+   "bytes": 8677,
+   "sha256": "60323aaacc9a4f6237702e44e0ab98d81c7e50dc8c063445857f247cd64b17eb"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -414,12 +414,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 436899,
-   "sha256": "479627986c4a9d6d19c743a4aa1c017875a5a9981812ca331b4a97c797b1d6b5"
+   "sha256": "86d06adb7d4d459f299169652a53ccda1fe5a3f1e4fda243e93f3cdee4ce8bad"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "62a60efa9e37c51498a72016bf39904cf2f6a40a481e095a1adb7f66058e3c98"
+   "sha256": "86e987c059b08dc8a100e67500f67aac124f554dae3373a38b5d3044926df834"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -11274,7 +11274,7 @@
   {
    "path": "python/__pycache__/sqv_functions.cpython-314.pyc",
    "bytes": 160720,
-   "sha256": "d275517601212be148e249294cfc7d54af9da9daae33fa1734b0a00135a2587d"
+   "sha256": "a910eedd337cde61115fdd7389aaabd2417f7ac9b4dd4c21f6c95ee604fd9a9b"
   },
   {
    "path": "python/sqv_circuit.py",
@@ -11630,6 +11630,11 @@
    "path": "scripts/sandbox.mjs",
    "bytes": 8054,
    "sha256": "c2f38ffd3e729428531756e917fb8acd780ffb8c3236de3bb9401880cf185b6b"
+  },
+  {
+   "path": "scripts/scrape_sansqrit_com.mjs",
+   "bytes": 11130,
+   "sha256": "dbeeb2d97c6d5933c009ad4884446e8c020ea8b9858aebeb03e0097545dcfaa6"
   },
   {
    "path": "scripts/status_notes.json",
