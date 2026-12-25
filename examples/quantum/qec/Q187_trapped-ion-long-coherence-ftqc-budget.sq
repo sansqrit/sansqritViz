@@ -1,0 +1,396 @@
+{
+  "version": 5,
+  "name": "Trapped-Ion Long-Coherence FTQC Budget",
+  "about": "Compare microsecond-gate trapped-ion resource estimates (10⁻³/10⁻⁴) against nanosecond superconducting architectures.",
+  "vars": {
+    "code": "steane",
+    "enc": "algo_steane_encoder",
+    "target": "line-20",
+    "noise": "neutral-atom-like",
+    "format": "qiskit"
+  },
+  "nodes": [
+    {
+      "id": "n01",
+      "type": "code_error",
+      "x": 40,
+      "y": 40,
+      "params": {
+        "code": "steane",
+        "distances": "3",
+        "rates": "0.002,0.005,0.01",
+        "shots": 300
+      }
+    },
+    {
+      "id": "n02",
+      "type": "show_table",
+      "x": 280,
+      "y": 40,
+      "params": {
+        "title": "steane Threshold Sweep"
+      }
+    },
+    {
+      "id": "n03",
+      "type": "line_chart",
+      "x": 520,
+      "y": 40,
+      "params": {
+        "x": "physical_rate",
+        "y": [
+          "logical_rate"
+        ],
+        "series": "distance",
+        "fn": "none",
+        "title": "Logical vs Physical Rate"
+      }
+    },
+    {
+      "id": "n04",
+      "type": "algo_steane_encoder",
+      "x": 40,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n05",
+      "type": "circuit_picture",
+      "x": 280,
+      "y": 200,
+      "params": {
+        "title": "algo_steane_encoder Diagram"
+      }
+    },
+    {
+      "id": "n06",
+      "type": "circuit_facts",
+      "x": 520,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n07",
+      "type": "transpile",
+      "x": 760,
+      "y": 200,
+      "params": {
+        "target": "line-20",
+        "level": 2
+      }
+    },
+    {
+      "id": "n08",
+      "type": "show_table",
+      "x": 1000,
+      "y": 200,
+      "params": {
+        "title": "Transpile Metrics"
+      }
+    },
+    {
+      "id": "n09",
+      "type": "simulate",
+      "x": 40,
+      "y": 360,
+      "params": {
+        "shots": 256
+      }
+    },
+    {
+      "id": "n10",
+      "type": "bar_chart",
+      "x": 280,
+      "y": 360,
+      "params": {
+        "x": "bits",
+        "y": [
+          "count"
+        ],
+        "fn": "none",
+        "title": "Syndrome Counts"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "noisy_run",
+      "x": 520,
+      "y": 360,
+      "params": {
+        "noise": "neutral-atom-like",
+        "shots": 256
+      }
+    },
+    {
+      "id": "n12",
+      "type": "readout_fix",
+      "x": 760,
+      "y": 360,
+      "params": {
+        "noise": "neutral-atom-like",
+        "shots": 256
+      }
+    },
+    {
+      "id": "n13",
+      "type": "show_table",
+      "x": 1000,
+      "y": 360,
+      "params": {
+        "title": "Corrected Syndromes"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "resources",
+      "x": 40,
+      "y": 520,
+      "params": {
+        "qubit": "gate_ns_e3"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "resources",
+      "x": 280,
+      "y": 520,
+      "params": {
+        "qubit": "gate_ns_e4"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "resources",
+      "x": 520,
+      "y": 520,
+      "params": {
+        "qubit": "gate_us_e3"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "resources",
+      "x": 760,
+      "y": 520,
+      "params": {
+        "qubit": "gate_us_e4"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "export_circuit",
+      "x": 1000,
+      "y": 520,
+      "params": {
+        "format": "qiskit"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "show_table",
+      "x": 1240,
+      "y": 520,
+      "params": {
+        "title": "Compiled QISKIT"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "engine_qec_code",
+      "x": 1240,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n21",
+      "type": "engine_resource_estimate",
+      "x": 1240,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n_end",
+      "type": "end",
+      "x": 1720,
+      "y": 280,
+      "params": {}
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n01",
+      "out": "out",
+      "to": "n02",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n01",
+      "out": "out",
+      "to": "n03",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n05",
+      "in": "circuit"
+    },
+    {
+      "id": "l4",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n06",
+      "in": "circuit"
+    },
+    {
+      "id": "l5",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n07",
+      "in": "circuit"
+    },
+    {
+      "id": "l6",
+      "from": "n07",
+      "out": "out",
+      "to": "n08",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n09",
+      "in": "circuit"
+    },
+    {
+      "id": "l8",
+      "from": "n09",
+      "out": "out",
+      "to": "n10",
+      "in": "in"
+    },
+    {
+      "id": "l9",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n11",
+      "in": "circuit"
+    },
+    {
+      "id": "l10",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n12",
+      "in": "circuit"
+    },
+    {
+      "id": "l11",
+      "from": "n12",
+      "out": "out",
+      "to": "n13",
+      "in": "in"
+    },
+    {
+      "id": "l12",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n14",
+      "in": "circuit"
+    },
+    {
+      "id": "l13",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n15",
+      "in": "circuit"
+    },
+    {
+      "id": "l14",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n16",
+      "in": "circuit"
+    },
+    {
+      "id": "l15",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n17",
+      "in": "circuit"
+    },
+    {
+      "id": "l16",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n18",
+      "in": "circuit"
+    },
+    {
+      "id": "l17",
+      "from": "n18",
+      "out": "out",
+      "to": "n19",
+      "in": "in"
+    },
+    {
+      "id": "l117",
+      "from": "n06",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l118",
+      "from": "n11",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l119",
+      "from": "n14",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l120",
+      "from": "n15",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l121",
+      "from": "n16",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l122",
+      "from": "n17",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l123",
+      "from": "n20",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l124",
+      "from": "n21",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    }
+  ]
+}

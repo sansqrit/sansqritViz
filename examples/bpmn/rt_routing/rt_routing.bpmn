@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sqv="https://sansqrit.local/schema/bpmn" id="Definitions_Process_rt_routing" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Sansqrit Visual" exporterVersion="4.0.0">
+  <bpmn:process id="Process_rt_routing" name="Fleet Vehicle Routing &amp; Fraud Audit" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Process_rt_routing">
+      <bpmn:lane id="lane_solve" name="Route Solver">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>vrp</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>audit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>join</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_disp" name="Audit &amp; Dispatch">
+        <bpmn:flowNodeRef>cost</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>summary</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Shipment Event">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="vrp" name="Solve Vehicle Routing">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="kind"><![CDATA[engine]]></sqv:setting>
+          <sqv:setting name="operation"><![CDATA[vehicle_routing]]></sqv:setting>
+          <sqv:setting name="payload">{&quot;locations&quot;:[[0,0],[2,1],[3,4],[-1,3],[-3,-2],[1,-3]],&quot;demands&quot;:[0,2,3,2,4,1],&quot;capacity&quot;:6}</sqv:setting>
+          <sqv:setting name="into"><![CDATA[route_plan]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:inclusiveGateway id="fork" name="Checks Needed?">
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:serviceTask id="audit" name="Policy Compliance">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="kind"><![CDATA[engine]]></sqv:setting>
+          <sqv:setting name="operation"><![CDATA[policy_check]]></sqv:setting>
+          <sqv:setting name="payload">{&quot;roles&quot;:{&quot;analyst&quot;:[&quot;read&quot;,&quot;propose&quot;],&quot;lead&quot;:[&quot;read&quot;,&quot;propose&quot;,&quot;write&quot;]},&quot;user&quot;:{&quot;name&quot;:&quot;dispatch_bot&quot;,&quot;roles&quot;:[&quot;lead&quot;]},&quot;action&quot;:&quot;write&quot;,&quot;approval_required&quot;:[&quot;write&quot;],&quot;records&quot;:20}</sqv:setting>
+          <sqv:setting name="into"><![CDATA[policy]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:scriptTask id="cost" name="Express Landed Cost">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="language"><![CDATA[expression]]></sqv:setting>
+          <sqv:setting name="code"><![CDATA[order_value * 1.08]]></sqv:setting>
+          <sqv:setting name="into"><![CDATA[landed_cost]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:inclusiveGateway id="join" name="Merge Checks">
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:inclusiveGateway>
+    <bpmn:scriptTask id="summary" name="Build Manifest">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="language"><![CDATA[python]]></sqv:setting>
+          <sqv:setting name="code"><![CDATA[plan = vars.get("route_plan") or {}
+routes = plan.get("routes", [])
+dist = plan.get("total_distance", plan.get("distance", 0))
+result = {"route_count": len(routes), "total_distance": dist, "manifest_ready": True}]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="end" name="Dispatched">
+      <bpmn:incoming>f8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="vrp" />
+    <bpmn:sequenceFlow id="f2" sourceRef="vrp" targetRef="fork" />
+    <bpmn:sequenceFlow id="f3" sourceRef="fork" targetRef="audit">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${risk_score &gt;= 0.6}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="fork" targetRef="cost">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${express == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="audit" targetRef="join" />
+    <bpmn:sequenceFlow id="f6" sourceRef="cost" targetRef="join" />
+    <bpmn:sequenceFlow id="f7" sourceRef="join" targetRef="summary" />
+    <bpmn:sequenceFlow id="f8" sourceRef="summary" targetRef="end" />
+
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_rt_routing">
+      <bpmndi:BPMNShape id="pool_log_di" bpmnElement="pool_log" isExpanded="true">
+        <dc:Bounds x="20" y="20" width="980" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_solve_di" bpmnElement="lane_solve">
+        <dc:Bounds x="52" y="20" width="948" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_disp_di" bpmnElement="lane_disp">
+        <dc:Bounds x="52" y="180" width="948" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="85" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="vrp_di" bpmnElement="vrp" isExpanded="true">
+        <dc:Bounds x="160" y="60" width="135" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fork_di" bpmnElement="fork">
+        <dc:Bounds x="340" y="75" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="audit_di" bpmnElement="audit" isExpanded="true">
+        <dc:Bounds x="440" y="60" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="cost_di" bpmnElement="cost" isExpanded="true">
+        <dc:Bounds x="440" y="220" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="join_di" bpmnElement="join">
+        <dc:Bounds x="620" y="155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="summary_di" bpmnElement="summary" isExpanded="true">
+        <dc:Bounds x="720" y="220" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="900" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="121" y="100" />
+        <di:waypoint x="160" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="295" y="100" />
+        <di:waypoint x="340" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="390" y="100" />
+        <di:waypoint x="440" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="390" y="100" />
+        <di:waypoint x="440" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="570" y="100" />
+        <di:waypoint x="620" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="570" y="260" />
+        <di:waypoint x="620" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="670" y="180" />
+        <di:waypoint x="720" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="850" y="260" />
+        <di:waypoint x="900" y="260" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

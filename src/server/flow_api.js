@@ -61,9 +61,22 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
 
   const examples = () => {
     if (!fs.existsSync(EXAMPLES)) return [];
-    return fs.readdirSync(EXAMPLES).filter((f) => f.endsWith('.flow')).map((f) => {
-      try { const j = JSON.parse(fs.readFileSync(path.join(EXAMPLES, f), 'utf8')); return { file: f, name: j.name || f.replace(/\.flow$/, ''), about: j.about || '', blocks: (j.nodes || []).length, needs: j.needs || '' }; } catch { return null; }
+    return fs.readdirSync(EXAMPLES).filter((f) => /\.(sq|flow)$/i.test(f)).map((f) => {
+      try {
+        const j = JSON.parse(fs.readFileSync(path.join(EXAMPLES, f), 'utf8'));
+        if (!Array.isArray(j.nodes)) return null;
+        return { file: f, name: j.name || f.replace(/\.(sq|flow)$/i, ''), about: j.about || '', blocks: (j.nodes || []).length, needs: j.needs || '' };
+      } catch { return null; }
     }).filter(Boolean);
+  };
+  const resolveExampleFile = (rawName) => {
+    const name = path.basename(rawName);
+    const candidates = /\.(sq|flow)$/i.test(name) ? [name] : [`${name}.sq`, `${name}.flow`];
+    for (const c of candidates) {
+      const file = path.join(EXAMPLES, c);
+      if (file.startsWith(EXAMPLES) && fs.existsSync(file)) return { name: c, file };
+    }
+    return null;
   };
 
   /** Handles one request; returns false when the path is not ours. */
@@ -83,7 +96,7 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
 
       const flagship = examples().map((e) => ({
         ...e,
-        id: e.file.replace(/\.flow$/, ''),
+        id: e.file.replace(/\.(sq|flow)$/i, ''),
         group: 'Flagship Guides',
         groupSlug: 'flagship',
         kind: 'flagship',
@@ -119,12 +132,11 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
         ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml, target: ex.target, format: ex.format, blocks: ex.blocks });
         return true;
       }
-      const name = path.basename(raw);
-      const file = path.join(EXAMPLES, name.endsWith('.flow') ? name : `${name}.flow`);
-      if (!file.startsWith(EXAMPLES) || !fs.existsSync(file)) { ctx.send(404, { error: 'No such example' }); return true; }
-      const flow = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const found = resolveExampleFile(raw);
+      if (!found) { ctx.send(404, { error: 'No such example' }); return true; }
+      const flow = JSON.parse(fs.readFileSync(found.file, 'utf8'));
       const val = await ask({ kind: 'validate', flow });
-      const rust = `//! Flagship flow: ${flow.name || name}\n//! Blocks: ${(flow.nodes || []).length}\nfn main() { println!("Validated ${(flow.nodes || []).length} blocks for ${String(flow.name || name).replace(/"/g, '\\"')}"); }\n`;
+      const rust = `//! Flagship flow: ${flow.name || found.name}\n//! Blocks: ${(flow.nodes || []).length}\nfn main() { println!("Validated ${(flow.nodes || []).length} blocks for ${String(flow.name || found.name).replace(/"/g, '\\"')}"); }\n`;
       ctx.send(200, { ok: val.kind !== 'failed' && (!val.problems || !val.problems.length), problems: val.problems || [], rust, cargoToml: `[package]\nname = "flagship_flow"\nversion = "0.1.0"\nedition = "2021"\n[dependencies]\n`, blocks: (flow.nodes || []).length });
       return true;
     }
@@ -143,10 +155,9 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
         });
         return true;
       }
-      const name = path.basename(raw);
-      const file = path.join(EXAMPLES, name.endsWith('.flow') ? name : `${name}.flow`);
-      if (!file.startsWith(EXAMPLES) || !fs.existsSync(file)) { ctx.send(404, { error: 'No such example' }); return true; }
-      ctx.send(200, { flow: JSON.parse(fs.readFileSync(file, 'utf8')) }); return true;
+      const found = resolveExampleFile(raw);
+      if (!found) { ctx.send(404, { error: 'No such example' }); return true; }
+      ctx.send(200, { flow: JSON.parse(fs.readFileSync(found.file, 'utf8')) }); return true;
     }
     if (method === 'GET' && tail === '/problems') {
       const { getQuantumExamples, QUANTUM_GROUP_META } = await import('../flow/quantum_examples_500.js');

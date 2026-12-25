@@ -40,7 +40,18 @@ export default {
       ], rows, { onRow: open, empty: 'No files match the filter.' })),
       h('div', { class: 'small muted', style: 'margin-top:10px' }, 'Deleted items go to a .trash folder inside the workspace on disk. Each save keeps the previous version (up to 30).'));
     }
-    function open(e) { if (e.type === 'dir') return go(e.path); if (['markdown', 'json', 'data', 'text', 'file'].includes(e.kind)) return preview(e.path); ctx.openFile(e.path, e.kind); }
+    async function open(e) {
+      if (e.type === 'dir') return go(e.path);
+      if (/\.sq$/i.test(e.name)) {
+        try {
+          const f = await ctx.ws.read(e.path);
+          const j = JSON.parse(f.content);
+          if (j && Array.isArray(j.nodes)) return ctx.openFile(e.path, 'flow');
+        } catch { /* plain-text .sq DSL file */ }
+      }
+      if (['markdown', 'json', 'data', 'text', 'file'].includes(e.kind)) return preview(e.path);
+      ctx.openFile(e.path, e.kind);
+    }
     function rowMenu(e, anchor) {
       menu(anchor, [
         { label: 'Open', icon: 'external', onClick: () => open(e) },

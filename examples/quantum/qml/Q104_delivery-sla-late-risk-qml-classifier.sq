@@ -1,0 +1,456 @@
+{
+  "version": 5,
+  "name": "Delivery SLA Late-Risk QML Classifier",
+  "about": "Predict delivery-stop SLA breaches using ZZ entangling quantum feature embeddings and check noisy ansatz inference degradation.",
+  "vars": {
+    "dataName": "delivery stops",
+    "map": "zz",
+    "reps": 1,
+    "ansatz": "algo_hardware_efficient_ansatz",
+    "target": "line-5-directed",
+    "noise": "light-depolarizing",
+    "format": "quil"
+  },
+  "nodes": [
+    {
+      "id": "n01",
+      "type": "sample_data",
+      "x": 40,
+      "y": 40,
+      "params": {
+        "name": "delivery stops"
+      }
+    },
+    {
+      "id": "n02",
+      "type": "profile",
+      "x": 280,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n03",
+      "type": "describe",
+      "x": 280,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n04",
+      "type": "formula",
+      "x": 520,
+      "y": 40,
+      "params": {
+        "name": "label",
+        "formula": "demand >= 3 ? 1 : 0"
+      }
+    },
+    {
+      "id": "n05",
+      "type": "limit",
+      "x": 760,
+      "y": 40,
+      "params": {
+        "mode": "first",
+        "n": 40
+      }
+    },
+    {
+      "id": "n06",
+      "type": "quantum_features",
+      "x": 1000,
+      "y": 40,
+      "params": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "map": "zz",
+        "reps": 1
+      }
+    },
+    {
+      "id": "n07",
+      "type": "show_table",
+      "x": 1240,
+      "y": 40,
+      "params": {
+        "title": "Quantum Features"
+      }
+    },
+    {
+      "id": "n08",
+      "type": "correlation",
+      "x": 520,
+      "y": 200,
+      "params": {
+        "columns": [
+          "x",
+          "y"
+        ]
+      }
+    },
+    {
+      "id": "n09",
+      "type": "split",
+      "x": 760,
+      "y": 200,
+      "params": {
+        "share": 70,
+        "mode": "random",
+        "seed": 7
+      }
+    },
+    {
+      "id": "n10",
+      "type": "quantum_or_classical",
+      "x": 1000,
+      "y": 200,
+      "params": {
+        "target": "label",
+        "features": [
+          "x",
+          "y"
+        ],
+        "epochs": 12,
+        "seed": 3
+      }
+    },
+    {
+      "id": "n11",
+      "type": "show_table",
+      "x": 1240,
+      "y": 200,
+      "params": {
+        "title": "QML vs Classical"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "algo_hardware_efficient_ansatz",
+      "x": 40,
+      "y": 360,
+      "params": {}
+    },
+    {
+      "id": "n13",
+      "type": "circuit_picture",
+      "x": 280,
+      "y": 360,
+      "params": {
+        "title": "Classifier Ansatz"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "circuit_facts",
+      "x": 520,
+      "y": 360,
+      "params": {}
+    },
+    {
+      "id": "n15",
+      "type": "transpile",
+      "x": 760,
+      "y": 360,
+      "params": {
+        "target": "line-5-directed",
+        "level": 2
+      }
+    },
+    {
+      "id": "n16",
+      "type": "simulate",
+      "x": 1000,
+      "y": 360,
+      "params": {
+        "shots": 256
+      }
+    },
+    {
+      "id": "n17",
+      "type": "noisy_run",
+      "x": 1240,
+      "y": 360,
+      "params": {
+        "noise": "light-depolarizing",
+        "shots": 256
+      }
+    },
+    {
+      "id": "n18",
+      "type": "zne",
+      "x": 280,
+      "y": 520,
+      "params": {
+        "observable": "Z0",
+        "noise": "light-depolarizing"
+      }
+    },
+    {
+      "id": "n19",
+      "type": "entanglement",
+      "x": 520,
+      "y": 520,
+      "params": {}
+    },
+    {
+      "id": "n20",
+      "type": "bloch",
+      "x": 760,
+      "y": 520,
+      "params": {}
+    },
+    {
+      "id": "n21",
+      "type": "resources",
+      "x": 1000,
+      "y": 520,
+      "params": {
+        "qubit": "gate_us_e4"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "export_circuit",
+      "x": 1240,
+      "y": 520,
+      "params": {
+        "format": "quil"
+      }
+    },
+    {
+      "id": "n_end",
+      "type": "end",
+      "x": 1720,
+      "y": 280,
+      "params": {}
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n01",
+      "out": "out",
+      "to": "n02",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n01",
+      "out": "out",
+      "to": "n03",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n01",
+      "out": "out",
+      "to": "n04",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n04",
+      "out": "out",
+      "to": "n05",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n05",
+      "out": "out",
+      "to": "n06",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n06",
+      "out": "out",
+      "to": "n07",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n04",
+      "out": "out",
+      "to": "n08",
+      "in": "in"
+    },
+    {
+      "id": "l8",
+      "from": "n05",
+      "out": "out",
+      "to": "n09",
+      "in": "in"
+    },
+    {
+      "id": "l9",
+      "from": "n05",
+      "out": "out",
+      "to": "n10",
+      "in": "in"
+    },
+    {
+      "id": "l10",
+      "from": "n10",
+      "out": "out",
+      "to": "n11",
+      "in": "in"
+    },
+    {
+      "id": "l11",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n13",
+      "in": "circuit"
+    },
+    {
+      "id": "l12",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n14",
+      "in": "circuit"
+    },
+    {
+      "id": "l13",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n15",
+      "in": "circuit"
+    },
+    {
+      "id": "l14",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n16",
+      "in": "circuit"
+    },
+    {
+      "id": "l15",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n17",
+      "in": "circuit"
+    },
+    {
+      "id": "l16",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n18",
+      "in": "circuit"
+    },
+    {
+      "id": "l17",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n19",
+      "in": "circuit"
+    },
+    {
+      "id": "l18",
+      "from": "n12",
+      "out": "circuit",
+      "to": "n20",
+      "in": "circuit"
+    },
+    {
+      "id": "l19",
+      "from": "n15",
+      "out": "circuit",
+      "to": "n21",
+      "in": "circuit"
+    },
+    {
+      "id": "l20",
+      "from": "n15",
+      "out": "circuit",
+      "to": "n22",
+      "in": "circuit"
+    },
+    {
+      "id": "l120",
+      "from": "n02",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l121",
+      "from": "n03",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l122",
+      "from": "n08",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l123",
+      "from": "n09",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l124",
+      "from": "n14",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l125",
+      "from": "n16",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l126",
+      "from": "n17",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l127",
+      "from": "n18",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l128",
+      "from": "n19",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l129",
+      "from": "n20",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l130",
+      "from": "n21",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l131",
+      "from": "n22",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    }
+  ]
+}

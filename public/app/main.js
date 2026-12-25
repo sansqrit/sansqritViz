@@ -219,7 +219,7 @@ function nav(id, params = {}) {
 }
 function openFile(path, kind) {
   const ext = (path.match(/\.[^.\/]+$/) || [''])[0].toLowerCase();
-  const k = kind || { '.sqnb': 'notebook', '.sqc': 'circuit', '.qasm': 'qasm', '.qpy': 'circuit', '.sanskrit': 'flow', '.sq': 'dsl', '.py': 'python', '.stim': 'stim' }[ext] || 'file';
+  const k = kind || { '.sqnb': 'notebook', '.sqc': 'circuit', '.qasm': 'qasm', '.qpy': 'circuit', '.sanskrit': 'flow', '.flow': 'flow', '.sq': 'dsl', '.py': 'python', '.stim': 'stim' }[ext] || 'file';
   recents.touch(path, k);
   const r = KIND_ROUTE[k] || 'workspace';
   nav(r, r === 'workspace' ? { preview: path } : { path });

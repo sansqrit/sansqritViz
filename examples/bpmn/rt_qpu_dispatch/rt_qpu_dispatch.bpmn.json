@@ -1,0 +1,314 @@
+{
+  "version": 1,
+  "kind": "bpmn",
+  "id": "Process_rt_qpu_dispatch",
+  "name": "Cloud QPU Dispatch & Fallback",
+  "variables": {
+    "shots": 1024,
+    "max_spend": 10
+  },
+  "nodes": [
+    {
+      "id": "pool_qpu",
+      "type": "participant",
+      "name": "Quantum Cloud Router",
+      "x": 20,
+      "y": 20,
+      "w": 960,
+      "h": 330,
+      "config": {}
+    },
+    {
+      "id": "lane_pre",
+      "type": "lane",
+      "name": "Tariff & Preflight",
+      "x": 52,
+      "y": 20,
+      "w": 928,
+      "h": 165,
+      "parentId": "pool_qpu",
+      "config": {}
+    },
+    {
+      "id": "lane_hw",
+      "type": "lane",
+      "name": "Hardware & Recovery",
+      "x": 52,
+      "y": 185,
+      "w": 928,
+      "h": 165,
+      "parentId": "pool_qpu",
+      "config": {}
+    },
+    {
+      "id": "start",
+      "type": "startEvent",
+      "name": "Job Request",
+      "x": 85,
+      "y": 84,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    },
+    {
+      "id": "choose",
+      "type": "serviceTask",
+      "name": "Choose QPU Backend",
+      "x": 165,
+      "y": 62,
+      "w": 135,
+      "h": 80,
+      "config": {
+        "kind": "engine",
+        "operation": "backend_choice",
+        "payload": {
+          "circuit": {
+            "qubits": 2,
+            "ops": [
+              {
+                "gate": "h",
+                "qubits": [
+                  0
+                ]
+              },
+              {
+                "gate": "cx",
+                "qubits": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          },
+          "shots": 1024,
+          "prefer": "cheapest",
+          "today": "2026-01-20",
+          "devices": [
+            {
+              "name": "sim-A",
+              "qubits": 5,
+              "basis": [
+                "rz",
+                "sx",
+                "cx"
+              ],
+              "calibrated_at": 1799990000
+            },
+            {
+              "name": "sim-B",
+              "qubits": 2,
+              "basis": [
+                "rz",
+                "sx",
+                "cx"
+              ],
+              "calibrated_at": 1799990000
+            }
+          ],
+          "tariffs": [
+            {
+              "provider": "example",
+              "device": "sim-A",
+              "per_shot": 0.001,
+              "per_task": 0.2,
+              "read": "2026-01-02",
+              "source": "contract",
+              "queue_minutes": 4
+            }
+          ],
+          "budget": {
+            "max_spend": 10
+          }
+        },
+        "into": "dispatch"
+      }
+    },
+    {
+      "id": "preflight",
+      "type": "quantumTask",
+      "name": "Local Preflight",
+      "x": 345,
+      "y": 62,
+      "w": 130,
+      "h": 80,
+      "config": {
+        "circuit": {
+          "qubits": 2,
+          "clbits": 2,
+          "ops": [
+            {
+              "gate": "h",
+              "qubits": [
+                0
+              ]
+            },
+            {
+              "gate": "cx",
+              "qubits": [
+                0,
+                1
+              ]
+            },
+            {
+              "gate": "measure",
+              "qubits": [
+                0
+              ],
+              "clbits": [
+                0
+              ]
+            },
+            {
+              "gate": "measure",
+              "qubits": [
+                1
+              ],
+              "clbits": [
+                1
+              ]
+            }
+          ]
+        },
+        "shots": 1024,
+        "seed": 1,
+        "into": "preflight"
+      }
+    },
+    {
+      "id": "hw",
+      "type": "ibmTask",
+      "name": "Run on Emulator",
+      "x": 525,
+      "y": 220,
+      "w": 135,
+      "h": 80,
+      "config": {
+        "target": "emulator",
+        "circuit": {
+          "qubits": 2,
+          "clbits": 2,
+          "ops": [
+            {
+              "gate": "h",
+              "qubits": [
+                0
+              ]
+            },
+            {
+              "gate": "cx",
+              "qubits": [
+                0,
+                1
+              ]
+            },
+            {
+              "gate": "measure",
+              "qubits": [
+                0
+              ],
+              "clbits": [
+                0
+              ]
+            },
+            {
+              "gate": "measure",
+              "qubits": [
+                1
+              ],
+              "clbits": [
+                1
+              ]
+            }
+          ]
+        },
+        "shots": 1024,
+        "minTopProb": 0.25,
+        "into": "hardware"
+      }
+    },
+    {
+      "id": "err",
+      "type": "boundaryErrorEvent",
+      "name": "Fallback Catch",
+      "x": 574,
+      "y": 282,
+      "w": 36,
+      "h": 36,
+      "attachedTo": "hw",
+      "config": {
+        "errorCode": "QUANTUM_FALLBACK"
+      }
+    },
+    {
+      "id": "recover",
+      "type": "scriptTask",
+      "name": "Classical Fallback",
+      "x": 710,
+      "y": 270,
+      "w": 135,
+      "h": 70,
+      "config": {
+        "language": "python",
+        "code": "pre = vars.get(\"preflight\", {})\nresult = {\"recovered\": True, \"fallback_top\": vars.get(\"preflight_top\"), \"counts\": pre}"
+      }
+    },
+    {
+      "id": "end_ok",
+      "type": "endEvent",
+      "name": "Verified",
+      "x": 895,
+      "y": 220,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    },
+    {
+      "id": "end_fb",
+      "type": "endEvent",
+      "name": "Recovered",
+      "x": 895,
+      "y": 287,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "kind": "sequenceFlow",
+      "from": "start",
+      "to": "choose"
+    },
+    {
+      "id": "f2",
+      "kind": "sequenceFlow",
+      "from": "choose",
+      "to": "preflight"
+    },
+    {
+      "id": "f3",
+      "kind": "sequenceFlow",
+      "from": "preflight",
+      "to": "hw"
+    },
+    {
+      "id": "f4",
+      "kind": "sequenceFlow",
+      "from": "hw",
+      "to": "end_ok"
+    },
+    {
+      "id": "f5",
+      "kind": "sequenceFlow",
+      "from": "err",
+      "to": "recover"
+    },
+    {
+      "id": "f6",
+      "kind": "sequenceFlow",
+      "from": "recover",
+      "to": "end_fb"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "kind": "bpmn",
+  "id": "Process_rt_chemistry",
+  "name": "Drug Discovery Molecular Screening",
+  "variables": {
+    "target_energy": -0.5,
+    "budget_usd": 15000
+  },
+  "nodes": [
+    {
+      "id": "pool_chem",
+      "type": "participant",
+      "name": "Quantum Chemistry Lab",
+      "x": 20,
+      "y": 20,
+      "w": 1000,
+      "h": 340,
+      "config": {}
+    },
+    {
+      "id": "lane_sim",
+      "type": "lane",
+      "name": "Simulation Cluster",
+      "x": 52,
+      "y": 20,
+      "w": 968,
+      "h": 180,
+      "parentId": "pool_chem",
+      "config": {}
+    },
+    {
+      "id": "lane_clin",
+      "type": "lane",
+      "name": "Clinical Review",
+      "x": 52,
+      "y": 200,
+      "w": 968,
+      "h": 160,
+      "parentId": "pool_chem",
+      "config": {}
+    },
+    {
+      "id": "start",
+      "type": "startEvent",
+      "name": "Candidate Molecule",
+      "x": 85,
+      "y": 92,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    },
+    {
+      "id": "fork",
+      "type": "parallelGateway",
+      "name": "Run Checks",
+      "x": 165,
+      "y": 85,
+      "w": 50,
+      "h": 50,
+      "config": {}
+    },
+    {
+      "id": "vqe",
+      "type": "serviceTask",
+      "name": "Molecular VQE (H2)",
+      "x": 265,
+      "y": 35,
+      "w": 135,
+      "h": 72,
+      "config": {
+        "kind": "engine",
+        "operation": "molecular_vqe",
+        "payload": {
+          "atoms": [
+            [
+              "H",
+              0,
+              0,
+              0
+            ],
+            [
+              "H",
+              0,
+              0,
+              0.7414
+            ]
+          ],
+          "method": "uccsd"
+        },
+        "into": "vqe_out"
+      }
+    },
+    {
+      "id": "noise",
+      "type": "serviceTask",
+      "name": "Noisy Density Check",
+      "x": 265,
+      "y": 120,
+      "w": 135,
+      "h": 72,
+      "config": {
+        "kind": "engine",
+        "operation": "density",
+        "payload": {
+          "noise": {
+            "depolarizing": 0.02,
+            "amplitude_damping": 0.01,
+            "readout": 0.01
+          },
+          "circuit": {
+            "qubits": 2,
+            "ops": [
+              {
+                "gate": "h",
+                "qubits": [
+                  0
+                ]
+              },
+              {
+                "gate": "cx",
+                "qubits": [
+                  0,
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        "into": "noise_out"
+      }
+    },
+    {
+      "id": "join",
+      "type": "parallelGateway",
+      "name": "Join Results",
+      "x": 445,
+      "y": 85,
+      "w": 50,
+      "h": 50,
+      "config": {}
+    },
+    {
+      "id": "score",
+      "type": "scriptTask",
+      "name": "Score Candidate",
+      "x": 540,
+      "y": 70,
+      "w": 130,
+      "h": 80,
+      "config": {
+        "language": "python",
+        "code": "vqe = vars.get(\"vqe_out\") or {}\nnoise = vars.get(\"noise_out\") or {}\nenergy = float(vqe.get(\"energy\", vqe.get(\"ground_energy\", -1.0)))\nfidelity = float(noise.get(\"fidelity\", 0.95))\npass_screen = energy <= float(vars.get(\"target_energy\", -0.5)) and fidelity >= 0.85\nresult = {\"energy\": energy, \"fidelity\": fidelity, \"pass_screen\": pass_screen}"
+      }
+    },
+    {
+      "id": "gate",
+      "type": "exclusiveGateway",
+      "name": "Pass Screen?",
+      "x": 715,
+      "y": 255,
+      "w": 50,
+      "h": 50,
+      "config": {}
+    },
+    {
+      "id": "review",
+      "type": "userTask",
+      "name": "Clinician Sign-off",
+      "x": 810,
+      "y": 240,
+      "w": 125,
+      "h": 80,
+      "config": {
+        "fields": [
+          {
+            "name": "approved",
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "id": "end_ok",
+      "type": "endEvent",
+      "name": "Approved for Assay",
+      "x": 965,
+      "y": 262,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    },
+    {
+      "id": "end_no",
+      "type": "endEvent",
+      "name": "Rejected",
+      "x": 810,
+      "y": 92,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "kind": "sequenceFlow",
+      "from": "start",
+      "to": "fork"
+    },
+    {
+      "id": "f2",
+      "kind": "sequenceFlow",
+      "from": "fork",
+      "to": "vqe"
+    },
+    {
+      "id": "f3",
+      "kind": "sequenceFlow",
+      "from": "fork",
+      "to": "noise"
+    },
+    {
+      "id": "f4",
+      "kind": "sequenceFlow",
+      "from": "vqe",
+      "to": "join"
+    },
+    {
+      "id": "f5",
+      "kind": "sequenceFlow",
+      "from": "noise",
+      "to": "join"
+    },
+    {
+      "id": "f6",
+      "kind": "sequenceFlow",
+      "from": "join",
+      "to": "score"
+    },
+    {
+      "id": "f7",
+      "kind": "sequenceFlow",
+      "from": "score",
+      "to": "gate"
+    },
+    {
+      "id": "f8",
+      "kind": "sequenceFlow",
+      "from": "gate",
+      "to": "review",
+      "condition": "pass_screen == true"
+    },
+    {
+      "id": "f9",
+      "kind": "sequenceFlow",
+      "from": "gate",
+      "to": "end_no",
+      "default": true
+    },
+    {
+      "id": "f10",
+      "kind": "sequenceFlow",
+      "from": "review",
+      "to": "end_ok"
+    }
+  ]
+}

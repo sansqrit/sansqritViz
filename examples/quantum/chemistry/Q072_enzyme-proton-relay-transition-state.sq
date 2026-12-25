@@ -1,0 +1,413 @@
+{
+  "version": 5,
+  "name": "Enzyme Proton-Relay Transition State",
+  "about": "Benchmark proton-transfer barrier curvature using stretched HeH+ Hamiltonians and evaluate zero-noise extrapolation accuracy.",
+  "vars": {
+    "molecule": "HeH+",
+    "spin": "ising",
+    "target": "grid-9",
+    "noise": "light-depolarizing",
+    "format": "quil"
+  },
+  "nodes": [
+    {
+      "id": "n01",
+      "type": "molecule",
+      "x": 40,
+      "y": 40,
+      "params": {
+        "molecule": "HeH+"
+      }
+    },
+    {
+      "id": "n02",
+      "type": "show_table",
+      "x": 280,
+      "y": 40,
+      "params": {
+        "title": "HeH+ Hamiltonian"
+      }
+    },
+    {
+      "id": "n03",
+      "type": "bond_scan",
+      "x": 520,
+      "y": 40,
+      "params": {
+        "molecule": "HeH+",
+        "factors": "0.65, 0.85, 1.0, 1.3, 1.6"
+      }
+    },
+    {
+      "id": "n04",
+      "type": "line_chart",
+      "x": 760,
+      "y": 40,
+      "params": {
+        "x": "distance",
+        "y": [
+          "hartree_fock",
+          "uccsd",
+          "exact"
+        ],
+        "fn": "none",
+        "title": "HeH+ Dissociation Curve"
+      }
+    },
+    {
+      "id": "n05",
+      "type": "show_table",
+      "x": 1000,
+      "y": 40,
+      "params": {
+        "title": "PES Scan Data"
+      }
+    },
+    {
+      "id": "n06",
+      "type": "spin_model",
+      "x": 40,
+      "y": 200,
+      "params": {
+        "model": "ising",
+        "sites": 2,
+        "j": 1,
+        "h": 1
+      }
+    },
+    {
+      "id": "n07",
+      "type": "lowest_energy",
+      "x": 280,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n08",
+      "type": "show_table",
+      "x": 520,
+      "y": 200,
+      "params": {
+        "title": "Exact Ground Energy"
+      }
+    },
+    {
+      "id": "n09",
+      "type": "vqe",
+      "x": 760,
+      "y": 200,
+      "params": {
+        "layers": 1,
+        "optimizer": "l-bfgs",
+        "restarts": 2
+      }
+    },
+    {
+      "id": "n10",
+      "type": "show_table",
+      "x": 1000,
+      "y": 200,
+      "params": {
+        "title": "VQE Converged Energy"
+      }
+    },
+    {
+      "id": "n11",
+      "type": "show_table",
+      "x": 1240,
+      "y": 200,
+      "params": {
+        "title": "VQE Trace History"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "circuit_picture",
+      "x": 40,
+      "y": 360,
+      "params": {
+        "title": "Optimal VQE Ansatz"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "circuit_facts",
+      "x": 280,
+      "y": 360,
+      "params": {}
+    },
+    {
+      "id": "n14",
+      "type": "transpile",
+      "x": 520,
+      "y": 360,
+      "params": {
+        "target": "grid-9",
+        "level": 2
+      }
+    },
+    {
+      "id": "n15",
+      "type": "simulate",
+      "x": 760,
+      "y": 360,
+      "params": {
+        "shots": 512
+      }
+    },
+    {
+      "id": "n16",
+      "type": "noisy_run",
+      "x": 1000,
+      "y": 360,
+      "params": {
+        "noise": "light-depolarizing",
+        "shots": 512
+      }
+    },
+    {
+      "id": "n17",
+      "type": "zne",
+      "x": 1240,
+      "y": 360,
+      "params": {
+        "observable": "Z0",
+        "noise": "light-depolarizing"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "entanglement",
+      "x": 40,
+      "y": 520,
+      "params": {}
+    },
+    {
+      "id": "n19",
+      "type": "resources",
+      "x": 280,
+      "y": 520,
+      "params": {
+        "qubit": "gate_us_e4"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "resources",
+      "x": 520,
+      "y": 520,
+      "params": {
+        "qubit": "gate_ns_e4"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "export_circuit",
+      "x": 760,
+      "y": 520,
+      "params": {
+        "format": "quil"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "show_table",
+      "x": 1000,
+      "y": 520,
+      "params": {
+        "title": "Compiled QUIL"
+      }
+    },
+    {
+      "id": "n_end",
+      "type": "end",
+      "x": 1720,
+      "y": 280,
+      "params": {}
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n01",
+      "out": "out",
+      "to": "n02",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n03",
+      "out": "out",
+      "to": "n04",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n03",
+      "out": "out",
+      "to": "n05",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n06",
+      "out": "out",
+      "to": "n07",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n07",
+      "out": "out",
+      "to": "n08",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n06",
+      "out": "out",
+      "to": "n09",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n09",
+      "out": "out",
+      "to": "n10",
+      "in": "in"
+    },
+    {
+      "id": "l8",
+      "from": "n09",
+      "out": "history",
+      "to": "n11",
+      "in": "in"
+    },
+    {
+      "id": "l9",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n12",
+      "in": "circuit"
+    },
+    {
+      "id": "l10",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n13",
+      "in": "circuit"
+    },
+    {
+      "id": "l11",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n14",
+      "in": "circuit"
+    },
+    {
+      "id": "l12",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n15",
+      "in": "circuit"
+    },
+    {
+      "id": "l13",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n16",
+      "in": "circuit"
+    },
+    {
+      "id": "l14",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n17",
+      "in": "circuit"
+    },
+    {
+      "id": "l15",
+      "from": "n09",
+      "out": "circuit",
+      "to": "n18",
+      "in": "circuit"
+    },
+    {
+      "id": "l16",
+      "from": "n14",
+      "out": "circuit",
+      "to": "n19",
+      "in": "circuit"
+    },
+    {
+      "id": "l17",
+      "from": "n14",
+      "out": "circuit",
+      "to": "n20",
+      "in": "circuit"
+    },
+    {
+      "id": "l18",
+      "from": "n14",
+      "out": "circuit",
+      "to": "n21",
+      "in": "circuit"
+    },
+    {
+      "id": "l19",
+      "from": "n21",
+      "out": "out",
+      "to": "n22",
+      "in": "in"
+    },
+    {
+      "id": "l119",
+      "from": "n13",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l120",
+      "from": "n15",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l121",
+      "from": "n16",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l122",
+      "from": "n17",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l123",
+      "from": "n18",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l124",
+      "from": "n19",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l125",
+      "from": "n20",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    }
+  ]
+}

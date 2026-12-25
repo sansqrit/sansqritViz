@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sqv="https://sansqrit.local/schema/bpmn" id="Definitions_Process_rt_portfolio" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Sansqrit Visual" exporterVersion="4.0.0">
+  <bpmn:process id="Process_rt_portfolio" name="Portfolio Optimization &amp; Risk Rebalance" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Process_rt_portfolio">
+      <bpmn:lane id="lane_opt" name="Market &amp; Optimization">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>opt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rules</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>std</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_exec" name="Risk &amp; Execution">
+        <bpmn:flowNodeRef>gate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>hedge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Market Tick">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="opt" name="Optimize Allocation">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="kind"><![CDATA[engine]]></sqv:setting>
+          <sqv:setting name="operation"><![CDATA[optimize_model]]></sqv:setting>
+          <sqv:setting name="payload">{&quot;model&quot;:{&quot;sense&quot;:&quot;max&quot;,&quot;variables&quot;:[&quot;tech&quot;,&quot;bonds&quot;,&quot;gold&quot;,&quot;cash&quot;],&quot;objective&quot;:{&quot;linear&quot;:[10,7,6,4]},&quot;constraints&quot;:[{&quot;name&quot;:&quot;budget&quot;,&quot;terms&quot;:[[0,5],[1,4],[2,3],[3,2]],&quot;op&quot;:&quot;&lt;=&quot;,&quot;rhs&quot;:8}]}}</sqv:setting>
+          <sqv:setting name="into"><![CDATA[alloc]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:businessRuleTask id="rules" name="Risk Regime">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="rules">[{&quot;name&quot;:&quot;high_vol&quot;,&quot;when&quot;:&quot;volatility &gt;= 0.20&quot;,&quot;then&quot;:{&quot;regime&quot;:&quot;high_vol&quot;,&quot;hedge_ratio&quot;:0.35}},{&quot;name&quot;:&quot;normal&quot;,&quot;when&quot;:&quot;volatility &gt; 0&quot;,&quot;then&quot;:{&quot;regime&quot;:&quot;normal&quot;,&quot;hedge_ratio&quot;:0.1}}]</sqv:setting>
+          <sqv:setting name="otherwise">{&quot;regime&quot;:&quot;normal&quot;,&quot;hedge_ratio&quot;:0.1}</sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:exclusiveGateway id="gate" name="High Volatility?" default="f5">
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:scriptTask id="hedge" name="Compute Hedged Order">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="language"><![CDATA[python]]></sqv:setting>
+          <sqv:setting name="code"><![CDATA[port = float(vars.get("portfolio_usd", 0))
+hedge = float(vars.get("hedge_ratio", 0.25))
+alloc = vars.get("alloc") or {}
+best_val = alloc.get("best_value", alloc.get("objective", 0))
+order_usd = round(port * (1.0 - hedge), 2)
+result = {"order_usd": order_usd, "hedged": True, "opt_score": best_val}]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:scriptTask id="std" name="Standard Rebalance">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="language"><![CDATA[expression]]></sqv:setting>
+          <sqv:setting name="code"><![CDATA[portfolio_usd * (1 - hedge_ratio)]]></sqv:setting>
+          <sqv:setting name="into"><![CDATA[order_usd]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:endEvent id="end" name="Order Routed">
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:incoming>f7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="opt" />
+    <bpmn:sequenceFlow id="f2" sourceRef="opt" targetRef="rules" />
+    <bpmn:sequenceFlow id="f3" sourceRef="rules" targetRef="gate" />
+    <bpmn:sequenceFlow id="f4" sourceRef="gate" targetRef="hedge">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${regime == &quot;high_vol&quot;}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="gate" targetRef="std" />
+    <bpmn:sequenceFlow id="f6" sourceRef="hedge" targetRef="end" />
+    <bpmn:sequenceFlow id="f7" sourceRef="std" targetRef="end" />
+
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_rt_portfolio">
+      <bpmndi:BPMNShape id="pool_desk_di" bpmnElement="pool_desk" isExpanded="true">
+        <dc:Bounds x="20" y="20" width="940" height="320" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_opt_di" bpmnElement="lane_opt">
+        <dc:Bounds x="52" y="20" width="908" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_exec_di" bpmnElement="lane_exec">
+        <dc:Bounds x="52" y="180" width="908" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="85" y="82" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="opt_di" bpmnElement="opt" isExpanded="true">
+        <dc:Bounds x="160" y="60" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="rules_di" bpmnElement="rules" isExpanded="true">
+        <dc:Bounds x="330" y="60" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gate_di" bpmnElement="gate">
+        <dc:Bounds x="495" y="235" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="hedge_di" bpmnElement="hedge" isExpanded="true">
+        <dc:Bounds x="600" y="220" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="std_di" bpmnElement="std" isExpanded="true">
+        <dc:Bounds x="600" y="60" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_di" bpmnElement="end">
+        <dc:Bounds x="820" y="242" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="121" y="100" />
+        <di:waypoint x="160" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="290" y="100" />
+        <di:waypoint x="330" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="450" y="100" />
+        <di:waypoint x="495" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="545" y="260" />
+        <di:waypoint x="600" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="545" y="260" />
+        <di:waypoint x="600" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="740" y="260" />
+        <di:waypoint x="820" y="260" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="740" y="100" />
+        <di:waypoint x="820" y="260" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

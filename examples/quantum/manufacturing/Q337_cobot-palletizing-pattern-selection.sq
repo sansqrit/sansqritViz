@@ -1,0 +1,419 @@
+{
+  "version": 5,
+  "name": "Cobot Palletizing Pattern Selection",
+  "about": "Optimize mixed-SKU pallet stack stability and weight distribution using knapsack + QAOA check.",
+  "vars": {
+    "algo": "algo_qaoa_maxcut",
+    "target": "line-5",
+    "noise": "superconducting-like",
+    "format": "qasm3",
+    "engine": "optimize_model"
+  },
+  "nodes": [
+    {
+      "id": "n01",
+      "type": "inline_data",
+      "x": 40,
+      "y": 40,
+      "params": {
+        "data": "item,value,weight\nopt_a,10,4\nopt_b,8,3\nopt_c,6,2\nopt_d,12,5\nopt_e,7,3"
+      }
+    },
+    {
+      "id": "n02",
+      "type": "describe",
+      "x": 280,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n03",
+      "type": "profile",
+      "x": 520,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n04",
+      "type": "choose_items",
+      "x": 760,
+      "y": 40,
+      "params": {
+        "name": "item",
+        "value": "value",
+        "weight": "weight",
+        "capacity": 8
+      }
+    },
+    {
+      "id": "n05",
+      "type": "show_table",
+      "x": 1000,
+      "y": 40,
+      "params": {
+        "title": "Classical Decision"
+      }
+    },
+    {
+      "id": "n06",
+      "type": "show_table",
+      "x": 1240,
+      "y": 40,
+      "params": {
+        "title": "Solver Report"
+      }
+    },
+    {
+      "id": "n07",
+      "type": "algo_qaoa_maxcut",
+      "x": 40,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n08",
+      "type": "circuit_picture",
+      "x": 280,
+      "y": 200,
+      "params": {
+        "title": "Quantum Ansatz"
+      }
+    },
+    {
+      "id": "n09",
+      "type": "circuit_facts",
+      "x": 520,
+      "y": 200,
+      "params": {}
+    },
+    {
+      "id": "n10",
+      "type": "transpile",
+      "x": 760,
+      "y": 200,
+      "params": {
+        "target": "line-5",
+        "level": 2
+      }
+    },
+    {
+      "id": "n11",
+      "type": "circuit_picture",
+      "x": 1000,
+      "y": 200,
+      "params": {
+        "title": "Compiled (line-5)"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "show_table",
+      "x": 1240,
+      "y": 200,
+      "params": {
+        "title": "Transpile Delta"
+      }
+    },
+    {
+      "id": "n13",
+      "type": "simulate",
+      "x": 40,
+      "y": 360,
+      "params": {
+        "shots": 512
+      }
+    },
+    {
+      "id": "n14",
+      "type": "bar_chart",
+      "x": 280,
+      "y": 360,
+      "params": {
+        "x": "bits",
+        "y": [
+          "count"
+        ],
+        "fn": "none",
+        "title": "Quantum Bitstrings"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "noisy_run",
+      "x": 520,
+      "y": 360,
+      "params": {
+        "noise": "superconducting-like",
+        "shots": 512
+      }
+    },
+    {
+      "id": "n16",
+      "type": "expectation",
+      "x": 760,
+      "y": 360,
+      "params": {
+        "observable": "Z0"
+      }
+    },
+    {
+      "id": "n17",
+      "type": "zne",
+      "x": 1000,
+      "y": 360,
+      "params": {
+        "observable": "Z0",
+        "noise": "superconducting-like"
+      }
+    },
+    {
+      "id": "n18",
+      "type": "readout_fix",
+      "x": 1240,
+      "y": 360,
+      "params": {
+        "noise": "superconducting-like",
+        "shots": 512
+      }
+    },
+    {
+      "id": "n19",
+      "type": "resources",
+      "x": 280,
+      "y": 520,
+      "params": {
+        "qubit": "gate_ns_e3"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "export_circuit",
+      "x": 520,
+      "y": 520,
+      "params": {
+        "format": "qasm3"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "show_table",
+      "x": 760,
+      "y": 520,
+      "params": {
+        "title": "Compiled QASM3"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "engine_optimize_model",
+      "x": 1000,
+      "y": 520,
+      "params": {}
+    },
+    {
+      "id": "n_end",
+      "type": "end",
+      "x": 1720,
+      "y": 280,
+      "params": {}
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n01",
+      "out": "out",
+      "to": "n02",
+      "in": "in"
+    },
+    {
+      "id": "l2",
+      "from": "n01",
+      "out": "out",
+      "to": "n03",
+      "in": "in"
+    },
+    {
+      "id": "l3",
+      "from": "n01",
+      "out": "out",
+      "to": "n04",
+      "in": "in"
+    },
+    {
+      "id": "l4",
+      "from": "n04",
+      "out": "out",
+      "to": "n05",
+      "in": "in"
+    },
+    {
+      "id": "l5",
+      "from": "n04",
+      "out": "report",
+      "to": "n06",
+      "in": "in"
+    },
+    {
+      "id": "l6",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n08",
+      "in": "circuit"
+    },
+    {
+      "id": "l7",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n09",
+      "in": "circuit"
+    },
+    {
+      "id": "l8",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n10",
+      "in": "circuit"
+    },
+    {
+      "id": "l9",
+      "from": "n10",
+      "out": "circuit",
+      "to": "n11",
+      "in": "circuit"
+    },
+    {
+      "id": "l10",
+      "from": "n10",
+      "out": "out",
+      "to": "n12",
+      "in": "in"
+    },
+    {
+      "id": "l11",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n13",
+      "in": "circuit"
+    },
+    {
+      "id": "l12",
+      "from": "n13",
+      "out": "out",
+      "to": "n14",
+      "in": "in"
+    },
+    {
+      "id": "l13",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n15",
+      "in": "circuit"
+    },
+    {
+      "id": "l14",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n16",
+      "in": "circuit"
+    },
+    {
+      "id": "l15",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n17",
+      "in": "circuit"
+    },
+    {
+      "id": "l16",
+      "from": "n07",
+      "out": "circuit",
+      "to": "n18",
+      "in": "circuit"
+    },
+    {
+      "id": "l17",
+      "from": "n10",
+      "out": "circuit",
+      "to": "n19",
+      "in": "circuit"
+    },
+    {
+      "id": "l18",
+      "from": "n10",
+      "out": "circuit",
+      "to": "n20",
+      "in": "circuit"
+    },
+    {
+      "id": "l19",
+      "from": "n20",
+      "out": "out",
+      "to": "n21",
+      "in": "in"
+    },
+    {
+      "id": "l119",
+      "from": "n02",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l120",
+      "from": "n03",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l121",
+      "from": "n09",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l122",
+      "from": "n15",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l123",
+      "from": "n16",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l124",
+      "from": "n17",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l125",
+      "from": "n18",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l126",
+      "from": "n19",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l127",
+      "from": "n22",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# Sansqrit Visual 4.0.0
+
+> Offline-first local quantum computing, data engineering, Matrix Engine, and BPMN 2.0 workspace built with zero npm packages (Node.js + ES modules) and zero external Rust crates (`rust/bin/sqv-engine.exe`, 276 native operations).
+
+## Core Architecture & Docs
+- [Architecture (4 Honest Layers)](docs/ARCHITECTURE.md): Node.js UI/server, zero-crate Rust `sqv-engine`, local vs service mode, and 5 spec corrections.
+- [Matrix Engine Guide](docs/MATRIX_ENGINE.md): `routeRun`, `SparseMatrix`, `compileProduct`, `numericSession`, `SQR1`/`SQCSR1`, and 16 standalone checks.
+- [Core Module Contract](docs/CORE_CONTRACT.md): Pure browser/Node ES modules in `src/core/` (Qiskit little-endian conventions).
+- [Compiler SDK](docs/COMPILER_SDK.md): Circuit JSON, OpenQASM 2/3, `.sq` DSL, CLI, HTTP REST, and Python client.
+- [IBM Quantum Step & Emulator](docs/IBM_QUANTUM_STEP.md): 6-stage safety gate and offline emulator twin (`emulated: true`).
+- [Python Client](docs/PYTHON.md): Standard-library Python wrapper calling `sqv-engine`.
+- [10-Phase Handover Summary](docs/handoff/TEN_PHASE_SUMMARY.md): Verified bug fixes and 417/417 Rust test summary.
+- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, 500 quantum workflows, 368 tutorial articles, and Hugging Face datasets.
+- [Full LLM Knowledge Bundle](llms-full.txt): Single-file complete Markdown corpus for LLM ingestion.
+
+## File Formats
+- **`.sq` (JSON diagram)**: New default format for Flow Canvas visual diagrams (auto-detected JSON with `nodes` array; legacy `.flow` and `.sanskrit` still open cleanly).
+- **`.sq` (DSL text)**: Sandboxed Sansqrit quantum DSL program (zero `eval`).
+- **`.bpmn.json` / `.bpmn`**: BPMN 2.0 process graphs with embedded Pool/Lane `<bpmn:laneSet>` XML export.
+- **`.rs`**: Standalone zero-crate Rust workflows invoking `sqv-engine`.
+
+## Examples & Datasets
+- [500 Pure Quantum Use Cases](examples/README.md): 20 domain folders × 25 workflows (22–25 blocks each, `.sq` JSON + `.rs` Rust).
+- [4 Real-Time BPMN Workflows](examples/bpmn/README.md): Portfolio, Vehicle Routing, Drug Screening, and QPU Dispatch with fallback.
+- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1,158 SFT instruction-tuning rows, 500 quantum flows, 368 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
+
+## Optional Topics Included in Tutorials (#/learn)
+- **368 nested, kid-friendly articles** with **16 offline SVG diagrams** and **10 live QASM circuit challenges**.
+- Dedicated guides on **Post-Quantum Cryptography (PQC)** (`policy_check` / `IND-099`, ML-KEM/ML-DSA/SLH-DSA vs QKD) and the **Quantum Hardware Emulator Twin** (`emulated: true`, `calibration`).

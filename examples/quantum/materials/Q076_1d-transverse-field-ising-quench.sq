@@ -1,0 +1,457 @@
+{
+  "version": 5,
+  "name": "1D Transverse-Field Ising Quench",
+  "about": "Simulate real-time magnetization quench of a 4-site TFIM chain using first- and second-order Suzuki-Trotter evolution.",
+  "vars": {
+    "target": "line-5",
+    "noise": "light-depolarizing",
+    "format": "cirq",
+    "shots": 256
+  },
+  "nodes": [
+    {
+      "id": "n01",
+      "type": "algo_ising_trotter",
+      "x": 40,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n02",
+      "type": "circuit_picture",
+      "x": 280,
+      "y": 40,
+      "params": {
+        "title": "Raw Circuit"
+      }
+    },
+    {
+      "id": "n03",
+      "type": "circuit_facts",
+      "x": 520,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n04",
+      "type": "transpile",
+      "x": 760,
+      "y": 40,
+      "params": {
+        "target": "line-5",
+        "level": 1
+      }
+    },
+    {
+      "id": "n05",
+      "type": "circuit_picture",
+      "x": 1000,
+      "y": 40,
+      "params": {
+        "title": "Compiled (line-5)"
+      }
+    },
+    {
+      "id": "n06",
+      "type": "circuit_facts",
+      "x": 1240,
+      "y": 40,
+      "params": {}
+    },
+    {
+      "id": "n07",
+      "type": "show_table",
+      "x": 1480,
+      "y": 40,
+      "params": {
+        "title": "Compile Overhead"
+      }
+    },
+    {
+      "id": "n08",
+      "type": "simulate",
+      "x": 280,
+      "y": 200,
+      "params": {
+        "shots": 256
+      }
+    },
+    {
+      "id": "n09",
+      "type": "bar_chart",
+      "x": 520,
+      "y": 200,
+      "params": {
+        "x": "bits",
+        "y": [
+          "count"
+        ],
+        "fn": "none",
+        "title": "Ideal Shot Counts"
+      }
+    },
+    {
+      "id": "n10",
+      "type": "noisy_run",
+      "x": 760,
+      "y": 200,
+      "params": {
+        "noise": "light-depolarizing",
+        "shots": 256
+      }
+    },
+    {
+      "id": "n11",
+      "type": "bar_chart",
+      "x": 1000,
+      "y": 200,
+      "params": {
+        "x": "bits",
+        "y": [
+          "count"
+        ],
+        "fn": "none",
+        "title": "Noisy (light-depolarizing)"
+      }
+    },
+    {
+      "id": "n12",
+      "type": "readout_fix",
+      "x": 1240,
+      "y": 200,
+      "params": {
+        "noise": "light-depolarizing",
+        "shots": 256
+      }
+    },
+    {
+      "id": "n13",
+      "type": "show_table",
+      "x": 1480,
+      "y": 200,
+      "params": {
+        "title": "Readout Mitigated"
+      }
+    },
+    {
+      "id": "n14",
+      "type": "expectation",
+      "x": 280,
+      "y": 360,
+      "params": {
+        "observable": "Z0"
+      }
+    },
+    {
+      "id": "n15",
+      "type": "zne",
+      "x": 520,
+      "y": 360,
+      "params": {
+        "observable": "Z0",
+        "noise": "light-depolarizing"
+      }
+    },
+    {
+      "id": "n16",
+      "type": "state",
+      "x": 760,
+      "y": 360,
+      "params": {
+        "limit": 16
+      }
+    },
+    {
+      "id": "n17",
+      "type": "bloch",
+      "x": 1000,
+      "y": 360,
+      "params": {}
+    },
+    {
+      "id": "n18",
+      "type": "entanglement",
+      "x": 1240,
+      "y": 360,
+      "params": {}
+    },
+    {
+      "id": "n19",
+      "type": "show_table",
+      "x": 1480,
+      "y": 360,
+      "params": {
+        "title": "Entanglement Metrics"
+      }
+    },
+    {
+      "id": "n20",
+      "type": "resources",
+      "x": 280,
+      "y": 520,
+      "params": {
+        "qubit": "gate_us_e4"
+      }
+    },
+    {
+      "id": "n21",
+      "type": "show_table",
+      "x": 520,
+      "y": 520,
+      "params": {
+        "title": "FTQC (gate_us_e4)"
+      }
+    },
+    {
+      "id": "n22",
+      "type": "export_circuit",
+      "x": 760,
+      "y": 520,
+      "params": {
+        "format": "cirq"
+      }
+    },
+    {
+      "id": "n23",
+      "type": "show_table",
+      "x": 1000,
+      "y": 520,
+      "params": {
+        "title": "Compiled CIRQ"
+      }
+    },
+    {
+      "id": "n24",
+      "type": "same_circuit",
+      "x": 1240,
+      "y": 520,
+      "params": {}
+    },
+    {
+      "id": "n_end",
+      "type": "end",
+      "x": 1720,
+      "y": 280,
+      "params": {}
+    }
+  ],
+  "links": [
+    {
+      "id": "l1",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n02",
+      "in": "circuit"
+    },
+    {
+      "id": "l2",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n03",
+      "in": "circuit"
+    },
+    {
+      "id": "l3",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n04",
+      "in": "circuit"
+    },
+    {
+      "id": "l4",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n05",
+      "in": "circuit"
+    },
+    {
+      "id": "l5",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n06",
+      "in": "circuit"
+    },
+    {
+      "id": "l6",
+      "from": "n04",
+      "out": "out",
+      "to": "n07",
+      "in": "in"
+    },
+    {
+      "id": "l7",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n08",
+      "in": "circuit"
+    },
+    {
+      "id": "l8",
+      "from": "n08",
+      "out": "out",
+      "to": "n09",
+      "in": "in"
+    },
+    {
+      "id": "l9",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n10",
+      "in": "circuit"
+    },
+    {
+      "id": "l10",
+      "from": "n10",
+      "out": "out",
+      "to": "n11",
+      "in": "in"
+    },
+    {
+      "id": "l11",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n12",
+      "in": "circuit"
+    },
+    {
+      "id": "l12",
+      "from": "n12",
+      "out": "out",
+      "to": "n13",
+      "in": "in"
+    },
+    {
+      "id": "l13",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n14",
+      "in": "circuit"
+    },
+    {
+      "id": "l14",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n15",
+      "in": "circuit"
+    },
+    {
+      "id": "l15",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n16",
+      "in": "circuit"
+    },
+    {
+      "id": "l16",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n17",
+      "in": "circuit"
+    },
+    {
+      "id": "l17",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n18",
+      "in": "circuit"
+    },
+    {
+      "id": "l18",
+      "from": "n18",
+      "out": "out",
+      "to": "n19",
+      "in": "in"
+    },
+    {
+      "id": "l19",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n20",
+      "in": "circuit"
+    },
+    {
+      "id": "l20",
+      "from": "n20",
+      "out": "out",
+      "to": "n21",
+      "in": "in"
+    },
+    {
+      "id": "l21",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n22",
+      "in": "circuit"
+    },
+    {
+      "id": "l22",
+      "from": "n22",
+      "out": "out",
+      "to": "n23",
+      "in": "in"
+    },
+    {
+      "id": "l23",
+      "from": "n01",
+      "out": "circuit",
+      "to": "n24",
+      "in": "a"
+    },
+    {
+      "id": "l24",
+      "from": "n04",
+      "out": "circuit",
+      "to": "n24",
+      "in": "b"
+    },
+    {
+      "id": "l124",
+      "from": "n03",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l125",
+      "from": "n06",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l126",
+      "from": "n14",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l127",
+      "from": "n15",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l128",
+      "from": "n16",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l129",
+      "from": "n17",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    },
+    {
+      "id": "l130",
+      "from": "n24",
+      "out": "out",
+      "to": "n_end",
+      "in": "in"
+    }
+  ]
+}

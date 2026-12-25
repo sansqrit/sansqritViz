@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sqv="https://sansqrit.local/schema/bpmn" id="Definitions_Process_rt_chemistry" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Sansqrit Visual" exporterVersion="4.0.0">
+  <bpmn:process id="Process_rt_chemistry" name="Drug Discovery Molecular Screening" isExecutable="true">
+    <bpmn:laneSet id="LaneSet_Process_rt_chemistry">
+      <bpmn:lane id="lane_sim" name="Simulation Cluster">
+        <bpmn:flowNodeRef>start</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fork</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>vqe</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>noise</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>score</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_no</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="lane_clin" name="Clinical Review">
+        <bpmn:flowNodeRef>gate</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end_ok</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Candidate Molecule">
+      <bpmn:outgoing>f1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:parallelGateway id="fork" name="Run Checks">
+      <bpmn:incoming>f1</bpmn:incoming>
+      <bpmn:outgoing>f2</bpmn:outgoing>
+      <bpmn:outgoing>f3</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:serviceTask id="vqe" name="Molecular VQE (H2)">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="kind"><![CDATA[engine]]></sqv:setting>
+          <sqv:setting name="operation"><![CDATA[molecular_vqe]]></sqv:setting>
+          <sqv:setting name="payload">{&quot;atoms&quot;:[[&quot;H&quot;,0,0,0],[&quot;H&quot;,0,0,0.7414]],&quot;method&quot;:&quot;uccsd&quot;}</sqv:setting>
+          <sqv:setting name="into"><![CDATA[vqe_out]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f2</bpmn:incoming>
+      <bpmn:outgoing>f4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="noise" name="Noisy Density Check">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="kind"><![CDATA[engine]]></sqv:setting>
+          <sqv:setting name="operation"><![CDATA[density]]></sqv:setting>
+          <sqv:setting name="payload">{&quot;noise&quot;:{&quot;depolarizing&quot;:0.02,&quot;amplitude_damping&quot;:0.01,&quot;readout&quot;:0.01},&quot;circuit&quot;:{&quot;qubits&quot;:2,&quot;ops&quot;:[{&quot;gate&quot;:&quot;h&quot;,&quot;qubits&quot;:[0]},{&quot;gate&quot;:&quot;cx&quot;,&quot;qubits&quot;:[0,1]}]}}</sqv:setting>
+          <sqv:setting name="into"><![CDATA[noise_out]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f3</bpmn:incoming>
+      <bpmn:outgoing>f5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:parallelGateway id="join" name="Join Results">
+      <bpmn:incoming>f4</bpmn:incoming>
+      <bpmn:incoming>f5</bpmn:incoming>
+      <bpmn:outgoing>f6</bpmn:outgoing>
+    </bpmn:parallelGateway>
+    <bpmn:scriptTask id="score" name="Score Candidate">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="language"><![CDATA[python]]></sqv:setting>
+          <sqv:setting name="code"><![CDATA[vqe = vars.get("vqe_out") or {}
+noise = vars.get("noise_out") or {}
+energy = float(vqe.get("energy", vqe.get("ground_energy", -1.0)))
+fidelity = float(noise.get("fidelity", 0.95))
+pass_screen = energy <= float(vars.get("target_energy", -0.5)) and fidelity >= 0.85
+result = {"energy": energy, "fidelity": fidelity, "pass_screen": pass_screen}]]></sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f6</bpmn:incoming>
+      <bpmn:outgoing>f7</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:exclusiveGateway id="gate" name="Pass Screen?" default="f9">
+      <bpmn:incoming>f7</bpmn:incoming>
+      <bpmn:outgoing>f8</bpmn:outgoing>
+      <bpmn:outgoing>f9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="review" name="Clinician Sign-off">
+      <bpmn:extensionElements>
+        <sqv:settings>
+          <sqv:setting name="fields">[{&quot;name&quot;:&quot;approved&quot;,&quot;type&quot;:&quot;boolean&quot;}]</sqv:setting>
+        </sqv:settings>
+      </bpmn:extensionElements>
+      <bpmn:incoming>f8</bpmn:incoming>
+      <bpmn:outgoing>f10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="end_ok" name="Approved for Assay">
+      <bpmn:incoming>f10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="end_no" name="Rejected">
+      <bpmn:incoming>f9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="fork" />
+    <bpmn:sequenceFlow id="f2" sourceRef="fork" targetRef="vqe" />
+    <bpmn:sequenceFlow id="f3" sourceRef="fork" targetRef="noise" />
+    <bpmn:sequenceFlow id="f4" sourceRef="vqe" targetRef="join" />
+    <bpmn:sequenceFlow id="f5" sourceRef="noise" targetRef="join" />
+    <bpmn:sequenceFlow id="f6" sourceRef="join" targetRef="score" />
+    <bpmn:sequenceFlow id="f7" sourceRef="score" targetRef="gate" />
+    <bpmn:sequenceFlow id="f8" sourceRef="gate" targetRef="review">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">${pass_screen == true}</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f9" sourceRef="gate" targetRef="end_no" />
+    <bpmn:sequenceFlow id="f10" sourceRef="review" targetRef="end_ok" />
+
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_rt_chemistry">
+      <bpmndi:BPMNShape id="pool_chem_di" bpmnElement="pool_chem" isExpanded="true">
+        <dc:Bounds x="20" y="20" width="1000" height="340" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_sim_di" bpmnElement="lane_sim">
+        <dc:Bounds x="52" y="20" width="968" height="180" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="lane_clin_di" bpmnElement="lane_clin">
+        <dc:Bounds x="52" y="200" width="968" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="start_di" bpmnElement="start">
+        <dc:Bounds x="85" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="fork_di" bpmnElement="fork">
+        <dc:Bounds x="165" y="85" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="vqe_di" bpmnElement="vqe" isExpanded="true">
+        <dc:Bounds x="265" y="35" width="135" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="noise_di" bpmnElement="noise" isExpanded="true">
+        <dc:Bounds x="265" y="120" width="135" height="72" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="join_di" bpmnElement="join">
+        <dc:Bounds x="445" y="85" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="score_di" bpmnElement="score" isExpanded="true">
+        <dc:Bounds x="540" y="70" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="gate_di" bpmnElement="gate">
+        <dc:Bounds x="715" y="255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="review_di" bpmnElement="review" isExpanded="true">
+        <dc:Bounds x="810" y="240" width="125" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_ok_di" bpmnElement="end_ok">
+        <dc:Bounds x="965" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="end_no_di" bpmnElement="end_no">
+        <dc:Bounds x="810" y="92" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1">
+        <di:waypoint x="121" y="110" />
+        <di:waypoint x="165" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2">
+        <di:waypoint x="215" y="110" />
+        <di:waypoint x="265" y="71" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3">
+        <di:waypoint x="215" y="110" />
+        <di:waypoint x="265" y="156" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4">
+        <di:waypoint x="400" y="71" />
+        <di:waypoint x="445" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5">
+        <di:waypoint x="400" y="156" />
+        <di:waypoint x="445" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6">
+        <di:waypoint x="495" y="110" />
+        <di:waypoint x="540" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7">
+        <di:waypoint x="670" y="110" />
+        <di:waypoint x="715" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8">
+        <di:waypoint x="765" y="280" />
+        <di:waypoint x="810" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9">
+        <di:waypoint x="765" y="280" />
+        <di:waypoint x="810" y="110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10">
+        <di:waypoint x="935" y="280" />
+        <di:waypoint x="965" y="280" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

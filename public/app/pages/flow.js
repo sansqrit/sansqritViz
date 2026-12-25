@@ -159,14 +159,17 @@ export default {
     // ── files ───────────────────────────────────────────────────────────────
     async function open(path) {
       const r = await ctx.ws.read(path);
-      let json; try { json = JSON.parse(r.content); } catch { throw new Error('That file is not a flow'); }
+      let json;
+      try { json = JSON.parse(r.content); }
+      catch { throw new Error(path.endsWith('.sq') ? 'That .sq file is a text DSL program, not a JSON flow diagram.' : 'That file is not a flow'); }
       if (Array.isArray(json.blocks) && !Array.isArray(json.nodes)) {
         const conv = await ctx.flow.convert(json, path.split('/').pop());
-        load(conv.flow, path.replace(/\.sanskrit$/, '.flow'));
+        load(conv.flow, path.replace(/\.sanskrit$/, '.sq'));
         if (conv.notes.length) showNotes(conv.notes, path);
-        toast('Opened a flow from the old canvas', 'ok');
+        toast('Opened a flow from the old canvas (will save as .sq JSON)', 'ok');
         return;
       }
+      if (!Array.isArray(json.nodes)) throw new Error('That JSON file does not hold a flow diagram ("nodes" array missing).');
       load(json, path);
     }
     function load(flow, path) {
@@ -192,9 +195,10 @@ export default {
     async function save(saveAs) {
       let path = state.path;
       if (!path || saveAs) {
-        const name = await promptDialog('Save this flow', 'File name', path || `${(doc.flow.name || 'flow').replace(/[^\w -]+/g, '')}.flow`);
+        const suggested = path ? path.replace(/\.flow$/i, '.sq') : `${(doc.flow.name || 'flow').replace(/[^\w -]+/g, '') || 'flow'}.sq`;
+        const name = await promptDialog('Save this diagram (.sq JSON)', 'File name', suggested);
         if (!name) return;
-        path = name.endsWith('.flow') ? name : `${name}.flow`;
+        path = /\.(sq|flow)$/i.test(name) ? name : `${name}.sq`;
       }
       await ctx.ws.write(path, JSON.stringify(doc.toJSON(), null, 2), { overwrite: true });
       state.path = path; doc.dirty = false; ctx.setDirty(false);
@@ -204,14 +208,14 @@ export default {
     }
     async function openDialog() {
       const list = await ctx.ws.search('');
-      const files = (list.files || list.results || []).filter((f) => /\.(flow|sanskrit)$/.test(f.path || f));
+      const files = (list.files || list.results || []).filter((f) => /\.(sq|flow|sanskrit)$/i.test(f.path || f));
       const body = h('div', { class: 'fc-open-list' });
-      if (!files.length) body.appendChild(h('p', { class: 'small muted' }, 'There is no flow in your workspace yet. Build one and save it, or start from an example.'));
-      const dlg = modal({ title: 'Open a flow', body, actions: [{ label: 'Close' }] });
+      if (!files.length) body.appendChild(h('p', { class: 'small muted' }, 'There is no .sq diagram in your workspace yet. Build one and save it, or start from an example.'));
+      const dlg = modal({ title: 'Open a diagram (.sq / .flow / .sanskrit)', body, actions: [{ label: 'Close' }] });
       for (const f of files) {
         const p = f.path || f;
         body.appendChild(h('button', { class: 'fc-open-row', type: 'button', onclick: async () => { dlg.close(); try { await open(p); } catch (e) { toast(e.message, 'err'); } } },
-          icon('flow', 15), h('span', {}, p), p.endsWith('.sanskrit') ? h('span', { class: 'tag' }, 'old canvas') : null));
+          icon('flow', 15), h('span', {}, p), p.endsWith('.sanskrit') ? h('span', { class: 'tag' }, 'old canvas') : p.endsWith('.flow') ? h('span', { class: 'tag' }, 'legacy .flow') : h('span', { class: 'tag blue' }, '.sq')));
       }
     }
     async function examples() {
@@ -388,7 +392,7 @@ export default {
           { label: 'New flow', onClick: async () => { if (doc.dirty && !(await confirmDialog('Start a new flow?', 'This one has changes that are not saved.', 'Start a new one'))) return; load(emptyFlow(), ''); } },
           { label: 'Save as…', onClick: () => save(true) },
           { label: 'Export as a picture (SVG)', onClick: () => download(`${doc.flow.name || 'flow'}.svg`, canvas.toSVG(), 'image/svg+xml') },
-          { label: 'Export the flow (JSON)', onClick: () => download(`${doc.flow.name || 'flow'}.flow`, JSON.stringify(doc.toJSON(), null, 2), 'application/json') },
+          { label: 'Export the diagram (.sq JSON)', onClick: () => download(`${(doc.flow.name || 'flow').replace(/[^\w -]+/g, '') || 'flow'}.sq`, JSON.stringify(doc.toJSON(), null, 2), 'application/json') },
           { label: 'Forget kept results', onClick: () => ctx.flow.forget().then(() => toast('The next run computes everything again', 'ok')) },
           { label: state.follow ? 'Stop following the running block' : 'Follow the running block', onClick: () => { state.follow = !state.follow; } },
           { label: 'Keyboard shortcuts', onClick: () => shortcuts() },

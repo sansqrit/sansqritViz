@@ -1,0 +1,12 @@
+[package]
+name = "process_rt_qpu_dispatch"
+version = "0.1.0"
+edition = "2021"
+
+# Zero-crate by default (matches sqv-engine). Uncomment external crates as needed (see #/packages):
+[dependencies]
+# tokio = { version = "1", features = ["full"] }
+# serde = { version = "1", features = ["derive"] }
+# serde_json = "1"
+# quick-xml = "0.37"
+# tracing = "0.1"

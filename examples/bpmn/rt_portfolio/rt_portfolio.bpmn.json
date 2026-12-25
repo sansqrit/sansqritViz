@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "kind": "bpmn",
+  "id": "Process_rt_portfolio",
+  "name": "Portfolio Optimization & Risk Rebalance",
+  "variables": {
+    "portfolio_usd": 250000,
+    "volatility": 0.24,
+    "max_drawdown": 0.08
+  },
+  "nodes": [
+    {
+      "id": "pool_desk",
+      "type": "participant",
+      "name": "Quant Portfolio Desk",
+      "x": 20,
+      "y": 20,
+      "w": 940,
+      "h": 320,
+      "config": {}
+    },
+    {
+      "id": "lane_opt",
+      "type": "lane",
+      "name": "Market & Optimization",
+      "x": 52,
+      "y": 20,
+      "w": 908,
+      "h": 160,
+      "parentId": "pool_desk",
+      "config": {}
+    },
+    {
+      "id": "lane_exec",
+      "type": "lane",
+      "name": "Risk & Execution",
+      "x": 52,
+      "y": 180,
+      "w": 908,
+      "h": 160,
+      "parentId": "pool_desk",
+      "config": {}
+    },
+    {
+      "id": "start",
+      "type": "startEvent",
+      "name": "Market Tick",
+      "x": 85,
+      "y": 82,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    },
+    {
+      "id": "opt",
+      "type": "serviceTask",
+      "name": "Optimize Allocation",
+      "x": 160,
+      "y": 60,
+      "w": 130,
+      "h": 80,
+      "config": {
+        "kind": "engine",
+        "operation": "optimize_model",
+        "payload": {
+          "model": {
+            "sense": "max",
+            "variables": [
+              "tech",
+              "bonds",
+              "gold",
+              "cash"
+            ],
+            "objective": {
+              "linear": [
+                10,
+                7,
+                6,
+                4
+              ]
+            },
+            "constraints": [
+              {
+                "name": "budget",
+                "terms": [
+                  [
+                    0,
+                    5
+                  ],
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    2
+                  ]
+                ],
+                "op": "<=",
+                "rhs": 8
+              }
+            ]
+          }
+        },
+        "into": "alloc"
+      }
+    },
+    {
+      "id": "rules",
+      "type": "businessRuleTask",
+      "name": "Risk Regime",
+      "x": 330,
+      "y": 60,
+      "w": 120,
+      "h": 80,
+      "config": {
+        "rules": [
+          {
+            "name": "high_vol",
+            "when": "volatility >= 0.20",
+            "then": {
+              "regime": "high_vol",
+              "hedge_ratio": 0.35
+            }
+          },
+          {
+            "name": "normal",
+            "when": "volatility > 0",
+            "then": {
+              "regime": "normal",
+              "hedge_ratio": 0.1
+            }
+          }
+        ],
+        "otherwise": {
+          "regime": "normal",
+          "hedge_ratio": 0.1
+        }
+      }
+    },
+    {
+      "id": "gate",
+      "type": "exclusiveGateway",
+      "name": "High Volatility?",
+      "x": 495,
+      "y": 235,
+      "w": 50,
+      "h": 50,
+      "config": {}
+    },
+    {
+      "id": "hedge",
+      "type": "scriptTask",
+      "name": "Compute Hedged Order",
+      "x": 600,
+      "y": 220,
+      "w": 140,
+      "h": 80,
+      "config": {
+        "language": "python",
+        "code": "port = float(vars.get(\"portfolio_usd\", 0))\nhedge = float(vars.get(\"hedge_ratio\", 0.25))\nalloc = vars.get(\"alloc\") or {}\nbest_val = alloc.get(\"best_value\", alloc.get(\"objective\", 0))\norder_usd = round(port * (1.0 - hedge), 2)\nresult = {\"order_usd\": order_usd, \"hedged\": True, \"opt_score\": best_val}"
+      }
+    },
+    {
+      "id": "std",
+      "type": "scriptTask",
+      "name": "Standard Rebalance",
+      "x": 600,
+      "y": 60,
+      "w": 140,
+      "h": 80,
+      "config": {
+        "language": "expression",
+        "code": "portfolio_usd * (1 - hedge_ratio)",
+        "into": "order_usd"
+      }
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "name": "Order Routed",
+      "x": 820,
+      "y": 242,
+      "w": 36,
+      "h": 36,
+      "config": {}
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "kind": "sequenceFlow",
+      "from": "start",
+      "to": "opt"
+    },
+    {
+      "id": "f2",
+      "kind": "sequenceFlow",
+      "from": "opt",
+      "to": "rules"
+    },
+    {
+      "id": "f3",
+      "kind": "sequenceFlow",
+      "from": "rules",
+      "to": "gate"
+    },
+    {
+      "id": "f4",
+      "kind": "sequenceFlow",
+      "from": "gate",
+      "to": "hedge",
+      "condition": "regime == \"high_vol\""
+    },
+    {
+      "id": "f5",
+      "kind": "sequenceFlow",
+      "from": "gate",
+      "to": "std",
+      "default": true
+    },
+    {
+      "id": "f6",
+      "kind": "sequenceFlow",
+      "from": "hedge",
+      "to": "end"
+    },
+    {
+      "id": "f7",
+      "kind": "sequenceFlow",
+      "from": "std",
+      "to": "end"
+    }
+  ]
+}

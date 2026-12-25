@@ -1,0 +1,58 @@
+{
+  "name": "sansqrit-visual-4-quantum-dataset",
+  "version": "4.0.0",
+  "license": "apache-2.0",
+  "generated_from": "scripts/export_examples_and_datasets.mjs",
+  "split_seed": 20261225,
+  "total_sft_rows": 1158,
+  "files": [
+    {
+      "file": "quantum_use_cases.jsonl",
+      "rows": 500,
+      "bytes": 8596376,
+      "sha256": "2f904eafc470cbc5c69809e0a3d18430e13a3ea7cff38dbafa9d8f79c63b3480"
+    },
+    {
+      "file": "tutorials_handbook.jsonl",
+      "rows": 368,
+      "bytes": 845949,
+      "sha256": "38187c830d031847ea7c552d6fafb198ec11a415080b9df288ba78744d71daf0"
+    },
+    {
+      "file": "engine_operations.jsonl",
+      "rows": 276,
+      "bytes": 322560,
+      "sha256": "2e2c9f7fe28ca875d88bd6708579c9458ea42f9098eb6ba016037a4c21dddcd2"
+    },
+    {
+      "file": "bpmn_workflows.jsonl",
+      "rows": 4,
+      "bytes": 148024,
+      "sha256": "9528aa8ec248ca6a29bee0f5b426d982f36e659e3e6bae2f59dfce140e97a2c0"
+    },
+    {
+      "file": "interactive_lessons.jsonl",
+      "rows": 10,
+      "bytes": 9425,
+      "sha256": "ff7337479eea9f276b5997b5f1d6540321103d6a1087051a426f9ac213deb3e2"
+    },
+    {
+      "file": "sft_instruction_all.jsonl",
+      "rows": 1158,
+      "bytes": 10802445,
+      "sha256": "14921b19a8fb0cbaceb14f06a67d12c9b26859faccc58f0d699ea9ed4c3ed579"
+    },
+    {
+      "file": "sft_train.jsonl",
+      "rows": 1042,
+      "bytes": 9709079,
+      "sha256": "f5575f721b26fd25ec42f078c18bb1284388b3021e2a14bc663c1d5bc781897a"
+    },
+    {
+      "file": "sft_val.jsonl",
+      "rows": 116,
+      "bytes": 1093366,
+      "sha256": "4af3920814c7b3a53b61f5d08ab55f80d05806e9ad6af2b7baaf3e042be6aecc"
+    }
+  ]
+}
