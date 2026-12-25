@@ -229,4 +229,14 @@ export const DIAGRAMS = {
     ${arrow(490, 96, 548, 52)}
     ${arrow(490, 122, 548, 162)}
   `, 214),
+
+  pqc_shield: wrap('Post-Quantum Cryptography (PQC): Upgrading Old Locks Before Quantum Computers Arrive', `
+    ${defs}
+    ${box(24, 24, 212, 118, '#fee2e2', '#dc2626', 'Old Locks (Vulnerable)', 'RSA-2048 · ECDSA-P256\nAES-128 (halved to 64-bit)', '#7f1d1d')}
+    ${arrow(236, 83, 274, 83, '#dc2626')}
+    ${box(276, 24, 206, 118, '#fef3c7', '#d97706', 'Quantum Attacks', 'Shor (breaks RSA/ECC)\nGrover (√N on AES/SHA)', '#78350f')}
+    ${arrow(482, 83, 520, 83, '#16a34a')}
+    ${box(522, 24, 214, 118, '#dcfce7', '#16a34a', 'PQC Shields (Classical!)', 'ML-KEM-768 · ML-DSA-65\nSLH-DSA · AES-256 / SHA-384', '#14532d')}
+    ${box(24, 158, 712, 46, '#dbeafe', '#2563eb', 'Inside Sansqrit Visual: Simulate Attacks + Size Qubits + Audit Inventory (policy_check / IND-099)', 'Zero quantum hardware needed for PQC — compare honestly against QKD (BB84 / CHSH)!', '#1e3a8a')}
+  `, 222),
 };

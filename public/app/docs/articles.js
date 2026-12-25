@@ -528,4 +528,107 @@ export const STATIC_ARTICLES = [
   ].map(([id, title, analogy, deep]) => p(id, '8. Flow Canvas & Block Groups', 'All 16 Core Block Groups', title, analogy, deep,
     '1. Open **Flow Canvas** (`#/flow`).\n2. Click this group in the left block palette rail.\n3. Drag any block onto the canvas and check its input/output ports!',
     'Every single block in all 16 groups is covered by `tests/flow_blocks.js` (465/465 passing!).', 'Open Part 9 below for individual step-by-step guides on specific blocks!', { route: 'flow' })),
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PART 11 — DEDICATED POST-QUANTUM CRYPTOGRAPHY (PQC) MASTER GUIDE
+  // ═══════════════════════════════════════════════════════════════════════════
+  art(
+    'pqc-complete-guide',
+    '11. Post-Quantum Cryptography (PQC)',
+    'Complete PQC Guide',
+    'Using Post-Quantum Cryptography (PQC) in Detail',
+    'Imagine every password padlock on the internet today works like a Rubik’s cube that takes normal people 1,000 years to twist open — but a future big quantum computer has a super-fast trick! PQC swaps those old padlocks for brand-new *math puzzles* (like 3D lattice mazes) that run on normal laptops today AND stay safe even against giant quantum computers.',
+    `## 1. What Is PQC? (The Kid-Friendly Explanation)
+**Post-Quantum Cryptography (PQC)** is a family of **classical** math locks that run on **ordinary computers** (no qubits, no giant fridges, no lasers!) — designed specifically to resist attacks from future fault-tolerant quantum computers.
+
+As noted directly in this repository (\`rust/src/network.rs\`):
+> *"post_quantum_cryptography: a separate, classical family (lattice, hash and code based); it needs no quantum hardware and is not part of these quantum protocols."*
+
+### Why Do Old Locks Break?
+1. **Shor's Algorithm** (\`algo_shor_15\`, \`algo_modmul_15\`, \`algo_qft\`): Breaks public-key math based on factoring big numbers (**RSA-2048**) and elliptic curves (**ECDSA-P256**, **ECDH**).
+2. **Grover's Algorithm** (\`algo_grover\`, \`algo_quantum_counting\`, \`algo_amplitude_amplification\`): Speeds up brute-force guessing quadratically (\`√N\`), cutting **AES-128**'s effective strength in half to ~64 bits. Fix: double symmetric key lengths to **AES-256** and use **SHA-384 / SHA-512**.
+3. **Harvest Now, Decrypt Later (HNDL)**: Attackers can record encrypted traffic today and wait years to decrypt it once large fault-tolerant quantum machines exist. Secrets that must stay private for 10+ years need PQC *now*.
+
+## 2. The Three Main NIST PQC Standards
+### Key Exchange / Encryption (KEM)
+- **ML-KEM** (FIPS 203, formerly Kyber — e.g. **\`ml-kem-768\`**): Lattice-based key encapsulation replacing RSA/ECDH key exchange in TLS, VPNs, and messaging.
+### Digital Signatures (Proving "This Really Came From Me")
+- **ML-DSA** (FIPS 204, formerly Dilithium — e.g. **\`ml-dsa-65\`**): Fast lattice-based signatures replacing RSA/ECDSA for certificates, software signing, and API auth.
+- **SLH-DSA** (FIPS 205, formerly SPHINCS+): Stateless hash-based signatures for long-lived backup trust (larger signatures, super conservative math!).
+
+## 3. PQC vs QKD — Don't Mix Them Up!
+| Feature | Post-Quantum Cryptography (PQC) | Quantum Key Distribution (QKD) |
+|---|---|---|
+| **Hardware needed** | None! Normal CPUs & software updates | Quantum optical fiber, photons, detectors |
+| **How it protects** | Hard classical math (lattices, hashes, codes) | Physics (measuring a qubit disturbs it — BB84!) |
+| **Works over the internet?** | **Yes** — drop into TLS/SSH/HTTPS today | Only over specialized point-to-point/repeater links |
+| **In Sansqrit Visual** | Inventory policy audit (\`policy_check\`, \`IND-099\`) + threat sizing | \`algo_bb84\`, \`algo_chsh\`, \`protocols\`, \`repeater_chain\` |
+
+## 4. How to Use & Study PQC Inside Sansqrit Visual
+### A. Audit Your Cryptographic Inventory with \`policy_check\` (\`IND-099\`)
+In \`rust/src/platform.rs\` (\`policy_check__pqc_inventory_rule_scanner_coverage\`), Sansqrit Visual shows how to gate PQC inventory scanning and migration with least-privilege RBAC rules so a **scanner bot** can *audit* algorithms (\`rsa-2048\`, \`ecdsa-p256\`, \`ml-kem-768\`, \`ml-dsa-65\`) without having permission to *migrate* production keys:
+
+\`\`\`json
+{
+  "roles": {
+    "scanner": ["audit"],
+    "admin": ["audit", "migrate"]
+  },
+  "user": { "name": "bot", "roles": ["scanner"] },
+  "action": "audit",
+  "dry_run": true
+}
+\`\`\`
+Try changing \`"action"\` to \`"migrate"\` in **Native Engine** (\`#/engine\` → \`policy_check\`) — it **refuses** the bot (\`permitted: false\`)!
+
+### B. Simulate the Quantum Threat Side in Flow Canvas (\`#/flow\`)
+Open **Flow Canvas → Examples → Group 6: Cryptography, Security & QKD** (\`Q126\`–\`Q150\`):
+1. **\`Q129\` — Shor N=15 Period-Finding Subcircuit**: Inspects quantum order-finding interference and FTQC qubit overhead.
+2. **\`Q130\` — Modular Exponentiation (mod 15) Audit**: Measures transpiled gate depth of reversible arithmetic.
+3. **\`Q132\` — Grover Symmetric-Key Exhaustive Search**: Shows quadratic amplification on toy keyspaces and noise decay.
+4. **\`Q138\` / \`Q139\` — Cuccaro & Draper Reversible Adders**: Estimates fault-tolerant gate budgets for cryptographic oracles.
+5. **\`Q126\` / \`Q127\` — BB84 & CHSH**: Compare physics-based QKD side by side with PQC!
+
+### C. Classify Classical vs PQC Keys in Python (BPMN \`scriptTask\` or Notebook)
+\`\`\`python
+inventory = [
+    ("tls-gateway", "rsa-2048"),
+    ("api-signing", "ecdsa-p256"),
+    ("vpn-tunnel", "ml-kem-768"),
+    ("release-cert", "ml-dsa-65"),
+]
+quantum_safe = {"ml-kem-512", "ml-kem-768", "ml-kem-1024", "ml-dsa-44", "ml-dsa-65", "ml-dsa-87", "slh-dsa"}
+vulnerable = [item for item in inventory if item[1] not in quantum_safe]
+safe = [item for item in inventory if item[1] in quantum_safe]
+result = {"vulnerable_count": len(vulnerable), "safe_count": len(safe), "vulnerable": vulnerable}
+\`\`\`
+
+### D. Call \`policy_check\` from Standalone Zero-Crate Rust
+\`\`\`rust
+let args = r#"{"roles":{"scanner":["audit"],"admin":["audit","migrate"]},"user":{"name":"bot","roles":["scanner"]},"action":"audit","dry_run":true}"#;
+let out = call_sqv_engine("policy_check", args);
+println!("PQC policy audit: {out}");
+\`\`\`
+
+### E. Step-by-Step PQC Migration Plan (Crypto-Agility!)
+1. **Discover (Inventory)**: List every certificate, TLS endpoint, SSH key, API token signer, and stored archive.
+2. **Rank by Lifetime (HNDL)**: Protect long-lived secrets first (healthcare, government, finance, backups).
+3. **Turn On Hybrid Mode First**: Pair classical + PQC together (e.g., \`X25519 + ML-KEM-768\`) so you stay safe even if one algorithm hits a surprise bug!
+4. **Upgrade Symmetric Crypto**: Move \`AES-128\` → **\`AES-256\`** and \`SHA-256\` → **\`SHA-384\` / \`SHA-512\`** where required.
+5. **Test Sizes & Performance**: PQC public keys and signatures are bigger than ECC — test packet fragmentation, certificate chains, and latency.
+6. **Keep Crypto-Agility**: Never hardcode one algorithm name forever; use audited standard libraries (OpenSSL, BoringSSL, libsodium/liboqs, OS TLS stacks) and gate migrations with \`policy_check\`.
+
+## 5. Honest Safety Note
+Sansqrit Visual does **not** implement raw production \`ML-KEM\` or \`ML-DSA\` encryption primitives — and **nobody should roll their own cryptography**! Use Sansqrit Visual for:
+- **Education & Threat Modeling** (Shor, Grover, reversible adders, resource estimation)
+- **PQC vs QKD Architecture Comparison** (\`protocols\`, \`bb84\`, \`chsh\`)
+- **Inventory Governance & RBAC Policy Checks** (\`policy_check\`, \`IND-099\`)
+For real encrypted apps, always import audited FIPS 203/204/205 libraries!`,
+    {
+      diagram: 'pqc_shield',
+      route: 'engine',
+      sourceDoc: 'rust/src/platform.rs',
+      tryIt: 'Open Native Engine (#/engine) → run `policy_check` with `action: "audit"` (allowed) vs `"migrate"` (blocked!), then open Flow Canvas → Examples → Group 6 (`Q126`–`Q150`)!',
+    },
+  ),
 ];

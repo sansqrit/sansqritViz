@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T14:32:27.603Z",
+ "at": "2026-12-25T14:35:16.503Z",
  "totals": {
   "files": 1472,
-  "bytes": 29270597
+  "bytes": 29279371
  },
- "digest": "15abf830418052dd24d21f7a744b5af81de62a68a1d6a2c0ab5b48c5e04fa11a",
+ "digest": "ea44a6c6e7a81781b87d81f484fc0b9d1e24c21b8a31a23c102f3e53c54d1e39",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -224,7 +224,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "d66a31b0771c8280b32c7e62fae097403c3bf094f02acf705e6961f82bdefda8"
+   "sha256": "daa124de217e4ce3eaa597b384f657285ba408f20aad7b82c87a0399b64ac308"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "7dc4937fd82c1b70a9c0785465ceefed34c50179fafe5046a7837aa66b7c0f31"
+   "sha256": "33d1999a059556db1f449039a635e413cd366546320b2cc8094d1043bb92ca18"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -279,7 +279,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153835,
-   "sha256": "8bf5144e2ddeb7f6059fb1620a24e6515796c2d1281b0012f9d1e9d0921c8520"
+   "sha256": "11c0fb302930de00a00bbc83afb527a72392edc533feff743f70c2dff65ed56f"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -358,13 +358,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8995,
-   "sha256": "ae1ab1045527f247970cfcebbb6e39c59016f6780a15076190d17d0e9fc42cff"
+   "bytes": 8994,
+   "sha256": "41b3e1619a33dc72b61ff079c8c863dfd1320957c69963acf4678fb20a5db89e"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8673,
-   "sha256": "2c824f7ac499f531ecdc712f563f91d5d830501e3e032c518d6c7b08ace97d85"
+   "bytes": 8672,
+   "sha256": "0d7453cbdc49e4635d82116b06d2ec34bf67cd3e462f3361bc1df8672157d1ce"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -409,12 +409,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 239196,
-   "sha256": "e529c546db90dff4641f7da9f4f32cecbcd133622255d09f53bbeb321826f2af"
+   "sha256": "b91007409f74c3e6f2d946cd38eca176a75d46564758f6e4353845281eccadc6"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "c5e1d454c30308810defbb2803dae37f238e8868c00bc936411c9cea8c1a789a"
+   "sha256": "754f6ca4dcf322df68d42951ce9fd39a1cde4f0c4c1bb4e6dc0fa7358cf1d470"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4713,8 +4713,8 @@
   },
   {
    "path": "public/app/docs/articles.js",
-   "bytes": 92210,
-   "sha256": "731999deafd899b17bdcc58c352902c10f8033f54f60ded42c76bd802ac22b81"
+   "bytes": 100095,
+   "sha256": "fcfa20587d4f2f30928e2d698792e891b7d74c5aa0e854db8f7ac9586d92d9f9"
   },
   {
    "path": "public/app/docs/block_guides.js",
@@ -4723,8 +4723,8 @@
   },
   {
    "path": "public/app/docs/diagrams.js",
-   "bytes": 18805,
-   "sha256": "4a6989c26701674dae0c7a8c05e98b11bc18beebbba52e4d99ed5fa8d179a654"
+   "bytes": 19696,
+   "sha256": "59a13b846ebcc03b1312e280fc96e9af177df1f4bba23c8612417af4fcf52b76"
   },
   {
    "path": "public/app/editor.js",
@@ -6044,7 +6044,7 @@
   {
    "path": "python/__pycache__/sqv_functions.cpython-314.pyc",
    "bytes": 160720,
-   "sha256": "aebfbae45e7bbe81a14a61126ecde04afa10697bad76febf2031e0b0927457df"
+   "sha256": "d275517601212be148e249294cfc7d54af9da9daae33fa1734b0a00135a2587d"
   },
   {
    "path": "python/sqv_circuit.py",
