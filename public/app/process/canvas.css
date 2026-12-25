@@ -45,8 +45,13 @@
 .pc-node.state-done .pc-shell { stroke: var(--success, #1a7f4b); }
 .pc-node.state-failed .pc-shell { stroke: var(--danger); }
 .pc-node.state-waiting .pc-shell { stroke: var(--warning); }
-.pc-node.is-group .pc-shell { fill: none; stroke-dasharray: 8 5 2 5; }
-.pc-node.is-pool .pc-shell { fill: none; }
+.pc-node.is-group .pc-shell { fill: none; pointer-events: stroke; stroke-dasharray: 8 5 2 5; }
+.pc-node.is-pool .pc-shell, .pc-node.shape-lane .pc-shell { fill: transparent; pointer-events: stroke; stroke-dasharray: none; }
+.pc-node.shape-lane .pc-shell { stroke-width: 1.4; stroke: var(--border2); }
+.pc-pool-hdr { fill: var(--bg2); opacity: .95; cursor: grab; }
+.pc-lane-hdr { fill: var(--bg2); opacity: .55; cursor: grab; }
+.pc-lane-label { font-weight: 600; letter-spacing: .02em; }
+.pc-resize { fill: var(--primary); stroke: var(--bg); stroke-width: 1.2; cursor: nwse-resize; }
 @keyframes pc-dash { to { stroke-dashoffset: -20; } }
 .pc-visits { font: 600 10px/1 var(--mono); fill: var(--primary); }
 

@@ -50,8 +50,16 @@ export function nodeShape(def, node) {
       def.ring === 'double' ? svg('circle', { class: 'pc-inner', cx: w / 2, cy: hh / 2, r: w / 2 - 4.5 }) : null];
     case 'gateway': return [svg('path', { class: 'pc-shell', d: `M${w / 2} 1L${w - 1} ${hh / 2} ${w / 2} ${hh - 1} 1 ${hh / 2}Z` })];
     case 'data': return [svg('path', { class: 'pc-shell', d: `M1 1h${w - 12}l10 10v${hh - 12}H1Z` }), svg('path', { class: 'pc-mark', d: `M${w - 11} 1v10h10` })];
-    case 'pool': return [svg('rect', { class: 'pc-shell', x: 1, y: 1, width: w - 2, height: hh - 2, rx: 2 }), svg('line', { class: 'pc-mark', x1: 31, y1: 1, x2: 31, y2: hh - 1 })];
-    case 'lane': return [svg('rect', { class: 'pc-shell', x: 1, y: 1, width: w - 2, height: hh - 2 })];
+    case 'pool': return [
+      svg('rect', { class: 'pc-pool-hdr', x: 1, y: 1, width: 31, height: hh - 2, rx: 2 }),
+      svg('rect', { class: 'pc-shell', x: 1, y: 1, width: w - 2, height: hh - 2, rx: 3 }),
+      svg('line', { class: 'pc-mark', x1: 32, y1: 1, x2: 32, y2: hh - 1 }),
+    ];
+    case 'lane': return [
+      svg('rect', { class: 'pc-lane-hdr', x: 1, y: 1, width: 26, height: hh - 2 }),
+      svg('rect', { class: 'pc-shell', x: 1, y: 1, width: w - 2, height: hh - 2 }),
+      svg('line', { class: 'pc-mark', x1: 27, y1: 1, x2: 27, y2: hh - 1 }),
+    ];
     case 'group': return [svg('rect', { class: 'pc-shell', x: 1, y: 1, width: w - 2, height: hh - 2, rx: 8 })];
     case 'annotation': return [svg('path', { class: 'pc-mark', d: `M12 1H1v${hh - 2}h11` })];
     default: return [svg('rect', { class: 'pc-shell', x: 1, y: 1, width: w - 2, height: hh - 2, rx: 9 })];
@@ -71,10 +79,19 @@ export function drawNode(def, node, state = {}) {
   const place = markerPlacement(def, node);
   const marker = def.marker && MARKS[def.marker] ? svg('g', { transform: `translate(${place.x} ${place.y}) scale(${place.scale})` }, svg('path', { class: 'pc-mark', d: MARKS[def.marker] })) : null;
   const label = node.name || def.name;
-  const lines = wrap(label, def.shape === 'task' ? 15 : 18, def.shape === 'task' ? 3 : 2);
+  const isContainer = def.shape === 'pool' || def.shape === 'lane';
+  const lines = wrap(label, isContainer ? 26 : def.shape === 'task' ? 15 : 18, isContainer ? 1 : def.shape === 'task' ? 3 : 2);
   const below = def.shape === 'event' || def.shape === 'gateway' || def.shape === 'data';
-  const text = svg('text', { class: 'pc-label', 'text-anchor': 'middle', x: node.w / 2, y: below ? node.h + 14 : node.h / 2 - (lines.length - 1) * 7 + 4 },
-    ...lines.map((line, i) => svg('tspan', { x: node.w / 2, dy: i ? 14 : 0 }, line)));
+  const text = isContainer
+    ? svg('text', { class: 'pc-label pc-lane-label', 'text-anchor': 'middle', transform: `translate(${def.shape === 'pool' ? 19 : 16} ${node.h / 2}) rotate(-90)` }, lines[0])
+    : def.shape === 'group'
+      ? svg('text', { class: 'pc-label', 'text-anchor': 'start', x: 12, y: 18 }, lines[0])
+      : svg('text', { class: 'pc-label', 'text-anchor': 'middle', x: node.w / 2, y: below ? node.h + 14 : node.h / 2 - (lines.length - 1) * 7 + 4 },
+        ...lines.map((line, i) => svg('tspan', { x: node.w / 2, dy: i ? 14 : 0 }, line)));
+  const resizable = def.shape === 'pool' || def.shape === 'lane' || def.shape === 'group';
+  const ports = (def.shape === 'lane' || def.shape === 'group')
+    ? []
+    : [[node.w / 2, 0], [node.w, node.h / 2], [node.w / 2, node.h], [0, node.h / 2]].map(([x, y], i) => svg('circle', { class: 'pc-port', cx: x, cy: y, r: 4.5, 'data-port': i }));
   return svg('g', {
     class: ['pc-node', `shape-${def.shape}`, def.ring ? `ring-${def.ring}` : '', def.filled ? 'is-filled' : '', def.runs === 'draw' ? 'is-draw-only' : '',
       def.shape === 'group' ? 'is-group' : '', def.shape === 'pool' ? 'is-pool' : '',
@@ -83,8 +100,8 @@ export function drawNode(def, node, state = {}) {
   },
   ...nodeShape(def, node).filter(Boolean), marker, text,
   state.visits > 1 ? svg('text', { class: 'pc-visits', x: node.w - 4, y: -4, 'text-anchor': 'end' }, `×${state.visits}`) : null,
-  // the four places a connection can be started from
-  ...[[node.w / 2, 0], [node.w, node.h / 2], [node.w / 2, node.h], [0, node.h / 2]].map(([x, y], i) => svg('circle', { class: 'pc-port', cx: x, cy: y, r: 4.5, 'data-port': i })));
+  ...ports,
+  state.selected && resizable ? svg('rect', { class: 'pc-resize', x: node.w - 9, y: node.h - 9, width: 9, height: 9, rx: 2, 'data-resize': 'se' }) : null);
 }
 
 function wrap(text, width, maxLines) {

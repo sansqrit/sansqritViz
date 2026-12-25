@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T08:49:37.842Z",
+ "at": "2026-12-25T08:54:25.986Z",
  "totals": {
   "files": 1460,
-  "bytes": 28856716
+  "bytes": 28860524
  },
- "digest": "0d315d75ab9d9accb8b2bd9096a492396d2414d4af9b4b2fe59db85e66042f37",
+ "digest": "28716553aa8c63a528bbd4072a9460aea3a33cc1bb746dd818ca9582bfa864a9",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -409,12 +409,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 237397,
-   "sha256": "743a4d6fab1f4b355c2747fcbba06a4ec447644919619bb94a1b6bde742186e1"
+   "sha256": "4c270af3d1353c16293bd9c1c94e00b4c20d7caec151a0a81c23ea11bb5d4508"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2758,
-   "sha256": "8dce9e82b4aa417859f9298b4ea89b7eb9129e8d1c3da1f40b99285e4a38314b"
+   "sha256": "11c53b7cf971a06bf10e936421fedc9849ea65af2899052939e0a9a4aa358bc6"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4883,8 +4883,8 @@
   },
   {
    "path": "public/app/pages/process.js",
-   "bytes": 52659,
-   "sha256": "7e6a72c5190df08a56362db4cc380ac20c6c554b3b0fee9b37d5b341e4074243"
+   "bytes": 55014,
+   "sha256": "b65ba4256af7a6df2a4c2e48109c06aeca6caccb21f07db17a597e1cb450e2d1"
   },
   {
    "path": "public/app/pages/qec.js",
@@ -4943,13 +4943,13 @@
   },
   {
    "path": "public/app/process/canvas.css",
-   "bytes": 6239,
-   "sha256": "bf964446ff8ddbbfb82cf5d74b863a0b0c4294e1d0e6d3fd6d972386d66890d5"
+   "bytes": 6708,
+   "sha256": "040f358c4a0ec887eaec4f92b7f06a42d953abd83c6a2c80b71eb86e3bf46740"
   },
   {
    "path": "public/app/process/shapes.js",
-   "bytes": 9479,
-   "sha256": "1de0d9554e9803fc0ce96693b5cd794c4478e2b61343b17d48e533cfe59929f8"
+   "bytes": 10463,
+   "sha256": "cd651f662029ec7fd8d457d9093cc25e21f894a37d5ed22680885881c9a678b6"
   },
   {
    "path": "public/app/py_output.js",

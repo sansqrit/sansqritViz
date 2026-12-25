@@ -127,7 +127,8 @@ export default {
           flowDecoration(pts, f),
           label(f, pts, chosen)));
       }
-      for (const n of P.nodes) {
+      const rank = (t) => { const sh = defOf(t).shape; return sh === 'pool' ? 0 : sh === 'lane' ? 1 : sh === 'group' ? 2 : 3; };
+      for (const n of [...P.nodes].sort((a, b) => rank(a.type) - rank(b.type))) {
         const def = defOf(n.type);
         const line = runState && [...runState.trace].reverse().find((t) => t.id === n.id);
         const g = drawNode(def, n, {
@@ -159,6 +160,20 @@ export default {
     function wire(g, n) {
       g.addEventListener('pointerdown', (ev) => {
         ev.stopPropagation();
+        if (ev.target.closest('[data-resize]')) {
+          const start = toCanvas(ev), fromW = n.w, fromH = n.h;
+          let moved = false;
+          const move = (e2) => {
+            const now = toCanvas(e2);
+            if (!moved) { undo.push(JSON.stringify(P)); moved = true; }
+            n.w = Math.max(160, snap(fromW + now.x - start.x));
+            n.h = Math.max(80, snap(fromH + now.y - start.y));
+            draw();
+          };
+          const up = () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); if (moved) { save(); draw(); showSide(); } };
+          host.addEventListener('pointermove', move); host.addEventListener('pointerup', up);
+          return;
+        }
         const port = ev.target.closest('[data-port]');
         if (port) return startConnect(n, ev);
         selected = n.id; selectedFlow = null; draw(); showSide();
@@ -215,7 +230,7 @@ export default {
 
     function addNode(type, at) {
       const def = defOf(type);
-      const size = def.shape === 'event' ? [36, 36] : def.shape === 'gateway' ? [50, 50] : def.shape === 'data' ? [36, 50] : def.shape === 'pool' ? [600, 200] : def.shape === 'group' ? [240, 160] : [120, 80];
+      const size = def.shape === 'event' ? [36, 36] : def.shape === 'gateway' ? [50, 50] : def.shape === 'data' ? [36, 50] : def.shape === 'pool' ? [600, 220] : def.shape === 'lane' ? [568, 110] : def.shape === 'group' ? [240, 160] : [120, 80];
       const spot = at || { x: pan.x + 160 + (P.nodes.length % 6) * 170, y: pan.y + 140 + Math.floor(P.nodes.length / 6) * 130 };
       const node = { id: uid(type), type, name: def.name, x: snap(spot.x - size[0] / 2), y: snap(spot.y - size[1] / 2), w: size[0], h: size[1], config: {} };
       if (def.boundary) { const host0 = P.nodes.find((n) => defOf(n.type).shape === 'task'); if (host0) node.attachedTo = host0.id; }
@@ -278,6 +293,25 @@ export default {
         h('div', { class: 'row gap4', style: 'margin-bottom:10px' }, tag(def.name, def.runs === 'draw' ? 'orange' : 'blue'), def.extension ? tag('this project\u2019s own', '') : null),
         h('div', { class: 'pc-field' }, h('label', 'Name'), h('input', { class: 'input', style: 'width:100%', value: n.name, oninput: (e) => { n.name = e.target.value; save(); draw(); } })));
 
+      if (def.shape === 'pool' || def.shape === 'lane' || def.shape === 'group') {
+        put(h('div', { class: 'row gap4' },
+          h('div', { class: 'pc-field', style: 'flex:1' }, h('label', 'Width'), h('input', { class: 'input', type: 'number', step: 10, min: 160, value: n.w, oninput: (e) => { n.w = Math.max(160, snap(Number(e.target.value) || 160)); save(); draw(); } })),
+          h('div', { class: 'pc-field', style: 'flex:1' }, h('label', 'Height'), h('input', { class: 'input', type: 'number', step: 10, min: 80, value: n.h, oninput: (e) => { n.h = Math.max(80, snap(Number(e.target.value) || 80)); save(); draw(); } }))));
+      }
+      if (def.shape === 'pool') {
+        put(btn('Add lane', { icon: 'plus', sm: true, onClick: () => {
+          const existing = P.nodes.filter((x) => defOf(x.type).shape === 'lane' && x.x >= n.x && x.x < n.x + n.w && x.y >= n.y && x.y < n.y + n.h);
+          const nextY = existing.length ? Math.max(...existing.map((l) => l.y + l.h)) : n.y;
+          const laneH = 110;
+          edit(() => {
+            if (nextY + laneH > n.y + n.h) n.h = nextY + laneH - n.y;
+            const lane = { id: uid('lane'), type: 'lane', name: `Lane ${existing.length + 1}`, x: n.x + 32, y: nextY, w: Math.max(160, n.w - 32), h: laneH, config: {} };
+            P.nodes.push(lane);
+            selected = lane.id;
+          });
+          showSide();
+        } }));
+      }
       if (def.boundary) put(h('div', { class: 'pc-field' }, h('label', 'Sits on'),
         select(P.nodes.filter((x) => defOf(x.type).shape === 'task').map((x) => [x.id, x.name]), n.attachedTo || '', (v) => { n.attachedTo = v; save(); draw(); })));
 
