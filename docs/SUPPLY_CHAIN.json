@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T09:32:30.583Z",
+ "at": "2026-12-25T09:40:15.587Z",
  "totals": {
-  "files": 1463,
-  "bytes": 28913873
+  "files": 1464,
+  "bytes": 28928974
  },
- "digest": "38a80b97beedcf905bc1fe46bacdd92eb3e16c02b0421125a8d455fe5ddc55e1",
+ "digest": "40940cd9efcdc96c5766a47602e10abaa9f91c1566fac2485f0b0374b50d2b72",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 237695,
-   "sha256": "9a02b3ffb658f4bd170245f721567d247d2fe4b515f31a60bbd9ad57f016395d"
+   "bytes": 237850,
+   "sha256": "1bca3962c6a140cd702bba81939677d5e122e03a7b2df878af29ea510fa5fce8"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
-   "bytes": 2758,
-   "sha256": "948cba194a591b46df3891a6929420d3887f047762b66576069ea24e0b75ef86"
+   "bytes": 2759,
+   "sha256": "823dbdd45e87583f1e174dbeb16785cad1d12218a9f6958221380f6b12a9b2b0"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -6922,6 +6922,11 @@
    "sha256": "d2ede610830233e2bbfde110a60dc90387eadeab475d0ef68d9bb75154a2343f"
   },
   {
+   "path": "src/flow/blocks/bpmn.js",
+   "bytes": 13675,
+   "sha256": "17d97f6fec2a57c1962a434404b45e4b25a091e2a726ebaecfcb347bbd9b63cb"
+  },
+  {
    "path": "src/flow/blocks/data.js",
    "bytes": 50280,
    "sha256": "64851b8b8e75ef0ec978faf0526e8601628592ce2835f396948a0fd764009c53"
@@ -6948,8 +6953,8 @@
   },
   {
    "path": "src/flow/catalog.js",
-   "bytes": 3351,
-   "sha256": "c35acf33e63aaede099cd04c0b968b9f854d41eef4e392ce200c8d2d0d8dfec4"
+   "bytes": 3409,
+   "sha256": "6c1621739860a0ec04f614c68dcec9208dca26b94d3b2f87a5b8e8782042c85b"
   },
   {
    "path": "src/flow/engine.js",
@@ -7258,8 +7263,8 @@
   },
   {
    "path": "tests/flow_blocks.js",
-   "bytes": 60762,
-   "sha256": "06a5b61f1d87f2dd0f1844ffb1578e260d1d9b641dcd165800ed1bd3f48ceb29"
+   "bytes": 61974,
+   "sha256": "d06011d8d1f5309a66b24312d0f042d600898e7ccbf5ad6a189bebb6737eb269"
   },
   {
    "path": "tests/flow_examples.js",

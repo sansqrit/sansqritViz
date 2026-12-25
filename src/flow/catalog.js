@@ -4,12 +4,13 @@ import { DATA } from './blocks/data.js';
 import { LEARN } from './blocks/learn.js';
 import { QUANTUM } from './blocks/quantum.js';
 import { OUTPUT } from './blocks/output.js';
+import { BPMN } from './blocks/bpmn.js';
 import { nativeBlock } from './blocks/native.js';
 import { engineCatalog } from '../server/engine.js';
 import { FlowError, isTable } from './table.js';
 import { run } from './engine.js';
 
-export const GROUPS = ['Sources', 'Rows', 'Columns', 'Combine', 'Summarise', 'Quality', 'Learn', 'Plan', 'Circuits', 'Algorithms', 'Run', 'Quantum studies', 'Charts', 'Outputs', 'Flow'];
+export const GROUPS = ['Sources', 'Rows', 'Columns', 'Combine', 'Summarise', 'Quality', 'Learn', 'Plan', 'Circuits', 'Algorithms', 'Run', 'Quantum studies', 'Charts', 'Outputs', 'Flow', 'BPMN'];
 let cached = null;
 
 /** What an old block becomes when nothing here does its work. It never runs, and it says why. */
@@ -25,7 +26,7 @@ export const OLD_BLOCK = {
 export async function catalog() {
   if (cached) return cached;
   const m = new Map(), add = (b) => { if (m.has(b.id)) throw new Error(`Two blocks are called ${b.id}`); m.set(b.id, b); };
-  for (const b of [...DATA, ...LEARN, ...QUANTUM, ...OUTPUT, OLD_BLOCK]) add(b);
+  for (const b of [...DATA, ...LEARN, ...QUANTUM, ...OUTPUT, ...BPMN, OLD_BLOCK]) add(b);
   try { for (const op of await engineCatalog()) add(nativeBlock(op)); cached = m; } catch (e) { m.missing = e.message; }   // without the engine the other blocks still work
   return m;
 }

@@ -238,6 +238,32 @@ const strip = (v) => JSON.stringify(v, (k, x) => (/(^|_)(ms|seconds|time|elapsed
 test('engine blocks', async () => { const list = [...blocks.values()].filter((b) => b.native), slow = []; let differ = 0; for (const b of list) { if (only && !only.test(b.id) && !only.test('engine')) continue; const t = performance.now(); try { const r = await go(b.id); assert.ok(r.value !== undefined && r.out.columns.length > 0, 'empty'); const op = (await engineCatalog()).find((o) => o.name === b.native), direct = await services.runEngine(b.native, op.example); if (strip(direct) !== strip(r.value)) differ++; } catch (e) { failed.push([b.id, e]); } slow.push([Math.round(performance.now() - t), b.id]); } slow.sort((a, b) => b[0] - a[0]); console.log(`  ${list.length} engine blocks; ${differ} give timings, keys or stored numbers that change between runs; slowest ${slow.slice(0, 3).map((s) => `${s[1]} ${s[0]} ms`).join(', ')}`); });
 test('engine blocks take connected circuits, rows and settings', async () => { const r = await go('engine_statevector', {}, { c_circuit: qc(2, ['x', [1]]) }); assert.match(JSON.stringify(r.value), /10/); const q = await go('engine_vehicle_routing', { more: '{"capacity": 100}' }); assert.equal(q.value.routes.length, 1); const s = await go('engine_vehicle_routing', {}, { extra: [{ capacity: 100 }] }); assert.equal(s.value.routes.length, 1); await refuses(go('engine_vehicle_routing', { x_locations: '[[' }), /not valid JSON/); const d = await go('engine_data_profile', {}, { table: S }); assert.match(JSON.stringify(d.value), /region/); });
 
+// ── bpmn
+test('bpmn blocks', async () => {
+  const procRun = await go('bpmn_run_process', { source: 'rt_portfolio' });
+  assert.equal(procRun.value.status, 'completed');
+  assert.ok(procRun.trace.rows.length >= 5);
+
+  const svc = await go('bpmn_service_task', { kind: 'engine', operation: 'optimize_model' });
+  assert.ok(svc.value.result !== undefined && svc.out.columns.length > 0);
+
+  const rules = await go('bpmn_business_rules', {}, { in: tb('volatility', [0.25], [0.05]) });
+  assert.deepEqual(colOf(rules.out, 'regime'), ['high_vol', 'normal']);
+
+  const script = await go('bpmn_script_task', { language: 'expression', code: 'amount * 2', into: 'doubled' }, { in: tb('amount', [21]) });
+  assert.equal(get(script.out, 'doubled'), 42);
+
+  const gw = await go('bpmn_gateway_route', { condition: 'amount > 100' }, { in: tb('amount', [50], [150]) });
+  assert.equal(gw.yes.rows.length, 1);
+  assert.equal(gw.no.rows.length, 1);
+
+  const rustExp = await go('bpmn_export_rust', { source: 'rt_portfolio' });
+  assert.ok(rustExp.value.rust.includes('call_sqv_engine'));
+
+  const xmlExp = await go('bpmn_export_xml', { source: 'rt_portfolio' });
+  assert.ok(xmlExp.value.xml.includes('<bpmn:laneSet'));
+});
+
 const started = Date.now();
 for (const [name, f] of cases) { if (only && !only.test(name) && !(name === 'engine blocks' && /engine/.test(only.source))) continue; count++; try { await f(); } catch (e) { failed.push([name, e]); } }
 if (!only) { for (const id of blocks.keys()) if (!seen.has(id)) failed.push([id, new Error('has no test')]); for (const b of blocks.values()) { assert.ok(b.name && b.about && b.icon && b.shape && b.group, b.id); assert.ok(b.in.every((p) => p.label && p.type) && b.out.every((p) => p.label && p.type) && b.params.every((p) => p.label && p.type), b.id); const bad = check({ nodes: [{ id: 'a', type: b.id, params: {} }], links: [] }, blocks).filter((p) => /not one of|must be/.test(p.text)); if (bad.length) failed.push([b.id, new Error(`its own defaults are refused: ${bad[0].text}`)]); } }
