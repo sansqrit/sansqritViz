@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T13:48:29.196Z",
+ "at": "2026-12-25T14:32:27.603Z",
  "totals": {
   "files": 1472,
-  "bytes": 29270092
+  "bytes": 29270597
  },
- "digest": "3572d9445d85a446f3fc25835ace57c7d682d7e3d6d1b917443e7abe27881b36",
+ "digest": "15abf830418052dd24d21f7a744b5af81de62a68a1d6a2c0ab5b48c5e04fa11a",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -224,7 +224,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "3fad1d7b0fe56c844a0c29f4b521f99a4ca97d77f9cc0767791f4ff07d4b3954"
+   "sha256": "d66a31b0771c8280b32c7e62fae097403c3bf094f02acf705e6961f82bdefda8"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -249,7 +249,7 @@
   {
    "path": "docs/counts.json",
    "bytes": 143,
-   "sha256": "c3d6d7ddc13dbf9b288997b21dfd9f887a9abce59fc34a0b61edc43fc534f0b3"
+   "sha256": "4a185c5d7ca494cdc79b31ec601453576ecb0611a9716d71ee2f00b8eeda3c6f"
   },
   {
    "path": "docs/COVERAGE_SUMMARY.md",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "ecaf8e61ec3281e5f499e2d7f0197759196ec403d085b21d2061aa5406bcb0b8"
+   "sha256": "7dc4937fd82c1b70a9c0785465ceefed34c50179fafe5046a7837aa66b7c0f31"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -278,8 +278,8 @@
   },
   {
    "path": "docs/EXAMPLES_ALL.json",
-   "bytes": 153782,
-   "sha256": "3a39c32433479e394ab265580de3330fa7d0eeed0ff0802a2b63b46aad664d44"
+   "bytes": 153835,
+   "sha256": "8bf5144e2ddeb7f6059fb1620a24e6515796c2d1281b0012f9d1e9d0921c8520"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -358,13 +358,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8996,
-   "sha256": "8ca5b41767227f7078fd84415ede3bcc07bec372907da7db7d48aa1d5a46e8d9"
+   "bytes": 8995,
+   "sha256": "ae1ab1045527f247970cfcebbb6e39c59016f6780a15076190d17d0e9fc42cff"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8674,
-   "sha256": "48427798e17773428050035ac29333f2656953fe230e32ba6db586313442e2d0"
+   "bytes": 8673,
+   "sha256": "2c824f7ac499f531ecdc712f563f91d5d830501e3e032c518d6c7b08ace97d85"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 238742,
-   "sha256": "dfe8b417c86ea1999094ebbbc3c8674f5118b09879ce6bc738fa9f059b5be5ba"
+   "bytes": 239196,
+   "sha256": "e529c546db90dff4641f7da9f4f32cecbcd133622255d09f53bbeb321826f2af"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "0e7bd610ffbae3284caf0b8005e0b28f990d7af3dcc314a19e3ffc6429c18e71"
+   "sha256": "c5e1d454c30308810defbb2803dae37f238e8868c00bc936411c9cea8c1a789a"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -6064,7 +6064,7 @@
   {
    "path": "README.md",
    "bytes": 9074,
-   "sha256": "9638c9f037ac3e7e9069c6ac58f875276d51c8cf03eaac85dec201406e616ef8"
+   "sha256": "852ebaf606cbdcfd517d96dedf0a8be237dcdefa92eca65d5cb993705440bc13"
   },
   {
    "path": "rust/bin/sqv-engine.exe",
