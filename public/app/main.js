@@ -48,6 +48,7 @@ const NAV = [
   { id: 'connectors', label: 'Connectors', icon: 'table' },
   { id: 'flow', label: 'Flow Canvas', icon: 'flow' },
   { id: 'process', label: 'Business Processes', icon: 'bpmn' },
+  { id: 'packages', label: 'Packages', icon: 'catalog' },
   { id: 'terminal', label: 'Terminal', icon: 'terminal' },
 ];
 const PAGE_TITLES = Object.fromEntries(NAV.filter(n => n.id).map(n => [n.id, n.label]));

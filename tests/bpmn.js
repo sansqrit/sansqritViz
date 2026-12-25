@@ -563,6 +563,47 @@ test('a Python script task runs the real Sansqrit SDK', async () => {
   assert.ok(Object.keys(out.variables.counts).every((k) => k === '00' || k === '11'));
 });
 
+test('pools and embedded lanes export BPMN laneSet and compile to runnable Flowable-style Rust', async () => {
+  const { toBpmnXml } = await import('../src/bpmn/xml.js');
+  const { generateRustWorkflow } = await import('../src/bpmn/rust_codegen.js');
+  const { spawnSync } = await import('node:child_process');
+  const proc = {
+    version: 1, kind: 'bpmn', id: 'Process_rust_e2e', name: 'Rust E2E Flow',
+    variables: { amount: 1500 },
+    nodes: [
+      { id: 'pool1', type: 'participant', name: 'Ops Pool', x: 40, y: 40, w: 600, h: 220, config: {} },
+      { id: 'lane1', type: 'lane', parentId: 'pool1', name: 'Quant Lane', x: 72, y: 40, w: 568, h: 110, config: {} },
+      { id: 's', type: 'startEvent', name: 'Start', x: 90, y: 75, w: 36, h: 36, config: {} },
+      { id: 'r', type: 'businessRuleTask', name: 'Tier', x: 160, y: 55, w: 120, h: 80, config: { rules: [{ name: 'big', when: 'amount >= 1000', then: { approved: true } }], otherwise: { approved: false } } },
+      { id: 'g', type: 'exclusiveGateway', name: 'OK?', x: 310, y: 70, w: 50, h: 50, config: {} },
+      { id: 'svc', type: 'serviceTask', name: 'Budget', x: 390, y: 55, w: 120, h: 80, config: { kind: 'engine', operation: 'shot_budget', payload: { precision: 0.1 }, into: 'budget' } },
+      { id: 'e', type: 'endEvent', name: 'Done', x: 550, y: 75, w: 36, h: 36, config: {} },
+    ],
+    flows: [
+      { id: 'f1', kind: 'sequenceFlow', from: 's', to: 'r' },
+      { id: 'f2', kind: 'sequenceFlow', from: 'r', to: 'g' },
+      { id: 'f3', kind: 'sequenceFlow', from: 'g', to: 'svc', condition: 'approved == true' },
+      { id: 'f4', kind: 'sequenceFlow', from: 'g', to: 'e', default: true },
+      { id: 'f5', kind: 'sequenceFlow', from: 'svc', to: 'e' },
+    ],
+  };
+  const xml = toBpmnXml(proc);
+  assert.ok(xml.includes('<bpmn:laneSet') && xml.includes('<bpmn:lane') && xml.includes('<bpmn:flowNodeRef>svc</bpmn:flowNodeRef>'));
+  const { rust, cargoToml } = generateRustWorkflow(proc);
+  assert.ok(rust.includes('call_sqv_engine') && cargoToml.includes('[package]'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sqv-bpmn-rust-'));
+  try {
+    const rs = path.join(tmp, 'workflow.rs');
+    const exe = path.join(tmp, process.platform === 'win32' ? 'workflow.exe' : 'workflow');
+    fs.writeFileSync(rs, rust);
+    const comp = spawnSync('rustc', ['--edition', '2021', rs, '-o', exe], { encoding: 'utf8' });
+    assert.equal(comp.status, 0, comp.stderr);
+    const run = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: path.resolve('rust/bin/sqv-engine.exe') } });
+    assert.equal(run.status, 0, run.stderr);
+    assert.ok(run.stdout.includes('"steps": 5') && run.stdout.includes('Rule matched: big') && run.stdout.includes('sqv-engine shot_budget:'), run.stdout);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 let failed = 0;
 for (const t of tests) {
   try { await t.fn(); console.log(`ok   ${t.name}`); }

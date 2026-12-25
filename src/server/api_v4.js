@@ -249,10 +249,10 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
   const processRuns = new Map();
   async function getBpmn() {
     if (!bpmn) {
-      const [model, engine, xml, handlers, { createServices }] = await Promise.all([
-        import('../bpmn/model.js'), import('../bpmn/engine.js'), import('../bpmn/xml.js'), import('../bpmn/handlers.js'), import('../flow/services.js'),
+      const [model, engine, xml, handlers, rustGen, { createServices }] = await Promise.all([
+        import('../bpmn/model.js'), import('../bpmn/engine.js'), import('../bpmn/xml.js'), import('../bpmn/handlers.js'), import('../bpmn/rust_codegen.js'), import('../flow/services.js'),
       ]);
-      bpmn = { model, engine, xml, handlers, createServices };
+      bpmn = { model, engine, xml, handlers, rustGen, createServices };
     }
     return bpmn;
   }
@@ -274,6 +274,10 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
       if (m === 'POST' && rest === '/xml') {
         const body = await readJson(req);
         return send(res, 200, { xml: b.xml.toBpmnXml(body.process || body) });
+      }
+      if (m === 'POST' && rest === '/rust') {
+        const body = await readJson(req);
+        return send(res, 200, b.rustGen.generateRustWorkflow(body.process || body));
       }
       if (m === 'POST' && rest === '/import') {
         const body = await readJson(req);

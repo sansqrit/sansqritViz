@@ -54,9 +54,26 @@ export function toBpmnXml(process) {
   const out = (id) => seqs.filter((f) => f.from === id).map((f) => `      <bpmn:outgoing>${esc(f.id)}</bpmn:outgoing>`);
   const lines = [];
 
+  const lanes = nodes.filter((n) => ELEMENTS[n.type]?.shape === 'lane');
+  const laneRefs = (l) => nodes.filter((n) => {
+    const sh = ELEMENTS[n.type]?.shape;
+    if (!sh || sh === 'pool' || sh === 'lane' || sh === 'group') return false;
+    const cx = n.x + n.w / 2, cy = n.y + n.h / 2;
+    return cx >= l.x && cx <= l.x + l.w && cy >= l.y && cy <= l.y + l.h;
+  });
+  const laneSetXml = lanes.length
+    ? [`    <bpmn:laneSet id="LaneSet_${esc(process.id)}">`,
+      ...lanes.flatMap((l) => [
+        `      <bpmn:lane${attrs({ id: l.id, name: l.name })}>`,
+        ...laneRefs(l).map((n) => `        <bpmn:flowNodeRef>${esc(n.id)}</bpmn:flowNodeRef>`),
+        '      </bpmn:lane>',
+      ]),
+      '    </bpmn:laneSet>']
+    : [];
+
   for (const n of nodes) {
     const def = ELEMENTS[n.type];
-    if (!def) continue;
+    if (!def || def.shape === 'pool' || def.shape === 'lane') continue;
     const tag = baseTag(n.type), kids = [];
     const extra = { ...(AS_BPMN[n.type]?.attrs || {}) };
     if (def.boundary) { extra.attachedToRef = n.attachedTo; extra.cancelActivity = n.config?.interrupting === false ? 'false' : 'true'; }
@@ -101,7 +118,7 @@ ${pts.map((p) => `        <di:waypoint x="${Math.round(p.x)}" y="${Math.round(p.
   return `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="${NS.bpmn}" xmlns:bpmndi="${NS.bpmndi}" xmlns:dc="${NS.dc}" xmlns:di="${NS.di}" xmlns:xsi="${NS.xsi}" xmlns:sqv="${NS.sqv}" id="Definitions_${esc(process.id)}" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Sansqrit Visual" exporterVersion="4.0.0">
   <bpmn:process id="${esc(process.id)}" name="${esc(process.name)}" isExecutable="true">
-${lines.join('\n')}
+${laneSetXml.join('\n')}${laneSetXml.length ? '\n' : ''}${lines.join('\n')}
 ${associations.join('\n')}
   </bpmn:process>
 ${messageFlows.length ? `  <bpmn:collaboration id="Collaboration_${esc(process.id)}">\n${messageFlows.join('\n')}\n  </bpmn:collaboration>\n` : ''}  <bpmndi:BPMNDiagram id="BPMNDiagram_1">

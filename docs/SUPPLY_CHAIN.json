@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T08:54:25.986Z",
+ "at": "2026-12-25T09:24:25.135Z",
  "totals": {
-  "files": 1460,
-  "bytes": 28860524
+  "files": 1462,
+  "bytes": 28888745
  },
- "digest": "28716553aa8c63a528bbd4072a9460aea3a33cc1bb746dd818ca9582bfa864a9",
+ "digest": "ab472f3523c673a3f93b234eaf18501a7edaadebc78eef82300b5152a7154bec",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -408,13 +408,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 237397,
-   "sha256": "4c270af3d1353c16293bd9c1c94e00b4c20d7caec151a0a81c23ea11bb5d4508"
+   "bytes": 237398,
+   "sha256": "f2bb720fdb62e0fb199e3e023acda9b35fd13f952ab1e47dd6af59defe8cd17f"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2758,
-   "sha256": "11c53b7cf971a06bf10e936421fedc9849ea65af2899052939e0a9a4aa358bc6"
+   "sha256": "dfc4e6e52892308b790582e39eae74396fdd8caf5ddafee03817496b870c9ea8"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -4763,8 +4763,8 @@
   },
   {
    "path": "public/app/main.js",
-   "bytes": 32280,
-   "sha256": "23de63fa25ba5a4056da6f0285ecb2f4de8852498dd5f36563d80b6ec32990b4"
+   "bytes": 32338,
+   "sha256": "fc4dab6ac718b7f1364c27d824a380dd73856216e42e0f6d22b412cafc052e56"
   },
   {
    "path": "public/app/pages/algorithms.js",
@@ -4877,14 +4877,19 @@
    "sha256": "3fa15a3494bf56f56ec3df2f33976d1909e2a8bbd0973bd6c6e6596515550707"
   },
   {
+   "path": "public/app/pages/packages.js",
+   "bytes": 9737,
+   "sha256": "834b31d9b3d7130b851cf4d2ed9fcd494bb405816bb2d3d81515fb5c6597d8e4"
+  },
+  {
    "path": "public/app/pages/platform.js",
    "bytes": 25403,
    "sha256": "701e0bde78b3cb1d206e1befa02c39077bb74b724534388de7d25bd95e35074b"
   },
   {
    "path": "public/app/pages/process.js",
-   "bytes": 55014,
-   "sha256": "b65ba4256af7a6df2a4c2e48109c06aeca6caccb21f07db17a597e1cb450e2d1"
+   "bytes": 58234,
+   "sha256": "c8a84c87894904f16137b24d444ec902ea9358c0b503782dbf101f9dcfa117a6"
   },
   {
    "path": "public/app/pages/qec.js",
@@ -6472,9 +6477,14 @@
    "sha256": "ca4ce06892a18e927d0214c941f23f5acfaca04e4d9516eef5496a13c7fb708d"
   },
   {
+   "path": "src/bpmn/rust_codegen.js",
+   "bytes": 11277,
+   "sha256": "508e9f57eed9d800f26f8d919271a384989f0eab4a40870471959fbd4743f73f"
+  },
+  {
    "path": "src/bpmn/xml.js",
-   "bytes": 16400,
-   "sha256": "ace234c1f72d2bf0250566e83e68733e49b75d01bc8d1fc72688037301b8b0ec"
+   "bytes": 17241,
+   "sha256": "9ca6ff0a30ca2d3b8424d6da594a5463336c925a38804eaa3ca7ca29ebf0b7b1"
   },
   {
    "path": "src/bundle.js",
@@ -7013,8 +7023,8 @@
   },
   {
    "path": "src/server/api_v4.js",
-   "bytes": 46245,
-   "sha256": "86f49db8f8ceb76aef6c778fde3cf6ba34552f31e8ef7cde4ffa7d5a6e02d46a"
+   "bytes": 46479,
+   "sha256": "04f053ab971e6a5955450822fe70ed20f40c11377eb75b1212e85021a92f50b7"
   },
   {
    "path": "src/server/engine.js",
@@ -7093,8 +7103,8 @@
   },
   {
    "path": "tests/bpmn.js",
-   "bytes": 42241,
-   "sha256": "5f3f37c21e131dbdf5acfc8afd348227910c0a6d02f1990c2930f5244f85b3a2"
+   "bytes": 45094,
+   "sha256": "9a6760374c131f7b9c49e27575d4356942313695381e7766b02c13a3dd32c35d"
   },
   {
    "path": "tests/bridge.test.js",

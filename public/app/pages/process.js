@@ -168,6 +168,11 @@ export default {
             if (!moved) { undo.push(JSON.stringify(P)); moved = true; }
             n.w = Math.max(160, snap(fromW + now.x - start.x));
             n.h = Math.max(80, snap(fromH + now.y - start.y));
+            if (defOf(n.type).shape === 'pool') {
+              for (const l of P.nodes.filter((c) => defOf(c.type).shape === 'lane' && (c.parentId === n.id || (c.x >= n.x && c.y >= n.y && c.y < n.y + n.h)))) {
+                l.w = Math.max(160, n.w - 32);
+              }
+            }
             draw();
           };
           const up = () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); if (moved) { save(); draw(); showSide(); } };
@@ -178,11 +183,18 @@ export default {
         if (port) return startConnect(n, ev);
         selected = n.id; selectedFlow = null; draw(); showSide();
         const start = toCanvas(ev), from = { x: n.x, y: n.y };
+        const defN = defOf(n.type);
+        const inside = (parent, c) => c.id !== parent.id && c.x + c.w / 2 >= parent.x && c.x + c.w / 2 <= parent.x + parent.w && c.y + c.h / 2 >= parent.y && c.y + c.h / 2 <= parent.y + parent.h;
+        const followers = (defN.shape === 'pool' || defN.shape === 'lane')
+          ? P.nodes.filter((c) => (defN.shape === 'pool' && c.parentId === n.id) || inside(n, c)).map((c) => ({ node: c, x: c.x, y: c.y }))
+          : [];
         let moved = false;
         const move = (e2) => {
           const now = toCanvas(e2);
           if (!moved) { undo.push(JSON.stringify(P)); moved = true; }
-          n.x = snap(from.x + now.x - start.x); n.y = snap(from.y + now.y - start.y);
+          const dx = snap(now.x - start.x), dy = snap(now.y - start.y);
+          n.x = snap(from.x + dx); n.y = snap(from.y + dy);
+          for (const f of followers) { f.node.x = snap(f.x + dx); f.node.y = snap(f.y + dy); }
           draw();
         };
         const up = () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerup', up); if (moved) { save(); draw(); } };
@@ -230,7 +242,29 @@ export default {
 
     function addNode(type, at) {
       const def = defOf(type);
-      const size = def.shape === 'event' ? [36, 36] : def.shape === 'gateway' ? [50, 50] : def.shape === 'data' ? [36, 50] : def.shape === 'pool' ? [600, 220] : def.shape === 'lane' ? [568, 110] : def.shape === 'group' ? [240, 160] : [120, 80];
+      if (def.shape === 'lane') {
+        const pools = P.nodes.filter((x) => defOf(x.type).shape === 'pool');
+        let pool = (selected && pools.find((p) => p.id === selected))
+          || (at && pools.find((p) => at.x >= p.x && at.x <= p.x + p.w && at.y >= p.y && at.y <= p.y + p.h))
+          || pools[0];
+        edit(() => {
+          if (!pool) {
+            const spot = at || { x: pan.x + 80, y: pan.y + 80 };
+            pool = { id: uid('participant'), type: 'participant', name: 'Pool', x: snap(spot.x), y: snap(spot.y), w: 600, h: 220, config: {} };
+            P.nodes.push(pool);
+          }
+          const existing = P.nodes.filter((x) => defOf(x.type).shape === 'lane' && (x.parentId === pool.id || (x.x >= pool.x && x.x < pool.x + pool.w && x.y >= pool.y && x.y < pool.y + pool.h)));
+          const nextY = existing.length ? Math.max(...existing.map((l) => l.y + l.h)) : pool.y;
+          const laneH = 110;
+          if (nextY + laneH > pool.y + pool.h) pool.h = nextY + laneH - pool.y;
+          const lane = { id: uid('lane'), type: 'lane', parentId: pool.id, name: `Lane ${existing.length + 1}`, x: pool.x + 32, y: nextY, w: Math.max(160, pool.w - 32), h: laneH, config: {} };
+          P.nodes.push(lane);
+          selected = lane.id; selectedFlow = null;
+        });
+        showSide();
+        return;
+      }
+      const size = def.shape === 'event' ? [36, 36] : def.shape === 'gateway' ? [50, 50] : def.shape === 'data' ? [36, 50] : def.shape === 'pool' ? [600, 220] : def.shape === 'group' ? [240, 160] : [120, 80];
       const spot = at || { x: pan.x + 160 + (P.nodes.length % 6) * 170, y: pan.y + 140 + Math.floor(P.nodes.length / 6) * 130 };
       const node = { id: uid(type), type, name: def.name, x: snap(spot.x - size[0] / 2), y: snap(spot.y - size[1] / 2), w: size[0], h: size[1], config: {} };
       if (def.boundary) { const host0 = P.nodes.find((n) => defOf(n.type).shape === 'task'); if (host0) node.attachedTo = host0.id; }
@@ -359,7 +393,7 @@ export default {
       if (n.type === 'linkThrowEvent' || n.type === 'linkCatchEvent') put(text('link', 'Link name', 'The two ends with the same name are joined'));
 
       put(h('div', { class: 'row gap4', style: 'margin-top:14px' },
-        btn('Delete', { icon: 'trash', sm: true, onClick: () => { edit(() => { P.nodes = P.nodes.filter((x) => x.id !== n.id); P.flows = P.flows.filter((f) => f.from !== n.id && f.to !== n.id); selected = null; }); showSide(); } }),
+        btn('Delete', { icon: 'trash', sm: true, onClick: () => { edit(() => { P.nodes = P.nodes.filter((x) => x.id !== n.id && x.parentId !== n.id); P.flows = P.flows.filter((f) => f.from !== n.id && f.to !== n.id); selected = null; }); showSide(); } }),
         btn('Duplicate', { icon: 'copy', sm: true, onClick: () => { const copy = { ...JSON.parse(JSON.stringify(n)), id: uid(n.type), x: n.x + 30, y: n.y + 30 }; edit(() => { P.nodes.push(copy); selected = copy.id; }); showSide(); } })));
       put(h('div', { class: 'small muted', style: 'margin-top:10px' }, 'Id ', h('span', { class: 'mono' }, n.id)));
     }
@@ -516,14 +550,32 @@ export default {
     }
     async function exportMenu() {
       try {
-        const { xml } = await ctx.api.post('/api/v4/process/xml', { process: P });
+        const [{ xml }, { rust, cargoToml }] = await Promise.all([
+          ctx.api.post('/api/v4/process/xml', { process: P }),
+          ctx.api.post('/api/v4/process/rust', { process: P }),
+        ]);
+        const view = h('pre', { class: 'mono small', style: 'max-height:40vh;overflow:auto' }, xml.slice(0, 4000) + (xml.length > 4000 ? '\n…' : ''));
+        let mode = 'bpmn';
+        const switchTo = (next) => {
+          mode = next;
+          const text = next === 'rust' ? rust : xml;
+          view.textContent = text.slice(0, 5000) + (text.length > 5000 ? '\n…' : '');
+        };
         modal({
           title: 'Export this process',
-          body: h('div', h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'The BPMN 2.0 file opens in bpmn.io, Camunda Modeler or any other BPMN tool, laid out as you drew it. The quantum and IBM steps travel as service tasks carrying a sansqrit extension, so nothing is lost coming back here.'),
-            h('pre', { class: 'mono small', style: 'max-height:40vh;overflow:auto' }, xml.slice(0, 4000) + (xml.length > 4000 ? '\n…' : ''))),
+          wide: true,
+          body: h('div',
+            h('div', { class: 'row gap4', style: 'margin-bottom:8px' },
+              btn('BPMN 2.0 XML', { sm: true, onClick: () => switchTo('bpmn') }),
+              btn('Rust (Flowable-style)', { sm: true, onClick: () => switchTo('rust') }),
+              btn('Packages & Crates docs', { sm: true, kind: 'ghost', onClick: () => { view.closest('.modal-back')?.remove(); ctx.nav('packages'); } })),
+            h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'BPMN 2.0 opens in bpmn.io or Camunda Modeler; Rust (Flowable-style) compiles standalone with rustc and invokes sqv-engine.'),
+            view),
           actions: [
-            { label: 'Copy', onClick: () => navigator.clipboard.writeText(xml).then(() => toast('Copied', 'ok', 1500)) },
+            { label: 'Copy', onClick: () => navigator.clipboard.writeText(mode === 'rust' ? rust : xml).then(() => toast('Copied', 'ok', 1500)) },
             { label: 'Download .json', onClick: () => download(`${P.name.replace(/[^\w -]/g, '')}.bpmn.json`, JSON.stringify(P, null, 2), 'application/json') },
+            { label: 'Download .rs', onClick: () => download(`${P.name.replace(/[^\w -]/g, '') || 'workflow'}.rs`, rust, 'text/plain') },
+            { label: 'Download Cargo.toml', onClick: () => download('Cargo.toml', cargoToml, 'text/plain') },
             { label: 'Download .bpmn', kind: 'primary', onClick: () => download(`${P.name.replace(/[^\w -]/g, '')}.bpmn`, xml, 'application/xml') },
           ],
         });
