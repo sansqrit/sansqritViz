@@ -391,11 +391,51 @@ fn job(a: &J) -> R {
 }
 
 /// Run functions in order; later arguments may refer to earlier results with {"$ref": "step.path"}.
+/// Supports resumable checkpoints via `run_id` (saved per tenant) and/or caller-supplied `resume`.
 fn workflow(a: &J) -> R {
     let steps = a.arr("steps")?;
     if steps.is_empty() || steps.len() > 50 { return Err("1 to 50 steps".into()); }
+    let allow_partial = a.b_or("allow_partial", false);
+    let run_id = if a.has("run_id") {
+        let id = a.s("run_id")?;
+        if id.is_empty() || id.len() > 64 || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
+            return Err("run_id uses 1 to 64 letters, digits, - and _".into());
+        }
+        Some(id.to_string())
+    } else { None };
+    let ckpt_path = match &run_id {
+        Some(id) => {
+            let dir = space(a)?.join("workflows");
+            std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            Some(dir.join(format!("{id}.json")))
+        }
+        None => None,
+    };
+    let mut saved: BTreeMap<String, J> = BTreeMap::new();
+    let load_saved = |src: &J, out: &mut BTreeMap<String, J>| {
+        let map = src.get("steps").unwrap_or(src);
+        if let Some(obj) = map.as_obj() {
+            for (k, v) in obj { out.insert(k.clone(), v.clone()); }
+        }
+    };
+    if let Some(p) = &ckpt_path {
+        if let Ok(raw) = std::fs::read_to_string(p) {
+            if let Ok(j) = J::parse(&raw) { load_saved(&j, &mut saved); }
+        }
+    }
+    if let Some(r) = a.get("resume") { load_saved(r, &mut saved); }
+    let write_ckpt = |saved: &BTreeMap<String, J>| -> R<J> {
+        let ckpt = obj! {"steps" => J::Obj(saved.iter().map(|(k, v)| (k.clone(), v.clone())).collect())};
+        if let Some(p) = &ckpt_path {
+            std::fs::write(p, ckpt.to_string()).map_err(|e| e.to_string())?;
+        }
+        Ok(ckpt)
+    };
     let mut done: HashMap<String, J> = HashMap::new();
     let mut trail = vec![];
+    let mut resumed_steps = 0usize;
+    let mut executed_steps = 0usize;
+    let mut invalidated = false;
     fn fill(j: &J, done: &HashMap<String, J>) -> R<J> {
         if let Some(path) = j.get("$ref").and_then(J::as_str) {
             let mut parts = path.split('.');
@@ -410,11 +450,72 @@ fn workflow(a: &J) -> R {
         let id = s.s_or("id", &format!("step{}", i + 1)).to_string();
         let op = s.s("function")?;
         let args = fill(s.get("arguments").unwrap_or(&J::Obj(vec![])), &done)?;
-        last = run_named(op, &args).map_err(|e| format!("step '{id}' ({op}): {e}"))?;
-        trail.push(obj! {"id" => id.clone(), "function" => op, "result_sha256" => sha256(canonical(&stable(&last)).as_bytes())});
-        done.insert(id, last.clone());
+        let input_sha = sha256(canonical(&obj! {"function" => op, "arguments" => stable(&args)}).as_bytes());
+        let reusable = if !invalidated {
+            saved.get(&id).filter(|entry| {
+                entry.s_or("function", "") == op
+                    && entry.s_or("input_sha256", "") == input_sha
+                    && entry.has("result")
+            }).cloned()
+        } else { None };
+        if let Some(entry) = reusable {
+            let val = entry.get("result").cloned().unwrap_or(J::Null);
+            let rsha = entry.s_or("result_sha256", "").to_string();
+            resumed_steps += 1;
+            trail.push(obj! {"id" => id.clone(), "function" => op, "input_sha256" => input_sha, "result_sha256" => rsha, "resumed" => true, "executed" => false});
+            last = val.clone();
+            done.insert(id, val);
+            continue;
+        }
+        invalidated = true;
+        match run_named(op, &args) {
+            Ok(val) => {
+                let rsha = sha256(canonical(&stable(&val)).as_bytes());
+                executed_steps += 1;
+                saved.insert(id.clone(), obj! {
+                    "function" => op,
+                    "input_sha256" => input_sha.clone(),
+                    "result_sha256" => rsha.clone(),
+                    "result" => val.clone(),
+                });
+                let _ = write_ckpt(&saved)?;
+                trail.push(obj! {"id" => id.clone(), "function" => op, "input_sha256" => input_sha, "result_sha256" => rsha, "resumed" => false, "executed" => true});
+                last = val.clone();
+                done.insert(id, val);
+            }
+            Err(e) => {
+                let ckpt = write_ckpt(&saved)?;
+                let msg = format!("step '{id}' ({op}): {e}");
+                if allow_partial {
+                    return Ok(obj! {
+                        "status" => "failed",
+                        "failed_step" => id,
+                        "error" => msg,
+                        "result" => J::Null,
+                        "steps" => J::Arr(trail),
+                        "resumed_steps" => resumed_steps,
+                        "executed_steps" => executed_steps,
+                        "run_id" => run_id,
+                        "checkpoint" => ckpt,
+                    });
+                }
+                return Err(match &run_id {
+                    Some(rid) => format!("{msg} (checkpoint saved as '{rid}'; resume with the same run_id)"),
+                    None => msg,
+                });
+            }
+        }
     }
-    Ok(obj! {"result" => last, "steps" => J::Arr(trail)})
+    let ckpt = write_ckpt(&saved)?;
+    Ok(obj! {
+        "status" => "completed",
+        "result" => last,
+        "steps" => J::Arr(trail),
+        "resumed_steps" => resumed_steps,
+        "executed_steps" => executed_steps,
+        "run_id" => run_id,
+        "checkpoint" => ckpt,
+    })
 }
 
 /// Quote from a tariff table the caller supplies; every price must say when and where it was read.
@@ -669,6 +770,63 @@ mod tests {
         assert!(r.get("result").unwrap().f("nnz").unwrap() >= 2.0);
         assert_eq!(r.arr("steps").unwrap().len(), 3);
         assert!(call("workflow", r#"{"steps":[{"function":"workflow"}]}"#).is_err());
+    }
+    /// rows: DATA-052
+    #[test]
+    fn workflow__resumes_without_rerunning_completed_steps() {
+        let t = tenant("wfresume");
+        let rid = format!("run-{}", super::now());
+        let step1 = format!(r#"{{"id":"s1","function":"model_registry","arguments":{{"tenant":"{t}","name":"m1","action":"register","model":{{"v":1}}}}}}"#);
+        let step2 = format!(r#"{{"id":"s2","function":"model_registry","arguments":{{"tenant":"{t}","name":"m2","action":"register","model":{{"v":2}}}}}}"#);
+        let bad3 = r#"{"id":"s3","function":"shot_budget","arguments":{"precision":-1}}"#;
+        let good3 = r#"{"id":"s3","function":"shot_budget","arguments":{"precision":0.2}}"#;
+        let err = call("workflow", &format!(r#"{{"tenant":"{t}","run_id":"{rid}","steps":[{step1},{step2},{bad3}]}}"#)).unwrap_err();
+        assert!(err.contains("s3") && err.contains(&rid), "{err}");
+        // Steps 1 and 2 ran once each before step 3 failed.
+        let list_before = call("model_registry", &format!(r#"{{"tenant":"{t}","action":"list"}}"#)).unwrap();
+        assert_eq!(list_before.get("models").unwrap().get("m1").unwrap().arr("versions").unwrap().len(), 1);
+        assert_eq!(list_before.get("models").unwrap().get("m2").unwrap().arr("versions").unwrap().len(), 1);
+
+        // Resume with fixed step 3: steps 1 and 2 must be skipped (not re-executed).
+        let ok = call("workflow", &format!(r#"{{"tenant":"{t}","run_id":"{rid}","steps":[{step1},{step2},{good3}]}}"#)).unwrap();
+        assert_eq!(ok.s("status").unwrap(), "completed");
+        assert_eq!(ok.f("resumed_steps").unwrap(), 2.0);
+        assert_eq!(ok.f("executed_steps").unwrap(), 1.0);
+        let trail = ok.arr("steps").unwrap();
+        assert!(trail[0].b_or("resumed", false) && !trail[0].b_or("executed", true));
+        assert!(trail[1].b_or("resumed", false) && !trail[1].b_or("executed", true));
+        assert!(!trail[2].b_or("resumed", true) && trail[2].b_or("executed", false));
+        let clean = call("shot_budget", r#"{"precision":0.2}"#).unwrap();
+        assert_eq!(ok.get("result").unwrap(), &clean);
+        // Side-effect check: m1 and m2 still have exactly 1 registered version.
+        let list_after = call("model_registry", &format!(r#"{{"tenant":"{t}","action":"list"}}"#)).unwrap();
+        assert_eq!(list_after.get("models").unwrap().get("m1").unwrap().arr("versions").unwrap().len(), 1);
+        assert_eq!(list_after.get("models").unwrap().get("m2").unwrap().arr("versions").unwrap().len(), 1);
+
+        // Changing step 2 invalidates step 2 and downstream step 3, while keeping step 1 resumed.
+        let step2_changed = format!(r#"{{"id":"s2","function":"model_registry","arguments":{{"tenant":"{t}","name":"m2","action":"register","model":{{"v":99}}}}}}"#);
+        let rerun = call("workflow", &format!(r#"{{"tenant":"{t}","run_id":"{rid}","steps":[{step1},{step2_changed},{good3}]}}"#)).unwrap();
+        assert_eq!(rerun.f("resumed_steps").unwrap(), 1.0);
+        assert_eq!(rerun.f("executed_steps").unwrap(), 2.0);
+        let list_changed = call("model_registry", &format!(r#"{{"tenant":"{t}","action":"list"}}"#)).unwrap();
+        assert_eq!(list_changed.get("models").unwrap().get("m1").unwrap().arr("versions").unwrap().len(), 1);
+        assert_eq!(list_changed.get("models").unwrap().get("m2").unwrap().arr("versions").unwrap().len(), 2);
+
+        // Stateless allow_partial + resume object works without disk persistence.
+        let partial = call("workflow", &format!(r#"{{"allow_partial":true,"steps":[{{"id":"a","function":"shot_budget","arguments":{{"precision":0.1}}}},{bad3}]}}"#)).unwrap();
+        assert_eq!(partial.s("status").unwrap(), "failed");
+        assert_eq!(partial.s("failed_step").unwrap(), "s3");
+        let ckpt = partial.get("checkpoint").unwrap();
+        let resumed = crate::call("workflow", &crate::obj! {
+            "resume" => ckpt.clone(),
+            "steps" => J::parse(&format!(r#"[{{"id":"a","function":"shot_budget","arguments":{{"precision":0.1}}}},{good3}]"#)).unwrap()
+        }).unwrap();
+        assert_eq!(resumed.f("resumed_steps").unwrap(), 1.0);
+        assert_eq!(resumed.f("executed_steps").unwrap(), 1.0);
+        assert_eq!(resumed.get("result").unwrap(), &clean);
+
+        // Unsafe run_id is refused.
+        assert!(call("workflow", r#"{"run_id":"../bad","steps":[{"function":"shot_budget","arguments":{"precision":0.2}}]}"#).is_err());
     }
     #[test]
     fn cost_preflight__flags_stale_and_picks_usable() {

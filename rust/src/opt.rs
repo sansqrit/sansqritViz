@@ -796,7 +796,7 @@ pub const OPS: &[Op] = &[
         example: r#"{"model":{"objective":{"linear":[0,0,0]},"constraints":[{"terms":[[0,1],[1,1],[2,1]],"op":"<=","rhs":2}]},"objectives":[[5,3,1],[1,3,5]]}"# },
     Op { name: "scenario_optimize", group: "Optimisation", summary: "Robust and stochastic choice with scenario comparison", ids: "GL-005 GL-017 GL-018 REV-009 REV-017", partial: "COM-017", run: scenarios,
         example: r#"{"model":{"sense":"max","objective":{"linear":[0,0]},"constraints":[{"terms":[[0,1],[1,1]],"op":"==","rhs":1}]},"scenarios":[{"name":"good","linear":[10,6],"probability":0.7},{"name":"bad","linear":[0,5],"probability":0.3}]}"# },
-    Op { name: "rolling_horizon", group: "Optimisation", summary: "Lot sizing with rolling window, overrides and exact reference", ids: "GL-019 REV-016 GL-020 REV-019", partial: "IND-061 REV-015", run: rolling_horizon,
+    Op { name: "rolling_horizon", group: "Optimisation", summary: "Lot sizing with rolling window, overrides and exact reference", ids: "GL-019 REV-016 GL-020", partial: "IND-061 REV-015", run: rolling_horizon,
         example: r#"{"demand":[20,50,10,50,50,10,20],"setup_cost":100,"holding_cost":1,"window":4}"# },
     Op { name: "vehicle_routing", group: "Optimisation", summary: "Capacitated routing: exact when small, savings heuristic beyond", ids: "IND-065", partial: "IND-051 IND-070 IND-088 IND-093 NEW-008", run: vehicle_routing,
         example: r#"{"locations":[[0,0],[2,1],[3,4],[-1,3],[-3,-2],[1,-3]],"demands":[0,2,3,2,4,1],"capacity":6}"# },

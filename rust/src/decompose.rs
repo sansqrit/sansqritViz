@@ -177,6 +177,8 @@ fn decompose_problem(a: &J) -> R {
     // A limit split proportionally cannot be overspent, because the shares add up to the limit, so
     // in practice it is the "at least" and "exactly" requirements that end up here.
     let (mut ok, mut broken) = feasible(&m, &stitched);
+    let before_ok = ok;
+    let before_broken = broken.clone();
     let mut repairs: Vec<J> = vec![];
     while !ok {
         let first = broken.first().cloned().unwrap_or_default();
@@ -250,6 +252,16 @@ fn decompose_problem(a: &J) -> R {
             "objective" => stitched_value,
             "feasible" => ok,
             "still_broken" => J::Arr(broken.iter().map(|s| J::from(s.as_str())).collect()),
+            "feasibility_before" => obj! {
+                "feasible" => before_ok,
+                "violations" => J::Arr(before_broken.iter().map(|s| J::from(s.as_str())).collect()),
+                "violation_count" => before_broken.len() as f64,
+            },
+            "feasibility_after" => obj! {
+                "feasible" => ok,
+                "violations" => J::Arr(broken.iter().map(|s| J::from(s.as_str())).collect()),
+                "violation_count" => broken.len() as f64,
+            },
             "repairs" => J::Arr(repairs),
         },
         "whole_problem" => match &whole {
@@ -276,7 +288,7 @@ pub const OPS: &[Op] = &[
     Op { name: "decompose_problem", group: "Optimisation",
         summary: "Split a decision problem into blocks, solve each, stitch the answers back together, and report what the split cost against solving the whole problem",
         run: decompose_problem,
-        ids: "COM-005 V2-159",
+        ids: "COM-005 V2-159 REV-019",
         partial: "AR-218 GL-061",
         example: r#"{"model":{"sense":"max","variables":["a","b","c","d","e","f"],"objective":{"linear":[10,7,6,4,9,3]},"constraints":[{"name":"budget","terms":[[0,5],[1,4],[2,3],[3,2],[4,6],[5,1]],"op":"<=","rhs":12}]},"blocks_wanted":2}"#,
     },
@@ -321,6 +333,7 @@ mod tests {
         assert!(call("decompose_problem", &J::parse(&format!(r#"{{"model":{MODEL},"blocks":[[0,1,2],[2,3,4,5]]}}"#)).unwrap()).is_err());
     }
 
+    /// rows: REV-019
     /// partial: AR-218
     #[test]
     fn decompose_problem__a_split_that_breaks_a_constraint_is_repaired_and_the_repair_is_listed() {
@@ -332,6 +345,13 @@ mod tests {
                            {"name":"at least three","terms":[[0,1],[1,1],[2,1],[3,1]],"op":">=","rhs":3}]}"#;
         let r = run(&format!(r#"{{"model":{tight},"blocks":[[0,1],[2,3]]}}"#));
         let stitched = r.get("stitched").unwrap();
+        let before = stitched.get("feasibility_before").unwrap();
+        let after = stitched.get("feasibility_after").unwrap();
+        assert!(!before.b_or("feasible", true), "before repair it must be infeasible: {before}");
+        assert!(before.f("violation_count").unwrap() >= 1.0, "must report pre-repair violations: {before}");
+        assert!(before.arr("violations").unwrap().iter().any(|v| v.as_str().unwrap_or("").contains("at least three")), "{before}");
+        assert!(after.b_or("feasible", false), "after repair it must fit: {after}");
+        assert_eq!(after.f("violation_count").unwrap(), 0.0, "no violations may remain: {after}");
         assert!(stitched.b_or("feasible", false), "after repair it must fit: {stitched}");
         let repairs = stitched.arr("repairs").unwrap();
         assert!(!repairs.is_empty(), "the split missed the at-least requirement, so a repair was needed: {stitched}");

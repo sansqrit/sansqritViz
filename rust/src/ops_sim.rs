@@ -346,6 +346,68 @@ mod tests {
         let e = crate::call("statevector", &J::parse(r#"{"circuit":{"qubits":60,"ops":[]}}"#).unwrap()).unwrap_err();
         assert!(e.contains("limited"));
     }
+    /// rows: CMP-094
+    #[test]
+    fn statevector__bell_ghz_qft_and_reset_fixtures_across_engines() {
+        let bell = r#"{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}"#;
+        let ghz = r#"{"qubits":3,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]},{"gate":"cx","qubits":[1,2]}]}"#;
+        let qft = r#"{"qubits":3,"ops":[{"gate":"x","qubits":[0]},{"gate":"x","qubits":[2]},{"gate":"h","qubits":[2]},{"gate":"cp","qubits":[1,2],"params":[1.5707963267948966]},{"gate":"cp","qubits":[0,2],"params":[0.7853981633974483]},{"gate":"h","qubits":[1]},{"gate":"cp","qubits":[0,1],"params":[1.5707963267948966]},{"gate":"h","qubits":[0]},{"gate":"swap","qubits":[0,2]}]}"#;
+        let reset = r#"{"qubits":2,"clbits":2,"ops":[{"gate":"x","qubits":[0]},{"gate":"h","qubits":[1]},{"gate":"reset","qubits":[0]},{"gate":"reset","qubits":[1]},{"gate":"measure","qubits":[0],"clbits":[0]},{"gate":"measure","qubits":[1],"clbits":[1]}]}"#;
+
+        // 1. Bell across statevector, density, sample, stabilizer.
+        let bs = call("statevector", &format!(r#"{{"amplitudes":["00","01","10","11"],"circuit":{bell}}}"#));
+        let bs_sel = bs.arr("selected").unwrap();
+        near(bs_sel[0].f("re").unwrap(), std::f64::consts::FRAC_1_SQRT_2, 1e-12);
+        near(bs_sel[1].f("re").unwrap(), 0.0, 1e-12);
+        near(bs_sel[2].f("re").unwrap(), 0.0, 1e-12);
+        near(bs_sel[3].f("re").unwrap(), std::f64::consts::FRAC_1_SQRT_2, 1e-12);
+        let bd = call("density", &format!(r#"{{"circuit":{bell}}}"#));
+        near(bd.f("purity").unwrap(), 1.0, 1e-10);
+        assert_eq!(bd.arr("top").unwrap().len(), 2);
+        let bsam = call("sample", &format!(r#"{{"shots":200,"seed":7,"circuit":{bell}}}"#));
+        assert!(bsam.get("counts").unwrap().as_obj().unwrap().iter().all(|(k, _)| k == "00" || k == "11"));
+        let bstab = call("stabilizer", &format!(r#"{{"shots":100,"paulis":["ZZ","XX"],"circuit":{bell}}}"#));
+        assert!(bstab.arr("expectations").unwrap().iter().all(|e| e.f("value").unwrap() == 1.0));
+
+        // 2. GHZ across statevector, density, sample, stabilizer.
+        let gs = call("statevector", &format!(r#"{{"amplitudes":["000","111"],"circuit":{ghz}}}"#));
+        near(gs.arr("selected").unwrap()[0].f("re").unwrap(), std::f64::consts::FRAC_1_SQRT_2, 1e-12);
+        near(gs.arr("selected").unwrap()[1].f("re").unwrap(), std::f64::consts::FRAC_1_SQRT_2, 1e-12);
+        let gd = call("density", &format!(r#"{{"circuit":{ghz}}}"#));
+        near(gd.f("purity").unwrap(), 1.0, 1e-10);
+        assert_eq!(gd.arr("top").unwrap().len(), 2);
+        let gsam = call("sample", &format!(r#"{{"shots":200,"seed":7,"circuit":{ghz}}}"#));
+        assert!(gsam.get("counts").unwrap().as_obj().unwrap().iter().all(|(k, _)| k == "000" || k == "111"));
+        let gstab = call("stabilizer", &format!(r#"{{"shots":100,"paulis":["ZZI","IZZ","XXX"],"circuit":{ghz}}}"#));
+        assert!(gstab.arr("expectations").unwrap().iter().all(|e| e.f("value").unwrap() == 1.0));
+
+        // 3. QFT(|101⟩): uniform magnitude 1/√8 and exact phase e^{2πi·5k/8}; stabilizer must refuse non-Clifford cp.
+        let qs = call("statevector", &format!(r#"{{"circuit":{qft}}}"#));
+        let amps = qs.floats("amplitudes").unwrap();
+        let inv_sqrt8 = 1.0 / (8.0f64).sqrt();
+        for k in 0..8usize {
+            let phase = std::f64::consts::TAU * (5 * k) as f64 / 8.0;
+            near(amps[2 * k], inv_sqrt8 * phase.cos(), 1e-10);
+            near(amps[2 * k + 1], inv_sqrt8 * phase.sin(), 1e-10);
+        }
+        let qd = call("density", &format!(r#"{{"circuit":{qft}}}"#));
+        near(qd.f("purity").unwrap(), 1.0, 1e-10);
+        assert_eq!(qd.arr("top").unwrap().len(), 8);
+        let qsam = call("sample", &format!(r#"{{"shots":200,"seed":7,"circuit":{qft}}}"#));
+        assert_eq!(qsam.get("counts").unwrap().as_obj().unwrap().iter().map(|(_, v)| v.as_f64().unwrap()).sum::<f64>(), 200.0);
+        assert!(crate::call("stabilizer", &J::parse(&format!(r#"{{"shots":10,"circuit":{qft}}}"#)).unwrap()).is_err());
+
+        // 4. Reset: deterministic |00⟩ on sample, clifford_run, and density; statevector must refuse reset.
+        let rsam = call("sample", &format!(r#"{{"shots":200,"seed":7,"circuit":{reset}}}"#));
+        assert_eq!(rsam.get("counts").unwrap().f("00").unwrap(), 200.0);
+        let rstab = call("clifford_run", &format!(r#"{{"seed":7,"circuit":{reset}}}"#));
+        assert_eq!(rstab.floats("classical_bits").unwrap(), vec![0.0, 0.0]);
+        let rd = call("density", &format!(r#"{{"circuit":{reset}}}"#));
+        near(rd.f("purity").unwrap(), 1.0, 1e-10);
+        assert_eq!(rd.arr("top").unwrap()[0].s("state").unwrap(), "00");
+        near(rd.arr("top").unwrap()[0].f("p").unwrap(), 1.0, 1e-10);
+        assert!(crate::call("statevector", &J::parse(&format!(r#"{{"circuit":{reset}}}"#)).unwrap()).is_err());
+    }
     #[test]
     fn statevector__parallel_path_matches_stabilizer() {
         let mut ops = vec![r#"{"gate":"h","qubits":[0]}"#.to_string()];

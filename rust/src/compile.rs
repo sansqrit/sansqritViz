@@ -904,9 +904,12 @@ fn op_analyze(a: &J) -> R {
     Ok(J::Obj(fields))
 }
 
-/// Move measurements to the end by turning classical control into quantum control.
+/// Move measurements to the end by turning classical control into quantum control,
+/// reporting resource deltas and compile time.
 fn op_defer(a: &J) -> R {
+    let t0 = std::time::Instant::now();
     let circ = load(a, "circuit")?;
+    let before = resources(&circ);
     let mut source = vec![None::<usize>; circ.ncl];
     let mut measured = vec![false; circ.n];
     let mut body = Circuit { n: circ.n, ncl: circ.ncl, phase: circ.phase, ops: vec![] };
@@ -930,7 +933,18 @@ fn op_defer(a: &J) -> R {
         body.ops.push(g.clone());
     }
     body.ops.extend(tail);
-    Ok(obj! {"circuit" => body.to_json()})
+    let after = resources(&body);
+    let compile_ms = t0.elapsed().as_secs_f64() * 1e3;
+    let diff = |key: &str| after.f_or(key, 0.0).unwrap_or(0.0) - before.f_or(key, 0.0).unwrap_or(0.0);
+    let delta = obj! {
+        "operations_changed" => diff("operations"),
+        "depth_changed" => diff("depth"),
+        "two_qubit_gates_changed" => diff("two_qubit_gates"),
+        "multi_qubit_gates_changed" => diff("multi_qubit_gates"),
+        "qubits_changed" => diff("qubits"),
+        "ancillas_added" => 0,
+    };
+    Ok(obj! {"circuit" => body.to_json(), "before" => before, "after" => after, "delta" => delta, "compile_ms" => compile_ms})
 }
 
 fn op_prepare(a: &J) -> R {
@@ -1103,9 +1117,24 @@ mod tests {
     }
     #[test]
     fn analyze_circuit__light_cone_drops_spectator() { assert_eq!(ex("analyze_circuit").get("light_cone").unwrap().f("removed").unwrap(), 1.0); }
+    /// rows: AR-211
     #[test]
     fn defer_measurement__preserves_distribution() {
-        let c = ex("defer_measurement").get("circuit").unwrap().to_string();
+        let out = ex("defer_measurement");
+        let before = out.get("before").unwrap();
+        let after = out.get("after").unwrap();
+        let delta = out.get("delta").unwrap();
+        assert_eq!(before.f("operations").unwrap(), 3.0);
+        assert_eq!(before.f("two_qubit_gates").unwrap(), 0.0);
+        assert_eq!(after.f("operations").unwrap(), 3.0);
+        assert_eq!(after.f("two_qubit_gates").unwrap(), 1.0);
+        assert_eq!(after.f("qubits").unwrap(), before.f("qubits").unwrap());
+        assert_eq!(delta.f("two_qubit_gates_changed").unwrap(), 1.0);
+        assert_eq!(delta.f("qubits_changed").unwrap(), 0.0);
+        assert_eq!(delta.f("ancillas_added").unwrap(), 0.0);
+        assert_eq!(delta.f("depth_changed").unwrap(), after.f("depth").unwrap() - before.f("depth").unwrap());
+        assert!(out.f("compile_ms").unwrap() >= 0.0);
+        let c = out.get("circuit").unwrap().to_string();
         let r = call("sample", &format!(r#"{{"shots":400,"circuit":{c}}}"#));
         assert!(r.get("counts").unwrap().as_obj().unwrap().iter().all(|(k, _)| k == "0" || k == "1"));
     }
