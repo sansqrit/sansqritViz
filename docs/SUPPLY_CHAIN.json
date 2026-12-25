@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-25T14:47:20.305Z",
+ "at": "2026-12-25T15:45:56.475Z",
  "totals": {
   "files": 2519,
-  "bytes": 34396316
+  "bytes": 34594018
  },
- "digest": "a7ac8edd13e32c3d294967d43b1d62abc6b1ded74e6f26d7d991f0ff4487a8de",
+ "digest": "dad54793b7e4235480dbffba3dc0ff8a4a6596ac839650dd796f9ec8ae2d8988",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -413,13 +413,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 239197,
-   "sha256": "ac9f299e80ad5634a9d37980e940fec4fdccb90c26ff2c395796a6f21b56ba94"
+   "bytes": 436899,
+   "sha256": "479627986c4a9d6d19c743a4aa1c017875a5a9981812ca331b4a97c797b1d6b5"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2759,
-   "sha256": "85f258fd3ded4f1a9d452117d2a078e7c51f7ed0877762973f9fda300d6b2da0"
+   "sha256": "62a60efa9e37c51498a72016bf39904cf2f6a40a481e095a1adb7f66058e3c98"
   },
   {
    "path": "docs/TRUTH_LABELS.json",

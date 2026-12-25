@@ -59,11 +59,11 @@ Structured, verified, Apache-2.0 dataset generated directly from the **Sansqrit 
 from datasets import load_dataset
 
 # Fine-tuning split (chat messages + instruction/output)
-ds = load_dataset("YOUR_HF_USERNAME/sansqrit-visual-4-quantum-dataset", "sft")
+ds = load_dataset("sansqrit/sansqrit-visual-4-quantum-dataset", "sft")
 print(ds["train"][0]["messages"])
 
 # Load 500 verified 22–25 block pure quantum workflows (.sq JSON + Rust)
-qc = load_dataset("YOUR_HF_USERNAME/sansqrit-visual-4-quantum-dataset", "quantum_use_cases")
+qc = load_dataset("sansqrit/sansqrit-visual-4-quantum-dataset", "quantum_use_cases")
 print(qc["train"][0]["title"], qc["train"][0]["target_hardware"])
 ```
 
@@ -72,7 +72,7 @@ print(qc["train"][0]["title"], qc["train"][0]["target_hardware"])
 ```bash
 pip install huggingface_hub
 huggingface-cli login
-python datasets/huggingface/upload_to_hf.py --repo YOUR_HF_USERNAME/sansqrit-visual-4-quantum-dataset
+python datasets/huggingface/upload_to_hf.py --repo sansqrit/sansqrit-visual-4-quantum-dataset
 ```
 
 ## Honest Limits
