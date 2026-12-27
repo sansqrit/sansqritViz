@@ -392,5 +392,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `code_error` + `line_chart` + `readout_fix` + `engine_qec_code` sweep logical vs physical error rates, verify syndrome suppression, size 4-technology FTQC budgets via `resources`, and export `quil`.",
+  "category": "Core Industry & Science"
 }

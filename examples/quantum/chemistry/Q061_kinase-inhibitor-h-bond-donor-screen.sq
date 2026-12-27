@@ -409,5 +409,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `molecule` + `bond_scan` + `spin_model` + `vqe` solve the electronic/spin Hamiltonian against `lowest_energy` exact FCI, plotting `Dissociation Curve`, mitigating noise with `zne`, sizing FTQC qubits in `resources`, and compiling to `braket`.",
+  "category": "Core Industry & Science"
 }

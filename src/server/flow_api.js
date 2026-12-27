@@ -89,33 +89,47 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
       const { getQuantumExamples, QUANTUM_GROUP_META } = await import('../flow/quantum_examples_500.js');
       const qGet = (k) => String((ctx.query?.get ? ctx.query.get(k) : ctx.query?.[k]) || '');
       const groupFilter = qGet('group');
+      const categoryFilter = qGet('category');
       const q = qGet('q').trim().toLowerCase();
       const offset = Math.max(0, Number(qGet('offset') || 0));
       const rawLimit = qGet('limit');
-      const limit = rawLimit ? Math.min(600, Math.max(1, Number(rawLimit))) : 600;
+      const limit = rawLimit ? Math.min(1200, Math.max(1, Number(rawLimit))) : 1200;
 
       const flagship = examples().map((e) => ({
         ...e,
         id: e.file.replace(/\.(sq|flow)$/i, ''),
+        category: 'Flagship Guides',
         group: 'Flagship Guides',
         groupSlug: 'flagship',
+        answer: `Open this ${e.blocks}-block starter flow and press Run to inspect live intermediate tables, charts, and truth-labeled quantum/classical results.`,
         kind: 'flagship',
       }));
-      const quantum = getQuantumExamples().map(({ id, file, name, about, blocks, group, groupSlug, arch, target, noise, format, algo, kind }) => ({
-        id, file, name, about, blocks, group, groupSlug, arch, target, noise, format, algo, kind,
+      const quantum = getQuantumExamples().map(({ id, file, name, about, answer, blocks, category, group, groupSlug, arch, target, noise, format, algo, kind }) => ({
+        id, file, name, about, answer, blocks, category, group, groupSlug, arch, target, noise, format, algo, kind,
       }));
       const merged = [...flagship, ...quantum];
-      const filtered = merged.filter((e) => (!groupFilter || groupFilter === 'All' || e.group === groupFilter || e.groupSlug === groupFilter)
-        && (!q || `${e.id || ''} ${e.name} ${e.group} ${e.about} ${e.algo || ''} ${e.target || ''} ${e.noise || ''} ${e.format || ''}`.toLowerCase().includes(q)));
+      const filtered = merged.filter((e) => (!categoryFilter || categoryFilter === 'All' || e.category === categoryFilter)
+        && (!groupFilter || groupFilter === 'All' || e.group === groupFilter || e.groupSlug === groupFilter)
+        && (!q || `${e.id || ''} ${e.name} ${e.category || ''} ${e.group} ${e.about} ${e.answer || ''} ${e.algo || ''} ${e.target || ''} ${e.noise || ''} ${e.format || ''}`.toLowerCase().includes(q)));
       const groups = [
-        { group: 'Flagship Guides', slug: 'flagship', arch: 'mixed', summary: 'Curated starter flows covering data wrangling, forecasting, ML, routing, error correction, and hardware fallback.', count: flagship.length },
+        { group: 'Flagship Guides', slug: 'flagship', category: 'Flagship Guides', arch: 'mixed', summary: 'Curated starter flows covering data wrangling, forecasting, ML, routing, error correction, and hardware fallback.', count: flagship.length },
         ...QUANTUM_GROUP_META,
       ];
+      const catCounts = new Map();
+      for (const e of merged) catCounts.set(e.category || 'Core Industry & Science', (catCounts.get(e.category || 'Core Industry & Science') || 0) + 1);
+      const categories = [
+        'Biology & Life Sciences',
+        'Astronomy & Astrophysics',
+        '2026 Worldwide Frontiers',
+        'Core Industry & Science',
+        'Flagship Guides',
+      ].filter((c) => catCounts.has(c)).map((c) => ({ category: c, count: catCounts.get(c) }));
       ctx.send(200, {
         total: filtered.length,
         bankSize: merged.length,
         flagshipCount: flagship.length,
         quantumCount: quantum.length,
+        categories,
         groups,
         examples: filtered.slice(offset, offset + limit),
       });
@@ -149,7 +163,7 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
         const { rust, cargoToml } = ex.compileRust();
         ctx.send(200, {
           flow: ex.flow,
-          meta: { id: ex.id, group: ex.group, target: ex.target, noise: ex.noise, format: ex.format, algo: ex.algo, blocks: ex.blocks },
+          meta: { id: ex.id, category: ex.category, group: ex.group, answer: ex.answer, target: ex.target, noise: ex.noise, format: ex.format, algo: ex.algo, blocks: ex.blocks },
           rust,
           cargoToml,
         });
@@ -165,11 +179,11 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
       const dom = qGet('domain') || qGet('group');
       const q = qGet('q').trim().toLowerCase();
       const offset = Math.max(0, Number(qGet('offset') || 0));
-      const limit = Math.min(600, Math.max(1, Number(qGet('limit') || 50)));
-      const all = getQuantumExamples().filter((p) => (!dom || dom === 'All' || p.group === dom || p.groupSlug === dom)
-        && (!q || `${p.id} ${p.title} ${p.group} ${p.statement} ${p.algo} ${p.target} ${p.format}`.toLowerCase().includes(q)));
-      const items = all.slice(offset, offset + limit).map(({ id, file, group, title, statement, blocks, target, noise, format, algo }) => ({
-        id, file, domain: group, title, statement, blocks, target, noise, format, algo,
+      const limit = Math.min(1200, Math.max(1, Number(qGet('limit') || 50)));
+      const all = getQuantumExamples().filter((p) => (!dom || dom === 'All' || p.group === dom || p.groupSlug === dom || p.category === dom)
+        && (!q || `${p.id} ${p.title} ${p.category} ${p.group} ${p.statement} ${p.answer || ''} ${p.algo} ${p.target} ${p.format}`.toLowerCase().includes(q)));
+      const items = all.slice(offset, offset + limit).map(({ id, file, category, group, title, statement, answer, blocks, target, noise, format, algo }) => ({
+        id, file, category, domain: group, title, statement, answer, blocks, target, noise, format, algo,
       }));
       ctx.send(200, { total: all.length, bankSize: getQuantumExamples().length, domains: QUANTUM_GROUP_META.map((g) => g.group), items });
       return true;
@@ -192,7 +206,7 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
       if (!ex && /^P\d+$/i.test(id)) { const { getProblemById } = await import('../flow/problems500.js'); ex = getProblemById(id); }
       if (!ex) { ctx.send(404, { error: 'No such problem' }); return true; }
       const { rust, cargoToml } = ex.compileRust();
-      ctx.send(200, { problem: { id: ex.id, domain: ex.group || ex.domain, title: ex.title, statement: ex.statement, blocks: ex.blocks || ex.flow.nodes.length }, flow: ex.flow, rust, cargoToml });
+      ctx.send(200, { problem: { id: ex.id, category: ex.category, domain: ex.group || ex.domain, title: ex.title, statement: ex.statement, answer: ex.answer || '', blocks: ex.blocks || ex.flow.nodes.length }, flow: ex.flow, rust, cargoToml });
       return true;
     }
     if (method === 'POST' && tail === '/validate') { const b = await ctx.readJson(); const r = await ask({ kind: 'validate', flow: b.flow || {} }); ctx.send(r.kind === 'failed' ? 400 : 200, r.kind === 'failed' ? { error: r.error } : { problems: r.problems }); return true; }

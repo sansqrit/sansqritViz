@@ -453,5 +453,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `algo_random_clifford` + `transpile` (`line-5`) + `simulate` + `noisy_run` execute ideal vs noisy quantum runs with `bar_chart`, `entanglement`/`zne` diagnostics, `resources` FTQC sizing, and `pennylane` SDK compilation.",
+  "category": "Core Industry & Science"
 }

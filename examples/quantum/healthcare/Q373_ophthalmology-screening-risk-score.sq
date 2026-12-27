@@ -452,5 +452,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `quantum_features` + `quantum_or_classical` benchmark quantum feature-map kernels head-to-head against classical baselines in `QML vs Classical`, paired with `zne`, `entanglement`, `bloch`, and `resources`.",
+  "category": "Core Industry & Science"
 }

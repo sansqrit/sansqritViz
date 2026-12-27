@@ -448,5 +448,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `algo_mirror_circuit` + `transpile` (`ring-12`) + `simulate` + `noisy_run` execute ideal vs noisy quantum runs with `bar_chart`, `entanglement`/`zne` diagnostics, `resources` FTQC sizing, and `qasm3` SDK compilation.",
+  "category": "Core Industry & Science"
 }

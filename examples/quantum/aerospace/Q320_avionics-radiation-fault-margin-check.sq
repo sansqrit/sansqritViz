@@ -411,5 +411,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `algo_steane_encoder` + `transpile` (`grid-25`) + `simulate` + `bar_chart` sample optimal bitstrings alongside exact classical benchmarks and native `engine_resource_estimate` verification, with `zne` and `resources` sizing.",
+  "category": "Core Industry & Science"
 }

@@ -261,4 +261,38 @@ export const DIAGRAMS = {
     ${box(670, 58, 74, 42, '#dcfce7', '#16a34a', 'Results', 'pass', '#14532d')}
     ${box(670, 118, 74, 42, '#fee2e2', '#dc2626', 'Fallback', 'catch!', '#7f1d1d')}
   `, 222),
+
+  quantum_2026_map: wrap('2026 Worldwide Quantum Computing Landscape: From Noisy NISQ to Fault-Tolerant Utility', `
+    ${defs}
+    ${box(16, 20, 166, 86, '#fef3c7', '#d97706', '1. Below-Threshold QEC', 'Willow · Nighthawk · qLDPC\nReal-time FPGA decoders', '#78350f')}
+    ${arrow(182, 63, 204, 63, '#d97706')}
+    ${box(206, 20, 168, 86, '#dbeafe', '#2563eb', '2. Hybrid QPU + HPC', 'SQD · KQD · ZNE · Cutting\nClassical + QPU co-design', '#1e3a8a')}
+    ${arrow(374, 63, 396, 63, '#2563eb')}
+    ${box(398, 20, 168, 86, '#dcfce7', '#16a34a', '3. Biology & Astronomy', 'Q501–Q650 Life Sciences\nQ651–Q800 Cosmic Physics', '#14532d')}
+    ${arrow(566, 63, 588, 63, '#16a34a')}
+    ${box(590, 20, 154, 86, '#ede9fe', '#7c3aed', '4. Global Frontiers', 'Fusion · Batteries · PQC\nClimate · 2nm EDA · 6G', '#4c1d95')}
+    ${box(16, 130, 728, 68, '#f1f5f9', '#475569', 'Inside Sansqrit Visual: 1,000 Quantum Block Workflows (Q001–Q1000) + 14 Flagship Guides', 'Every example carries a real Problem Statement, a Block-Based Answer, 22–25 verified blocks, and zero-crate Rust + SDK compilation!', '#0f172a')}
+  `, 216),
+
+  bio_quantum_lab: wrap('How Sansqrit Visual Blocks Solve Biology & Life-Sciences Problems (Q501–Q650)', `
+    ${defs}
+    ${box(16, 22, 226, 76, '#dcfce7', '#16a34a', 'Enzymes & Folding (chem)', 'molecule -> bond_scan -> vqe\nPES curves · tunneling · FeMo-co', '#14532d')}
+    ${box(266, 22, 226, 76, '#dbeafe', '#2563eb', 'Genomics & Cryo-EM (qml)', 'quantum_features -> qml_bench\nscRNA-seq · EEG · oncology', '#1e3a8a')}
+    ${box(516, 22, 228, 76, '#fef3c7', '#d97706', 'CRISPR & Routing (optim)', 'algo_qaoa_maxcut + choose_items\nHP folding · IMRT · flux balance', '#78350f')}
+    ${arrow(129, 98, 280, 132, '#16a34a')}
+    ${arrow(379, 98, 379, 132, '#2563eb')}
+    ${arrow(630, 98, 480, 132, '#d97706')}
+    ${box(90, 134, 580, 68, '#ede9fe', '#7c3aed', 'Verified Outputs: Dissociation Curve · VQE Trace · QML vs Classical · FTQC Resources', 'Mitigated with zne & readout_fix · Compiled to QASM3 / Qiskit / Cirq / PennyLane + zero-crate Rust', '#4c1d95')}
+  `, 220),
+
+  astro_quantum_lab: wrap('How Sansqrit Visual Blocks Solve Astronomy & Astrophysics Problems (Q651–Q800)', `
+    ${defs}
+    ${box(16, 22, 226, 76, '#ede9fe', '#7c3aed', 'GW, SYK & Neutrinos (algo)', 'algo_grover · algo_heisenberg_xxz\nLIGO match · black holes · SNe', '#4c1d95')}
+    ${box(266, 22, 226, 76, '#dbeafe', '#2563eb', 'JWST & LISA Alerts (qml/chem)', 'quantum_features · bond_scan\nbiosignatures · HeH+ · LISA QNN', '#1e3a8a')}
+    ${box(516, 22, 228, 76, '#fef3c7', '#d97706', 'SKA, EHT & Missions (optim)', 'algo_qaoa_maxcut + routes/assign\nasteroid defense · DSN · Artemis', '#78350f')}
+    ${arrow(129, 98, 280, 132, '#7c3aed')}
+    ${arrow(379, 98, 379, 132, '#2563eb')}
+    ${arrow(630, 98, 480, 132, '#d97706')}
+    ${box(90, 134, 580, 68, '#dcfce7', '#16a34a', 'Verified Outputs: Shot Histograms · Entanglement Metrics · Classical Baselines · FTQC Cost', 'Hardware-routed via transpile (line-5 / grid-9 / ring-12 / grid-25) + standalone sqv-engine Rust', '#14532d')}
+  `, 220),
 };

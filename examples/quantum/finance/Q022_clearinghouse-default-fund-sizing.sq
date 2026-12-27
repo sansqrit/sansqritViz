@@ -411,5 +411,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `algo_quantum_counting` + `transpile` (`ring-12`) + `simulate` + `bar_chart` sample optimal bitstrings alongside exact classical benchmarks and native `engine_risk_benchmark` verification, with `zne` and `resources` sizing.",
+  "category": "Core Industry & Science"
 }

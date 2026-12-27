@@ -72,10 +72,10 @@ for (const g of QUANTUM_GROUP_META) {
     '',
     `> ${g.summary}`,
     '',
-    'Every workflow below includes a **`.sq` JSON visual diagram** (22–25 connected blocks, zero BPMN blocks, loadable directly in **Flow Canvas**) and a **`.rs` standalone zero-crate Rust executable** invoking `sqv-engine`.',
+    'Every workflow below includes a **`.sq` JSON visual diagram** (22–25 connected blocks, zero BPMN blocks, loadable directly in **Flow Canvas**), an explicit **Answer (using blocks)**, and a **`.rs` standalone zero-crate Rust executable** invoking `sqv-engine`.',
     '',
-    '| ID | Title | Blocks | Hardware Target | Noise | SDK Format | Files |',
-    '|---|---|---:|---|---|---|---|',
+    '| ID | Title | Blocks | Problem | Answer (Using Blocks) | Files |',
+    '|---|---|---:|---|---|---|',
   ];
   for (const ex of groupItems) {
     const base = `${ex.id}_${slug(ex.title)}`;
@@ -85,16 +85,19 @@ for (const g of QUANTUM_GROUP_META) {
     const { rust } = ex.compileRust();
     write(sqRel, flowJson + '\n');
     write(rsRel, rust);
-    lines.push(`| \`${ex.id}\` | ${ex.title} | ${ex.blocks} | \`${ex.target}\` | \`${ex.noise}\` | \`${ex.format}\` | [diagram](${base}.sq) · [rust](${base}.rs) |`);
+    const escCell = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    lines.push(`| \`${ex.id}\` | ${escCell(ex.title)} | ${ex.blocks} | ${escCell(ex.statement)} | ${escCell(ex.answer)} | [diagram](${base}.sq) · [rust](${base}.rs) |`);
     const instruction = `Design a production-grade ${ex.blocks}-block Sansqrit Visual quantum workflow (.sq JSON + zero-crate Rust) for "${ex.title}" (${ex.group}). Problem: ${ex.statement}`;
-    const assistant = `### ${ex.id}: ${ex.title}\n- **Group**: ${ex.group}\n- **Architecture**: ${ex.arch} (${ex.blocks} connected blocks, zero BPMN)\n- **Target**: \`${ex.target}\` | **Noise**: \`${ex.noise}\` | **SDK Export**: \`${ex.format}\`\n\n#### Visual Flow Diagram (\`.sq\` JSON)\n\`\`\`json\n${JSON.stringify(ex.flow)}\n\`\`\`\n\n#### Standalone Zero-Crate Rust (\`sqv-engine\`)\n\`\`\`rust\n${rust}\`\`\``;
+    const assistant = `### ${ex.id}: ${ex.title}\n- **Field**: ${ex.category || 'Core Industry & Science'}\n- **Group**: ${ex.group}\n- **Architecture**: ${ex.arch} (${ex.blocks} connected blocks, zero BPMN)\n- **Target**: \`${ex.target}\` | **Noise**: \`${ex.noise}\` | **SDK Export**: \`${ex.format}\`\n- **Answer (Using Blocks)**: ${ex.answer}\n\n#### Visual Flow Diagram (\`.sq\` JSON)\n\`\`\`json\n${JSON.stringify(ex.flow)}\n\`\`\`\n\n#### Standalone Zero-Crate Rust (\`sqv-engine\`)\n\`\`\`rust\n${rust}\`\`\``;
     qRows.push({
       id: ex.id,
+      category: ex.category || 'Core Industry & Science',
       group: ex.group,
       group_slug: ex.groupSlug,
       arch: ex.arch,
       title: ex.title,
       problem_statement: ex.statement,
+      block_answer: ex.answer,
       target_hardware: ex.target,
       noise_model: ex.noise,
       sdk_format: ex.format,
@@ -110,6 +113,39 @@ for (const g of QUANTUM_GROUP_META) {
   }
   write(`examples/quantum/${g.slug}/README.md`, lines.join('\n') + '\n');
 }
+
+// Generate comprehensive research & block-answer catalog doc for Q501–Q1000
+const frontierRows = qRows.filter((r) => r.category !== 'Core Industry & Science');
+const frontierDoc = [
+  '# 2026 Worldwide Quantum Computing Research & 500 Practical Block Examples (Q501–Q1000)',
+  '',
+  '> Grounded in the 2025–2026 global transition from noisy NISQ hardware into **below-threshold logical qubits** (Google Willow, IBM Nighthawk, Quantinuum, IonQ, neutral-atom erasure codes) and **hybrid QPU + HPC quantum-centric supercomputing** (SQD, KQD, ZNE, circuit cutting).',
+  '',
+  '## Worldwide Scenario Snapshot (2026)',
+  '',
+  '1. **Below-Threshold Quantum Error Correction**: Increasing surface-code distance now suppresses logical errors exponentially, paired with microsecond FPGA/cryo-CMOS real-time syndrome decoding.',
+  '2. **Biology & Life Sciences (`Q501`–`Q650`, 150 examples)**: 3D polypeptide & mRNA pseudoknot folding beyond AlphaFold static snapshots, quantum biology (FMO photosynthesis, PSII Mn4CaO5, soybean lipoxygenase KIE≈80 proton tunneling, avian cryptochrome, biological protein qubits), Wellcome Leap Q4Bio genomics & CRISPR, neuroscience ion channels & connectomics, KRAS/LNP/CAR-T oncology, and PETase/RuBisCO synthetic biology.',
+  '3. **Astronomy & Astrophysics (`Q651`–`Q800`, 150 examples)**: LIGO/Virgo/KAGRA Grover matched filtering, LISA QNN low-latency detectors, NANOGrav pulsar timing arrays, SKA & Event Horizon Telescope sparse VLBI imaging, JWST atmospheric biosignatures & primordial HeH+/H2/LiH chemistry, SYK holographic black-hole scrambling, superconducting-qubit axion dark-matter sensors, supernova collective neutrino flavor oscillations, and planetary-defense / Artemis astrodynamics.',
+  '4. **2026 Global Industrial Frontiers (`Q801`–`Q1000`, 200 examples)**: Below-threshold QEC & qLDPC fleets, hybrid QPU+HPC supercomputing, nuclear fusion plasma & lattice gauge theory, solid-state batteries & direct air capture, climate & Earth observation, NIST FIPS 203/204/205 PQC, 2nm semiconductor/quantum hardware EDA, and autonomous robotics & 6G networks.',
+  '',
+  '## Complete Catalog of 500 New Problems & Block-Based Answers (`Q501`–`Q1000`)',
+  '',
+];
+for (const g of QUANTUM_GROUP_META.filter((x) => x.category !== 'Core Industry & Science')) {
+  const items = frontierRows.filter((r) => r.group_slug === g.slug);
+  frontierDoc.push(`### ${g.group} (${items.length} examples — \`${items[0]?.id}\`–\`${items[items.length - 1]?.id}\`)`);
+  frontierDoc.push('');
+  frontierDoc.push(`> **Field**: ${g.category} · ${g.summary}`);
+  frontierDoc.push('');
+  frontierDoc.push('| ID | Title | Practical Problem | Answer Using Blocks | Files |');
+  frontierDoc.push('|---|---|---|---|---|');
+  for (const r of items) {
+    const escCell = (s) => String(s || '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    frontierDoc.push(`| \`${r.id}\` | ${escCell(r.title)} | ${escCell(r.problem_statement)} | ${escCell(r.block_answer)} | [\`.sq\`](../${r.sq_file}) · [\`.rs\`](../${r.rust_file}) |`);
+  }
+  frontierDoc.push('');
+}
+write('docs/QUANTUM_2026_RESEARCH_AND_EXAMPLES.md', frontierDoc.join('\n') + '\n');
 
 const bpmnRows = [];
 const bpmnIndex = ['# Real-Time BPMN 2.0 Workflows (`examples/bpmn/`)', '', 'Each folder holds the `.bpmn.json` diagram, standard `.bpmn` XML (`<bpmn:laneSet>`), Flowable-style `.rs` Rust code, and `Cargo.toml`.', '', '| Workflow | Badge | Files |', '|---|---|---|'];
@@ -143,15 +179,16 @@ write('examples/bpmn/README.md', bpmnIndex.join('\n') + '\n');
 const exMaster = [
   '# Sansqrit Visual 4.0.0 — Complete Examples Library',
   '',
-  '- **500 Pure Quantum Use Cases (`examples/quantum/`)**: 20 domain groups × 25 workflows each. Every workflow saves as **`.sq` JSON** (22–25 blocks, zero BPMN) and compiles to **`.rs` zero-crate Rust** invoking `sqv-engine`.',
+  `- **${qRows.length} Pure Quantum Use Cases (\`examples/quantum/\`)**: ${QUANTUM_GROUP_META.length} domain groups × 25 workflows each (500 Core Industry & Science + 150 Biology & Life Sciences + 150 Astronomy & Astrophysics + 200 2026 Worldwide Frontiers). Every workflow saves as **\`.sq\` JSON** (22–25 blocks, zero BPMN), carries an explicit **Answer (using blocks)**, and compiles to **\`.rs\` zero-crate Rust** invoking \`sqv-engine\`.`,
   '- **4 Real-Time BPMN 2.0 Workflows (`examples/bpmn/`)**: Pools + embedded Lanes, standard `.bpmn` XML, and Flowable-style Rust.',
   '- **14 Flagship Flow Guides (`examples/flows/`)**: Starter ETL, ML, forecasting, optimization, QEC, and hardware fallback flows.',
+  '- **2026 Research & 500 New Examples Guide**: See [`docs/QUANTUM_2026_RESEARCH_AND_EXAMPLES.md`](../docs/QUANTUM_2026_RESEARCH_AND_EXAMPLES.md).',
   '',
-  '## 20 Quantum Domain Folders',
+  `## ${QUANTUM_GROUP_META.length} Quantum Domain Folders`,
   '',
-  '| Group | Count | Folder | Summary |',
-  '|---|---:|---|---|',
-  ...QUANTUM_GROUP_META.map((g) => `| ${g.group} | ${g.count} | [\`quantum/${g.slug}/\`](quantum/${g.slug}/README.md) | ${g.summary} |`),
+  '| Field | Group | Count | Folder | Summary |',
+  '|---|---|---:|---|---|',
+  ...QUANTUM_GROUP_META.map((g) => `| ${g.category || 'Core Industry & Science'} | ${g.group} | ${g.count} | [\`quantum/${g.slug}/\`](quantum/${g.slug}/README.md) | ${g.summary} |`),
   '',
   '## Real-Time BPMN Workflows',
   '',
@@ -162,6 +199,7 @@ write('examples/README.md', exMaster.join('\n') + '\n');
 // ═══════════════════════════════════════════════════════════════════════════
 // 2. LLM-CRAWLABLE FILES (llms.txt, llms-full.txt, robots.txt, sitemap.xml)
 // ═══════════════════════════════════════════════════════════════════════════
+const totalSftCount = qRows.length + allArticles.length + engineOps.length + bpmnRows.length + LESSONS.length;
 const llmsTxt = `# Sansqrit Visual 4.0.0
 
 > Offline-first local quantum computing, data engineering, Matrix Engine, and BPMN 2.0 workspace built with zero npm packages (Node.js + ES modules) and zero external Rust crates (\`rust/bin/sqv-engine.exe\`, 276 native operations).
@@ -173,8 +211,9 @@ const llmsTxt = `# Sansqrit Visual 4.0.0
 - [Compiler SDK](docs/COMPILER_SDK.md): Circuit JSON, OpenQASM 2/3, \`.sq\` DSL, CLI, HTTP REST, and Python client.
 - [IBM Quantum Step & Emulator](docs/IBM_QUANTUM_STEP.md): 6-stage safety gate and offline emulator twin (\`emulated: true\`).
 - [Python Client](docs/PYTHON.md): Standard-library Python wrapper calling \`sqv-engine\`.
-- [10-Phase Handover Summary](docs/handoff/TEN_PHASE_SUMMARY.md): Verified bug fixes and 417/417 Rust test summary.
-- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, 500 quantum workflows, 368 tutorial articles, and Hugging Face datasets.
+- [2026 Worldwide Research & 500 Biology/Astronomy/Frontier Examples](docs/QUANTUM_2026_RESEARCH_AND_EXAMPLES.md): Practical problems and block-based answers for \`Q501\`–\`Q1000\`.
+- [10-Phase Handover Summary](docs/handoff/TEN_PHASE_SUMMARY.md): Verified bug fixes and 424/424 Rust test summary.
+- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, ${qRows.length} quantum workflows, ${allArticles.length} tutorial articles, and Hugging Face datasets.
 - [Full LLM Knowledge Bundle](llms-full.txt): Single-file complete Markdown corpus for LLM ingestion.
 
 ## File Formats
@@ -184,13 +223,13 @@ const llmsTxt = `# Sansqrit Visual 4.0.0
 - **\`.rs\`**: Standalone zero-crate Rust workflows invoking \`sqv-engine\`.
 
 ## Examples & Datasets
-- [500 Pure Quantum Use Cases](examples/README.md): 20 domain folders × 25 workflows (22–25 blocks each, \`.sq\` JSON + \`.rs\` Rust).
+- [${qRows.length} Pure Quantum Use Cases](examples/README.md): ${QUANTUM_GROUP_META.length} domain folders × 25 workflows (22–25 blocks each, explicit block-based answers, \`.sq\` JSON + \`.rs\` Rust).
 - [4 Real-Time BPMN Workflows](examples/bpmn/README.md): Portfolio, Vehicle Routing, Drug Screening, and QPU Dispatch with fallback.
-- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1,158 SFT instruction-tuning rows, 500 quantum flows, 368 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
+- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (${totalSftCount} SFT instruction-tuning rows, ${qRows.length} quantum flows, ${allArticles.length} tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **368 nested, kid-friendly articles** with **16 offline SVG diagrams** and **10 live QASM circuit challenges**.
-- Dedicated guides on **Post-Quantum Cryptography (PQC)** (\`policy_check\` / \`IND-099\`, ML-KEM/ML-DSA/SLH-DSA vs QKD) and the **Quantum Hardware Emulator Twin** (\`emulated: true\`, \`calibration\`).
+- **${allArticles.length} nested, kid-friendly articles** (Parts 1–16) with **19 offline SVG diagrams** and **10 live QASM circuit challenges**.
+- Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (\`Q501\`–\`Q650\`)**, **Astronomy & Astrophysics (\`Q651\`–\`Q800\`)**, and **2026 Frontiers (\`Q801\`–\`Q1000\`)**.
 `;
 write('llms.txt', llmsTxt);
 write('public/llms.txt', llmsTxt);
@@ -221,9 +260,10 @@ const knowledgeIndex = [
   'Everything in this repository is structured for humans, kids learning quantum computing, search engines, LLMs (ChatGPT, Gemini, Claude, Perplexity), and Hugging Face fine-tuning pipelines.',
   '',
   `- **LLM Index**: [\`llms.txt\`](../llms.txt) · [\`llms-full.txt\`](../llms-full.txt)`,
-  `- **Examples Library**: [\`examples/README.md\`](../examples/README.md) (500 pure quantum \`.sq\` + \`.rs\` workflows across 20 groups, 4 BPMN workflows, 14 flagship guides)`,
-  `- **Hugging Face Datasets**: [\`datasets/huggingface/README.md\`](../datasets/huggingface/README.md) (${qRows.length + allArticles.length + engineOps.length + bpmnRows.length + LESSONS.length} SFT rows)`,
-  `- **Tutorials Portal**: \`public/app/pages/learn.js\` (${allArticles.length} articles, 16 SVG diagrams, 10 interactive QASM labs)`,
+  `- **Examples Library**: [\`examples/README.md\`](../examples/README.md) (${qRows.length} pure quantum \`.sq\` + \`.rs\` workflows across ${QUANTUM_GROUP_META.length} groups, 4 BPMN workflows, 14 flagship guides)`,
+  `- **2026 Research & Block-Answer Catalog**: [\`QUANTUM_2026_RESEARCH_AND_EXAMPLES.md\`](QUANTUM_2026_RESEARCH_AND_EXAMPLES.md) (500 Biology, Astronomy & 2026 Frontier examples \`Q501\`–\`Q1000\`)`,
+  `- **Hugging Face Datasets**: [\`datasets/huggingface/README.md\`](../datasets/huggingface/README.md) (${totalSftCount} SFT rows)`,
+  `- **Tutorials Portal**: \`public/app/pages/learn.js\` (${allArticles.length} articles, 19 SVG diagrams, 10 interactive QASM labs)`,
   `- **Core Docs**: [ARCHITECTURE.md](ARCHITECTURE.md) · [MATRIX_ENGINE.md](MATRIX_ENGINE.md) · [CORE_CONTRACT.md](CORE_CONTRACT.md) · [COMPILER_SDK.md](COMPILER_SDK.md) · [IBM_QUANTUM_STEP.md](IBM_QUANTUM_STEP.md) · [PYTHON.md](PYTHON.md) · [ENGINE_API.md](ENGINE_API.md)`,
   '',
   '## Dataset & Corpus Counts',
@@ -254,8 +294,8 @@ const llmsFull = [
     allArticles.map((a) => `\n## [${a.section} › ${a.sub}] ${a.title}\n> Analogy: ${a.kidAnalogy}\n\n${a.body}`).join('\n'),
   '\n---\n# All 276 Native Rust sqv-engine Operations\n' +
     engineOps.map((o) => `- **\`${o.name}\`** (${o.group}): ${o.summary}`).join('\n'),
-  '\n---\n# All 500 Pure Quantum Use Cases Index\n' +
-    qRows.map((q) => `- **${q.id}** (${q.group}) — **${q.title}** [${q.blocks} blocks, \`${q.target_hardware}\`, \`${q.sdk_format}\`]: ${q.problem_statement}`).join('\n'),
+  `\n---\n# All ${qRows.length} Pure Quantum Use Cases Index (Problems & Block-Based Answers)\n` +
+    qRows.map((q) => `- **${q.id}** (${q.group}) — **${q.title}** [${q.blocks} blocks, \`${q.target_hardware}\`, \`${q.sdk_format}\`]: ${q.problem_statement} | Answer: ${q.block_answer}`).join('\n'),
 ].join('\n');
 write('llms-full.txt', llmsFull + '\n');
 write('public/llms-full.txt', llmsFull + '\n');

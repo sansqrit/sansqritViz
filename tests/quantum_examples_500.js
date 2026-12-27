@@ -1,10 +1,11 @@
 /**
- * tests/quantum_examples_500.js — Exhaustive verification of all 500 20+-block
- * real-time quantum use cases (ZERO BPMN blocks) across 20 domain groups:
- *   1. Count, uniqueness, group segregation (20 × 25 = 500)
+ * tests/quantum_examples_500.js — Exhaustive verification of all 1,000 20+-block
+ * real-time quantum use cases (ZERO BPMN blocks) across 40 domain groups
+ * (500 Core Industry & Science + 150 Biology + 150 Astronomy + 200 2026 Frontiers):
+ *   1. Count, uniqueness, group segregation (40 × 25 = 1,000) & explicit block answers
  *   2. Every single flow has >= 20 blocks and 0 bpmn_* blocks
  *   3. Every single flow passes check(flow, catalog) with 0 errors
- *   4. Executes full 21–24 block flows covering all 20 groups & every unique algo/arch variant
+ *   4. Executes full 21–25 block flows covering all 40 groups & every unique algo/arch variant
  *   5. Compiles and runs generated standalone zero-crate Rust binaries against sqv-engine
  */
 import assert from 'node:assert/strict';
@@ -21,25 +22,27 @@ import { stopEngine } from '../src/server/engine.js';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const all = getQuantumExamples();
 
-assert.equal(all.length, 500, `Expected 500 quantum examples, got ${all.length}`);
-assert.equal(QUANTUM_GROUP_META.length, 20, `Expected 20 quantum groups, got ${QUANTUM_GROUP_META.length}`);
-assert.equal(new Set(all.map((e) => e.id)).size, 500, 'Duplicate quantum example IDs');
-assert.equal(new Set(all.map((e) => e.title)).size, 500, 'Duplicate quantum example titles');
+assert.equal(all.length, 1000, `Expected 1000 quantum examples, got ${all.length}`);
+assert.equal(QUANTUM_GROUP_META.length, 40, `Expected 40 quantum groups, got ${QUANTUM_GROUP_META.length}`);
+assert.equal(new Set(all.map((e) => e.id)).size, 1000, 'Duplicate quantum example IDs');
+assert.equal(new Set(all.map((e) => e.title)).size, 1000, 'Duplicate quantum example titles');
 
 for (const g of QUANTUM_GROUP_META) {
   assert.equal(g.count, 25, `Group ${g.group} has ${g.count} items instead of 25`);
 }
 
 const blocks = await catalog();
-const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'sqv-q500-'));
+const ws = fs.mkdtempSync(path.join(os.tmpdir(), 'sqv-q1000-'));
 const services = withFlows(createServices({ workspace: ws, samples: path.join(ROOT, 'public', 'sample-data') }), blocks);
 
-// 1. Validate ALL 500 flows (0 errors, >= 20 blocks, 0 BPMN blocks)
+// 1. Validate ALL 1,000 flows (0 errors, >= 20 blocks, 0 BPMN blocks, explicit block answers)
 let invalid = 0;
 let minBlocks = Infinity;
 let maxBlocks = 0;
 for (const ex of all) {
   assert.ok(ex.flow.nodes.length >= 20, `${ex.id} has only ${ex.flow.nodes.length} blocks (need >= 20)`);
+  assert.ok(ex.statement && ex.statement.length > 20, `${ex.id} missing problem statement`);
+  assert.ok(ex.answer && ex.answer.length > 20, `${ex.id} missing block-based answer`);
   minBlocks = Math.min(minBlocks, ex.flow.nodes.length);
   maxBlocks = Math.max(maxBlocks, ex.flow.nodes.length);
   const bpmnNodes = ex.flow.nodes.filter((n) => n.type.startsWith('bpmn_'));
@@ -50,8 +53,8 @@ for (const ex of all) {
     if (invalid <= 15) console.log(`INVALID ${ex.id} (${ex.group}): ${probs.map((x) => `${x.level}: ${x.text}`).join('; ')}`);
   }
 }
-assert.equal(invalid, 0, `${invalid} of 500 quantum flows failed validation`);
-console.log(`ok   validated all 500 quantum flows (${minBlocks}–${maxBlocks} blocks each, 0 BPMN blocks, 0 errors)`);
+assert.equal(invalid, 0, `${invalid} of 1000 quantum flows failed validation`);
+console.log(`ok   validated all 1000 quantum flows (${minBlocks}–${maxBlocks} blocks each, 0 BPMN blocks, 0 errors)`);
 
 // 2. Pick a comprehensive execution matrix: first of every group + every unique algo/arch combo
 const toRun = [];
@@ -107,7 +110,7 @@ try {
     }
   }
   assert.equal(failedRuns, 0, `${failedRuns} representative quantum flows failed execution`);
-  console.log(`ok   executed ${toRun.length} full 21–24 block flows covering all 20 groups & unique algo/arch variants (0 failures)`);
+  console.log(`ok   executed ${toRun.length} full 21–25 block flows covering all 40 groups & unique algo/arch variants (0 failures)`);
   console.log(`ok   compiled & ran ${rustOk}/5 standalone zero-crate Rust executables with 100% engine stage pass`);
 } finally {
   stopEngine();

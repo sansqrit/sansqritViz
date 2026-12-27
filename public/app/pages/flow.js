@@ -5,7 +5,7 @@
  * the flow is sent to the server, which works through it in a thread of its own and streams back what
  * each block did, so the canvas can show rows, timings, charts and errors as they happen.
  */
-import { h, icon, btn, clear, toast, menu, modal, confirmDialog, promptDialog, download, debounce } from '../ui.js';
+import { h, icon, btn, clear, toast, menu, modal, confirmDialog, promptDialog, download, debounce, esc } from '../ui.js';
 import { FlowDoc, emptyFlow, box, size } from '../flow/model.js';
 import { Canvas, COLOURS } from '../flow/canvas.js';
 import { Palette, nextBlocks } from '../flow/palette.js';
@@ -221,25 +221,49 @@ export default {
     }
     async function examples() {
       const meta = await ctx.api.get('/api/v4/flow/examples?limit=50');
-      let group = 'All', q = '', offset = 0, limit = 50;
+      let category = 'All', group = 'All', q = '', offset = 0, limit = 50;
       const groups = meta.groups || [];
-      const searchIn = h('input', { class: 'input', type: 'search', placeholder: `Search ${meta.bankSize} examples (VQE, QAOA, QEC, BB84, Shor, finance, routing, qasm3…)`, style: 'flex:1;min-width:220px' });
-      const groupSel = h('select', { class: 'input', style: 'max-width:280px' },
-        h('option', { value: 'All' }, `All groups (${meta.bankSize})`),
-        ...groups.map((g) => h('option', { value: g.group }, `${g.group} (${g.count})`)));
+      const categories = meta.categories || [];
+      const fmtInline = (s) => esc(String(s || '')).replace(/`([^`]+)`/g, '<code>$1</code>');
+      const searchIn = h('input', { class: 'input', type: 'search', placeholder: `Search ${meta.bankSize} examples (protein, CRISPR, LIGO, JWST, SYK, Willow, VQE, QAOA…)`, style: 'flex:1;min-width:220px' });
+      const groupSel = h('select', { class: 'input', style: 'max-width:300px' });
+      const rebuildGroupOptions = () => {
+        clear(groupSel);
+        const visibleGroups = category === 'All' ? groups : groups.filter((g) => g.category === category);
+        const countSum = category === 'All' ? meta.bankSize : visibleGroups.reduce((a, g) => a + (g.count || 0), 0);
+        groupSel.appendChild(h('option', { value: 'All' }, `All groups (${countSum})`));
+        for (const g of visibleGroups) groupSel.appendChild(h('option', { value: g.group }, `${g.group} (${g.count})`));
+        if (!visibleGroups.some((g) => g.group === group)) group = 'All';
+        groupSel.value = group;
+      };
+      rebuildGroupOptions();
       const sizeSel = h('select', { class: 'input', style: 'width:110px' },
         h('option', { value: '25' }, '25 / page'),
         h('option', { value: '50', selected: true }, '50 / page'),
         h('option', { value: '100' }, '100 / page'),
-        h('option', { value: '600' }, 'Show all'));
+        h('option', { value: '1200' }, 'Show all'));
+      const catBar = h('div', { class: 'row gap4', style: 'flex-wrap:wrap;margin-top:8px' });
+      const renderCatBar = () => {
+        clear(catBar);
+        const pills = [{ category: 'All', count: meta.bankSize }, ...categories];
+        for (const p of pills) {
+          catBar.appendChild(btn(`${p.category} (${p.count})`, {
+            sm: true,
+            kind: category === p.category ? 'primary' : 'ghost',
+            onClick: () => { category = p.category; group = 'All'; offset = 0; rebuildGroupOptions(); renderCatBar(); refresh(); },
+          }));
+        }
+      };
+      renderCatBar();
       const summaryEl = h('div', { class: 'small muted', style: 'margin-top:6px;padding:6px 10px;background:var(--bg2);border-radius:6px' },
-        `${meta.flagshipCount} Flagship Guides + ${meta.quantumCount} real-time quantum use cases (21–24 blocks each, zero BPMN, compilable to native Rust & target SDKs) across ${groups.length} groups.`);
+        `${meta.flagshipCount} Flagship Guides + ${meta.quantumCount} real-time quantum use cases (21–25 blocks each, zero BPMN, with block-based answers & native Rust compilation) across ${groups.length} groups.`);
       const statusEl = h('span', { class: 'small muted' }, '');
-      const listEl = h('div', { style: 'max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px' });
+      const listEl = h('div', { style: 'max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px' });
       const prevBtn = btn('Prev', { sm: true, kind: 'ghost', onClick: () => { offset = Math.max(0, offset - limit); refresh(); } });
       const nextBtn = btn('Next', { sm: true, kind: 'ghost', onClick: () => { offset += limit; refresh(); } });
       const body = h('div',
         h('div', { class: 'row gap8', style: 'flex-wrap:wrap;align-items:center' }, searchIn, groupSel, sizeSel),
+        catBar,
         summaryEl,
         h('div', { class: 'row gap8', style: 'margin-top:8px;align-items:center;justify-content:space-between' },
           statusEl, h('div', { class: 'row gap4' }, prevBtn, nextBtn)),
@@ -250,8 +274,8 @@ export default {
         const gObj = groups.find((g) => g.group === group);
         summaryEl.textContent = gObj
           ? `${gObj.group} (${gObj.count}): ${gObj.summary}`
-          : `${meta.flagshipCount} Flagship Guides + ${meta.quantumCount} real-time quantum use cases (21–24 blocks each, zero BPMN, compilable to native Rust & target SDKs) across ${groups.length} groups.`;
-        const res = await ctx.api.get(`/api/v4/flow/examples?group=${encodeURIComponent(group)}&q=${encodeURIComponent(q)}&offset=${offset}&limit=${limit}`);
+          : `${meta.flagshipCount} Flagship Guides + ${meta.quantumCount} real-time quantum use cases (21–25 blocks each, zero BPMN, with block-based answers & native Rust compilation) across ${groups.length} groups.`;
+        const res = await ctx.api.get(`/api/v4/flow/examples?category=${encodeURIComponent(category)}&group=${encodeURIComponent(group)}&q=${encodeURIComponent(q)}&offset=${offset}&limit=${limit}`);
         clear(listEl);
         const end = Math.min(offset + res.examples.length, res.total);
         statusEl.textContent = res.total ? `Showing ${offset + 1}–${end} of ${res.total} examples` : 'No matching examples';
@@ -267,7 +291,8 @@ export default {
               e.target ? h('span', { class: 'tag' }, e.target) : null,
               e.format ? h('span', { class: 'tag' }, e.format) : null,
               e.noise ? h('span', { class: 'tag' }, e.noise) : null),
-            h('div', { class: 'small muted' }, e.about),
+            h('div', { class: 'small muted' }, h('strong', {}, 'Problem: '), e.about),
+            e.answer ? h('div', { class: 'small', style: 'background:var(--bg2);padding:6px 8px;border-radius:6px', html: `<strong>Answer (using blocks):</strong> ${fmtInline(e.answer)}` }) : null,
             h('div', { class: 'row gap4', style: 'margin-top:2px' },
               btn('Open in Canvas', { sm: true, kind: 'primary', onClick: async () => {
                 dlg.close();

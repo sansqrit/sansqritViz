@@ -1,9 +1,17 @@
 /**
- * src/flow/quantum_examples_500.js — Generates 500 practical, real-world, production-grade
- * quantum computing workflows (20–24 connected blocks each, ZERO BPMN blocks) across 20
- * distinct research & industry domains, plus a standalone zero-crate Rust + OpenQASM compiler.
+ * src/flow/quantum_examples_500.js — Generates 1,000 practical, real-world, production-grade
+ * quantum computing workflows (21–25 connected blocks each, ZERO BPMN blocks) across 40
+ * distinct research & industry domains (500 Core Industry & Science + 500 Biology, Astronomy
+ * & 2026 Worldwide Quantum Frontiers), each with an explicit practical block-based answer
+ * plus a standalone zero-crate Rust + OpenQASM/SDK compiler.
  */
 import { QUANTUM_GROUPS } from './quantum_domains.js';
+import { QUANTUM_FRONTIER_GROUPS } from './quantum_domains_frontiers.js';
+
+export const ALL_QUANTUM_GROUPS = [
+  ...QUANTUM_GROUPS.map((g) => ({ category: 'Core Industry & Science', ...g })),
+  ...QUANTUM_FRONTIER_GROUPS,
+];
 
 const TARGETS_5 = ['line-5', 'line-5-directed', 'grid-9'];
 const TARGETS_WIDE = ['grid-9', 'ring-12', 'line-20', 'grid-25'];
@@ -619,43 +627,65 @@ edition = "2021"
   return { rust, cargoToml };
 }
 
+function defaultBlockAnswer(arch, meta) {
+  if (arch === 'chem') {
+    return `Blocks \`molecule\` + \`bond_scan\` + \`spin_model\` + \`vqe\` solve the electronic/spin Hamiltonian against \`lowest_energy\` exact FCI, plotting \`Dissociation Curve\`, mitigating noise with \`zne\`, sizing FTQC qubits in \`resources\`, and compiling to \`${meta.format || 'qasm3'}\`.`;
+  }
+  if (arch === 'optim') {
+    return `Blocks \`${meta.algo || 'algo_qaoa_maxcut'}\` + \`transpile\` (\`${meta.target || 'line-5'}\`) + \`simulate\` + \`bar_chart\` sample optimal bitstrings alongside exact classical benchmarks and native \`engine_${meta.engine || 'optimize_model'}\` verification, with \`zne\` and \`resources\` sizing.`;
+  }
+  if (arch === 'qec') {
+    return `Blocks \`code_error\` + \`line_chart\` + \`readout_fix\` + \`engine_qec_code\` sweep logical vs physical error rates, verify syndrome suppression, size 4-technology FTQC budgets via \`resources\`, and export \`${meta.format || 'qasm3'}\`.`;
+  }
+  if (arch === 'qml') {
+    return `Blocks \`quantum_features\` + \`quantum_or_classical\` benchmark quantum feature-map kernels head-to-head against classical baselines in \`QML vs Classical\`, paired with \`zne\`, \`entanglement\`, \`bloch\`, and \`resources\`.`;
+  }
+  return `Blocks \`${meta.algo || 'algo_bell'}\` + \`transpile\` (\`${meta.target || 'line-5'}\`) + \`simulate\` + \`noisy_run\` execute ideal vs noisy quantum runs with \`bar_chart\`, \`entanglement\`/\`zne\` diagnostics, \`resources\` FTQC sizing, and \`${meta.format || 'qasm3'}\` SDK compilation.`;
+}
+
 let _cache = null;
 
-/** Generate and cache all 500 20+-block practical quantum use cases across 20 groups. */
+/** Generate and cache all 1,000 20+-block practical quantum use cases across 40 groups. */
 export function getQuantumExamples() {
   if (_cache) return _cache;
   const items = [];
   let seq = 0;
-  for (const g of QUANTUM_GROUPS) {
+  for (const g of ALL_QUANTUM_GROUPS) {
     for (let i = 0; i < g.items.length; i++) {
       seq++;
       const id = `Q${String(seq).padStart(3, '0')}`;
-      const [title, statement, cfg] = g.items[i];
+      const [title, statement, cfg = {}, explicitAnswer] = g.items[i];
+      const arch = cfg.arch || g.arch;
       const args = { title, statement, cfg, idx: seq - 1 };
       let built;
-      if (g.arch === 'chem') built = buildChemFlow(args);
-      else if (g.arch === 'optim') built = buildOptimFlow(args);
-      else if (g.arch === 'qec') built = buildQecFlow(args);
-      else if (g.arch === 'qml') built = buildQmlFlow(args);
+      if (arch === 'chem') built = buildChemFlow(args);
+      else if (arch === 'optim') built = buildOptimFlow(args);
+      else if (arch === 'qec') built = buildQecFlow(args);
+      else if (arch === 'qml') built = buildQmlFlow(args);
       else built = buildAlgoFlow(args);
 
       const { rustOps, compileMeta, ...flow } = built;
       const meta = compileMeta || {};
+      const answer = explicitAnswer || defaultBlockAnswer(arch, meta);
+      flow.answer = answer;
+      flow.category = g.category || 'Core Industry & Science';
       const entry = {
         id,
         file: `quantum:${id}`,
         name: title,
         title,
+        category: g.category || 'Core Industry & Science',
         group: g.group,
         groupSlug: g.slug,
-        arch: g.arch,
+        arch,
         about: statement,
         statement,
+        answer,
         blocks: flow.nodes.length,
         target: meta.target || 'line-5',
         noise: meta.noise || 'superconducting-like',
         format: meta.format || 'qasm3',
-        algo: meta.algo || cfg.algo || g.arch,
+        algo: meta.algo || cfg.algo || arch,
         kind: 'quantum',
         rustOps,
         flow,
@@ -673,9 +703,10 @@ export function getQuantumExampleById(id) {
   return getQuantumExamples().find((e) => e.id === clean) || null;
 }
 
-export const QUANTUM_GROUP_META = QUANTUM_GROUPS.map((g) => ({
+export const QUANTUM_GROUP_META = ALL_QUANTUM_GROUPS.map((g) => ({
   group: g.group,
   slug: g.slug,
+  category: g.category || 'Core Industry & Science',
   arch: g.arch,
   summary: g.summary,
   count: g.items.length,

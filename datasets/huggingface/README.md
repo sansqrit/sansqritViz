@@ -44,14 +44,14 @@ Structured, verified, Apache-2.0 dataset generated directly from the **Sansqrit 
 
 | File | Rows | Description |
 |---|---:|---|
-| `quantum_use_cases.jsonl` | 500 | 8394.9 KiB · sha256 `2f904eafc470…` |
-| `tutorials_handbook.jsonl` | 368 | 826.1 KiB · sha256 `38187c830d03…` |
+| `quantum_use_cases.jsonl` | 1000 | 17838.1 KiB · sha256 `729567c5ff50…` |
+| `tutorials_handbook.jsonl` | 396 | 942.5 KiB · sha256 `88e0bf87f8ac…` |
 | `engine_operations.jsonl` | 276 | 315.0 KiB · sha256 `2e2c9f7fe28c…` |
 | `bpmn_workflows.jsonl` | 4 | 188.1 KiB · sha256 `f32d717274c4…` |
 | `interactive_lessons.jsonl` | 10 | 9.2 KiB · sha256 `ff7337479eea…` |
-| `sft_instruction_all.jsonl` | 1158 | 10592.7 KiB · sha256 `469e041b703a…` |
-| `sft_train.jsonl` | 1042 | 9514.7 KiB · sha256 `cc3a9aa02c64…` |
-| `sft_val.jsonl` | 116 | 1078.0 KiB · sha256 `49beba1cab2a…` |
+| `sft_instruction_all.jsonl` | 1686 | 20510.3 KiB · sha256 `2bb2be082f6f…` |
+| `sft_train.jsonl` | 1517 | 18374.5 KiB · sha256 `1a371b198bce…` |
+| `sft_val.jsonl` | 169 | 2135.9 KiB · sha256 `b527c4f8358a…` |
 
 ## Quick Load with Hugging Face `datasets`
 

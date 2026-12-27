@@ -453,5 +453,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `algo_iqft` + `transpile` (`line-5-directed`) + `simulate` + `noisy_run` execute ideal vs noisy quantum runs with `bar_chart`, `entanglement`/`zne` diagnostics, `resources` FTQC sizing, and `qasm2` SDK compilation.",
+  "category": "Core Industry & Science"
 }

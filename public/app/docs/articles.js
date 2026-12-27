@@ -4,6 +4,8 @@
  * Grounded directly in the repository's real code and docs/ handover files.
  */
 
+import { FRONTIER_ARTICLES } from './frontiers_articles.js';
+
 const art = (id, section, sub, title, kidAnalogy, body, opts = {}) => ({
   id,
   section,
@@ -35,7 +37,7 @@ export const STATIC_ARTICLES = [
   p('w-welcome', '1. Welcome & How It Works', 'Getting Started', 'Welcome to Sansqrit Visual!',
     'Think of Sansqrit Visual like a giant LEGO laboratory on your computer where you can build quantum magic tricks, smart charts, and robot helpers!',
     'Sansqrit Visual is a local quantum and data playground. You can snap **blocks** together, drag **gates** onto glowing qubit wires, write **Python or `.sq` code**, draw **BPMN process maps**, and inspect **real math** — all privately on your own computer without needing the internet.',
-    '1. Look at the **left sidebar**: every button is a different room in your lab.\n2. Start in **Circuit Composer** to play with qubits.\n3. Open **Flow Canvas** to connect blocks like LEGO bricks.\n4. Click **Examples** in Flow Canvas to explore **514 ready-to-run projects**!',
+    '1. Look at the **left sidebar**: every button is a different room in your lab.\n2. Start in **Circuit Composer** to play with qubits.\n3. Open **Flow Canvas** to connect blocks like LEGO bricks.\n4. Click **Examples** in Flow Canvas to explore **1,014 ready-to-run projects** (including Biology, Astronomy & 2026 Frontiers)!',
     'Every page runs inside `public/app/pages/<id>.js` and talks to a zero-dependency Node.js server (`src/server/server.js`) plus a zero-crate native Rust engine (`rust/bin/sqv-engine.exe`).',
     'Press `Ctrl+K` right now to jump to any room in the lab by typing its name!', { diagram: 'arch_overview', route: 'home' }),
 
@@ -745,4 +747,5 @@ The emulator runs the exact same cleaner & quality gate as real hardware (\`docs
       tryIt: 'Open Business Processes (#/process) → Examples → Real-Time: Cloud QPU Dispatch & Fallback (`rt_qpu_dispatch`), or run `calibration` inside Native Engine (#/engine)!',
     },
   ),
+  ...FRONTIER_ARTICLES,
 ];

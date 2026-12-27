@@ -415,5 +415,7 @@
       "to": "n_end",
       "in": "in"
     }
-  ]
+  ],
+  "answer": "Blocks `algo_qaoa_maxcut` + `transpile` (`line-5-directed`) + `simulate` + `bar_chart` sample optimal bitstrings alongside exact classical benchmarks and native `engine_optimize_model` verification, with `zne` and `resources` sizing.",
+  "category": "Core Industry & Science"
 }
