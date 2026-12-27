@@ -61,7 +61,7 @@
           <sqv:setting name="code"><![CDATA[vqe = vars.get("vqe_out") or {}
 noise = vars.get("noise_out") or {}
 energy = float(vqe.get("energy", vqe.get("ground_energy", -1.0)))
-fidelity = float(noise.get("fidelity", 0.95))
+fidelity = float(noise.get("fidelity_to_ideal", noise.get("fidelity", 0.95)))
 pass_screen = energy <= float(vars.get("target_energy", -0.5)) and fidelity >= 0.85
 result = {"energy": energy, "fidelity": fidelity, "pass_screen": pass_screen}]]></sqv:setting>
         </sqv:settings>

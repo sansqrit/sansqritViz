@@ -280,7 +280,8 @@ impl Run {
     fn call_fn(&mut self, f: &V, a: Vec<V>) -> R<V> {
         self.step()?;
         self.calls += 1;
-        if self.calls > 64 { return self.fail("SQ-041", "function calls are nested too deeply"); }
+        let max_calls = if cfg!(debug_assertions) { 20 } else { 64 };
+        if self.calls > max_calls { return self.fail("SQ-041", "function calls are nested too deeply"); }
         let bind = |p: &[String], a: Vec<V>| -> R<HashMap<String, V>> { if p.len() != a.len() { return Err(format!("the function takes {} argument(s), got {}", p.len(), a.len())); } Ok(p.iter().cloned().zip(a).collect()) };
         let r = match f {
             V::Lam(l) => { self.env.push(bind(&l.0, a)?); let r = self.eval(&l.1); self.env.pop(); r }

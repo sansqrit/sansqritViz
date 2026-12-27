@@ -9,7 +9,7 @@ import { h, icon, clear, debounce } from '../ui.js';
 
 const GROUP_ICON = {
   Sources: 'data', Rows: 'filter', Columns: 'table', Combine: 'link', Summarise: 'chart', Quality: 'shield', Learn: 'flask', Plan: 'jobs',
-  Circuits: 'circuit', Algorithms: 'algo', Run: 'play', 'Quantum studies': 'sphere', Charts: 'chart', Outputs: 'save', Flow: 'flow', Engine: 'cpu',
+  Circuits: 'circuit', Algorithms: 'algo', Run: 'play', 'Quantum studies': 'sphere', Charts: 'chart', Outputs: 'save', Flow: 'flow', BPMN: 'bpmn', Engine: 'cpu',
 };
 const TOOLS = [
   { id: 'pick', icon: 'box', title: 'Pick and move  (V)' },
@@ -29,14 +29,15 @@ export class Palette {
     this.el = h('div', { class: 'fc-palette' });
     this.bar = h('div', { class: 'fc-tools' });
     for (const t of TOOLS) {
-      const b = h('button', { class: ['fc-tool', t.id === 'pick' && 'is-on'].filter(Boolean).join(' '), type: 'button', 'data-tip': t.title, dataset: { tool: t.id }, onclick: () => this.hooks.onTool?.(t.id) });
+      const b = h('button', { class: ['fc-tool', t.id === 'pick' && 'is-on'].filter(Boolean).join(' '), type: 'button', title: t.title, 'aria-label': t.title, 'data-tip': t.title, dataset: { tool: t.id }, onclick: () => this.hooks.onTool?.(t.id) });
       b.appendChild(icon(t.icon, 16)); this.bar.appendChild(b);
     }
     this.bar.appendChild(h('div', { class: 'fc-tools-gap' }));
-    const search = h('button', { class: 'fc-tool', type: 'button', 'data-tip': 'Find a block  (/)', onclick: () => this.show(null, true) });
+    const search = h('button', { class: 'fc-tool', type: 'button', title: 'Find a block  (/)', 'aria-label': 'Find a block', 'data-tip': 'Find a block  (/)', onclick: () => this.show(null, true) });
     search.appendChild(icon('search', 16)); this.bar.appendChild(search);
     for (const g of this.groups.keys()) {
-      const b = h('button', { class: 'fc-tool', type: 'button', 'data-tip': `${g} — ${this.groups.get(g).length} blocks`, dataset: { group: g }, onclick: () => this.show(g) });
+      const tip = `${g} — ${this.groups.get(g).length} blocks`;
+      const b = h('button', { class: 'fc-tool', type: 'button', title: tip, 'aria-label': tip, 'data-tip': tip, dataset: { group: g }, onclick: () => this.show(g) });
       b.appendChild(icon(GROUP_ICON[g] || 'box', 16)); this.bar.appendChild(b);
     }
     this.list = h('div', { class: 'fc-flyout', hidden: true });

@@ -177,7 +177,8 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
     if (method === 'POST' && tail.startsWith('/problem/') && tail.endsWith('/compile')) {
       const { getQuantumExampleById } = await import('../flow/quantum_examples_500.js');
       const id = decodeURIComponent(tail.slice('/problem/'.length, -'/compile'.length));
-      const ex = getQuantumExampleById(id);
+      let ex = getQuantumExampleById(id);
+      if (!ex && /^P\d+$/i.test(id)) { const { getProblemById } = await import('../flow/problems500.js'); ex = getProblemById(id); }
       if (!ex) { ctx.send(404, { error: 'No such problem' }); return true; }
       const val = await ask({ kind: 'validate', flow: ex.flow });
       const { rust, cargoToml } = ex.compileRust();
@@ -187,10 +188,11 @@ export function createFlowApi({ ROOT, WORKSPACE, python }) {
     if (method === 'GET' && tail.startsWith('/problem/')) {
       const { getQuantumExampleById } = await import('../flow/quantum_examples_500.js');
       const id = decodeURIComponent(tail.slice('/problem/'.length).replace(/\/$/, ''));
-      const ex = getQuantumExampleById(id);
+      let ex = getQuantumExampleById(id);
+      if (!ex && /^P\d+$/i.test(id)) { const { getProblemById } = await import('../flow/problems500.js'); ex = getProblemById(id); }
       if (!ex) { ctx.send(404, { error: 'No such problem' }); return true; }
       const { rust, cargoToml } = ex.compileRust();
-      ctx.send(200, { problem: { id: ex.id, domain: ex.group, title: ex.title, statement: ex.statement, blocks: ex.blocks }, flow: ex.flow, rust, cargoToml });
+      ctx.send(200, { problem: { id: ex.id, domain: ex.group || ex.domain, title: ex.title, statement: ex.statement, blocks: ex.blocks || ex.flow.nodes.length }, flow: ex.flow, rust, cargoToml });
       return true;
     }
     if (method === 'POST' && tail === '/validate') { const b = await ctx.readJson(); const r = await ask({ kind: 'validate', flow: b.flow || {} }); ctx.send(r.kind === 'failed' ? 400 : 200, r.kind === 'failed' ? { error: r.error } : { problems: r.problems }); return true; }

@@ -74,7 +74,7 @@ export const REALTIME_EXAMPLES = [
               'port = float(vars.get("portfolio_usd", 0))',
               'hedge = float(vars.get("hedge_ratio", 0.25))',
               'alloc = vars.get("alloc") or {}',
-              'best_val = alloc.get("best_value", alloc.get("objective", 0))',
+              'best_val = (alloc.get("classical") or {}).get("objective", alloc.get("best_value", alloc.get("objective", 0)))',
               'order_usd = round(port * (1.0 - hedge), 2)',
               'result = {"order_usd": order_usd, "hedged": True, "opt_score": best_val}',
             ].join('\n'),
@@ -184,7 +184,7 @@ export const REALTIME_EXAMPLES = [
             code: [
               'plan = vars.get("route_plan") or {}',
               'routes = plan.get("routes", [])',
-              'dist = plan.get("total_distance", plan.get("distance", 0))',
+              'dist = plan.get("total_length", plan.get("total_distance", plan.get("distance", 0)))',
               'result = {"route_count": len(routes), "total_distance": dist, "manifest_ready": True}',
             ].join('\n'),
           },
@@ -268,7 +268,7 @@ export const REALTIME_EXAMPLES = [
               'vqe = vars.get("vqe_out") or {}',
               'noise = vars.get("noise_out") or {}',
               'energy = float(vqe.get("energy", vqe.get("ground_energy", -1.0)))',
-              'fidelity = float(noise.get("fidelity", 0.95))',
+              'fidelity = float(noise.get("fidelity_to_ideal", noise.get("fidelity", 0.95)))',
               'pass_screen = energy <= float(vars.get("target_energy", -0.5)) and fidelity >= 0.85',
               'result = {"energy": energy, "fidelity": fidelity, "pass_screen": pass_screen}',
             ].join('\n'),
@@ -368,7 +368,7 @@ export const REALTIME_EXAMPLES = [
             into: 'hardware',
           },
         },
-        { id: 'err', type: 'boundaryErrorEvent', name: 'Fallback Catch', x: 574, y: 282, w: 36, h: 36, attachedTo: 'hw', config: { errorCode: 'QUANTUM_FALLBACK' } },
+        { id: 'err', type: 'boundaryErrorEvent', name: 'Fallback Catch', x: 574, y: 282, w: 36, h: 36, attachedTo: 'hw', config: { error: 'QUANTUM_FALLBACK' } },
         {
           id: 'recover',
           type: 'scriptTask',
@@ -414,8 +414,9 @@ export const ENGINE_WORKFLOW_SNIPPETS = [
     pythonCode: `port = float(vars.get("portfolio_usd", 0))
 hedge = float(vars.get("hedge_ratio", 0.25))
 alloc = vars.get("alloc") or {}
+best_val = (alloc.get("classical") or {}).get("objective", 0)
 order_usd = round(port * (1.0 - hedge), 2)
-result = {"order_usd": order_usd, "hedged": True}`,
+result = {"order_usd": order_usd, "hedged": True, "opt_score": best_val}`,
     rustCode: `let out = call_sqv_engine("optimize_model", r#"{"model":{"sense":"max","variables":["tech","bonds","gold","cash"],"objective":{"linear":[10,7,6,4]},"constraints":[{"name":"budget","terms":[[0,5],[1,4],[2,3],[3,2]],"op":"<=","rhs":8}]}}"#);
 vars.insert("alloc".into(), Val::Str(out));`,
   },
@@ -431,7 +432,7 @@ vars.insert("alloc".into(), Val::Str(out));`,
     },
     pythonCode: `plan = vars.get("route_plan") or {}
 routes = plan.get("routes", [])
-dist = plan.get("total_distance", plan.get("distance", 0))
+dist = plan.get("total_length", plan.get("total_distance", 0))
 result = {"route_count": len(routes), "total_distance": dist}`,
     rustCode: `let out = call_sqv_engine("vehicle_routing", r#"{"locations":[[0,0],[2,1],[3,4],[-1,3],[-3,-2],[1,-3]],"demands":[0,2,3,2,4,1],"capacity":6}"#);
 vars.insert("route_plan".into(), Val::Str(out));`,
@@ -445,7 +446,7 @@ vars.insert("route_plan".into(), Val::Str(out));`,
     pythonCode: `vqe = vars.get("vqe_out") or {}
 noise = vars.get("noise_out") or {}
 energy = float(vqe.get("energy", vqe.get("ground_energy", -1.0)))
-fidelity = float(noise.get("fidelity", 0.95))
+fidelity = float(noise.get("fidelity_to_ideal", noise.get("fidelity", 0.95)))
 result = {"energy": energy, "fidelity": fidelity, "pass_screen": energy <= -0.5 and fidelity >= 0.85}`,
     rustCode: `let out = call_sqv_engine("molecular_vqe", r#"{"atoms":[["H",0,0,0],["H",0,0,0.7414]],"method":"uccsd"}"#);
 vars.insert("vqe_out".into(), Val::Str(out));`,

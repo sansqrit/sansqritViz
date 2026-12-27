@@ -180,6 +180,7 @@ export default {
       title.value = doc.flow.name || 'Untitled flow';
       ctx.setDirty(false);
       if (path) { ctx.recents.touch(path, 'flow'); history.replaceState(null, '', `#/flow?path=${encodeURIComponent(path)}`); }
+      else if (location.hash.startsWith('#/flow?')) { history.replaceState(null, '', '#/flow'); }
       doc.emit('change');
       canvas.fit();
       validate();
@@ -207,13 +208,13 @@ export default {
       toast(`Saved to ${path}`, 'ok');
     }
     async function openDialog() {
-      const list = await ctx.ws.search('');
-      const files = (list.files || list.results || []).filter((f) => /\.(sq|flow|sanskrit)$/i.test(f.path || f));
+      const tree = await ctx.ws.tree();
+      const files = (tree.entries || []).filter((f) => f.type === 'file' && /\.(sq|flow|sanskrit)$/i.test(f.path));
       const body = h('div', { class: 'fc-open-list' });
       if (!files.length) body.appendChild(h('p', { class: 'small muted' }, 'There is no .sq diagram in your workspace yet. Build one and save it, or start from an example.'));
       const dlg = modal({ title: 'Open a diagram (.sq / .flow / .sanskrit)', body, actions: [{ label: 'Close' }] });
       for (const f of files) {
-        const p = f.path || f;
+        const p = f.path;
         body.appendChild(h('button', { class: 'fc-open-row', type: 'button', onclick: async () => { dlg.close(); try { await open(p); } catch (e) { toast(e.message, 'err'); } } },
           icon('flow', 15), h('span', {}, p), p.endsWith('.sanskrit') ? h('span', { class: 'tag' }, 'old canvas') : p.endsWith('.flow') ? h('span', { class: 'tag' }, 'legacy .flow') : h('span', { class: 'tag blue' }, '.sq')));
       }

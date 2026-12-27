@@ -237,8 +237,12 @@ export default {
       if ((ev.key === 'Delete' || ev.key === 'Backspace') && (selected || selectedFlow)) {
         ev.preventDefault();
         edit(() => {
-          if (selected) { P.nodes = P.nodes.filter((n) => n.id !== selected); P.flows = P.flows.filter((f) => f.from !== selected && f.to !== selected); selected = null; }
-          else { P.flows = P.flows.filter((f) => f.id !== selectedFlow); selectedFlow = null; }
+          if (selected) {
+            const drop = new Set(P.nodes.filter((n) => n.id === selected || n.parentId === selected).map((n) => n.id));
+            P.nodes = P.nodes.filter((n) => !drop.has(n.id));
+            P.flows = P.flows.filter((f) => !drop.has(f.from) && !drop.has(f.to));
+            selected = null;
+          } else { P.flows = P.flows.filter((f) => f.id !== selectedFlow); selectedFlow = null; }
         });
         showSide();
       }
@@ -397,8 +401,31 @@ export default {
       if (n.type === 'linkThrowEvent' || n.type === 'linkCatchEvent') put(text('link', 'Link name', 'The two ends with the same name are joined'));
 
       put(h('div', { class: 'row gap4', style: 'margin-top:14px' },
-        btn('Delete', { icon: 'trash', sm: true, onClick: () => { edit(() => { P.nodes = P.nodes.filter((x) => x.id !== n.id && x.parentId !== n.id); P.flows = P.flows.filter((f) => f.from !== n.id && f.to !== n.id); selected = null; }); showSide(); } }),
-        btn('Duplicate', { icon: 'copy', sm: true, onClick: () => { const copy = { ...JSON.parse(JSON.stringify(n)), id: uid(n.type), x: n.x + 30, y: n.y + 30 }; edit(() => { P.nodes.push(copy); selected = copy.id; }); showSide(); } })));
+        btn('Delete', { icon: 'trash', sm: true, onClick: () => { edit(() => { const drop = new Set(P.nodes.filter((x) => x.id === n.id || x.parentId === n.id).map((x) => x.id)); P.nodes = P.nodes.filter((x) => !drop.has(x.id)); P.flows = P.flows.filter((f) => !drop.has(f.from) && !drop.has(f.to)); selected = null; }); showSide(); } }),
+        btn('Duplicate', { icon: 'copy', sm: true, onClick: () => {
+          if (def.shape === 'lane') {
+            const pool = P.nodes.find((p) => p.id === n.parentId);
+            if (pool) {
+              const sibs = P.nodes.filter((x) => x.parentId === pool.id && defOf(x.type).shape === 'lane');
+              const bottom = sibs.reduce((m, x) => Math.max(m, x.y + x.h), pool.y);
+              const copy = { ...JSON.parse(JSON.stringify(n)), id: uid(n.type), name: `${n.name} copy`, x: pool.x + 32, y: bottom, w: Math.max(200, pool.w - 32) };
+              edit(() => { P.nodes.push(copy); pool.h = Math.max(pool.h, copy.y + copy.h - pool.y); selected = copy.id; });
+              showSide();
+              return;
+            }
+          }
+          if (def.shape === 'pool') {
+            const dx = 30, dy = 30;
+            const copy = { ...JSON.parse(JSON.stringify(n)), id: uid(n.type), x: n.x + dx, y: n.y + dy };
+            const childCopies = P.nodes.filter((x) => x.parentId === n.id).map((ch) => ({ ...JSON.parse(JSON.stringify(ch)), id: uid(ch.type), parentId: copy.id, x: ch.x + dx, y: ch.y + dy }));
+            edit(() => { P.nodes.push(copy, ...childCopies); selected = copy.id; });
+            showSide();
+            return;
+          }
+          const copy = { ...JSON.parse(JSON.stringify(n)), id: uid(n.type), x: n.x + 30, y: n.y + 30 };
+          edit(() => { P.nodes.push(copy); selected = copy.id; });
+          showSide();
+        } })));
       put(h('div', { class: 'small muted', style: 'margin-top:10px' }, 'Id ', h('span', { class: 'mono' }, n.id)));
     }
 
@@ -546,6 +573,7 @@ export default {
           const r = await ctx.api.post('/api/v4/process/import', { xml });
           edit(() => { P = r.process; title.value = P.name; selected = selectedFlow = null; runState = null; problems = []; });
           fit();
+          showSide();
           toast(`${P.nodes.length} elements from ${file.name}${P.notes && P.notes.length ? `; ${P.notes.length} thing(s) could not be placed` : ''}`, 'ok', 5000);
           if (P.notes && P.notes.length) mount(bottomBody, h('div', { class: 'small' }, h('strong', 'When this file was opened:'), ...P.notes.map((n) => h('div', { class: 'muted' }, n))));
         } catch (e) { toast(e.message, 'err', 8000); }
@@ -565,14 +593,14 @@ export default {
           const text = next === 'rust' ? rust : xml;
           view.textContent = text.slice(0, 5000) + (text.length > 5000 ? '\n…' : '');
         };
-        modal({
+        const m = modal({
           title: 'Export this process',
           wide: true,
           body: h('div',
             h('div', { class: 'row gap4', style: 'margin-bottom:8px' },
               btn('BPMN 2.0 XML', { sm: true, onClick: () => switchTo('bpmn') }),
               btn('Rust (Flowable-style)', { sm: true, onClick: () => switchTo('rust') }),
-              btn('Packages & Crates docs', { sm: true, kind: 'ghost', onClick: () => { view.closest('.modal-back')?.remove(); ctx.nav('packages'); } })),
+              btn('Packages & Crates docs', { sm: true, kind: 'ghost', onClick: () => { m.close(); ctx.nav('packages'); } })),
             h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'BPMN 2.0 opens in bpmn.io or Camunda Modeler; Rust (Flowable-style) compiles standalone with rustc and invokes sqv-engine.'),
             view),
           actions: [
@@ -606,6 +634,7 @@ export default {
             if (!next.nodes) throw new Error('That file does not hold a process.');
             edit(() => { P = next; title.value = P.name || path; selected = selectedFlow = null; runState = null; problems = []; });
             fit();
+            showSide();
           } catch (e) { toast(e.message, 'err', 6000); }
         } }, h('span', { class: 'mono small' }, path)))),
         actions: [{ label: 'Close' }],
@@ -615,7 +644,7 @@ export default {
       const m = modal({
         title: 'Example processes',
         wide: true,
-        body: h('div', { style: 'max-height:62vh;overflow:auto' }, ...EXAMPLES.map((ex) => h('div', { class: 'card pad', style: 'margin-bottom:8px;cursor:pointer', onclick: () => { edit(() => { P = ex.make(); title.value = P.name; selected = selectedFlow = null; runState = null; problems = []; }); fit(); m.close(); } },
+        body: h('div', { style: 'max-height:62vh;overflow:auto' }, ...EXAMPLES.map((ex) => h('div', { class: 'card pad', style: 'margin-bottom:8px;cursor:pointer', onclick: () => { edit(() => { P = ex.make(); title.value = P.name; selected = selectedFlow = null; runState = null; problems = []; }); fit(); showSide(); m.close(); } },
           h('div', { class: 'row gap4', style: 'align-items:center;margin-bottom:4px' },
             h('span', { style: 'font-weight:600' }, ex.name),
             ex.badge ? tag(ex.badge, 'accent') : null),

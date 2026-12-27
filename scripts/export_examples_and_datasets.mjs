@@ -258,6 +258,7 @@ const llmsFull = [
     qRows.map((q) => `- **${q.id}** (${q.group}) — **${q.title}** [${q.blocks} blocks, \`${q.target_hardware}\`, \`${q.sdk_format}\`]: ${q.problem_statement}`).join('\n'),
 ].join('\n');
 write('llms-full.txt', llmsFull + '\n');
+write('public/llms-full.txt', llmsFull + '\n');
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 3. HUGGING FACE UPLOADABLE DATASETS (datasets/huggingface/)

@@ -58,7 +58,7 @@
     <bpmn:boundaryEvent id="err" name="Fallback Catch" attachedToRef="hw" cancelActivity="true">
       <bpmn:extensionElements>
         <sqv:settings>
-          <sqv:setting name="errorCode"><![CDATA[QUANTUM_FALLBACK]]></sqv:setting>
+          <sqv:setting name="error"><![CDATA[QUANTUM_FALLBACK]]></sqv:setting>
         </sqv:settings>
       </bpmn:extensionElements>
       <bpmn:outgoing>f5</bpmn:outgoing>

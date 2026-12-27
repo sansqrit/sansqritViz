@@ -236,7 +236,7 @@
       "h": 36,
       "attachedTo": "hw",
       "config": {
-        "errorCode": "QUANTUM_FALLBACK"
+        "error": "QUANTUM_FALLBACK"
       }
     },
     {

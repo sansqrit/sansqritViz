@@ -16,7 +16,7 @@ export default {
     try { ops = (await ctx.api.get('/api/v4/engine')).operations; } catch (e) { render(body, alertBox('err', e.message)); return () => {}; }
 
     const list = h('div', { class: 'eng-list card pad' }), detail = h('div');
-    const filter = h('input', { class: 'input', type: 'search', placeholder: `Search ${ops.length} operations or a catalog ID` });
+    const filter = h('input', { class: 'input', type: 'search', style: 'width:100%;margin-bottom:8px', placeholder: `Search ${ops.length} operations or a catalog ID` });
     let current = ops.find(o => o.name === params?.[0]) || ops[0];
 
     function drawList() {

@@ -78,6 +78,8 @@
 .pc-side .pc-about { color: var(--text2); font-size: 12px; margin-bottom: 12px; }
 .pc-field { margin-bottom: 10px; }
 .pc-field > label { display: block; font: 500 11.5px/1.4 var(--font); color: var(--text2); margin-bottom: 3px; }
+.pc-side input, .pc-side select, .pc-side textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.pc-side .row > * { min-width: 0; }
 .pc-code { width: 100%; min-height: 150px; font: 12px/1.5 var(--mono); tab-size: 2; }
 .pc-bottom { height: 230px; border-top: 1px solid var(--border); background: var(--bg); display: flex; flex-direction: column; min-height: 0; }
 .pc-bottom-body { overflow: auto; padding: 10px 12px; flex: 1; min-height: 0; }

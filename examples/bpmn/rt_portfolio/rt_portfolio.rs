@@ -66,19 +66,128 @@ fn eval_cond(expr: &str, vars: &HashMap<String, Val>) -> bool {
     resolve_val(e, vars).as_bool()
 }
 
-fn eval_num(expr: &str, vars: &HashMap<String, Val>) -> f64 {
-    let ops: [(&str, fn(f64, f64) -> f64); 4] = [
-        ("+", |a, b| a + b),
-        ("-", |a, b| a - b),
-        ("*", |a, b| a * b),
-        ("/", |a, b| if b == 0.0 { 0.0 } else { a / b }),
-    ];
-    for (op, f) in ops {
-        if let Some((l, r)) = expr.split_once(op) {
-            return f(resolve_val(l, vars).as_f64(), resolve_val(r, vars).as_f64());
+fn strip_outer_parens(s: &str) -> &str {
+    let mut cur = s.trim();
+    loop {
+        if !(cur.starts_with('(') && cur.ends_with(')')) { break; }
+        let mut depth = 0i32;
+        let mut wraps = true;
+        for (idx, ch) in cur.char_indices() {
+            if ch == '(' { depth += 1; }
+            else if ch == ')' {
+                depth -= 1;
+                if depth == 0 && idx < cur.len() - 1 { wraps = false; break; }
+            }
+        }
+        if wraps && depth == 0 { cur = cur[1..cur.len() - 1].trim(); } else { break; }
+    }
+    cur
+}
+
+fn find_top_op(s: &str, targets: &[char]) -> Option<(usize, char)> {
+    let mut depth = 0i32;
+    let bytes = s.as_bytes();
+    let mut found = None;
+    for (idx, ch) in s.char_indices() {
+        if ch == '(' { depth += 1; }
+        else if ch == ')' { depth -= 1; }
+        else if depth == 0 && targets.contains(&ch) {
+            if (ch == '+' || ch == '-') && idx > 0 {
+                let prev = bytes[..idx].iter().rev().copied().find(|b| !b.is_ascii_whitespace());
+                if matches!(prev, None | Some(b'+' | b'-' | b'*' | b'/' | b'(')) { continue; }
+            }
+            if idx == 0 && (ch == '+' || ch == '-') { continue; }
+            found = Some((idx, ch));
         }
     }
-    resolve_val(expr, vars).as_f64()
+    found
+}
+
+fn eval_num(expr: &str, vars: &HashMap<String, Val>) -> f64 {
+    let s = strip_outer_parens(expr);
+    if s.is_empty() { return 0.0; }
+    if let Some((idx, op)) = find_top_op(s, &['+', '-']) {
+        let l = eval_num(&s[..idx], vars);
+        let r = eval_num(&s[idx + 1..], vars);
+        return if op == '+' { l + r } else { l - r };
+    }
+    if let Some((idx, op)) = find_top_op(s, &['*', '/']) {
+        let l = eval_num(&s[..idx], vars);
+        let r = eval_num(&s[idx + 1..], vars);
+        return if op == '*' { l * r } else if r == 0.0 { 0.0 } else { l / r };
+    }
+    if let Some(rest) = s.strip_prefix('-') { return -eval_num(rest, vars); }
+    resolve_val(s, vars).as_f64()
+}
+
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+fn vars_to_json(vars: &HashMap<String, Val>) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    for (k, v) in vars {
+        let val_json = match v {
+            Val::Null => "null".into(),
+            Val::Bool(b) => if *b { "true".into() } else { "false".into() },
+            Val::Num(n) => format!("{n}"),
+            Val::Str(s) => {
+                let t = s.trim();
+                if (t.starts_with('{') && t.ends_with('}')) || (t.starts_with('[') && t.ends_with(']')) {
+                    t.to_string()
+                } else {
+                    json_escape(s)
+                }
+            }
+        };
+        parts.push(format!("{}:{}", json_escape(k), val_json));
+    }
+    format!("{{{}}}", parts.join(","))
+}
+
+fn call_python_script(code: &str, vars: &mut HashMap<String, Val>) -> String {
+    let py = std::env::var("SQV_PYTHON").or_else(|_| std::env::var("SANSQRIT_PYTHON")).unwrap_or_else(|_| "python".into());
+    let runner = "import json, os; ns = {'vars': json.loads(os.environ.get('SQV_VARS_JSON', '{}')), 'result': {}}; exec(os.environ['SQV_PY_CODE'], ns); result = ns.get('result')
+for k, v in (result.items() if isinstance(result, dict) else []):
+    if isinstance(v, bool): print(f'SQV_KV:{k}=B:{str(v).lower()}')
+    elif isinstance(v, (int, float)): print(f'SQV_KV:{k}=N:{v}')
+    elif v is None: print(f'SQV_KV:{k}=Z:')
+    else: print(f'SQV_KV:{k}=S:{json.dumps(v) if isinstance(v, (dict, list)) else v}')";
+    match Command::new(&py).args(["-c", runner]).env("SQV_VARS_JSON", vars_to_json(vars)).env("SQV_PY_CODE", code).output() {
+        Ok(o) if o.status.success() => {
+            let stdout = String::from_utf8_lossy(&o.stdout);
+            let mut set_keys: Vec<String> = Vec::new();
+            for line in stdout.lines() {
+                if let Some(rest) = line.strip_prefix("SQV_KV:") {
+                    if let Some((k, typed)) = rest.split_once('=') {
+                        let val = if let Some(b) = typed.strip_prefix("B:") { Val::Bool(b == "true") }
+                            else if let Some(n) = typed.strip_prefix("N:") { Val::Num(n.parse().unwrap_or(0.0)) }
+                            else if typed.starts_with("Z:") { Val::Null }
+                            else if let Some(s) = typed.strip_prefix("S:") { Val::Str(s.to_string()) }
+                            else { Val::Str(typed.to_string()) };
+                        vars.insert(k.to_string(), val);
+                        set_keys.push(k.to_string());
+                    }
+                }
+            }
+            if set_keys.is_empty() { "ok".into() } else { format!("set {}", set_keys.join(", ")) }
+        }
+        Ok(o) => format!("python error: {}", String::from_utf8_lossy(&o.stderr).trim()),
+        Err(e) => format!("python not on PATH ({e})"),
+    }
 }
 
 /// Stitch BPMN service/quantum steps directly into the native Rust sqv-engine binary.
@@ -97,6 +206,8 @@ fn main() {
     vars.insert("volatility".into(), Val::Num(0.24_f64));
     vars.insert("max_drawdown".into(), Val::Num(0.08_f64));
     let mut queue: VecDeque<&str> = VecDeque::new();
+    let mut join_hits: HashMap<&str, usize> = HashMap::new();
+    let mut inc_expected: usize = 0;
     let mut trace: Vec<String> = Vec::new();
     queue.push_back("start");
     let mut steps = 0usize;
@@ -125,7 +236,8 @@ fn main() {
         else { queue.push_back("std"); }
       }
       "hedge" => {
-        trace.push("Step: Compute Hedged Order (scriptTask)".into());
+        let msg = call_python_script("port = float(vars.get(\"portfolio_usd\", 0))\nhedge = float(vars.get(\"hedge_ratio\", 0.25))\nalloc = vars.get(\"alloc\") or {}\nbest_val = (alloc.get(\"classical\") or {}).get(\"objective\", alloc.get(\"best_value\", alloc.get(\"objective\", 0)))\norder_usd = round(port * (1.0 - hedge), 2)\nresult = {\"order_usd\": order_usd, \"hedged\": True, \"opt_score\": best_val}", &mut vars);
+        trace.push(format!("Python Compute Hedged Order: {msg}"));
         queue.push_back("end");
       }
       "std" => {
@@ -140,6 +252,7 @@ fn main() {
             other => trace.push(format!("Unknown node: {other}")),
         }
     }
+    let _ = (&join_hits, inc_expected);
     println!("{{\"process\": {:?}, \"steps\": {}, \"trace_len\": {}}}", "Portfolio Optimization & Risk Rebalance", steps, trace.len());
     for line in &trace { println!("  - {line}"); }
 }

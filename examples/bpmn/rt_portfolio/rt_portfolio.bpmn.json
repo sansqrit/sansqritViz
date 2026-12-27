@@ -162,7 +162,7 @@
       "h": 80,
       "config": {
         "language": "python",
-        "code": "port = float(vars.get(\"portfolio_usd\", 0))\nhedge = float(vars.get(\"hedge_ratio\", 0.25))\nalloc = vars.get(\"alloc\") or {}\nbest_val = alloc.get(\"best_value\", alloc.get(\"objective\", 0))\norder_usd = round(port * (1.0 - hedge), 2)\nresult = {\"order_usd\": order_usd, \"hedged\": True, \"opt_score\": best_val}"
+        "code": "port = float(vars.get(\"portfolio_usd\", 0))\nhedge = float(vars.get(\"hedge_ratio\", 0.25))\nalloc = vars.get(\"alloc\") or {}\nbest_val = (alloc.get(\"classical\") or {}).get(\"objective\", alloc.get(\"best_value\", alloc.get(\"objective\", 0)))\norder_usd = round(port * (1.0 - hedge), 2)\nresult = {\"order_usd\": order_usd, \"hedged\": True, \"opt_score\": best_val}"
       }
     },
     {

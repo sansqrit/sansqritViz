@@ -3,7 +3,7 @@
  * covering every tab, every block, Matrix Engine, handover docs, BPMN, Rust Packages,
  * 500 quantum use cases, 14 offline SVG diagrams, and 10 live interactive QASM circuit lessons.
  */
-import { h, btn, mount, alertBox, tag, markdown, css } from '../ui.js';
+import { h, btn, mount, alertBox, tag, markdown, esc, css } from '../ui.js';
 import { circuitPreview } from '../circuit_canvas.js';
 import { LESSONS, checkLesson } from '../lessons.js';
 import { DIAGRAMS } from '../docs/diagrams.js';
@@ -43,6 +43,26 @@ function extractToc(md) {
     .map((l) => ({ level: l.startsWith('###') ? 3 : 2, text: l.replace(/^#{2,3}\s+/, '').trim() }));
 }
 
+function inlineHtml(text) {
+  return esc(String(text || ''))
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+}
+
+function sectionOrder(sec) {
+  const m = /^(\d+)\./.exec(String(sec || ''));
+  return m ? Number(m[1]) : 999;
+}
+
+function shortLabel(s, max = 34) {
+  const clean = String(s || '').replace(/`/g, '').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const sp = cut.lastIndexOf(' ');
+  return `${(sp > 16 ? cut.slice(0, sp) : cut).trim()}…`;
+}
+
 export default {
   async mount(el, ctx) {
     const [qasm, sv, circuit] = await Promise.all([ctx.core('qasm'), ctx.core('statevector'), ctx.core('circuit')]);
@@ -52,7 +72,7 @@ export default {
       dynamicArticles = buildDynamicBlockArticles(cat);
     } catch { /* catalog optional if offline */ }
 
-    const ALL = [...STATIC_ARTICLES, ...dynamicArticles];
+    const ALL = [...STATIC_ARTICLES, ...dynamicArticles].sort((a, b) => sectionOrder(a.section) - sectionOrder(b.section));
     const done = ctx.store.get('learn.done', {});
     let currentId = ctx.store.get('learn.currentArticle', ALL[0].id);
     if (!ALL.some((a) => a.id === currentId)) currentId = ALL[0].id;
@@ -128,7 +148,7 @@ export default {
         } catch (e) { mount(out, alertBox('err', e.message)); }
       };
       return h('div', { style: 'margin-top:14px' },
-        h('div', { html: markdown(L.text) }),
+        markdown(L.text),
         h('p', h('b', 'Your Interactive Task: '), L.task),
         code,
         h('div', { class: 'row gap4', style: 'margin:8px 0;flex-wrap:wrap' },
@@ -154,19 +174,19 @@ export default {
           isRead ? tag('✓ Read', 'green') : null,
           A.route ? btn(`Open ${A.route}`, { sm: true, kind: 'ghost', onClick: () => ctx.nav(A.route) }) : null),
         h('h1', { style: 'margin:4px 0 10px' }, A.title.replace(/`/g, '')),
-        h('div', { class: 'tut-analogy' }, h('strong', 'Kid-Friendly Analogy: '), A.kidAnalogy),
+        h('div', { class: 'tut-analogy' }, h('strong', 'Kid-Friendly Analogy: '), h('span', { html: inlineHtml(A.kidAnalogy) })),
         A.diagram && DIAGRAMS[A.diagram] ? h('div', { html: DIAGRAMS[A.diagram] }) : null,
         toc.length > 1 ? h('div', { class: 'tut-toc' },
           h('strong', 'In This Article'),
           h('div', { style: 'margin-top:4px;display:flex;flex-direction:column;gap:2px' },
-            ...toc.map((t) => h('div', { style: t.level === 3 ? 'padding-left:14px;color:var(--muted)' : 'font-weight:600' }, `${t.level === 3 ? '◦ ' : '• '}${t.text}`)))) : null,
-        h('div', { class: 'tut-body', html: markdown(A.body) }),
+            ...toc.map((t) => h('div', { style: t.level === 3 ? 'padding-left:14px;color:var(--muted)' : 'font-weight:600', html: `${t.level === 3 ? '◦ ' : '• '}${inlineHtml(t.text)}` })))) : null,
+        h('div', { class: 'tut-body' }, markdown(A.body)),
         L ? renderInteractiveLesson(L) : null,
-        A.tryIt ? h('div', { class: 'tut-try' }, h('strong', 'Try It Yourself: '), A.tryIt) : null,
+        A.tryIt ? h('div', { class: 'tut-try' }, h('strong', 'Try It Yourself: '), h('span', { html: inlineHtml(A.tryIt) })) : null,
         h('div', { class: 'tut-pager' },
-          prev ? btn(`← ${prev.title.replace(/`/g, '').slice(0, 34)}`, { sm: true, onClick: () => openArticle(prev.id) }) : h('span'),
+          prev ? btn(`← ${shortLabel(prev.title)}`, { sm: true, onClick: () => openArticle(prev.id) }) : h('span'),
           btn(isRead ? '✓ Marked Read' : 'Mark Read', { sm: true, kind: isRead ? 'ghost' : 'primary', onClick: () => { done[A.id] = !done[A.id]; ctx.store.set('learn.done', done); renderTree(); renderArticle(); } }),
-          next ? btn(`${next.title.replace(/`/g, '').slice(0, 34)} →`, { sm: true, onClick: () => openArticle(next.id) }) : h('span'))));
+          next ? btn(`${shortLabel(next.title)} →`, { sm: true, onClick: () => openArticle(next.id) }) : h('span'))));
     }
 
     searchIn.oninput = () => { query = searchIn.value; renderTree(); };

@@ -32,7 +32,7 @@ const MIME = {
 
 /** File kinds the workspace understands, by extension. */
 export const FILE_KINDS = {
-  '.sqnb': 'notebook', '.sqc': 'circuit', '.sq': 'dsl', '.sanskrit': 'flow', '.qasm': 'qasm', '.py': 'python',
+  '.sqnb': 'notebook', '.sqc': 'circuit', '.sq': 'dsl', '.flow': 'flow', '.sanskrit': 'flow', '.qasm': 'qasm', '.py': 'python',
   '.md': 'markdown', '.json': 'json', '.csv': 'data', '.txt': 'text', '.stim': 'stim',
 };
 

@@ -184,7 +184,7 @@
       "h": 80,
       "config": {
         "language": "python",
-        "code": "plan = vars.get(\"route_plan\") or {}\nroutes = plan.get(\"routes\", [])\ndist = plan.get(\"total_distance\", plan.get(\"distance\", 0))\nresult = {\"route_count\": len(routes), \"total_distance\": dist, \"manifest_ready\": True}"
+        "code": "plan = vars.get(\"route_plan\") or {}\nroutes = plan.get(\"routes\", [])\ndist = plan.get(\"total_length\", plan.get(\"total_distance\", plan.get(\"distance\", 0)))\nresult = {\"route_count\": len(routes), \"total_distance\": dist, \"manifest_ready\": True}"
       }
     },
     {

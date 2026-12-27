@@ -217,9 +217,16 @@ function nav(id, params = {}) {
   const target = '#/' + id + (Object.keys(clean).length ? '?' + q(clean) : '');
   if (location.hash === target) route(true); else location.hash = target;
 }
-function openFile(path, kind) {
+async function openFile(path, kind) {
   const ext = (path.match(/\.[^.\/]+$/) || [''])[0].toLowerCase();
-  const k = kind || { '.sqnb': 'notebook', '.sqc': 'circuit', '.qasm': 'qasm', '.qpy': 'circuit', '.sanskrit': 'flow', '.flow': 'flow', '.sq': 'dsl', '.py': 'python', '.stim': 'stim' }[ext] || 'file';
+  let k = kind || { '.sqnb': 'notebook', '.sqc': 'circuit', '.qasm': 'qasm', '.qpy': 'circuit', '.sanskrit': 'flow', '.flow': 'flow', '.sq': 'dsl', '.py': 'python', '.stim': 'stim' }[ext] || 'file';
+  if (ext === '.sq' && (!kind || kind === 'dsl')) {
+    try {
+      const f = await ws.read(path);
+      const j = JSON.parse(f.content);
+      if (j && Array.isArray(j.nodes)) k = 'flow';
+    } catch { /* plain-text .sq DSL file */ }
+  }
   recents.touch(path, k);
   const r = KIND_ROUTE[k] || 'workspace';
   nav(r, r === 'workspace' ? { preview: path } : { path });
@@ -229,10 +236,13 @@ async function route(force) {
   if (force !== true && location.hash === current.hash && current.id) return;          // nothing to do (also absorbs our own hash restores)
   if (guardOpen) return;                                               // one question at a time; the answer re-reads the hash
   if (current.dirty && current.id) {
+    const targetHash = location.hash;
+    history.replaceState(null, '', current.hash);
     guardOpen = true;
     const leave = await ui.confirmDialog('Unsaved changes', 'This page has unsaved changes. Leave without saving?', 'Leave', true);
     guardOpen = false;
-    if (!leave) { history.replaceState(null, '', current.hash); return; }
+    if (!leave) return;
+    history.replaceState(null, '', targetHash);
   }
   const { id, params } = parseHash();
   if (typeof current.cleanup === 'function') { try { current.cleanup(); } catch (e) { console.error(e); } }

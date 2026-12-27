@@ -70,7 +70,7 @@
           <sqv:setting name="language"><![CDATA[python]]></sqv:setting>
           <sqv:setting name="code"><![CDATA[plan = vars.get("route_plan") or {}
 routes = plan.get("routes", [])
-dist = plan.get("total_distance", plan.get("distance", 0))
+dist = plan.get("total_length", plan.get("total_distance", plan.get("distance", 0)))
 result = {"route_count": len(routes), "total_distance": dist, "manifest_ready": True}]]></sqv:setting>
         </sqv:settings>
       </bpmn:extensionElements>

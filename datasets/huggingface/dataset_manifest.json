@@ -27,8 +27,8 @@
     {
       "file": "bpmn_workflows.jsonl",
       "rows": 4,
-      "bytes": 148024,
-      "sha256": "9528aa8ec248ca6a29bee0f5b426d982f36e659e3e6bae2f59dfce140e97a2c0"
+      "bytes": 192603,
+      "sha256": "f32d717274c4d61066ec349d3c2a26763ea707ccb7c77cb2969b1466ef8d08b8"
     },
     {
       "file": "interactive_lessons.jsonl",
@@ -39,20 +39,20 @@
     {
       "file": "sft_instruction_all.jsonl",
       "rows": 1158,
-      "bytes": 10802445,
-      "sha256": "14921b19a8fb0cbaceb14f06a67d12c9b26859faccc58f0d699ea9ed4c3ed579"
+      "bytes": 10846897,
+      "sha256": "469e041b703a8e46c503f9ed89f4902b98d434843523bf46270153b8159f5da1"
     },
     {
       "file": "sft_train.jsonl",
       "rows": 1042,
-      "bytes": 9709079,
-      "sha256": "f5575f721b26fd25ec42f078c18bb1284388b3021e2a14bc663c1d5bc781897a"
+      "bytes": 9743031,
+      "sha256": "cc3a9aa02c6452e6e971f8410fc3b832d223787ff0214d30a370342b9299a69b"
     },
     {
       "file": "sft_val.jsonl",
       "rows": 116,
-      "bytes": 1093366,
-      "sha256": "4af3920814c7b3a53b61f5d08ab55f80d05806e9ad6af2b7baaf3e042be6aecc"
+      "bytes": 1103866,
+      "sha256": "49beba1cab2aeaa11092792eed42da59cc7d5f8abfdfe4f5429b9c1ad163fa4a"
     }
   ]
 }

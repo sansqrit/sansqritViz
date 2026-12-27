@@ -12,10 +12,15 @@ const wrap = (title, body, h = 230) => `
   <figcaption>${title}</figcaption>
 </figure>`;
 
-const box = (x, y, w, h, fill, stroke, t1, t2 = '', tc = '#0f172a') => `
+const box = (x, y, w, h, fill, stroke, t1, t2 = '', tc = '#0f172a') => {
+  const lines = t2 ? String(t2).split('\n') : [];
+  const t1y = lines.length > 1 ? y + h * 0.30 : (lines.length === 1 ? y + h * 0.43 : y + h * 0.56);
+  const sub = lines.map((ln, idx) => `<text x="${x + w / 2}" y="${y + (lines.length > 1 ? h * (0.56 + idx * 0.22) : h * 0.72)}" text-anchor="middle" font-size="10.2" fill="${tc}" opacity="0.86">${ln}</text>`).join('');
+  return `
   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-  <text x="${x + w / 2}" y="${y + (t2 ? h * 0.43 : h * 0.57)}" text-anchor="middle" font-size="13" font-weight="700" fill="${tc}">${t1}</text>
-  ${t2 ? `<text x="${x + w / 2}" y="${y + h * 0.72}" text-anchor="middle" font-size="10.5" fill="${tc}" opacity="0.82">${t2}</text>` : ''}`;
+  ${t1 ? `<text x="${x + w / 2}" y="${t1y}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${tc}">${t1}</text>` : ''}
+  ${sub}`;
+};
 
 const arrow = (x1, y1, x2, y2, c = '#475569') => `
   <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2" marker-end="url(#tutArr)"/>`;
@@ -46,9 +51,9 @@ export const DIAGRAMS = {
 
     ${box(426, 34, 300, 162, '#dbeafe', '#2563eb', '', '')}
     <text x="576" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">Quantum Bit (Qubit)</text>
-    <ellipse cx="576" cy="118" rx="46" ry="34" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="6 3"/>
-    <text x="576" y="114" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">α|0⟩ + β|1⟩</text>
-    <text x="576" y="133" text-anchor="middle" font-size="11" fill="#1e40af">Spinning in the air!</text>
+    <ellipse cx="576" cy="116" rx="68" ry="38" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="6 3"/>
+    <text x="576" y="109" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">α|0⟩ + β|1⟩</text>
+    <text x="576" y="131" text-anchor="middle" font-size="11" fill="#1e40af">Spinning in the air!</text>
     <text x="576" y="176" text-anchor="middle" font-size="11.5" fill="#1e3a8a">Mixes 0 and 1 until you measure (look) at it!</text>
     <text x="380" y="122" text-anchor="middle" font-size="20" font-weight="800" fill="#2563eb">vs</text>
   `, 220),
@@ -232,28 +237,28 @@ export const DIAGRAMS = {
 
   pqc_shield: wrap('Post-Quantum Cryptography (PQC): Upgrading Old Locks Before Quantum Computers Arrive', `
     ${defs}
-    ${box(24, 24, 212, 118, '#fee2e2', '#dc2626', 'Old Locks (Vulnerable)', 'RSA-2048 · ECDSA-P256\nAES-128 (halved to 64-bit)', '#7f1d1d')}
-    ${arrow(236, 83, 274, 83, '#dc2626')}
-    ${box(276, 24, 206, 118, '#fef3c7', '#d97706', 'Quantum Attacks', 'Shor (breaks RSA/ECC)\nGrover (√N on AES/SHA)', '#78350f')}
-    ${arrow(482, 83, 520, 83, '#16a34a')}
-    ${box(522, 24, 214, 118, '#dcfce7', '#16a34a', 'PQC Shields (Classical!)', 'ML-KEM-768 · ML-DSA-65\nSLH-DSA · AES-256 / SHA-384', '#14532d')}
-    ${box(24, 158, 712, 46, '#dbeafe', '#2563eb', 'Inside Sansqrit Visual: Simulate Attacks + Size Qubits + Audit Inventory (policy_check / IND-099)', 'Zero quantum hardware needed for PQC — compare honestly against QKD (BB84 / CHSH)!', '#1e3a8a')}
+    ${box(18, 22, 224, 118, '#fee2e2', '#dc2626', 'Old Locks (Vulnerable)', 'RSA-2048 · ECDSA-P256\nAES-128 (halved to 64-bit)', '#7f1d1d')}
+    ${arrow(242, 81, 268, 81, '#dc2626')}
+    ${box(270, 22, 218, 118, '#fef3c7', '#d97706', 'Quantum Attacks', 'Shor (breaks RSA/ECC)\nGrover (√N on AES/SHA)', '#78350f')}
+    ${arrow(488, 81, 514, 81, '#16a34a')}
+    ${box(516, 22, 226, 118, '#dcfce7', '#16a34a', 'PQC Shields (Classical!)', 'ML-KEM-768 · ML-DSA-65\nSLH-DSA · AES-256 / SHA-384', '#14532d')}
+    ${box(18, 156, 724, 48, '#dbeafe', '#2563eb', 'Inside Sansqrit Visual: Simulate Attacks + Size Qubits + Audit (policy_check / IND-099)', 'Zero quantum hardware needed for PQC — compare honestly against QKD (BB84 / CHSH)!', '#1e3a8a')}
   `, 222),
 
   emulator_twin: wrap('The Emulator Twin: Same Cockpit, Same Safety Rules, Offline on Your Laptop', `
     ${defs}
-    ${box(20, 74, 128, 72, '#dbeafe', '#2563eb', 'Same Payload', 'circuit · shots · caps', '#1e3a8a')}
-    ${arrow(148, 110, 174, 110)}
-    ${box(176, 74, 116, 72, '#e0e7ff', '#4f46e5', 'Pre-flight', 'Same cap check', '#312e81')}
-    ${arrow(292, 96, 330, 56)}
-    ${arrow(292, 124, 330, 162)}
-    ${box(332, 24, 178, 60, '#f1f5f9', '#64748b', 'IBM Hardware (Opt-in)', 'Needs key + approval', '#0f172a')}
-    ${box(332, 134, 178, 64, '#dcfce7', '#16a34a', 'Local Emulator Twin', 'device wiring + noise\nemulated: true', '#14532d')}
-    ${arrow(510, 54, 548, 96)}
-    ${arrow(510, 166, 548, 124)}
+    ${box(16, 74, 128, 72, '#dbeafe', '#2563eb', 'Same Payload', 'circuit · shots · caps', '#1e3a8a')}
+    ${arrow(144, 110, 168, 110)}
+    ${box(170, 74, 114, 72, '#e0e7ff', '#4f46e5', 'Pre-flight', 'Same cap check', '#312e81')}
+    ${arrow(284, 96, 320, 56)}
+    ${arrow(284, 124, 320, 164)}
+    ${box(322, 22, 192, 62, '#f1f5f9', '#64748b', 'IBM Hardware (Opt-in)', 'Needs key + approval', '#0f172a')}
+    ${box(322, 128, 192, 74, '#dcfce7', '#16a34a', 'Local Emulator Twin', 'device wiring + noise\nemulated: true', '#14532d')}
+    ${arrow(514, 53, 548, 96)}
+    ${arrow(514, 165, 548, 124)}
     ${box(550, 74, 102, 72, '#fef3c7', '#d97706', 'Same Cleaner', 'quantum_result', '#78350f')}
     ${arrow(652, 110, 668, 110)}
     ${box(670, 58, 74, 42, '#dcfce7', '#16a34a', 'Results', 'pass', '#14532d')}
     ${box(670, 118, 74, 42, '#fee2e2', '#dc2626', 'Fallback', 'catch!', '#7f1d1d')}
-  `, 220),
+  `, 222),
 };

@@ -4,7 +4,7 @@ import { lineChart, shareBar } from '../charts.js';
 import * as R from '/core/resource.js';
 
 const PAGE_CSS = `
-.est-form { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:10px 14px; align-items:start }
+.est-form { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px 14px; align-items:start }
 .est-form .select, .est-form .input { width:100%; min-width:0 }
 .est-big { font-size:24px; font-weight:600; line-height:1.2 }
 .est-list { margin:0; padding-left:18px; font-size:12.5px }

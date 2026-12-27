@@ -11,7 +11,7 @@ export default {
     let dir = (params.path || '').replace(/^\/+|\/+$/g, ''), entries = [], filter = '';
     const crumbs = h('div', { class: 'crumbs', style: 'font-size:14px' });
     const body = h('div', { class: 'page-scroll' });
-    const fileInput = h('input', { type: 'file', multiple: true, style: 'display:none', accept: '.sqnb,.sqc,.sq,.qasm,.py,.md,.json,.csv,.txt,.stim,.sanskrit', onchange: () => importFiles([...fileInput.files]) });
+    const fileInput = h('input', { type: 'file', multiple: true, style: 'display:none', accept: '.sqnb,.sqc,.sq,.flow,.qasm,.py,.md,.json,.csv,.txt,.stim,.sanskrit', onchange: () => importFiles([...fileInput.files]) });
     const search = h('input', { class: 'input', type: 'search', placeholder: 'Filter this folder', style: 'width:200px', 'aria-label': 'Filter files', oninput: debounce(() => { filter = search.value.toLowerCase(); render(); }, 120) });
     el.append(h('div', { class: 'page-head' }, h('div', { class: 'col', style: 'gap:2px' }, h('h1', 'Workspace'), crumbs),
       h('div', { class: 'toolbar', style: 'margin-left:auto' }, search, fileInput,
