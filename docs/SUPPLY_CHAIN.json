@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T06:18:56.998Z",
+ "at": "2026-12-28T06:34:02.390Z",
  "totals": {
-  "files": 3570,
-  "bytes": 42614647
+  "files": 3572,
+  "bytes": 42677561
  },
- "digest": "a82ff16867fd841edab017de204426c214ad52c6c6dee1850cf9f25c3f08afb4",
+ "digest": "6db50e37635f90e477e216b115cbe7b0a40e32d4dabf0085a96e155aebf77238",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 49,
-   "bytes": 178161
+   "files": 53,
+   "bytes": 197617
   },
   {
    "path": "workspace",
@@ -224,7 +224,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "22b566c8edb69224b0a5c79d13fa33d5313fe3225927c336bccf3b41bbf59f84"
+   "sha256": "3cde7bce8224e3315676064c5d0b45a8f50974db8595f844fe2ca62dab52d97a"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "7042959eb3d73e7dad1cb256c61815cd5652c237992ced84e6d8c988d51199af"
+   "sha256": "3e5339ee29ea6605c4522ab1b62305d268f214ce66309f2db406b49943889524"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -279,7 +279,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153835,
-   "sha256": "dfaa0c3610e8cc48268d05da22e241e6c4d9206e65dcf862a6ba0970e231eb5d"
+   "sha256": "7533b8154ee7fc85f6447a6ae51d87c51191b309ea404aefb0902d1f1ccbaf07"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -363,13 +363,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 9000,
-   "sha256": "727d1c7d95b473b7a874a268d52d783bde94943a8d7633d4e4d4e5c9a4527425"
+   "bytes": 8995,
+   "sha256": "f09f65225e9c198c429bcf25323d77d1b39e064b3f7f24351186cdc7ef6c722b"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8678,
-   "sha256": "a2eaf4c9e607e6db7b294e40780e798db54f99f10e99cd891a327af01f372135"
+   "bytes": 8673,
+   "sha256": "754159aa99668741d06690399eac9a467ef08faf1c4aa2e94ab6b4e456018533"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -418,13 +418,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 657098,
-   "sha256": "517b8a8adc8459edaa38b378f7a44385d7a2375737b9223ae5cc0767c7ee61fb"
+   "bytes": 657414,
+   "sha256": "bc8b6fe18c2305d1147ef81e6ab7fac4f34c5760a96e056540d5ad59a3708272"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2762,
-   "sha256": "6db5634e687ffd2e7a86d560ff5a000bd0285b0a195787135efd20bdb92e2706"
+   "sha256": "589d8400932bd12f1c63a6bb5000f748b1a5d3dd7feec4a0d228337c2d211e59"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -15288,8 +15288,8 @@
   },
   {
    "path": "public/app/pages/quantum3d.js",
-   "bytes": 79433,
-   "sha256": "9185c3941fdc2c570dffeaeb97ee343830416f3be1df9d8c1b650a674601dfae"
+   "bytes": 91447,
+   "sha256": "50dce0c32ddb55421bcb5d9b4b96610e32561453f5363575bb13be24865111ad"
   },
   {
    "path": "public/app/pages/recents.js",
@@ -15363,18 +15363,28 @@
   },
   {
    "path": "public/app/q3d/experiments_3d.js",
-   "bytes": 27282,
-   "sha256": "60083d8ea932704ab1886bd8a9383867263d7131134e69623d1a99eea0a07795"
+   "bytes": 32807,
+   "sha256": "31fec205b86c2ac687e856e489db264742e203286d5eaa4636aed6f317e9fe6b"
   },
   {
    "path": "public/app/q3d/gate_bench.js",
-   "bytes": 32560,
-   "sha256": "4a62a4cc04d2573f3c69420b87cfb736ee3b4ab5ad8a4debd114a4441d4e5712"
+   "bytes": 33238,
+   "sha256": "2ec6eb2c39b2e8934bfc92c9ffdc9989e791eb511a92b4526325fded6d931a31"
+  },
+  {
+   "path": "public/app/q3d/scientific_plots.js",
+   "bytes": 10806,
+   "sha256": "a2f991cb888e1a7e16d69d8d86a0b2e8e22ea0a647ee324a7dab31aceb8831c8"
+  },
+  {
+   "path": "public/app/q3d/scientist_solvers.js",
+   "bytes": 27354,
+   "sha256": "11ab0cac19a79f3b9c37cf1302aab2c4a35ef3d84b4ecb73555ae4064488467e"
   },
   {
    "path": "public/app/q3d/webgl_engine.js",
-   "bytes": 29674,
-   "sha256": "4e073bd406268c8fc307ab78f27a9b280d247b78ecff6abeec7ece8a9f73e9dc"
+   "bytes": 31574,
+   "sha256": "5463539d93ea8a3917147171928b0ecbf42587403fb2920bb5773164fcfcab58"
   },
   {
    "path": "public/app/ui.js",
@@ -16459,7 +16469,7 @@
   {
    "path": "python/__pycache__/sqv_functions.cpython-314.pyc",
    "bytes": 160720,
-   "sha256": "37a2286f1030cb30d5d3eb5336d87ed8be302b138361e313afc8c703b8579226"
+   "sha256": "1d9cf44a1993e486a72f2c749a7e6ba0bf2869b06a9c2a447f7f387e9b2e89a1"
   },
   {
    "path": "python/sqv_circuit.py",
@@ -17908,8 +17918,8 @@
   },
   {
    "path": "tests/quantum3d_physics.js",
-   "bytes": 5960,
-   "sha256": "6da196be5b30df68d19974002732d017fdab84ed73cc4556516ac56213519a04"
+   "bytes": 10291,
+   "sha256": "8b1fdc7641fae8cf89aa2f65df094c428763e35b90748b38ea9933478b1117ba"
   },
   {
    "path": "tests/recovery.js",

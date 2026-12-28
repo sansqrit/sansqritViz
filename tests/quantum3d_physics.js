@@ -10,11 +10,16 @@ import {
   BOND_PRESETS, evalBondPhysics, sampleBondCloud, nucleusParticles,
   SUPERPOSITION_PRESETS, packMorphClouds, grotrianLevels, CHEMICAL_REACTIONS,
 } from '../public/app/q3d/atomic_physics.js';
-import { buildSphericalHarmonicMesh } from '../public/app/q3d/webgl_engine.js';
+import { buildSphericalHarmonicMesh, buildWignerMesh } from '../public/app/q3d/webgl_engine.js';
 import {
   CIRCUIT_EXPERIMENTS, evaluateCircuitSteps, sampleShotsFromProbs, thermalDamping,
 } from '../public/app/q3d/gate_bench.js';
 import { PHYSICS_EXPERIMENTS, SCALE_STOPS } from '../public/app/q3d/experiments_3d.js';
+import {
+  HARDWARE_PROFILES, getHardwareProfile, solveLindbladCalibration, TDSE1DSolver,
+  TDSE_POTENTIALS, evalWignerGrid, WIGNER_STATES, computeDecisionMetrics,
+  runParameterSweep, VerletMDSimulator, circuitToOpenQasm2,
+} from '../public/app/q3d/scientist_solvers.js';
 
 // 1. All 118 elements & Sodium (Na)
 assert.equal(ELEMENTS.length, 118, 'Expected all 118 periodic elements');
@@ -88,8 +93,62 @@ assert.ok(fMesh.count > 1000, 'Fresnel harmonic mesh must generate triangles');
 const grot = grotrianLevels(na, 10);
 assert.ok(grot.length === 8 && grot[2].sublevels.length === 3, '2p level must have 3 Zeeman sublevels');
 assert.equal(CHEMICAL_REACTIONS.length, 3);
-assert.equal(PHYSICS_EXPERIMENTS.length, 7);
+assert.equal(PHYSICS_EXPERIMENTS.length, 8);
 assert.equal(SCALE_STOPS.length, 8);
 assert.equal(SCALE_STOPS[0].exp, -35, 'Scale Explorer must reach 10^-35 m Planck foam');
 
-console.log('ok   3D Quantum & Atomic Lab verified: 118 elements, GPU superposition & Fresnel mesh, Grotrian Zeeman, 3 reactions, 8 bonding models, 10 exact 3D circuits, 7 physics experiments, 8 scale stops (10^-35m to 10^0m)');
+// 7. Physicist-Grade Numerical Solvers (Lindblad Calibration, FFT TDSE, 3D Wigner, Noisy Rho Metrics, Verlet MD)
+assert.equal(HARDWARE_PROFILES.length, 6);
+const hahn = solveLindbladCalibration('hahn_echo', { t1Us: 80, t2Us: 50, tempK: 0.015, disorderMhz: 0.35 });
+assert.equal(hahn.frames.length, 161, 'Hahn Echo must produce 161 RK4 frames');
+assert.ok(hahn.echoGain > 1.2, `Hahn Echo pi-pulse must refocus coherence (got echoGain=${hahn.echoGain})`);
+const rabiDrag = solveLindbladCalibration('rabi', { pulseShape: 'drag' });
+const rabiSq = solveLindbladCalibration('rabi', { pulseShape: 'square' });
+assert.ok(rabiDrag.leakagePct < rabiSq.leakagePct, 'DRAG pulse must suppress |2> leakage below Square pulse');
+
+assert.equal(TDSE_POTENTIALS.length, 5);
+const tdse = new TDSE1DSolver(128);
+for (let i = 0; i < 20; i++) tdse.step(0.03, 2);
+const obs = tdse.observables();
+assert.ok(Math.abs(obs.norm - 1) < 1e-3, `SSFM FFT TDSE must conserve unitarity (norm=${obs.norm})`);
+assert.ok(obs.heisenberg >= 0.49, `TDSE must satisfy Heisenberg uncertainty >= 0.5 (got ${obs.heisenberg})`);
+const collapsedX = tdse.measureCollapse(0.5);
+assert.ok(Number.isFinite(collapsedX), 'Born measurement collapse must yield finite x');
+assert.ok(Math.abs(tdse.observables().norm - 1) < 1e-3, 'Post-collapse wavefunction must be renormalized');
+
+assert.equal(WIGNER_STATES.length, 5);
+const wigCat = evalWignerGrid('cat', { alpha: 1.9, loss: 0 });
+const wigCatLoss = evalWignerGrid('cat', { alpha: 1.9, loss: 0.9 });
+const wigCoh = evalWignerGrid('coherent', { alpha: 1.9, loss: 0 });
+assert.ok(wigCat.negativity > 0.1 && wigCat.minW < -0.05, `Cat state Wigner must have negative regions (neg=${wigCat.negativity})`);
+assert.ok(wigCatLoss.negativity < wigCat.negativity, 'Thermal loss must suppress Wigner negativity');
+assert.ok(wigCoh.negativity < 0.01, `Coherent state Wigner must be non-negative (neg=${wigCoh.negativity})`);
+const wigMesh = buildWignerMesh(wigCat, true);
+assert.ok(wigMesh.count > 3000, '3D Wigner WebGL mesh must build lit triangles');
+
+const bellCircuit = CIRCUIT_EXPERIMENTS.find((x) => x.id === 'bell');
+const bellRes = sv.run({ qubits: 2, clbits: 2, ops: bellCircuit.ops }, { shots: 0 });
+const mIdeal = computeDecisionMetrics(bellRes.state, 2, getHardwareProfile('ideal'), bellCircuit.ops);
+const mHeron = computeDecisionMetrics(bellRes.state, 2, getHardwareProfile('ibm_heron'), bellCircuit.ops);
+const mHot = computeDecisionMetrics(bellRes.state, 2, getHardwareProfile('room_temp'), bellCircuit.ops);
+assert.ok(mIdeal.fidelity > 0.999 && mIdeal.concurrence > 0.99 && mIdeal.entEntropy > 0.99, 'Ideal Bell state must have F=1, C=1, S=1');
+assert.ok(mHeron.fidelity > 0.98 && mHeron.fidelity < mIdeal.fidelity, 'IBM Heron must show realistic gate/T2 attenuation');
+assert.ok(mHot.fidelity < 0.55 && mHot.verdictTone === 'red', 'Unshielded 300 K must collapse Bell fidelity and emit CRITICAL verdict');
+assert.ok(mHot.traceDistance > mHeron.traceDistance, 'Higher noise must raise trace distance');
+
+const sweepT = runParameterSweep(sv, bellCircuit, getHardwareProfile('ibm_heron'), 'temp');
+const sweepN = runParameterSweep(sv, bellCircuit, getHardwareProfile('ibm_heron'), 'noise');
+assert.equal(sweepT.length, 13);
+assert.equal(sweepN.length, 13);
+assert.ok(sweepT[0].fidelity > sweepT[sweepT.length - 1].fidelity, 'Temperature sweep fidelity must drop from 15mK to 300K');
+assert.ok(sweepN[0].fidelity > sweepN[sweepN.length - 1].fidelity, '2Q error sweep fidelity must drop as p2q rises');
+
+const md = new VerletMDSimulator(BOND_PRESETS[0]);
+assert.ok(Math.abs(md.force(BOND_PRESETS[0].rEq)) < 1e-6, 'Morse force must vanish at equilibrium rEq');
+const mdStep = md.step(0.04, 300);
+assert.ok(mdStep.kSpring > 0 && mdStep.homoLumo > 0, 'Verlet MD must compute spring constant k and HOMO-LUMO gap');
+
+const qasm = circuitToOpenQasm2(bellCircuit);
+assert.ok(qasm.startsWith('OPENQASM 2.0;') && qasm.includes('cx q[0],q[1];'), 'OpenQASM 2.0 export must match Bell circuit');
+
+console.log('ok   3D Quantum & Atomic Lab verified: 118 elements, GPU superposition & Fresnel mesh, Grotrian Zeeman, 3 reactions, 8 bonding models, 10 exact 3D circuits, 8 physics rigs (Lindblad Hahn Echo, FFT TDSE, 3D Wigner), 6 HW profiles, Verlet MD, OpenQASM, 8 scale stops');

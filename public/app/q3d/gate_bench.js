@@ -610,54 +610,64 @@ export function drawQSphere3D(stage, sim, stepIdx) {
 }
 
 /**
- * Draw Mode 3C: Qiskit-style 3D State City (Density Matrix Re(rho) columns showing coherence decay).
+ * Draw Mode 3C: Qiskit-style Dual 3D State City — Side-by-Side Real Re(rho) & Imaginary Im(rho)
+ * density matrix cityscapes driven directly by true noisy density matrix metrics!
  */
-export function drawStateCity3D(stage, sim, stepIdx) {
+export function drawStateCity3D(stage, sim, stepIdx, metrics = null) {
   const { pal } = stage.beginFrame();
   stage.clearParticles();
-  const n = Math.min(3, sim.n); // Clean 2x2, 4x4, or 8x8 cityscape
+  stage.clearMesh();
+  const n = Math.min(3, sim.n);
   const cur = sim.steps[Math.min(stepIdx, sim.steps.length - 1)];
   const d = 1 << n;
-  const vis = cur.damp.vis;
-  const span = d * 0.72;
-  stage.floorGrid(-1.1, 5, 1, pal);
+  const vis = metrics ? metrics.cohVis : cur.damp.vis;
+  const cell = d <= 4 ? 0.64 : 0.42;
+  const span = d * cell;
+  const xGap = span * 0.68 + 0.85;
+  stage.floorGrid(-1.1, 6, 1.2, pal);
 
-  // Base platform
-  stage.poly3D([
-    [-span / 2 - 0.4, -1.0, -span / 2 - 0.4],
-    [span / 2 + 0.4, -1.0, -span / 2 - 0.4],
-    [span / 2 + 0.4, -1.0, span / 2 + 0.4],
-    [-span / 2 - 0.4, -1.0, span / 2 + 0.4],
-  ], pal.dark ? 'rgba(18,36,64,0.7)' : 'rgba(224,238,249,0.85)', pal.axis, 1.3);
+  const drawPanel = (offsetX, isImag, title) => {
+    stage.poly3D([
+      [offsetX - span / 2 - 0.3, -1.0, -span / 2 - 0.3],
+      [offsetX + span / 2 + 0.3, -1.0, -span / 2 - 0.3],
+      [offsetX + span / 2 + 0.3, -1.0, span / 2 + 0.3],
+      [offsetX - span / 2 - 0.3, -1.0, span / 2 + 0.3],
+    ], pal.dark ? 'rgba(15,32,58,0.74)' : 'rgba(224,238,249,0.88)', pal.axis, 1.2);
 
-  const cols = [];
-  for (let i = 0; i < d; i++) {
-    for (let j = 0; j < d; j++) {
-      // Re(rho_ij) = Re(psi_i * conj(psi_j)) damped by vis on off-diagonals
-      const ar = cur.state[2 * i], ai = cur.state[2 * i + 1];
-      const br = cur.state[2 * j], bi = cur.state[2 * j + 1];
-      let val = ar * br + ai * bi;
-      if (i === j) val = val * vis + (1 / d) * (1 - vis);
-      else val = val * vis;
-      const x = -span / 2 + (i + 0.5) * 0.72;
-      const z = -span / 2 + (j + 0.5) * 0.72;
-      const pr = stage.project(x, -1.0, z);
-      cols.push({ i, j, x, z, val, depth: pr ? pr.z : 99 });
+    const cols = [];
+    for (let i = 0; i < d; i++) {
+      for (let j = 0; j < d; j++) {
+        let val;
+        if (metrics && metrics.d >= d) {
+          val = isImag ? metrics.rhoIm[i * metrics.d + j] : metrics.rhoRe[i * metrics.d + j];
+        } else {
+          const ar = cur.state[2 * i], ai = cur.state[2 * i + 1];
+          const br = cur.state[2 * j], bi = cur.state[2 * j + 1];
+          if (isImag) val = (i === j ? 0 : (ai * br - ar * bi) * vis);
+          else val = i === j ? ((ar * br + ai * bi) * vis + (1 / d) * (1 - vis)) : (ar * br + ai * bi) * vis;
+        }
+        const x = offsetX - span / 2 + (i + 0.5) * cell;
+        const z = -span / 2 + (j + 0.5) * cell;
+        const pr = stage.project(x, -1.0, z);
+        cols.push({ i, j, x, z, val, depth: pr ? pr.z : 99 });
+      }
     }
-  }
-  cols.sort((a, b) => b.depth - a.depth);
-  for (const c of cols) {
-    const h = Math.max(0.05, Math.abs(c.val) * 3.2);
-    const isDiag = c.i === c.j;
-    const col = isDiag ? pal.primary : (c.val >= 0 ? pal.teal : pal.pink);
-    stage.box3D([c.x, -1.0 + h / 2, c.z], 0.46, h, 0.46, hexToRgba(col, isDiag ? 0.85 : 0.72), col);
-  }
-  for (let i = 0; i < d; i++) {
-    const pos = -span / 2 + (i + 0.5) * 0.72;
-    const lbl = i.toString(2).padStart(n, '0');
-    stage.label3D([pos, -1.02, span / 2 + 0.65], `|${lbl}⟩`, pal.muted, { size: 9.5 });
-  }
-  stage.label3D([0, 2.55, 0], `Density Matrix Re(ρ) · Off-Diagonal Coherence Visibility = ${(vis * 100).toFixed(0)}%`, pal.text, { bold: true, size: 11.5 });
+    cols.sort((a, b) => b.depth - a.depth);
+    for (const c of cols) {
+      const h = Math.max(0.04, Math.abs(c.val) * 3.0);
+      const isDiag = c.i === c.j && !isImag;
+      const col = isDiag ? pal.primary : isImag ? (c.val >= 0 ? pal.purple : pal.warning) : (c.val >= 0 ? pal.teal : pal.pink);
+      stage.box3D([c.x, -1.0 + h / 2, c.z], cell * 0.72, h, cell * 0.72, hexToRgba(col, isDiag ? 0.88 : 0.74), col);
+    }
+    for (let i = 0; i < d; i++) {
+      const pos = offsetX - span / 2 + (i + 0.5) * cell;
+      stage.label3D([pos, -1.02, span / 2 + 0.45], `|${i.toString(2).padStart(n, '0')}⟩`, pal.muted, { size: 8.5 });
+    }
+    stage.label3D([offsetX, 2.35, 0], title, pal.text, { bold: true, size: 11 });
+  };
+
+  drawPanel(-xGap, false, `Re(ρ) · Fidelity = ${metrics ? (metrics.fidelity * 100).toFixed(1) : (vis * 100).toFixed(0)}%`);
+  drawPanel(xGap, true, `Im(ρ) · Coherence = ${(vis * 100).toFixed(1)}%`);
 }
 
 function hexToRgba(color, alpha) {

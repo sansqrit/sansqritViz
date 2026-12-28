@@ -8,13 +8,14 @@
 import { nucleusParticles } from './atomic_physics.js';
 
 export const PHYSICS_EXPERIMENTS = [
-  { id: 'double_slit', name: '1. Double-Slit Complementarity 3D', desc: 'Single photons pass through both slits as 3D spherical wavefronts and accumulate dot-by-dot on the detector screen—toggle Which-Path Detector or raise Temperature T to watch interference fringes collapse live!' },
-  { id: 'stern_gerlach', name: '2. Stern-Gerlach Spin-1/2 Magnet 3D', desc: 'Neutral silver atoms fly through an inhomogeneous N/S magnet and accumulate into two discrete spin bands (+ℏ/2, −ℏ/2). Tilt the sequential analyzer (0°–180°) to watch cos²(θ/2) update live.' },
-  { id: 'mach_zehnder', name: '3. Mach-Zehnder Interferometer & Bomb Tester 3D', desc: 'A 3D oscillating EM photon splits at BS1, picks up phase φ, and recombines at BS2. Enable the Elitzur-Vaidman bomb blocker for interaction-free quantum detection!' },
-  { id: 'tunneling', name: '4. Quantum Tunneling Barrier 3D', desc: 'A continuous 3D oscillating wave surface strikes an energy barrier higher than its kinetic energy, decaying exponentially inside the wall and leaking through with probability T ≈ e^(−2κL).' },
-  { id: 'rabi_bloch', name: '5. Rabi & Ramsey Pulse Dynamics 3D (QuTiP Trajectory)', desc: 'Watch the live 3D Bloch state trajectory spiral under resonant microwave driving Ω, detuning Δ, and thermal T1/T2 decoherence.' },
-  { id: 'chsh_bell', name: '6. CHSH Bell Nonlocality Test 3D (S = 2√2)', desc: 'Entangled photon pairs linked by quantum correlation travel to Alice (a=0°) and Bob (b=θ) 3D polarizers, violating the classical hidden-variable bound S ≤ 2 up to Tsirelson’s 2.828!' },
-  { id: 'bb84_qkd', name: '7. BB84 Quantum Key Distribution (QKD) 3D', desc: 'Alice transmits single 3D polarized photons (+ and × bases) to Bob. Enable Eve the Eavesdropper to watch live sifted key errors & QBER spike from 0% to 25%!' },
+  { id: 'hahn_echo', name: '1. Hahn Spin-Echo & Ramsey T2* Calibration (Lindblad 3D)', desc: 'Exact RK4 Lindblad Master Equation with a 9-spin frequency-disorder ensemble: watch spin vectors fan out under dephasing, flip 180° at the π-pulse, and refocus into a coherent echo peak!' },
+  { id: 'tdse_solver', name: '2. Real-Time Split-Step FFT Schrödinger Solver (TDSE 3D)', desc: 'Genuine 128-point Radix-2 FFT integration of iℏ ∂ψ/∂t = (−ℏ²/2m ∂²/∂x² + V(x))ψ across Single/Double Resonant Barriers, Double-Well, and Harmonic Oscillator—with live Position Collapse & Heisenberg Δx·Δp!' },
+  { id: 'wigner_3d', name: '3. 3D Wigner Phase-Space Function W(x,p) (QuTiP Surface)', desc: 'True WebGL2 3D quasi-probability relief surface: crimson negative valleys prove quantum non-classicality in Cat & Fock states—raise Thermal Loss γ to watch negativity melt!' },
+  { id: 'double_slit', name: '4. Double-Slit Complementarity 3D', desc: 'Single photons pass through both slits as 3D spherical wavefronts and accumulate dot-by-dot on the detector screen—toggle Which-Path Detector or raise Temperature T to watch interference fringes collapse live!' },
+  { id: 'stern_gerlach', name: '5. Stern-Gerlach Spin-1/2 Magnet 3D', desc: 'Neutral silver atoms fly through an inhomogeneous N/S magnet and accumulate into two discrete spin bands (+ℏ/2, −ℏ/2). Tilt the sequential analyzer (0°–180°) to watch cos²(θ/2) update live.' },
+  { id: 'mach_zehnder', name: '6. Mach-Zehnder Interferometer & Bomb Tester 3D', desc: 'A 3D oscillating EM photon splits at BS1, picks up phase φ, and recombines at BS2. Enable the Elitzur-Vaidman bomb blocker for interaction-free quantum detection!' },
+  { id: 'chsh_bell', name: '7. CHSH Bell Nonlocality Test 3D (S = 2√2)', desc: 'Entangled photon pairs linked by quantum correlation travel to Alice (a=0°) and Bob (b=θ) 3D polarizers, violating the classical hidden-variable bound S ≤ 2 up to Tsirelson’s 2.828!' },
+  { id: 'bb84_qkd', name: '8. BB84 Quantum Key Distribution (QKD) 3D', desc: 'Alice transmits single 3D polarized photons (+ and × bases) to Bob. Enable Eve the Eavesdropper to watch live sifted key errors & QBER spike from 0% to 25%!' },
 ];
 
 export const SCALE_STOPS = [
@@ -281,6 +282,115 @@ export function drawPhysicsExperiment3D(stage, expId, params, t) {
   const keyBits = Array.from({ length: 12 }, (_, i) => (sampleHit(tickStep + i * 7) > 0.5 ? '1' : '0')).join('');
   stage.label3D([0, 1.78, 0], `QBER = ${qber.toFixed(1)}% · Key: ${keyBits} · ${qber > 11 ? 'EAVESDROPPER DETECTED — ABORT!' : 'Channel Secure (< 11%)'}`, qber > 11 ? pal.danger : pal.success, { bold: true });
   return { metric: `BB84 QBER = ${qber.toFixed(1)}% · Live Key: ${keyBits} (${eveOn ? 'Eve active — 25% disturbance' : 'Secure channel'})` };
+}
+
+/**
+ * Draw Real-Time 9-Spin Lindblad Hardware Calibration 3D Bloch Ensemble
+ * (Hahn Spin-Echo Refocusing, Ramsey T2* Fanning, Rabi/DRAG, T1 Inversion Recovery).
+ */
+export function drawCalibration3D(stage, calData, frameIdx, t) {
+  const { pal } = stage.beginFrame({ time: t });
+  stage.clearParticles();
+  stage.clearMesh();
+  const R = 2.4;
+  stage.axes3D(2.9, pal);
+  stage.sphere3D([0, 0, 0], R, pal.dark ? 'rgba(56,189,248,0.16)' : 'rgba(3,105,161,0.10)', { translucent: true, stroke: pal.primary, lineWidth: 1.5 });
+  stage.ring3D([0, 0, 0], R, 'y', pal.teal, 1.4);
+  stage.ring3D([0, 0, 0], R, 'z', pal.axis, 0.9, [4, 4]);
+
+  const idx = Math.max(0, Math.min(calData.frames.length - 1, frameIdx));
+  const fr = calData.frames[idx];
+
+  // Draw historical trajectory trail of the ensemble-average Bloch vector
+  if (idx > 1) {
+    const trail = [];
+    for (let i = 0; i <= idx; i += 2) {
+      const a = calData.frames[i].avg;
+      trail.push([a[0] * R, a[2] * R, a[1] * R]);
+    }
+    stage.curve3D(trail, pal.purple, 2.2);
+  }
+
+  // Draw all 9 frequency-disordered spin vectors fanning out & refocusing!
+  fr.spins.forEach((sp, si) => {
+    const tip = [sp[0] * R, sp[2] * R, sp[1] * R];
+    const hue = Math.round((si / fr.spins.length) * 260 + 180) % 360;
+    const col = `hsl(${hue}, 80%, ${pal.dark ? '62%' : '45%'})`;
+    stage.line3D([0, 0, 0], tip, col, 1.6);
+    stage.sphere3D(tip, 0.085, col);
+  });
+
+  // Draw thick red Ensemble-Average Bloch Vector (shrinks when dephased, snaps back at Echo!)
+  const avgTip = [fr.avg[0] * R, fr.avg[2] * R, fr.avg[1] * R];
+  stage.line3D([0, 0, 0], avgTip, pal.danger, 4.0);
+  stage.sphere3D(avgTip, 0.16, pal.danger, { glow: true });
+
+  const seqTitle = calData.seq === 'hahn_echo'
+    ? (fr.piPulseFired ? 'Hahn Echo: π Pulse Refocusing!' : 'Hahn Echo: Free Dephasing')
+    : calData.seq === 'ramsey' ? 'Ramsey T2* FID'
+      : calData.seq === 't1_decay' ? 'T1 Relaxation'
+        : `Rabi Drive · |2⟩ Leak=${calData.leakagePct}%`;
+  stage.label3D([0, R + 0.42, 0], `${seqTitle} · τ=${fr.t.toFixed(1)}µs · Coh=${(fr.coherence * 100).toFixed(0)}%`, pal.text, { bold: true });
+  return { metric: `${seqTitle} | τ=${fr.t.toFixed(1)}µs | Signal=${(fr.signal * 100).toFixed(1)}% | Coherence=${(fr.coherence * 100).toFixed(1)}%` };
+}
+
+/**
+ * Draw Real-Time 1D Split-Step Fourier Method (SSFM) TDSE Wavepacket in 3D:
+ * Renders the genuine complex helix [x, Re(psi), Im(psi)], glowing |psi(x,t)|^2 ribbon,
+ * and exact potential landscape V(x)!
+ */
+export function drawTDSE3D(stage, solver, t) {
+  const { pal } = stage.beginFrame({ time: t });
+  stage.clearParticles();
+  stage.clearMesh();
+  stage.floorGrid(-1.6, 7, 1.5, pal);
+  const N = solver.N;
+  const xScale = 4.6 / (solver.L / 2);
+
+  // Draw Potential Landscape V(x) as glowing amber curtain
+  const vPts = [];
+  for (let i = 4; i < N - 4; i++) {
+    const x = solver.x[i] * xScale;
+    const vh = Math.min(2.4, solver.V[i] * 0.34);
+    vPts.push([x, -1.2 + vh, 0]);
+    if (vh > 0.15 && i % 2 === 0) stage.line3D([x, -1.2, 0], [x, -1.2 + vh, 0], 'rgba(217,119,6,0.34)', 3.0);
+  }
+  stage.curve3D(vPts, pal.warning, 2.2);
+
+  // Draw genuine 3D Complex Helix [x, Re(psi), Im(psi)] & Probability Density |psi(x,t)|^2 Ribbon!
+  const probPts = [];
+  const helixPts = [];
+  for (let i = 4; i < N - 4; i++) {
+    const x = solver.x[i] * xScale;
+    const re = solver.re[i], im = solver.im[i];
+    const prob = re * re + im * im;
+    probPts.push([x, -1.2 + prob * 3.4, -1.1]);
+    helixPts.push([x, re * 1.85 + 0.45, im * 1.85]);
+    if (i % 3 === 0 && prob > 0.02) {
+      stage.line3D([x, -1.2, -1.1], [x, -1.2 + prob * 3.4, -1.1], pal.primary, 1.8);
+    }
+  }
+  stage.curve3D(probPts, pal.primary, 3.0);
+  stage.curve3D(helixPts, pal.purple, 2.5);
+  stage.line3D([-4.6, 0.45, 0], [4.6, 0.45, 0], pal.axis, 1.0, [4, 4]);
+
+  const obs = solver.observables();
+  stage.label3D([0, 2.25, 0], `SSFM TDSE · Norm=${obs.norm} · T=${(obs.transmission * 100).toFixed(1)}% · Δx·Δp=${obs.heisenberg}`, pal.text, { bold: true });
+  return { metric: `t=${solver.time.toFixed(2)} | Norm=${obs.norm} | ⟨x⟩=${obs.xMean} | Δx·Δp=${obs.heisenberg} | T=${(obs.transmission * 100).toFixed(1)}% / R=${(obs.reflection * 100).toFixed(1)}%` };
+}
+
+/**
+ * Draw True WebGL2 3D Wigner Quasi-Probability Relief Surface W(x, p).
+ */
+export function drawWigner3D(stage, wignerData, stateName, t) {
+  const { pal } = stage.beginFrame({ time: t, fresnel: 0.45, meshSwirl: 0.12 });
+  stage.clearParticles();
+  stage.floorGrid(-1.6, 5, 1.2, pal);
+  stage.axes3D(3.3, pal);
+  stage.label3D([3.4, -0.1, 0], 'Quadrature x', pal.primary, { bold: true, size: 10.5 });
+  stage.label3D([0, -0.1, 3.4], 'Momentum p', pal.teal, { bold: true, size: 10.5 });
+  stage.label3D([0, 2.55, 0], `W(x,p) · Negativity N_W = ${wignerData.negativity}${wignerData.negativity > 0.02 ? ' (Crimson = Non-Classical)' : ' (Classical)'}`, wignerData.negativity > 0.02 ? pal.danger : pal.success, { bold: true });
+  return { metric: `Wigner Min=${wignerData.minW} / Max=${wignerData.maxW} · Non-Classical Negativity Volume = ${wignerData.negativity}` };
 }
 
 /**

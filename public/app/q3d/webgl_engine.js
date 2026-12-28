@@ -255,6 +255,58 @@ export function buildSphericalHarmonicMesh(evalY, scale = 2.6, dark = true, cuta
   return { data: new Float32Array(verts), count: verts.length / 10 };
 }
 
+/**
+ * Procedural 3D Wigner Quasi-Probability Relief Surface Mesh Builder W(x, p):
+ * Positive quantum probability ridges glow cyan-gold; NEGATIVE non-classical quantum
+ * interference pockets glow vivid crimson-magenta!
+ */
+export function buildWignerMesh(wigner, dark = true) {
+  const { grid, size, range } = wigner;
+  const step = (2 * range) / (size - 1);
+  const scaleXY = 3.1 / range;
+  const scaleH = 7.2;
+  const verts = [];
+
+  const ptAt = (ix, iy) => {
+    const w = grid[iy * size + ix];
+    const x = (-range + ix * step) * scaleXY;
+    const z = (-range + iy * step) * scaleXY;
+    const y = w * scaleH;
+    return { x, y, z, w };
+  };
+
+  const colorFor = (w) => {
+    if (w < -0.008) {
+      const mag = Math.min(1, Math.abs(w) * 4.5);
+      return [0.96, 0.14 + 0.12 * (1 - mag), 0.36 + 0.20 * mag, 0.88]; // Glowing crimson negative valley!
+    }
+    const mag = Math.min(1, Math.max(0, w) * 3.6);
+    if (dark) return [0.10 + 0.82 * mag * mag, 0.58 + 0.38 * mag, 0.96 - 0.35 * mag * mag, 0.42 + 0.46 * mag];
+    return [0.02 + 0.25 * mag, 0.42 + 0.35 * mag, 0.78 + 0.16 * mag, 0.45 + 0.45 * mag];
+  };
+
+  const pushTri = (a, b, c) => {
+    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
+    const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    for (const p of [a, b, c]) {
+      const col = colorFor(p.w);
+      verts.push(p.x, p.y, p.z, nx, ny, nz, col[0], col[1], col[2], col[3]);
+    }
+  };
+
+  for (let iy = 0; iy < size - 1; iy++) {
+    for (let ix = 0; ix < size - 1; ix++) {
+      const a = ptAt(ix, iy), b = ptAt(ix + 1, iy), c = ptAt(ix + 1, iy + 1), d = ptAt(ix, iy + 1);
+      pushTri(a, b, c);
+      pushTri(a, c, d);
+    }
+  }
+  return { data: new Float32Array(verts), count: verts.length / 10 };
+}
+
 export class Stage3D {
   constructor(hostEl) {
     this.host = hostEl;
