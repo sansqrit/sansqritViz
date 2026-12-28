@@ -1,7 +1,7 @@
 /**
  * public/app/docs/kids_physics_articles.js — Part 18: Quantum Physics Fundamentals
- * (20 clear, plain-English foundation chapters with everyday analogies, concrete numbers,
- * diagrams, and interactive exercises).
+ * (30 clear, plain-English foundation chapters with everyday analogies, concrete numbers,
+ * animated/interactive SVG diagrams, and self-check exercises).
  */
 
 const ka = (id, sub, title, kidAnalogy, diagram, diagram2, route, level, coreStory, workedExample, tryIt) => ({
@@ -336,6 +336,236 @@ In **Quantum Arcade → Syndrome Detective**, 5 data qubits protect 1 logical bi
 | Sends messages faster than light via entanglement | **MYTH!** | Teleportation still requires sending 2 ordinary classical bits at or below light speed! |
 | Makes video games & normal web apps 1,000,000× faster | **MYTH!** | Classical CPUs & GPUs remain unbeatable for everyday apps and graphics! |`,
     `## How Sansqrit Visual Keeps You Honest
-Every single simulation inside this app wears an honest **Truth Label** (\`exact\`, \`simulated\`, \`approximate\`, \`estimate\`, \`illustrative\`) and shows classical baselines right beside quantum solvers!`,
-    'Explore Parts 13–17 and 19–20 to go from curious beginner to building real quantum workflows!'),
+Every single simulation inside this app wears an honest **Truth Label** (\`exact\`, \`simulated\`, \`approximate\`, \`estimate\`, \`illustrative\`) and shows classical baselines right beside quantum solvers.`,
+    'Explore Parts 13–17 and 19–20 to move from quantum foundations to runnable workflows.'),
+
+  ka('kp-planck-quanta', 'Core Quantum Physics', 'Quantization & Photons: Why Energy Comes in Discrete Packets (E = hf)',
+    'A ramp lets you stand at any height you choose, whereas a staircase only lets you stand on whole steps—at atomic scales, nature builds staircases instead of ramps.',
+    'quantum_tunneling', 'double_slit', 'composer', 'Beginner',
+    `## Where the Word "Quantum" Comes From
+In 1900, Max Planck solved a puzzle called the ultraviolet catastrophe by proposing that oscillating atoms cannot emit arbitrary amounts of energy—they radiate energy in discrete packets called **quanta**, each carrying energy \`E = h · f\`, where \`h ≈ 6.626 × 10⁻³⁴ J·s\` is Planck's constant and \`f\` is frequency. Five years later, Albert Einstein showed that light itself travels as discrete packets (**photons**), explaining why dim ultraviolet light knocks electrons off metal while bright red light cannot.
+
+## Why Discrete Energy Levels Make Qubits Possible
+An artificial atom such as a superconducting transmon or a trapped ion has discrete energy rungs \`E₀, E₁, E₂, …\`. Hardware engineers design an **anharmonic** spacing (\`E₁ − E₀ ≠ E₂ − E₁\`) so a microwave or laser pulse tuned to \`f₀₁ = (E₁ − E₀)/h\` drives transitions ONLY between the bottom two levels—turning \`|0⟩\` and \`|1⟩\` into a controllable two-level **qubit** without leaking into \`|2⟩\`!`,
+    `## Typical Qubit Transition Frequencies in Real Hardware
+| Hardware Platform | Physical Two-Level System | Transition Frequency \`f₀₁\` | Control Signal |
+|---|---|---|---|
+| **Superconducting Transmon** | Josephson junction oscillator (\`|0⟩, |1⟩\`) | ~4.5 – 5.5 GHz | Microwave pulses (ns) |
+| **Trapped Ion (Yb⁺ / Ba⁺)** | Hyperfine or optical clock levels | ~12.6 GHz or ~400 THz | Laser / RF pulses (µs) |
+| **Neutral Atom (Rb / Sr)** | Hyperfine + Rydberg excited states | ~6.8 GHz + UV lasers | Optical tweezers + lasers |
+| **Silicon Spin Dot** | Single electron spin in magnetic field | ~15 – 40 GHz | Microwave / electric dipole |`,
+    'Open Hardware & Simulators (#/simulators) to compare gate durations and noise across qubit platforms.'),
+
+  ka('kp-stern-gerlach', 'Core Quantum Physics', 'Quantum Spin & the Stern-Gerlach Experiment',
+    'Spin a classical magnet randomly and it can point at any tilt from straight up to straight down—yet when silver atoms pass through a Stern-Gerlach magnet, they land ONLY at two crisp spots: Spin Up or Spin Down.',
+    'stern_gerlach', 'bloch_sphere', 'composer', 'Beginner',
+    `## The Experiment That Revealed Nature’s Built-In Qubit
+In 1922, Otto Stern and Walther Gerlach fired a beam of neutral silver atoms through a specially shaped magnet whose field was stronger at the top than at the bottom. Classical physics predicted a smooth vertical smear on the glass collector plate because each atom's tiny magnetic axis could point in any random direction.
+
+Instead, the beam split cleanly into **two sharp bands**—nothing in the middle! Electrons possess an intrinsic two-valued angular momentum called **spin-1/2**: whenever you measure spin along any axis (\`Z\`, \`X\`, or \`Y\`), you only ever obtain \`+ℏ/2\` (\`|0⟩\`, Spin Up) or \`−ℏ/2\` (\`|1⟩\`, Spin Down).
+
+## Sequential Analyzers Prove Measurement Resets the State
+1. Send atoms through a **Z-magnet** and keep only the **Up (\`|0⟩\`)** beam.
+2. Send that \`|0⟩\` beam through an **X-magnet**: it splits **50% Right (\`|+⟩\`) / 50% Left (\`|−⟩\`)**.
+3. Keep only the **Right (\`|+⟩\`)** beam and measure **Z** again: it splits **50% Up / 50% Down**—measuring \`X\` erased the earlier \`Z\` memory!`,
+    `## Recreate Sequential Stern-Gerlach in OpenQASM
+\`\`\`qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1];
+creg c[1];
+// Prepare Z-Up |0>, rotate to measure along an analyzer tilted by angle theta:
+ry(1.04719755) q[0];   // theta = pi/3 (60 deg) -> P(Up) = cos^2(30 deg) = 75%, P(Down) = 25%
+measure q[0] -> c[0];
+\`\`\`
+Use the **Analyzer Angle** buttons in the animated Stern-Gerlach diagram above to verify \`cos²(θ/2)\` at \`0°\`, \`60°\`, \`90°\`, and \`180°\`.`,
+    'Toggle the Stern-Gerlach Analyzer Angle above and reproduce the exact ratio in Circuit Composer (#/composer).'),
+
+  ka('kp-uncertainty', 'Core Quantum Physics', 'Heisenberg’s Uncertainty Principle (Δx · Δp ≥ ℏ/2) Explained Visually',
+    'Try playing a single musical note that lasts only one millisecond: the shorter the burst in time, the more blurred its pitch becomes—quantum position and momentum obey that exact same wave tradeoff.',
+    'heisenberg_uncertainty', 'interference_waves', 'composer', 'Explorer',
+    `## Not a Flaw in Our Microscopes—A Built-In Property of Waves
+Werner Heisenberg proved in 1927 that no quantum state can simultaneously have a razor-sharp position \`x\` and a razor-sharp momentum \`p\`:
+\`Δx · Δp ≥ ℏ / 2\`
+
+Why? Because a localized wave packet (small \`Δx\`) can ONLY be built by summing together many pure sine waves of different wavelengths—and since de Broglie linked wavelength to momentum (\`p = h / λ\`), squeezing a wave tightly in space automatically spreads out its momentum distribution \`Δp\`! Conversely, a single pure wavelength has exact momentum (\`Δp → 0\`) but stretches infinitely across space (\`Δx → ∞\`).
+
+## Uncertainty Inside Quantum Circuits: Non-Commuting Observables
+In qubit circuits, the Pauli operators **\`X\`** and **\`Z\`** do not commute (\`X · Z = −Z · X\`). Therefore:
+- If a qubit is in an exact **Z** state (\`|0⟩\`, \`ΔZ = 0\`), its **X** measurement is completely uncertain (**50% \`|+⟩\`, 50% \`|−⟩\`**, \`ΔX = 1\`).
+- If a qubit is in an exact **X** state (\`|+⟩\`, \`ΔX = 0\`), its **Z** measurement is completely uncertain (**50% \`|0⟩\`, 50% \`|1⟩\`**, \`ΔZ = 1\`).`,
+    `## Uncertainty Tradeoff Across Qubit States
+| Qubit State | \`⟨Z⟩\` | Spread \`ΔZ\` | \`⟨X⟩\` | Spread \`ΔX\` | Certainty |
+|---|---|---|---|---|---|
+| \`|0⟩\` | \`+1.0\` | \`0.0\` | \`0.0\` | \`1.0\` | Exact Z, random X |
+| \`|+⟩\` | \`0.0\` | \`1.0\` | \`+1.0\` | \`0.0\` | Exact X, random Z |
+| \`RY(π/4)|0⟩\` | \`+0.707\` | \`0.707\` | \`+0.707\` | \`0.707\` | Partial spread in both |
+| \`|+i⟩\` | \`0.0\` | \`1.0\` | \`0.0\` | \`1.0\` | Exact Y (\`ΔY = 0\`), random X & Z |`,
+    'Open Quantum Info (#/qinfo) or Circuit Composer to measure X, Y, and Z expectation values of |0⟩ vs |+⟩.'),
+
+  ka('kp-schrodinger', 'Core Quantum Physics', 'The Schrödinger Equation & Hamiltonians: How Quantum States Evolve in Time',
+    'In classical mechanics, Newton’s F = ma tells you where a planet moves next; in quantum mechanics, the Schrödinger equation uses the energy rulebook (the Hamiltonian H) to smoothly rotate the state vector forward in time.',
+    'schrodinger_evolution', 'vqe_valley', 'dynamics', 'Explorer',
+    `## The Master Equation of Quantum Dynamics
+Every isolated quantum system evolves smoothly according to Erwin Schrödinger's time-dependent equation:
+\`iℏ · d|ψ(t)⟩/dt = H · |ψ(t)⟩\`
+
+When the **Hamiltonian** \`H\` (a Hermitian matrix representing total energy) does not change over time, the exact solution is a **unitary rotation**:
+\`|ψ(t)⟩ = U(t) |ψ(0)⟩ = e^(−i H t / ℏ) |ψ(0)⟩\`
+
+## Why Every Quantum Gate Is Just Timed Schrödinger Evolution
+Every gate you drop in Circuit Composer corresponds to turning on a physical Hamiltonian \`H\` for a calibrated time \`t\`:
+- Turning on \`H = (ω/2) Z\` for time \`t\` executes **\`RZ(ωt)\`** (phase precession around the Z-axis).
+- Turning on \`H = (Ω/2) X\` for time \`t = π/Ω\` executes **\`RX(π) = −i X\`** (a bit-flip!).
+- Turning on a two-qubit coupling \`H = J · Z₀Z₁\` for time \`t\` executes **\`RZZ(2Jt)\`**, generating entanglement!
+
+## Trotterization: Simulating Real Molecules & Magnets
+When \`H = H₁ + H₂\` has non-commuting terms (like transverse-field Ising spins \`−J Σ ZᵢZⱼ − h Σ Xᵢ\`), we slice time \`t\` into \`r\` tiny steps (**Lie-Trotter-Suzuki product formula**):
+\`e^(−i(H₁+H₂)t) ≈ (e^(−i H₁ t/r) · e^(−i H₂ t/r))^r\``,
+    `## Try Hamiltonian Time Evolution Live
+| Physics Model | Hamiltonian \`H\` | Built-In Tool in Sansqrit Visual |
+|---|---|---|
+| Single-Qubit Precession | \`(ω/2) Z\` | Circuit Composer \`RZ(theta)\` |
+| Transverse-Field Ising | \`−J Σ ZᵢZⱼ − h Σ Xᵢ\` | **Dynamics (#/dynamics)** & \`algo_ising_trotter\` |
+| Heisenberg Spin Chain | \`Σ (XᵢXⱼ + YᵢYⱼ + Δ ZᵢZⱼ)\` | \`algo_heisenberg_xxz\` in Flow Canvas |
+| Molecular Ground State | Electronic Fermion → Jordan-Wigner | **Chemistry (#/chemistry)** & \`vqe\` |`,
+    'Open Dynamics (#/dynamics) to evolve a spin chain under its Hamiltonian and plot magnetization over time.'),
+
+  ka('kp-rabi-pulses', 'Hardware & Control', 'Controlling Real Qubits: Microwave Pulses, Resonance & Rabi Oscillations',
+    'Pushing a child on a swing only lifts them high if you push in rhythm with the swing’s natural frequency—microwave pulses drive a qubit cleanly between |0⟩ and |1⟩ only when tuned to its exact resonant frequency f₀₁.',
+    'rabi_oscillation', 'bloch_sphere', 'composer', 'Explorer',
+    `## How Hardware Executes an X Gate or H Gate Without Moving Parts
+When you place an \`X\` gate on \`q[0]\`, no mechanical switch flips. Inside a superconducting or trapped-ion processor, an arbitrary-waveform generator fires a shaped **resonant microwave or laser pulse** at frequency \`f_drive = f₀₁\`.
+
+Under a resonant drive of amplitude \`Ω\` (the **Rabi frequency**), the qubit rotates smoothly around the X-axis of the Bloch sphere, oscillating back and forth between \`|0⟩\` and \`|1⟩\`:
+\`P(|1⟩, t) = (Ω² / (Ω² + Δ²)) · sin²(√(Ω² + Δ²) · t / 2)\`
+where \`Δ = ω_drive − ω₀₁\` is the **detuning** (how far off-resonance the pulse is).
+
+## Turning Pulse Duration into Exact Quantum Gates
+- **\`π/2\` pulse (\`t = π / (2Ω)\`)**: Stops halfway at the equator — creates a 50/50 superposition (\`RX(π/2)\` / \`√X\` / \`SX\`, the real native gate on IBM Heron chips!).
+- **\`π\` pulse (\`t = π / Ω\`)**: Completes a 180° flip from \`|0⟩\` to **100% \`|1⟩\`** (native \`X\` gate).
+- **\`2π\` pulse (\`t = 2π / Ω\`)**: Rotates full circle back to \`|0⟩\` (with a global \`−1\` spinor phase!).
+- **Off-Resonant Detuning (\`Δ ≠ 0\`)**: The oscillation speeds up slightly, but the peak probability **drops below 100%**—so the qubit never completes a clean flip!`,
+    `## Calibrated Pulse Recipes on Real Chips
+| Target Gate | Pulse Area (\`Ω · t\`) | Microwave Phase | Resulting State from \`|0⟩\` |
+|---|---|---|---|
+| \`√X\` (\`sx\`) | \`π / 2\` | 0° (I-channel) | \`(|0⟩ − i|1⟩)/√2\` (50/50) |
+| \`X\` | \`π\` | 0° (I-channel) | \`|1⟩\` (100% flipped) |
+| \`Y\` | \`π\` | 90° (Q-channel) | \`i|1⟩\` (100% flipped) |
+| \`RZ(θ)\` | **0 ns (Virtual Z!)** | Shifts frame phase by \`θ\` | Zero physical duration, ~100% fidelity! |`,
+    'Adjust the Pulse Area and Detuning sliders in the interactive Rabi Oscillation diagram above to hit exact π/2 and π gates.'),
+
+  ka('kp-t1-t2-noise', 'Hardware & Control', 'T1 Relaxation, T2 Dephasing & Realistic Quantum Noise Channels',
+    'T1 is like a hot cup of coffee cooling down to room temperature (energy leaks out to |0⟩), while T2 is like a group of synchronized metronomes slowly drifting out of beat (phase coherence scrambles).',
+    'decoherence_t1t2', 'noise_zne', 'simulators', 'Explorer',
+    `## The Two Clocks Racing Against Every Quantum Algorithm
+Real qubits cannot be sealed off completely from their surroundings because we still need wires or lasers to control and read them. Environmental interactions create two fundamental coherence time limits:
+
+1. **\`T₁\` — Energy Relaxation (Amplitude Damping)**: An excited qubit in \`|1⟩\` spontaneously drops its energy to the environment and decays back to the ground state \`|0⟩\` with probability \`1 − e^(−t/T₁)\`.
+2. **\`T₂\` — Dephasing (Coherence Time)**: Random magnetic or charge fluctuations jiggle the qubit's frequency \`f₀₁\`, scrambling the relative phase \`φ\` of \`α|0⟩ + β e^(iφ)|1⟩\` so off-diagonal coherences shrink as \`e^(−t/T₂)\`.
+
+Because every energy relaxation event also destroys phase, physics enforces a strict universal inequality:
+\`1 / T₂ = 1 / (2 T₁) + 1 / T_φ   ⇒   T₂ ≤ 2 T₁\`
+
+## Why Circuit Depth Matters More Than Raw Qubit Count
+If a 2-qubit \`CX\` gate takes \`60 ns\` and \`T₂ = 120 µs\`, you have roughly \`2,000\` gate-time windows before coherence fades. Adding excessive \`SWAP\` routing gates pushes your circuit past \`T₂\`, turning interference peaks into flat uniform noise!`,
+    `## Realistic Noise Channels Simulated in Sansqrit Visual
+| Noise Channel | Physical Cause | Effect on Bloch Sphere | Mitigation Strategy |
+|---|---|---|---|
+| **Amplitude Damping (\`T₁\`)** | Spontaneous emission \`|1⟩ → |0⟩\` | Shrinks & pulls vector toward North Pole \`|0⟩\` | Shorter depth, dynamical decoupling |
+| **Phase Damping (\`T₂\`)** | Flux / charge jitter | Shrinks X-Y equator into a vertical line | Spin echo (\`X\` midpoint), ZNE |
+| **Depolarizing** | Imperfect control pulses | Shrinks entire Bloch sphere uniformly toward center | Gate fusion, transpiler optimization |
+| **Readout Error** | Misclassifying \`0 ↔ 1\` | Blurs histogram bars even for exact states | Confusion-matrix \`readout_fix\` |`,
+    'Slide the Time t, T1, and T2 controls in the animated Decoherence diagram above, then test noisy runs in Simulators (#/simulators).'),
+
+  ka('kp-density-mixed', 'Quantum Language & Math', 'Pure States vs. Mixed States: Density Matrices (ρ) & Entanglement Entropy',
+    'A pure state is a crisp statevector arrow reaching all the way to the Bloch sphere surface; a mixed state is a blurred statistical average sitting inside the sphere because information leaked to the environment or an entangled partner.',
+    'density_matrix_purity', 'bloch_sphere', 'qinfo', 'Explorer',
+    `## Why Statevectors |ψ⟩ Are Not Enough in the Real World
+A statevector \`|ψ⟩\` describes a **pure** quantum state with complete knowledge. In two everyday quantum situations, a single qubit does NOT have its own statevector:
+1. **Hardware noise** introduces classical uncertainty (e.g., 90% chance of \`|0⟩\`, 10% chance of \`|1⟩\`).
+2. **Entanglement** hides information in joint correlations—if you inspect ONLY Alice's half of a Bell pair \`(|00⟩ + |11⟩)/√2\`, her reduced state is a **maximally mixed** 50/50 state!
+
+## The Density Matrix \`ρ\` and Purity \`Tr(ρ²)\`
+We write any quantum state (pure or mixed) as a Hermitian, positive semidefinite matrix with trace \`1\`:
+\`ρ = ∑ pᵢ |ψᵢ⟩⟨ψᵢ|\`
+- **Diagonal entries** = measurement probabilities (\`P(0)\`, \`P(1)\`).
+- **Off-diagonal entries** = **quantum coherences** (the interference terms that distinguish \`|+⟩\` from a 50/50 classical coin!).
+- **Purity \`γ = Tr(ρ²)\`**: Equals **\`1.0\`** for every pure state (surface of Bloch sphere, \`|r| = 1\`), and drops to **\`0.5\`** for a maximally mixed single qubit (exact center of Bloch sphere, \`|r| = 0\`)!`,
+    `## Compare Superposition |+⟩ vs. Classical 50/50 Coin Mix
+| Property | Pure Superposition \`|+⟩\` | Maximally Mixed State \`I/2\` |
+|---|---|---|
+| Density Matrix \`ρ\` | \`[[0.5, 0.5], [0.5, 0.5]]\` | \`[[0.5, 0.0], [0.0, 0.5]]\` |
+| Z-basis Measurement | 50% \`0\`, 50% \`1\` | 50% \`0\`, 50% \`1\` |
+| X-basis (after \`H\`) | **100% \`0\`** (interference!) | Still **50% \`0\`, 50% \`1\`** (no coherence!) |
+| Purity \`Tr(ρ²)\` | \`1.0\` (Bloch radius \`1.0\`) | \`0.5\` (Bloch radius \`0.0\`) |
+| Von Neumann Entropy \`S(ρ)\` | \`0.0\` bits | \`1.0\` bit |`,
+    'Open Quantum Info (#/qinfo) to compute reduced density matrices, purity Tr(ρ²), and entanglement entropy for Bell and GHZ states.'),
+
+  ka('kp-pauli-observables', 'Quantum Language & Math', 'Pauli Operators, Eigenvalues & Expectation Values (⟨ψ|O|ψ⟩)',
+    'Pauli matrices X, Y, and Z are the three perpendicular compass axes of quantum measurement—any molecule energy or optimization cost function can be decomposed into a weighted recipe of Pauli strings.',
+    'pauli_spin_algebra', 'matrix_engine', 'qinfo', 'Explorer',
+    `## The Three Building Blocks of Quantum Observables
+Any measurable physical quantity (spin, energy, magnetization) is represented by a **Hermitian operator** \`O\`. For a single qubit, every \`2 × 2\` Hermitian matrix is a linear combination of the identity \`I\` and the three **Pauli matrices**:
+- **\`X = [[0, 1], [1, 0]]\`** (bit flip; eigenstates \`|+⟩\` with \`+1\`, \`|−⟩\` with \`−1\`)
+- **\`Y = [[0, −i], [i, 0]]\`** (bit + phase flip; eigenstates \`|+i⟩, |−i⟩\`)
+- **\`Z = [[1, 0], [0, −1]]\`** (phase flip; eigenstates \`|0⟩\` with \`+1\`, \`|1⟩\` with \`−1\`)
+
+Every Pauli matrix squares to the identity (\`X² = Y² = Z² = I\`), has eigenvalues \`+1\` and \`−1\`, and obeys cyclic commutation: \`[X, Y] = 2iZ\`, \`[Y, Z] = 2iX\`, \`[Z, X] = 2iY\`.
+
+## How Quantum Computers Measure Arbitrary Expectation Values \`⟨ψ|O|ψ⟩\`
+Hardware natively measures only in the computational **\`Z\`** basis! To measure **\`⟨X⟩\`**, append **\`H\`** right before measurement (rotates X eigenstates onto Z). To measure **\`⟨Y⟩\`**, append **\`S†\` then \`H\`**. In **VQE** and **QAOA**, the Hamiltonian is expanded as \`H = ∑ cₖ Pₖ\` (e.g., \`−1.05 I + 0.39 Z₀ − 0.39 Z₁ + 0.18 X₀X₁\`), each Pauli term is measured across shots, and the weighted sum yields the exact energy estimate!`,
+    `## Basis Rotation Recipe for Pauli Measurements
+| Observable to Measure | Pre-Measurement Gate(s) | Outcome \`0\` Score | Outcome \`1\` Score |
+|---|---|---|---|
+| **\`Z\`** | *(none)* | \`+1\` | \`−1\` |
+| **\`X\`** | \`h q[i];\` | \`+1\` | \`−1\` |
+| **\`Y\`** | \`sdg q[i]; h q[i];\` | \`+1\` | \`−1\` |
+| **\`Z₀Z₁\`** | *(measure both)* | \`+1\` if bits match (\`00, 11\`) | \`−1\` if bits differ (\`01, 10\`) |`,
+    'Open Flow Canvas (#/flow) and wire `algo_bell → expectation` with observables `ZZ`, `XX`, and `YY` to verify (+1, +1, -1)!'),
+
+  ka('kp-bell-nonlocality', 'Core Quantum Physics', 'EPR Paradox, Bell’s Theorem & Local Realism (S = 2√2)',
+    'Imagine two separated players trying to coordinate answers using pre-agreed cheat sheets—classical cheat sheets can never score above 2.0 in the CHSH game, yet entangled qubits score 2√2 ≈ 2.828 every single time.',
+    'bell_inequality_chsh', 'bell_circuit', 'algorithms', 'Explorer',
+    `## Einstein’s Objection vs. John Bell’s Experimental Test
+In 1935, Einstein, Podolsky, and Rosen (**EPR**) argued that quantum mechanics must be incomplete: surely entangled particles secretly carry pre-written classical instructions (**local hidden variables**) deciding their measurement outcomes in advance—just like separating a pair of left and right gloves into two boxes.
+
+In 1964, physicist **John Stewart Bell** proved that local hidden variables MUST obey a strict mathematical ceiling—the **CHSH inequality**:
+\`S = |E(a, b) − E(a, b') + E(a', b) + E(a', b')| ≤ 2\`
+
+Yet quantum mechanics predicts that measuring a Bell pair at relative angles \`0°, 45°, 90°, 135°\` achieves the **Tsirelson bound**:
+\`S_quantum = 2√2 ≈ 2.8284 > 2\`
+
+## The 2022 Nobel Prize & Why Causality Still Holds
+Alain Aspect, John Clauser, and Anton Zeilinger closed experimental loopholes and confirmed \`S ≈ 2.828\` in real labs, proving **nature is NOT locally realistic**. Crucially, this still cannot send faster-than-light messages: Alice's individual measurements remain uniformly 50/50 random; the violation appears only when Alice and Bob later bring their bitstrings together classically!`,
+    `## CHSH Score Comparison (Run Live in Sansqrit Visual)
+| Strategy / Regime | CHSH Correlation \`S\` | Win Rate in CHSH Game | Meaning |
+|---|---|---|---|
+| Random Guessing | \`0.000\` | 50.0% | No correlation |
+| Best Classical Hidden-Variable Strategy | **\`2.000\`** | **75.0%** | Hard classical ceiling |
+| Noisy Quantum Hardware (e.g. 5% error) | \`~2.45 – 2.65\` | ~81% – 83% | Still proves quantum entanglement! |
+| Ideal Bell Pair (\`algo_chsh\`) | **\`2.828\`** (\`2√2\`) | **85.35%** | Tsirelson quantum maximum |`,
+    'Open Algorithms (#/algorithms) → CHSH Bell Test (or Flow Example Q930) and watch S exceed the classical limit of 2.0!'),
+
+  ka('kp-ftqc-stack', 'Hardware & Control', 'From Physical Qubits to Fault-Tolerant Quantum Computers: The Full Stack',
+    'A modern laptop hides billions of noisy transistors beneath logic gates, CPUs, operating systems, and apps—a fault-tolerant quantum computer builds the same layered stack from physical qubits up to logical algorithms.',
+    'fault_tolerant_stack', 'adiabatic_annealing', 'estimator', 'Explorer',
+    `## The 6 Layers of a Fault-Tolerant Quantum Computer
+Understanding quantum computing end to end means seeing how physics, electronics, compilers, and algorithms lock together:
+1. **Layer 1 — Physical Qubits & Cryogenics**: Superconducting transmons (15 mK), trapped ions, neutral atoms, or silicon spins with physical error rate \`p ≈ 10⁻³ – 10⁻⁴\`.
+2. **Layer 2 — Pulse Control & Readout**: Nanosecond microwave/laser pulses executing native gates (\`sx, rz, cz/cx\`) and dispersive readout.
+3. **Layer 3 — Quantum Error Correction (QEC) & Real-Time Decoding**: Surface codes or qLDPC codes continuously measuring stabilizer syndromes and running FPGA/ASIC decoders to suppress logical error exponentially below threshold.
+4. **Layer 4 — Fault-Tolerant Logical Gate Set & Magic-State T-Factories**: Transversal Clifford gates plus distilled non-Clifford \`T\` states enabling universal logical computation.
+5. **Layer 5 — Compilers, Synthesis & Hybrid Orchestration**: Functional synthesis (\`#/synthesize\`), routing, ZX optimization, and classical HPC co-execution (SQD, VQE, QAOA).
+6. **Layer 6 — Domain Applications**: Quantum chemistry, catalysts, materials, cryptography audits (PQC), biology, and astrophysics.
+
+## Gate Model vs. Adiabatic Quantum Computing
+Alongside the universal **circuit (gate) model** above, **adiabatic quantum computing** slowly morphs a simple initial Hamiltonian \`H₀\` into a problem Hamiltonian \`H₁\` via \`H(s) = (1 − s)H₀ + sH₁\`. If the evolution stays slower than \`1 / Δ_min²\` (where \`Δ_min\` is the minimum spectral energy gap), the system stays in the ground state—and QAOA can be viewed as a digitized Trotterized version of adiabatic evolution!`,
+    `## Sizing the Full Stack in Sansqrit Visual
+| Target Workload | Logical Qubits | Logical T-Gates | Approx. Physical Qubits (\`p = 10⁻³\`) | Tool to Inspect |
+|---|---|---|---|---|
+| Textbook Bell / Grover-4 | 2 – 4 | ~10 | Runs directly on NISQ / local sim | **Circuit Composer (#/composer)** |
+| Small Catalyst Active Space | ~50 – 100 | \`10⁷ – 10⁹\` | ~100,000 – 500,000 | **Resource Estimator (#/estimator)** |
+| RSA-2048 Shor Factoring | ~4,000 – 6,000 | \`~10⁹ – 10¹⁰\` | ~1 – 20 million | **PQC Lab (#/pqc) & Q926** |`,
+    'Open Resource Estimator (#/estimator) and Functional Synthesizer (#/synthesize) to trace a circuit across every layer of the stack!'),
 ];

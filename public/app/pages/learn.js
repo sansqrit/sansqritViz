@@ -1,12 +1,13 @@
 /**
  * Tutorials (`#/learn`) — Complete Illustrated Quantum Reference & Learning Portal
- * covering 460 detailed 2,000+ word chapters across 20 Parts, 37 offline SVG
- * diagrams, 10 live interactive QASM circuit labs, and self-check quizzes.
+ * covering 470 detailed 2,000+ word chapters across 20 Parts, 47 animated & interactive
+ * offline SVG diagrams, 10 live interactive QASM circuit labs, and self-check quizzes.
  */
 import { h, btn, mount, alertBox, tag, markdown, esc, css } from '../ui.js';
 import { circuitPreview } from '../circuit_canvas.js';
 import { LESSONS, checkLesson } from '../lessons.js';
 import { DIAGRAMS } from '../docs/diagrams.js';
+import { enhanceTutorialDiagrams } from '../docs/interactive_svg.js';
 import { STATIC_ARTICLES } from '../docs/articles.js';
 import { buildDynamicBlockArticles } from '../docs/block_guides.js';
 import { enrichArticle } from '../docs/enrich_articles.js';
@@ -27,8 +28,26 @@ css('learn', `
 .tut-crumb{font-size:12px;color:var(--muted);margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tut-analogy{background:var(--accent-bg,#eff6ff);border:1px solid var(--accent-bd,#bfdbfe);border-radius:10px;padding:13px 15px;margin:12px 0;font-size:14px;line-height:1.55}
 .tut-try{background:var(--ok-bg,#f0fdf4);border:1px solid var(--ok-bd,#bbf7d0);border-radius:10px;padding:12px 15px;margin:16px 0;font-size:13.5px}
-.tut-fig{margin:16px 0;padding:8px;border-radius:10px;background:var(--bg)}
+.tut-fig{margin:16px 0;padding:10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);--tut-speed:1}
 .tut-fig figcaption{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px}
+.tut-svg-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--border)}
+.tut-svg-btn{padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:var(--bg2);color:var(--fg);font-size:11.5px;font-weight:600;cursor:pointer;line-height:1.25}
+.tut-svg-btn:hover{border-color:var(--accent,#2563eb)}
+.tut-svg-btn.primary{background:var(--accent,#2563eb);color:#fff;border-color:var(--accent,#2563eb)}
+.tut-svg-slider{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);background:var(--bg2);padding:3px 8px;border-radius:6px;border:1px solid var(--border)}
+.tut-svg-slider input{width:96px;accent-color:var(--accent,#2563eb);cursor:pointer}
+.tut-svg-slider strong{color:var(--fg);min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+@keyframes tutDashFlow{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}
+@keyframes tutPulse{0%,100%{opacity:1}50%{opacity:0.52}}
+@keyframes tutSpinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes tutBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: no-preference){
+  .tut-anim .tut-flow-dash{animation:tutDashFlow calc(1.4s * var(--tut-speed,1)) linear infinite}
+  .tut-anim .tut-pulse{animation:tutPulse calc(2.4s * var(--tut-speed,1)) ease-in-out infinite}
+  .tut-anim .tut-spin-slow{animation:tutSpinSlow calc(9s * var(--tut-speed,1)) linear infinite}
+  .tut-anim .tut-bob{animation:tutBob calc(3s * var(--tut-speed,1)) ease-in-out infinite}
+}
+.tut-paused *{animation-play-state:paused !important}
 .tut-toc{border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin:12px 0 16px;background:var(--bg2);font-size:12.5px}
 .tut-body{font-size:14.2px;line-height:1.7}
 .tut-body h2{margin-top:24px;margin-bottom:8px;font-size:18.5px;border-bottom:1px solid var(--border);padding-bottom:5px}
@@ -111,7 +130,7 @@ export default {
 
     function updateStats() {
       const readCount = ALL.filter((a) => done[a.id] || (a.lessonId && done[a.lessonId])).length;
-      headStats.textContent = `${ALL.length} rich chapters (2,000+ words each) · ${Object.keys(DIAGRAMS).length} SVG pictures · 10 live labs · ${readCount}/${ALL.length} read`;
+      headStats.textContent = `${ALL.length} chapters (2,000+ words each) · ${Object.keys(DIAGRAMS).length} animated SVGs · 10 live labs · ${readCount}/${ALL.length} read`;
     }
 
     function renderPills() {
@@ -222,7 +241,10 @@ export default {
       return box;
     }
 
+    let stopSvgAnims = () => {};
+
     function renderArticle() {
+      stopSvgAnims();
       const idx = Math.max(0, ALL.findIndex((a) => a.id === currentId));
       const A = enrichArticle(ALL[idx]);
       const prev = idx > 0 ? ALL[idx - 1] : null;
@@ -257,6 +279,7 @@ export default {
           prev ? btn(`← ${shortLabel(prev.title)}`, { sm: true, onClick: () => openArticle(prev.id) }) : h('span'),
           btn(isRead ? '✓ Marked Read' : 'Mark Read', { sm: true, kind: isRead ? 'ghost' : 'primary', onClick: () => { done[A.id] = !done[A.id]; ctx.store.set('learn.done', done); renderTree(); renderArticle(); } }),
           next ? btn(`${shortLabel(next.title)} →`, { sm: true, onClick: () => openArticle(next.id) }) : h('span'))));
+      stopSvgAnims = enhanceTutorialDiagrams(bodyPane);
     }
 
     searchIn.oninput = () => { query = searchIn.value; renderTree(); };
@@ -267,5 +290,6 @@ export default {
     renderPills();
     renderTree();
     renderArticle();
+    return () => stopSvgAnims();
   },
 };
