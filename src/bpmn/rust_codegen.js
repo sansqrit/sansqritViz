@@ -278,7 +278,7 @@ fn vars_to_json(vars: &HashMap<String, Val>) -> String {
 }
 
 fn call_python_script(code: &str, vars: &mut HashMap<String, Val>) -> String {
-    let py = std::env::var("SQV_PYTHON").or_else(|_| std::env::var("SANSQRIT_PYTHON")).unwrap_or_else(|_| "python".into());
+    let py = std::env::var("SQV_PYTHON").or_else(|_| std::env::var("SANSQRIT_PYTHON")).unwrap_or_else(|_| if cfg!(windows) { "python" } else { "python3" }.into());
     let runner = "import json, os; ns = {'vars': json.loads(os.environ.get('SQV_VARS_JSON', '{}')), 'result': {}}; exec(os.environ['SQV_PY_CODE'], ns); result = ns.get('result')\nfor k, v in (result.items() if isinstance(result, dict) else []):\n    if isinstance(v, bool): print(f'SQV_KV:{k}=B:{str(v).lower()}')\n    elif isinstance(v, (int, float)): print(f'SQV_KV:{k}=N:{v}')\n    elif v is None: print(f'SQV_KV:{k}=Z:')\n    else: print(f'SQV_KV:{k}=S:{json.dumps(v) if isinstance(v, (dict, list)) else v}')";
     match Command::new(&py).args(["-c", runner]).env("SQV_VARS_JSON", vars_to_json(vars)).env("SQV_PY_CODE", code).output() {
         Ok(o) if o.status.success() => {
@@ -306,7 +306,7 @@ fn call_python_script(code: &str, vars: &mut HashMap<String, Val>) -> String {
 
 /// Stitch BPMN service/quantum steps directly into the native Rust sqv-engine binary.
 fn call_sqv_engine(op: &str, args_json: &str) -> String {
-    let bin = std::env::var("SQV_ENGINE").unwrap_or_else(|_| "rust/bin/sqv-engine.exe".into());
+    let bin = std::env::var("SQV_ENGINE").unwrap_or_else(|_| if cfg!(windows) { "rust/bin/sqv-engine.exe" } else { "rust/bin/sqv-engine" }.into());
     match Command::new(&bin).args(["run", op, args_json]).output() {
         Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
         Ok(o) => format!("{{\\"error\\": {:?}}}", String::from_utf8_lossy(&o.stderr).trim()),

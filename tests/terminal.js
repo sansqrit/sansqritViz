@@ -74,12 +74,17 @@ try {
   if (!hello.ok) {
     console.log(`NOT VERIFIED: Python did not start (${hello.error?.message}). Running code was not tested.`);
   } else {
-    for (const s of SNIPPETS) {
-      await test(`the example "${s.label}" runs`, async () => {
-        const r = clean(await run(s.code, { op: s.lang === 'sq' ? 'run_sq' : 'exec' }));
-        need(EXPECT[s.label], 'this example has no expected output in the test');
-        need(EXPECT[s.label].test(r.text), `output was: ${r.text.slice(0, 300)}`);
-      });
+    const hasSdk = Boolean(hello.result?.versions?.sansqrit);
+    if (!hasSdk) {
+      console.log('NOT VERIFIED: Sansqrit Python SDK not installed — skipping SDK snippet checks; running core Python terminal checks.');
+    } else {
+      for (const s of SNIPPETS) {
+        await test(`the example "${s.label}" runs`, async () => {
+          const r = clean(await run(s.code, { op: s.lang === 'sq' ? 'run_sq' : 'exec' }));
+          need(EXPECT[s.label], 'this example has no expected output in the test');
+          need(EXPECT[s.label].test(r.text), `output was: ${r.text.slice(0, 300)}`);
+        });
+      }
     }
     await test('variables carry over, and the last value is given back', async () => {
       clean(await run('kept = 40'));
@@ -96,10 +101,12 @@ try {
     await test('asking for input fails at once instead of hanging', async () => {
       need((await run('input("name? ")')).result.error?.type === 'EOFError', 'expected EOFError');
     });
-    await test('a mistake in Sansqrit language is reported', async () => {
-      const r = await run('simulate(1) {\n    let q = quantum_register(1)\n    H(q[9])\n}', { op: 'run_sq' });
-      need(r.result.error && r.result.error.message, JSON.stringify(r.result).slice(0, 300));
-    });
+    if (hasSdk) {
+      await test('a mistake in Sansqrit language is reported', async () => {
+        const r = await run('simulate(1) {\n    let q = quantum_register(1)\n    H(q[9])\n}', { op: 'run_sq' });
+        need(r.result.error && r.result.error.message, JSON.stringify(r.result).slice(0, 300));
+      });
+    }
     await test('the Terminal and the notebooks do not share variables', async () => {
       clean(await run('notebook_only = 1', { session: '' }));
       need((await run('notebook_only')).result.error?.type === 'NameError', 'the Terminal saw a notebook variable');

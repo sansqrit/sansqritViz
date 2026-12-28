@@ -146,6 +146,12 @@ try {
   process.exit(1);
 }
 const startupMs = Date.now() - t0;
+if (!hello.versions?.sansqrit) {
+  console.log(`\n████ SKIP ████ tests/bridge.test.js: Sansqrit Python SDK is not installed for "${hello.executable}" (python ${hello.versions?.python}).`);
+  console.log('               Install the sansqrit Python SDK (or set SANSQRIT_SDK_SRC / SANSQRIT_PYTHON) to run Python bridge parity tests.');
+  await kernel.stop().catch(() => {});
+  process.exit(0);
+}
 degraded = !!(hello.degraded && hello.degraded.some(d => ['scipy', 'quantum', 'registry', 'numpy', 'sansqrit'].includes(d.feature)));
 console.log(`Python: ${hello.executable} (${resolved.pythonSource})  python ${hello.versions.python}, numpy ${hello.versions.numpy}, scipy ${hello.versions.scipy}, sansqrit ${hello.versions.sansqrit}`);
 console.log(`Kernel start-up (spawn → hello with warm imports): ${startupMs} ms`);

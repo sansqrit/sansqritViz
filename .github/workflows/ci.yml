@@ -26,8 +26,12 @@ jobs:
       - name: Run JS test suites
         env:
           SQV_ENGINE: ${{ github.workspace }}/rust/bin/sqv-engine
-        run: node tests/run_all.js
+          SQV_PYTHON: python3
+        run: |
+          node tests/run_all.js
+          node tests/quantum3d_physics.js
       - name: Run catalog checks
         env:
           SQV_ENGINE: ${{ github.workspace }}/rust/bin/sqv-engine
+          SQV_PYTHON: python3
         run: node --no-warnings tests/catalog_checks.mjs

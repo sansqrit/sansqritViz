@@ -14,7 +14,7 @@ import { generate } from '../scripts/project_files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
-const PYTHON = process.env.SQV_PYTHON || 'python';
+const PYTHON = process.env.SQV_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const results = [];
 async function check(name, ids, partial, fn) {
   // SQV_ONLY runs a few checks while working on them; the coverage run never sets it
@@ -567,7 +567,7 @@ await check('all_examples_report', 'V2-163', '', async () => {
     try {
       const r = await runFlow(flow, { catalog: blocks, services, rows: 10 });
       const bad = Object.entries(r.nodes).filter(([, v]) => v.status === 'failed');
-      if (bad.length && flow.needs === 'Python' && /Python/i.test(bad[0][1].error)) add('flow example', f, 'skip', 'Python is not set up on this machine');
+      if (bad.length && flow.needs === 'Python' && /Python|sansqrit|numpy|scipy|ModuleNotFoundError/i.test(bad[0][1].error)) add('flow example', f, 'skip', 'Python/SDK is not set up on this machine');
       else add('flow example', f, bad.length ? 'fail' : 'pass', bad.length ? `${bad[0][0]}: ${bad[0][1].error}` : undefined);
     } catch (e) { add('flow example', f, 'fail', e.message); }
   }

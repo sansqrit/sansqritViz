@@ -100,7 +100,8 @@ try {
       fs.writeFileSync(rs, rust);
       const comp = spawnSync('rustc', ['--edition', '2021', rs, '-o', exe], { encoding: 'utf8' });
       assert.equal(comp.status, 0, `${ex.id} rustc failed: ${comp.stderr}`);
-      const exec = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: path.join(ROOT, 'rust', 'bin', 'sqv-engine.exe') } });
+      const engineBin = process.env.SQV_ENGINE || path.join(ROOT, 'rust', 'bin', process.platform === 'win32' ? 'sqv-engine.exe' : 'sqv-engine');
+      const exec = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: engineBin } });
       assert.equal(exec.status, 0, `${ex.id} rust binary failed: ${exec.stderr}`);
       const lastLine = exec.stdout.trim().split('\n').pop();
       const parsed = JSON.parse(lastLine);

@@ -598,7 +598,8 @@ test('pools and embedded lanes export BPMN laneSet and compile to runnable Flowa
     fs.writeFileSync(rs, rust);
     const comp = spawnSync('rustc', ['--edition', '2021', rs, '-o', exe], { encoding: 'utf8' });
     assert.equal(comp.status, 0, comp.stderr);
-    const run = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: path.resolve('rust/bin/sqv-engine.exe') } });
+    const engineBin = process.env.SQV_ENGINE || path.resolve('rust/bin', process.platform === 'win32' ? 'sqv-engine.exe' : 'sqv-engine');
+    const run = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: engineBin } });
     assert.equal(run.status, 0, run.stderr);
     assert.ok(run.stdout.includes('"steps": 5') && run.stdout.includes('Rule matched: big') && run.stdout.includes('sqv-engine shot_budget:'), run.stdout);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
@@ -636,7 +637,8 @@ test('all real-time BPMN workflow examples validate, export XML laneSet, execute
       fs.writeFileSync(rs, rust);
       const comp = spawnSync('rustc', ['--edition', '2021', rs, '-o', exe], { encoding: 'utf8' });
       assert.equal(comp.status, 0, `${ex.id} rustc failed: ${comp.stderr}`);
-      const exec = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: path.resolve('rust/bin/sqv-engine.exe') } });
+      const engineBin = process.env.SQV_ENGINE || path.resolve('rust/bin', process.platform === 'win32' ? 'sqv-engine.exe' : 'sqv-engine');
+      const exec = spawnSync(exe, [], { encoding: 'utf8', env: { ...process.env, SQV_ENGINE: engineBin } });
       assert.equal(exec.status, 0, `${ex.id} rust binary failed: ${exec.stderr}`);
       assert.ok(exec.stdout.includes('"steps":'), `${ex.id} unexpected stdout: ${exec.stdout}`);
     }

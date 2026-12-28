@@ -31,7 +31,7 @@ for (const f of files) {
     const needsPython = flow.needs === 'Python';
     const r = await run(flow, { catalog: blocks, services, rows: 20 });
     const bad = Object.entries(r.nodes).filter(([, v]) => v.status === 'failed');
-    if (needsPython && bad.length && /Python/i.test(bad[0][1].error)) { console.log(`  skip ${f} — Python is not set up here`); continue; }
+    if (needsPython && bad.length && /Python|sansqrit|numpy|scipy|ModuleNotFoundError/i.test(bad[0][1].error)) { console.log(`  skip ${f} — Python/SDK is not set up here`); continue; }
     assert.deepEqual(bad.map(([id, v]) => `${id} (${flow.nodes.find((n) => n.id === id).type}): ${v.error}`), [], 'a block failed');
     const idle = Object.entries(r.nodes).filter(([, v]) => v.status === 'skipped' && !/branch/.test(v.note || ''));
     assert.deepEqual(idle.map(([id, v]) => `${id}: ${v.note}`), [], 'a block never ran');
