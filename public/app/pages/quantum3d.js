@@ -19,6 +19,8 @@
  */
 
 import { h, btn, tag, modal, toast, download, css, mount } from '../ui.js';
+import { createStudyStudio } from '../q3d/study_studio.js';
+import { createResearchStudio } from '../q3d/research_studio.js';
 import { Stage3D, buildSphericalHarmonicMesh, buildWignerMesh } from '../q3d/webgl_engine.js';
 import {
   ELEMENTS, getElement, orbitalName, realSphericalHarmonic, computeThermalEnvironment,
@@ -46,13 +48,14 @@ import {
 } from '../q3d/scientific_plots.js';
 
 css('quantum3d', `
-.q3d-root{display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg);color:var(--text)}
+.q3d-root{container-type:inline-size;container-name:q3d-page;display:flex;flex-direction:column;height:100%;min-height:0;background:var(--bg);color:var(--text)}
 .q3d-head{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg2);flex-wrap:wrap}
 .q3d-tabs{display:flex;gap:4px;flex-wrap:wrap}
 .q3d-tab{height:30px;padding:0 11px;border-radius:var(--r1);border:1px solid var(--border2);background:var(--bg);color:var(--text);font:600 12px var(--font);cursor:pointer}
 .q3d-tab:hover{border-color:var(--primary)}
-.q3d-tab.active{background:var(--primary);color:var(--on-brand);border-color:var(--primary)}
+.q3d-tab.active{color:var(--primary);background:var(--primary-tint);border-color:var(--primary)}
 .q3d-body{flex:1;min-height:0;display:grid;grid-template-columns:272px minmax(0,1fr) 308px;overflow:hidden}
+.q3d-body[hidden]{display:none}
 .q3d-body.left-collapsed{grid-template-columns:0 minmax(0,1fr) 308px}
 .q3d-body.right-collapsed{grid-template-columns:272px minmax(0,1fr) 0}
 .q3d-body.left-collapsed.right-collapsed{grid-template-columns:0 minmax(0,1fr) 0}
@@ -168,7 +171,7 @@ export default {
     const svMod = await ctx.core('statevector');
 
     const S = {
-      mode: params.mode || (params.from ? 'gates' : 'atoms'),
+      mode: params.mode || (params.from ? 'gates' : 'research'),
       backdrop: 'auto',
       playing: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
       leftOpen: true,
@@ -283,15 +286,12 @@ export default {
         toast(`Circuit evaluation note: ${e.message}`, 'err');
       }
     }
-    recomputeCircuit(true);
-
     function rebuildCalibration() {
       S.calData = solveLindbladCalibration(S.calSeq, {
         t1Us: S.calT1, t2Us: S.calT2, tempK: S.physTempK,
         detuningMhz: S.calDetune, pulseShape: S.calPulse, disorderMhz: S.calDisorder,
       });
     }
-    rebuildCalibration();
 
     // ── DOM Shell (100% Native Sansqrit Theme) ──────────────────────────────
     const tabsWrap = h('div', { class: 'q3d-tabs' });
@@ -311,10 +311,13 @@ export default {
 
     const stageCol = h('div', { class: 'q3d-stage-col' }, canvasWrap, bottomBar);
     const bodyGrid = h('div', { class: 'q3d-body' }, leftDock, stageCol, rightDock);
-    const root = h('div', { class: 'q3d-root' }, headBar, bodyGrid);
+    const researchHost = h('div', { class: 'q3d-research', hidden: true });
+    const studiesHost = h('div', { class: 'q3d-studies', hidden: true });
+    const root = h('div', { class: 'q3d-root' }, headBar, researchHost, studiesHost, bodyGrid);
     el.appendChild(root);
 
     const stage = new Stage3D(canvasWrap);
+    let research, studies;
     let cloudCacheKey = '', bondCache = null, bondCacheKey = '', bondMorphReady = false;
     let nucleusCache = null, nucleusCacheZ = -1, wignerCacheKey = '';
 
@@ -399,20 +402,47 @@ export default {
     }
 
     const MODES = [
-      ['atoms', '1. Atoms & Orbitals'],
-      ['bonding', '2. Bonding & Verlet MD'],
-      ['gates', '3. 3D Gate Bench'],
-      ['experiments', '4. Calibration & TDSE'],
-      ['scale', '5. Scale & Planck Dive'],
+      ['research', 'Research Studio'],
+      ['studies', 'Advanced Studies'],
+      ['atoms', 'Atoms & Orbitals'],
+      ['bonding', 'Bonding & MD'],
+      ['gates', 'Gate Bench'],
+      ['experiments', 'Calibration & TDSE'],
+      ['scale', 'Scale Explorer'],
     ];
 
-    function setMode(m) {
+    function setMode(mode) {
+      const m = MODES.some(([id]) => id === mode) ? mode : 'research';
       S.mode = m; S.benchPlaying = false; S.reactionPlaying = false; S.scaleDivePlaying = false; S.mdRunning = false;
+      researchHost.hidden = m !== 'research';
+      studiesHost.hidden = m !== 'studies';
+      bodyGrid.hidden = m === 'research' || m === 'studies';
+      if (m === 'research') {
+        research ??= createResearchStudio(researchHost, ctx, () => S.circuit);
+        research.show();
+        renderHead();
+        return;
+      }
+      research?.hide();
+      if (m === 'studies') {
+        studies ??= createStudyStudio(studiesHost, ctx, () => S.circuit);
+        studies.show();
+        renderHead();
+        return;
+      }
+      stage.resize();
       stage.clearParticles(); stage.clearMesh(); wignerCacheKey = '';
       if (m === 'atoms') { stage.camera.setPreset(0.65, 0.32, 7.4); cloudCacheKey = ''; rebuildAtomCloud(); }
       else if (m === 'bonding') { stage.camera.setPreset(0.42, 0.28, 7.2); bondCacheKey = ''; rebuildBondCloud(); }
-      else if (m === 'gates') { stage.camera.setPreset(0.52, 0.44, 9.4); }
-      else if (m === 'experiments') { stage.camera.setPreset(0.55, 0.42, 8.8); if (S.physId === 'wigner_3d') rebuildWignerMesh(); }
+      else if (m === 'gates') {
+        if (!S.sim) recomputeCircuit(true);
+        stage.camera.setPreset(0.52, 0.44, 9.4);
+      }
+      else if (m === 'experiments') {
+        if (!S.calData) rebuildCalibration();
+        stage.camera.setPreset(0.55, 0.42, 8.8);
+        if (S.physId === 'wigner_3d') rebuildWignerMesh();
+      }
       else if (m === 'scale') { stage.camera.setPreset(0.68, 0.42, 7.2); }
       renderChrome();
     }
@@ -560,8 +590,10 @@ export default {
 
     function renderHead() {
       mount(tabsWrap, MODES.map(([id, lbl]) => h('button', {
-        type: 'button', class: `q3d-tab${S.mode === id ? ' active' : ''}`, onclick: () => setMode(id),
+        type: 'button', class: `q3d-tab${S.mode === id ? ' active' : ''}`, 'aria-pressed': String(S.mode === id),
+        'data-q3d-mode': id, onclick: () => { setMode(id); tabsWrap.querySelector(`[data-q3d-mode="${id}"]`)?.focus(); },
       }, lbl)));
+      if (bodyGrid.hidden) { mount(headRight); return; }
       const bgLabel = S.backdrop === 'auto' ? 'Theme: Native' : S.backdrop === 'dark' ? 'Canvas: Space' : 'Canvas: Light';
       mount(headRight,
         btn('Import Composer', { sm: true, kind: 'ghost', onClick: importFromComposer }),
@@ -1151,6 +1183,7 @@ export default {
       if (disposed) return;
       const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
       lastTs = ts;
+      if (bodyGrid.hidden) { rafId = requestAnimationFrame(drawFrame); return; }
       stage.camera.stepLerp(dt);
       if (S.playing) animT += dt;
       uiTick++;
@@ -1321,7 +1354,7 @@ export default {
     const onResize = () => stage.resize();
     const onTheme = () => { cloudCacheKey = ''; bondCacheKey = ''; wignerCacheKey = ''; if (S.mode === 'atoms') rebuildAtomCloud(); if (S.mode === 'bonding') rebuildBondCloud(); };
     const onKey = (e) => {
-      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      if (bodyGrid.hidden || e.defaultPrevented || e.target?.closest?.('input, textarea, select, button, a, [contenteditable]')) return;
       if (e.key === ' ') { e.preventDefault(); S.playing = !S.playing; renderHead(); }
       else if (e.key.toLowerCase() === 'r') stage.camera.setPreset(0.62, 0.36, 8.5, [0, 0, 0]);
       else if (S.mode === 'gates' && (e.key === 'Delete' || e.key === 'Backspace') && S.selectedOpIdx >= 0) { e.preventDefault(); deleteGateAt(S.selectedOpIdx); }
@@ -1341,6 +1374,8 @@ export default {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('sq-theme', onTheme);
       window.removeEventListener('keydown', onKey);
+      research?.dispose();
+      studies?.dispose();
       stage.dispose();
     };
   },
