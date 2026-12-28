@@ -1,6 +1,6 @@
 /**
  * Tutorials (`#/learn`) — Complete Illustrated Quantum Reference & Learning Portal
- * covering 470 detailed 2,000+ word chapters across 20 Parts, 47 animated & interactive
+ * covering 494+ detailed 2,000+ word chapters across 21 Parts, 47 animated & interactive
  * offline SVG diagrams, 10 live interactive QASM circuit labs, and self-check quizzes.
  */
 import { h, btn, mount, alertBox, tag, markdown, esc, css } from '../ui.js';
@@ -99,7 +99,8 @@ function shortLabel(s, max = 34) {
 }
 
 const AUDIENCE_FILTERS = [
-  { id: 'all', label: 'All (20 Parts)', match: () => true },
+  { id: 'all', label: 'All (21 Parts)', match: () => true },
+  { id: 'q3d_api', label: '3D Lab, API & MCP', match: (n) => n === 21 },
   { id: 'kids', label: 'Fundamentals', match: (n) => [1, 2, 18, 19, 20].includes(n) },
   { id: 'science', label: 'Bio, Space & 2026', match: (n) => [11, 12, 13, 14, 15, 16, 17].includes(n) },
   { id: 'tools', label: 'Tabs, Blocks & Engine', match: (n) => [3, 4, 5, 6, 7, 8, 9, 10].includes(n) },
@@ -164,10 +165,10 @@ export default {
       const curArt = ALL.find((a) => a.id === currentId);
       const secEls = [];
       for (const [sec, subMap] of grouped) {
-        const isSecOpen = Boolean(q) || (curArt && curArt.section === sec);
+        const isSecOpen = Boolean(q) || grouped.size === 1 || (curArt && curArt.section === sec);
         const subEls = [];
         for (const [sub, items] of subMap) {
-          const isSubOpen = Boolean(q) || (curArt && curArt.section === sec && curArt.sub === sub);
+          const isSubOpen = Boolean(q) || grouped.size === 1 || (curArt && curArt.section === sec && curArt.sub === sub);
           subEls.push(h('details', { class: 'tut-sub', open: isSubOpen },
             h('summary', `${sub} (${items.length})`),
             ...items.map((a) => {
