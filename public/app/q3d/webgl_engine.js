@@ -177,7 +177,7 @@ void main() {
   float ca = cos(ang), sa = sin(ang);
   vec3 p = vec3(aPos.x * ca - aPos.z * sa, aPos.y, aPos.x * sa + aPos.z * ca);
   vec3 n = normalize(vec3(aNorm.x * ca - aNorm.z * sa, aNorm.y, aNorm.x * sa + aNorm.z * ca));
-  float breath = 1.0 + 0.03 * sin(uTime * 2.4 + p.y * 2.0) + uPulse * 0.09;
+  float breath = 1.0 + (abs(uSwirl) > 0.001 ? 0.025 * sin(uTime * 2.4 + p.y * 2.0) : 0.0) + uPulse * 0.06;
   p *= breath;
   vPos = p;
   vNorm = n;
@@ -302,6 +302,186 @@ export function buildWignerMesh(wigner, dark = true) {
       const a = ptAt(ix, iy), b = ptAt(ix + 1, iy), c = ptAt(ix + 1, iy + 1), d = ptAt(ix, iy + 1);
       pushTri(a, b, c);
       pushTri(a, c, d);
+    }
+  }
+  return { data: new Float32Array(verts), count: verts.length / 10 };
+}
+
+/** Perceptual cyclic phase color [r,g,b] for quantum phase phi in [-pi, pi] (Falstad/QuTiP palette). */
+export function phaseToRgb01(phi, dark = true) {
+  const h = ((phi / (2 * Math.PI)) % 1 + 1) % 1; // 0..1
+  const s = dark ? 0.86 : 0.78;
+  const l = dark ? 0.60 : 0.46;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const hue2rgb = (t) => {
+    let tt = t;
+    if (tt < 0) tt += 1;
+    if (tt > 1) tt -= 1;
+    if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+    if (tt < 1 / 2) return q;
+    if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+    return p;
+  };
+  // Offset hue so phase 0 = luminous cyan (0.52), pi/2 = indigo, pi = crimson-magenta, -pi/2 = amber-gold
+  const hr = (h + 0.52) % 1;
+  return [hue2rgb(hr + 1 / 3), hue2rgb(hr), hue2rgb(hr - 1 / 3)];
+}
+
+/**
+ * Procedural WebGL2 Fresnel Glass Bloch Sphere Mesh Builder (for Hardware Calibration 3D).
+ */
+export function buildBlochGlassMesh(radius = 2.25, dark = true) {
+  const segT = 28, segP = 42;
+  const grid = [];
+  for (let it = 0; it <= segT; it++) {
+    const th = (it / segT) * Math.PI;
+    const st = Math.sin(th), ct = Math.cos(th);
+    const row = [];
+    for (let ip = 0; ip <= segP; ip++) {
+      const ph = (ip / segP) * Math.PI * 2;
+      const nx = st * Math.cos(ph), ny = ct, nz = st * Math.sin(ph);
+      row.push({ x: nx * radius, y: ny * radius, z: nz * radius, nx, ny, nz });
+    }
+    grid.push(row);
+  }
+  const verts = [];
+  const pushTri = (a, b, c) => {
+    for (const p of [a, b, c]) {
+      const pole = 0.5 + 0.5 * p.ny; // 1 at |0> north, 0 at |1> south
+      const rC = dark ? (0.12 + 0.16 * (1 - pole)) : (0.04 + 0.18 * (1 - pole));
+      const gC = dark ? (0.58 + 0.22 * pole) : (0.42 + 0.20 * pole);
+      const bC = dark ? (0.92) : (0.78);
+      verts.push(p.x, p.y, p.z, p.nx, p.ny, p.nz, rC, gC, bC, dark ? 0.22 : 0.20);
+    }
+  };
+  for (let it = 0; it < segT; it++) {
+    for (let ip = 0; ip < segP; ip++) {
+      pushTri(grid[it][ip], grid[it + 1][ip], grid[it + 1][ip + 1]);
+      pushTri(grid[it][ip], grid[it + 1][ip + 1], grid[it][ip + 1]);
+    }
+  }
+  return { data: new Float32Array(verts), count: verts.length / 10 };
+}
+
+/**
+ * Procedural WebGL2 3D TDSE Scene Mesh:
+ * Combines (1) Solid extruded translucent amber Potential Barrier/Well V(x),
+ * (2) Glossy 3D phase-colored Probability Density Ribbon |psi(x,t)|^2, and
+ * (3) Subtle translucent horizontal Mean Energy plane E = <H>.
+ */
+export function buildTDSEBarrierAndRibbonMesh(solver, energyMean = 4.0, dark = true) {
+  const N = solver.N;
+  const xScale = 4.4 / (solver.L / 2);
+  const yBase = -1.35;
+  const vScale = 0.30;
+  const pScale = 3.6;
+  const verts = [];
+
+  const pushQuad = (a, b, c, d, col) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    for (const p of [a, b, c, a, c, d]) {
+      verts.push(p[0], p[1], p[2], nx, ny, nz, col[0], col[1], col[2], col[3]);
+    }
+  };
+
+  // 1. Solid 3D Extruded Potential Landscape V(x) (z in [-1.05, +1.05])
+  const zB = 1.05;
+  const bColTop = dark ? [0.96, 0.62, 0.18, 0.50] : [0.85, 0.44, 0.08, 0.46];
+  const bColSide = dark ? [0.92, 0.50, 0.14, 0.32] : [0.82, 0.38, 0.06, 0.28];
+  for (let i = 6; i < N - 7; i++) {
+    const x0 = solver.x[i] * xScale, x1 = solver.x[i + 1] * xScale;
+    const h0 = Math.min(2.55, solver.V[i] * vScale);
+    const h1 = Math.min(2.55, solver.V[i + 1] * vScale);
+    if (h0 < 0.03 && h1 < 0.03) continue;
+    const y0 = yBase + h0, y1 = yBase + h1;
+    // Top roof
+    pushQuad([x0, y0, -zB], [x1, y1, -zB], [x1, y1, zB], [x0, y0, zB], bColTop);
+    // Front & Back crystal faces
+    pushQuad([x0, yBase, zB], [x1, yBase, zB], [x1, y1, zB], [x0, y0, zB], bColSide);
+    pushQuad([x1, yBase, -zB], [x0, yBase, -zB], [x0, y0, -zB], [x1, y1, -zB], bColSide);
+    // Vertical cliff walls where V(x) jumps abruptly
+    if (Math.abs(h1 - h0) > 0.25) {
+      const xc = h1 > h0 ? x1 : x0;
+      const yLo = yBase + Math.min(h0, h1), yHi = yBase + Math.max(h0, h1);
+      pushQuad([xc, yLo, -zB], [xc, yLo, zB], [xc, yHi, zB], [xc, yHi, -zB], bColTop);
+    }
+  }
+
+  // 2. Translucent Horizontal Mean Energy Reference Sheet E = <H>
+  const yE = yBase + Math.min(2.45, Math.max(0.15, energyMean * vScale));
+  const eCol = dark ? [0.15, 0.85, 0.96, 0.14] : [0.02, 0.52, 0.78, 0.13];
+  pushQuad([-4.0, yE, -0.95], [4.0, yE, -0.95], [4.0, yE, 0.95], [-4.0, yE, 0.95], eCol);
+
+  // 3. Glossy Phase-Colored 3D Probability Ribbon |psi(x,t)|^2 (z in [-0.48, +0.48])
+  const zR = 0.48;
+  for (let i = 6; i < N - 7; i++) {
+    const x0 = solver.x[i] * xScale, x1 = solver.x[i + 1] * xScale;
+    const p0 = solver.re[i] * solver.re[i] + solver.im[i] * solver.im[i];
+    const p1 = solver.re[i + 1] * solver.re[i + 1] + solver.im[i + 1] * solver.im[i + 1];
+    if (p0 < 0.002 && p1 < 0.002) continue;
+    const y0 = yBase + Math.min(2.65, p0 * pScale);
+    const y1 = yBase + Math.min(2.65, p1 * pScale);
+    const ph = Math.atan2(solver.im[i] + solver.im[i + 1], solver.re[i] + solver.re[i + 1]);
+    const rgb = phaseToRgb01(ph, dark);
+    const topCol = [rgb[0], rgb[1], rgb[2], 0.86];
+    const sideCol = [rgb[0], rgb[1], rgb[2], 0.56];
+    pushQuad([x0, y0, -zR], [x1, y1, -zR], [x1, y1, zR], [x0, y0, zR], topCol);
+    pushQuad([x0, yBase, zR], [x1, yBase, zR], [x1, y1, zR], [x0, y0, zR], sideCol);
+    pushQuad([x1, yBase, -zR], [x0, yBase, -zR], [x0, y0, -zR], [x1, y1, -zR], sideCol);
+  }
+
+  return { data: new Float32Array(verts), count: verts.length / 10 };
+}
+
+/**
+ * Procedural WebGL2 3D Space-Time Quantum Carpet / Waterfall Surface |psi(x,t)|^2:
+ * x = Position, z = Elapsed Time t, y = |psi(x,t)|^2, Vertex Color = Quantum Phase arg(psi).
+ */
+export function buildTDSESpacetimeMesh(solver, dark = true) {
+  const hist = solver.history || [];
+  if (hist.length < 2) return { data: new Float32Array(0), count: 0 };
+  const N = solver.N;
+  const xStep = 2; // 64 spatial columns for crisp 60fps updates
+  const cols = Math.floor((N - 12) / xStep);
+  const rows = hist.length;
+  const xScale = 4.0 / (solver.L / 2);
+  const yBase = -1.25;
+  const pScale = 3.2;
+  const verts = [];
+
+  const pt = (r, c) => {
+    const idx = 6 + c * xStep;
+    const sl = hist[r];
+    const x = solver.x[idx] * xScale;
+    const z = -2.4 + (r / Math.max(1, rows - 1)) * 4.8;
+    const p = sl.prob[idx];
+    const y = yBase + Math.min(2.6, p * pScale);
+    const rgb = phaseToRgb01(sl.phase[idx], dark);
+    const a = 0.25 + Math.min(0.68, p * 1.4);
+    return { x, y, z, col: [rgb[0], rgb[1], rgb[2], a] };
+  };
+
+  const pushTri = (a, b, c) => {
+    const ux = b.x - a.x, uy = b.y - a.y, uz = b.z - a.z;
+    const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    for (const p of [a, b, c]) {
+      verts.push(p.x, p.y, p.z, nx, ny, nz, p.col[0], p.col[1], p.col[2], p.col[3]);
+    }
+  };
+
+  for (let r = 0; r < rows - 1; r++) {
+    for (let c = 0; c < cols - 1; c++) {
+      const a = pt(r, c), b = pt(r, c + 1), cc = pt(r + 1, c + 1), d = pt(r + 1, c);
+      pushTri(a, b, cc);
+      pushTri(a, cc, d);
     }
   }
   return { data: new Float32Array(verts), count: verts.length / 10 };
@@ -785,6 +965,50 @@ export class Stage3D {
     }).sort((a, b) => b.z - a.z);
     for (const f of scored) this.poly3D(f.pts, fill, stroke, 1.2);
     if (label) this.label3D([cx, cy, cz], label, labelColor, { bold: true, size: 11.5 });
+  }
+
+  polygon3D(pts, fill, stroke = null, lineWidth = 1.2) {
+    const proj = [];
+    for (const p of pts) {
+      const q = this.project(p[0], p[1], p[2]);
+      if (!q) return;
+      proj.push(q);
+    }
+    if (proj.length < 3) return;
+    const g = this.ctx2d;
+    g.save();
+    g.beginPath();
+    g.moveTo(proj[0].x, proj[0].y);
+    for (let i = 1; i < proj.length; i++) g.lineTo(proj[i].x, proj[i].y);
+    g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = lineWidth; g.stroke(); }
+    g.restore();
+  }
+
+  arrow3D(a, b, color, width = 2.6, headSize = 10) {
+    const pa = this.project(a[0], a[1], a[2]);
+    const pb = this.project(b[0], b[1], b[2]);
+    if (!pa || !pb) return;
+    const dx = pb.x - pa.x, dy = pb.y - pa.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 2) return;
+    const ux = dx / len, uy = dy / len;
+    const hs = Math.min(headSize, len * 0.45);
+    const g = this.ctx2d;
+    g.save();
+    g.strokeStyle = color; g.fillStyle = color; g.lineWidth = width; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(pa.x, pa.y);
+    g.lineTo(pb.x - ux * hs * 0.7, pb.y - uy * hs * 0.7);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(pb.x, pb.y);
+    g.lineTo(pb.x - ux * hs - uy * hs * 0.44, pb.y - uy * hs + ux * hs * 0.44);
+    g.lineTo(pb.x - ux * hs + uy * hs * 0.44, pb.y - uy * hs - ux * hs * 0.44);
+    g.closePath();
+    g.fill();
+    g.restore();
   }
 
   label3D(pos, text, color, opts = {}) {

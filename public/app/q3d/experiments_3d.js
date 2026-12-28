@@ -6,6 +6,9 @@
  */
 
 import { nucleusParticles } from './atomic_physics.js';
+import {
+  buildBlochGlassMesh, buildTDSEBarrierAndRibbonMesh, buildTDSESpacetimeMesh, phaseToRgb01,
+} from './webgl_engine.js';
 
 export const PHYSICS_EXPERIMENTS = [
   { id: 'hahn_echo', name: '1. Hahn Spin-Echo & Ramsey T2* Calibration (Lindblad 3D)', desc: 'Exact RK4 Lindblad Master Equation with a 9-spin frequency-disorder ensemble: watch spin vectors fan out under dephasing, flip 180° at the π-pulse, and refocus into a coherent echo peak!' },
@@ -284,99 +287,213 @@ export function drawPhysicsExperiment3D(stage, expId, params, t) {
   return { metric: `BB84 QBER = ${qber.toFixed(1)}% · Live Key: ${keyBits} (${eveOn ? 'Eve active — 25% disturbance' : 'Secure channel'})` };
 }
 
+let _blochGlassCache = null;
+let _blochGlassDark = null;
+
 /**
- * Draw Real-Time 9-Spin Lindblad Hardware Calibration 3D Bloch Ensemble
- * (Hahn Spin-Echo Refocusing, Ramsey T2* Fanning, Rabi/DRAG, T1 Inversion Recovery).
+ * Draw Publication-Grade 9-Spin Lindblad Hardware Calibration 3D Stage:
+ *   - Lit WebGL2 Fresnel Glass Bloch Sphere + latitude/longitude meridians + quantum pole pills
+ *   - Luminous 3D Equatorial Dephasing Fan Sector sweeping across all 9 spins (visibly opens,
+ *     flashes gold at the pi-pulse flip, and refocuses back into a single coherent beam!)
+ *   - Bold 3D Ensemble-Mean Magnetization Vector M(t) + XY Equatorial Coherence Shadow
+ *   - Integrated 3D Cryo-Waveguide & Microwave Coax Launcher firing live RF/DRAG pulses!
  */
 export function drawCalibration3D(stage, calData, frameIdx, t) {
-  const { pal } = stage.beginFrame({ time: t });
-  stage.clearParticles();
-  stage.clearMesh();
-  const R = 2.4;
-  stage.axes3D(2.9, pal);
-  stage.sphere3D([0, 0, 0], R, pal.dark ? 'rgba(56,189,248,0.16)' : 'rgba(3,105,161,0.10)', { translucent: true, stroke: pal.primary, lineWidth: 1.5 });
-  stage.ring3D([0, 0, 0], R, 'y', pal.teal, 1.4);
-  stage.ring3D([0, 0, 0], R, 'z', pal.axis, 0.9, [4, 4]);
-
+  const dark = stage.isDarkTheme();
+  if (!_blochGlassCache || _blochGlassDark !== dark) {
+    _blochGlassCache = buildBlochGlassMesh(2.2, dark);
+    _blochGlassDark = dark;
+  }
   const idx = Math.max(0, Math.min(calData.frames.length - 1, frameIdx));
   const fr = calData.frames[idx];
+  const pulseGlow = fr.pulseGlow || 0;
+  const nearPi = calData.seq === 'hahn_echo' && Math.abs(idx - (calData.midStep || 80)) <= 7;
 
-  // Draw historical trajectory trail of the ensemble-average Bloch vector
+  stage.clearParticles();
+  stage.setMesh(_blochGlassCache.data, _blochGlassCache.count);
+  const { pal } = stage.beginFrame({ time: t, fresnel: 0.92, meshSwirl: 0, pulse: pulseGlow * 0.45 });
+
+  const R = 2.2;
+  stage.floorGrid(-2.65, 5, 1.1, pal);
+
+  // Subtle latitude/longitude Bloch meridians & illuminated equator
+  stage.ring3D([0, 0, 0], R, 'y', dark ? 'rgba(45,212,191,0.55)' : 'rgba(4,134,125,0.45)', 1.7);
+  stage.ring3D([0, 0, 0], R, 'z', pal.axis, 1.0, [4, 4]);
+  stage.ring3D([0, 0, 0], R, 'x', pal.axis, 1.0, [4, 4]);
+  stage.ring3D([0, R * 0.55, 0], R * Math.sqrt(1 - 0.55 * 0.55), 'y', pal.grid, 0.9, [3, 4]);
+  stage.ring3D([0, -R * 0.55, 0], R * Math.sqrt(1 - 0.55 * 0.55), 'y', pal.grid, 0.9, [3, 4]);
+
+  // Principal axes + crisp quantum state pole pills
+  stage.line3D([-R - 0.35, 0, 0], [R + 0.35, 0, 0], pal.axis, 1.1, [4, 4]);
+  stage.line3D([0, -R - 0.35, 0], [0, R + 0.35, 0], pal.axis, 1.1, [4, 4]);
+  stage.line3D([0, 0, -R - 0.35], [0, 0, R + 0.35], pal.axis, 1.1, [4, 4]);
+  const pillBg = dark ? 'rgba(8,18,34,0.78)' : 'rgba(255,255,255,0.85)';
+  stage.label3D([0, R + 0.32, 0], '|0⟩ +Z', pal.primary, { bold: true, size: 10.5, pill: pillBg });
+  stage.label3D([0, -R - 0.32, 0], '|1⟩ −Z', pal.pink, { bold: true, size: 10.5, pill: pillBg });
+  stage.label3D([R + 0.42, 0, 0], '|+⟩ X', pal.teal, { bold: true, size: 10, pill: pillBg });
+  stage.label3D([0, 0, R + 0.42], '|+i⟩ Y', pal.purple, { bold: true, size: 10, pill: pillBg });
+
+  // Equatorial Transverse Coherence Radius Circle (shrinks as spins dephase, snaps back at Echo!)
+  const cohR = Math.max(0.06, fr.coherence * R);
+  stage.ring3D([0, 0, 0], cohR, 'y', dark ? 'rgba(244,63,94,0.45)' : 'rgba(200,45,76,0.38)', 1.5, [3, 3]);
+
+  // Luminous 3D Spin-Fan Sector connecting all 9 spins (visually reveals fanning & Hahn refocus!)
+  if (calData.seq === 'hahn_echo' || calData.seq === 'ramsey') {
+    const fanFill = nearPi
+      ? 'rgba(250,204,21,0.34)'
+      : (fr.piPulseFired ? 'rgba(56,189,248,0.22)' : 'rgba(168,85,247,0.20)');
+    for (let si = 0; si < fr.spins.length - 1; si++) {
+      const a = fr.spins[si], b = fr.spins[si + 1];
+      stage.polygon3D(
+        [[0, 0, 0], [a[0] * R, a[2] * R, a[1] * R], [b[0] * R, b[2] * R, b[1] * R]],
+        fanFill,
+      );
+    }
+  }
+
+  // Golden X-Axis pi-Pulse Flip Flash Ring when Hahn Echo pi-pulse executes!
+  const goldCol = dark ? '#facc15' : '#b45309';
+  if (nearPi) {
+    const radPulse = R * (1.06 + 0.08 * Math.sin(t * 18));
+    stage.ring3D([0, 0, 0], radPulse, 'x', goldCol, 3.4);
+    stage.label3D([1.85, -R + 0.35, 0.85], '⚡ π-PULSE 180° X-FLIP', '#facc15', { bold: true, size: 10.5, pill: 'rgba(15,23,42,0.88)' });
+  }
+
+  // Historical trajectory trail of the Ensemble-Average Bloch Vector M(tau)
   if (idx > 1) {
     const trail = [];
     for (let i = 0; i <= idx; i += 2) {
       const a = calData.frames[i].avg;
       trail.push([a[0] * R, a[2] * R, a[1] * R]);
     }
-    stage.curve3D(trail, pal.purple, 2.2);
+    stage.curve3D(trail, dark ? 'rgba(168,85,247,0.82)' : 'rgba(120,73,184,0.75)', 2.4);
   }
 
-  // Draw all 9 frequency-disordered spin vectors fanning out & refocusing!
+  // Draw all 9 frequency-disordered spin vectors with rainbow phase coding
   fr.spins.forEach((sp, si) => {
     const tip = [sp[0] * R, sp[2] * R, sp[1] * R];
-    const hue = Math.round((si / fr.spins.length) * 260 + 180) % 360;
-    const col = `hsl(${hue}, 80%, ${pal.dark ? '62%' : '45%'})`;
-    stage.line3D([0, 0, 0], tip, col, 1.6);
-    stage.sphere3D(tip, 0.085, col);
+    const hue = Math.round((si / fr.spins.length) * 210 + 175) % 360;
+    const col = `hsl(${hue}, 82%, ${dark ? '64%' : '44%'})`;
+    stage.line3D([0, 0, 0], tip, col, 1.5);
+    stage.sphere3D(tip, 0.075, col, { glow: si === 4 });
   });
 
-  // Draw thick red Ensemble-Average Bloch Vector (shrinks when dephased, snaps back at Echo!)
+  // XY Equatorial Projection Shadow of M(t) + Bold 3D Arrow for Ensemble-Average Magnetization M(t)
   const avgTip = [fr.avg[0] * R, fr.avg[2] * R, fr.avg[1] * R];
-  stage.line3D([0, 0, 0], avgTip, pal.danger, 4.0);
-  stage.sphere3D(avgTip, 0.16, pal.danger, { glow: true });
+  const avgEq = [fr.avg[0] * R, 0, fr.avg[1] * R];
+  stage.line3D(avgTip, avgEq, dark ? 'rgba(244,63,94,0.45)' : 'rgba(200,45,76,0.40)', 1.3, [3, 3]);
+  stage.line3D([0, 0, 0], avgEq, dark ? 'rgba(244,63,94,0.55)' : 'rgba(200,45,76,0.50)', 2.0, [4, 3]);
+  stage.arrow3D([0, 0, 0], avgTip, pal.danger, 3.8, 13);
+  stage.sphere3D(avgTip, 0.13, pal.danger, { glow: true });
+
+  // Integrated 3D Cryo-Waveguide & Microwave Coax Launcher (fires live RF/DRAG packets into the qubit!)
+  const wgY = -2.35;
+  const activeCol = pulseGlow > 0.15 ? goldCol : pal.primary;
+  stage.box3D([-3.15, wgY, 0], 1.0, 0.44, 0.62, dark ? 'rgba(15,28,50,0.88)' : 'rgba(218,234,248,0.92)', activeCol, 'RF AWG', activeCol);
+  stage.line3D([-2.65, wgY, 0], [-1.35, -1.65, 0], pulseGlow > 0.15 ? goldCol : pal.axis, pulseGlow > 0.15 ? 2.6 : 1.4, [5, 4]);
+  if (pulseGlow > 0.08) {
+    stage.photonWave3D([-2.58, wgY + 0.14, 0], [0.88, 0.48, 0], 1.75, nearPi ? goldCol : pal.primary, t * 2.2, calData.pulseShape === 'drag' ? 'DRAG I/Q' : 'MW RF');
+  }
 
   const seqTitle = calData.seq === 'hahn_echo'
-    ? (fr.piPulseFired ? 'Hahn Echo: π Pulse Refocusing!' : 'Hahn Echo: Free Dephasing')
+    ? (fr.piPulseFired ? 'Hahn Echo: Refocusing!' : 'Hahn Echo: Free Dephasing')
     : calData.seq === 'ramsey' ? 'Ramsey T2* FID'
-      : calData.seq === 't1_decay' ? 'T1 Relaxation'
-        : `Rabi Drive · |2⟩ Leak=${calData.leakagePct}%`;
-  stage.label3D([0, R + 0.42, 0], `${seqTitle} · τ=${fr.t.toFixed(1)}µs · Coh=${(fr.coherence * 100).toFixed(0)}%`, pal.text, { bold: true });
-  return { metric: `${seqTitle} | τ=${fr.t.toFixed(1)}µs | Signal=${(fr.signal * 100).toFixed(1)}% | Coherence=${(fr.coherence * 100).toFixed(1)}%` };
+      : calData.seq === 't1_decay' ? 'T1 Energy Relaxation'
+        : `Rabi (${(calData.pulseShape || 'drag').toUpperCase()}) · |2⟩ Leak=${calData.leakagePct}%`;
+  stage.label3D([0, R + 0.72, 0], `${seqTitle} · τ=${fr.t.toFixed(1)}µs · r⊥=${(fr.coherence * 100).toFixed(0)}%`, pal.text, { bold: true, size: 11 });
+  return { metric: `${seqTitle} | τ=${fr.t.toFixed(1)}µs | Signal=${(fr.signal * 100).toFixed(1)}% | Coh=${(fr.coherence * 100).toFixed(1)}%` };
 }
 
 /**
- * Draw Real-Time 1D Split-Step Fourier Method (SSFM) TDSE Wavepacket in 3D:
- * Renders the genuine complex helix [x, Re(psi), Im(psi)], glowing |psi(x,t)|^2 ribbon,
- * and exact potential landscape V(x)!
+ * Draw Publication-Grade Real-Time 1D Split-Step Fourier Method (SSFM) TDSE in 3D:
+ *   - viewMode === 'solid': Lit WebGL2 3D Solid Extruded Crystal Barrier V(x) + Glossy Phase-Colored
+ *     3D Probability Ribbon |psi(x,t)|^2 + Translucent Mean Energy Plane E=<H> + Smooth Phase-Colored
+ *     3D Complex Helix on dedicated foreground rail + Probability Current J(x) Flux Arrows + R/T Detector Pads!
+ *   - viewMode === 'spacetime': Lit WebGL2 3D Space-Time Quantum Carpet / Waterfall Surface |psi(x,t)|^2!
  */
-export function drawTDSE3D(stage, solver, t) {
-  const { pal } = stage.beginFrame({ time: t });
+export function drawTDSE3D(stage, solver, t, viewMode = 'solid') {
+  const dark = stage.isDarkTheme();
+  const obs = solver.observables();
   stage.clearParticles();
-  stage.clearMesh();
-  stage.floorGrid(-1.6, 7, 1.5, pal);
-  const N = solver.N;
-  const xScale = 4.6 / (solver.L / 2);
 
-  // Draw Potential Landscape V(x) as glowing amber curtain
-  const vPts = [];
-  for (let i = 4; i < N - 4; i++) {
-    const x = solver.x[i] * xScale;
-    const vh = Math.min(2.4, solver.V[i] * 0.34);
-    vPts.push([x, -1.2 + vh, 0]);
-    if (vh > 0.15 && i % 2 === 0) stage.line3D([x, -1.2, 0], [x, -1.2 + vh, 0], 'rgba(217,119,6,0.34)', 3.0);
+  if (viewMode === 'spacetime') {
+    const stMesh = buildTDSESpacetimeMesh(solver, dark);
+    stage.setMesh(stMesh.data, stMesh.count);
+    const { pal } = stage.beginFrame({ time: t, fresnel: 0.35, meshSwirl: 0 });
+    stage.floorGrid(-1.25, 5, 1.1, pal);
+    stage.line3D([-4.0, -1.25, -2.4], [4.0, -1.25, -2.4], pal.primary, 1.6);
+    stage.line3D([0, -1.25, -2.4], [0, -1.25, 2.4], pal.warning, 2.0, [5, 4]);
+    stage.label3D([4.25, -1.2, -2.4], 'Position x', pal.primary, { bold: true, size: 10.5 });
+    stage.label3D([0.2, -1.2, 2.75], 'Time t →', pal.teal, { bold: true, size: 10.5 });
+    stage.label3D([0, 2.25, 0], `3D Spacetime Carpet |ψ(x,t)|² · T=${(obs.transmission * 100).toFixed(1)}% · R=${(obs.reflection * 100).toFixed(1)}%`, pal.text, { bold: true, size: 11 });
+    return { obs, metric: `t=${solver.time.toFixed(2)} | E=${obs.energyMean} | Norm=${obs.norm} | Δx·Δp=${obs.heisenberg} | T=${(obs.transmission * 100).toFixed(1)}% / R=${(obs.reflection * 100).toFixed(1)}%` };
   }
-  stage.curve3D(vPts, pal.warning, 2.2);
 
-  // Draw genuine 3D Complex Helix [x, Re(psi), Im(psi)] & Probability Density |psi(x,t)|^2 Ribbon!
-  const probPts = [];
-  const helixPts = [];
-  for (let i = 4; i < N - 4; i++) {
+  // Default: Lit WebGL2 3D Solid Crystal Barrier + Phase-Colored Wavepacket Ribbon + Mean Energy Plane
+  const tdseMesh = buildTDSEBarrierAndRibbonMesh(solver, obs.energyMean, dark);
+  stage.setMesh(tdseMesh.data, tdseMesh.count);
+  const { pal } = stage.beginFrame({ time: t, fresnel: 0.42, meshSwirl: 0 });
+  stage.floorGrid(-1.35, 6, 1.2, pal);
+
+  const N = solver.N;
+  const xScale = 4.4 / (solver.L / 2);
+  const yBase = -1.35;
+  const vScale = 0.30;
+  const pScale = 3.6;
+
+  // Crisp glowing top edge of the Probability Ribbon |psi(x,t)|^2 + Mean Energy E=<H> dashed indicator
+  const probTop = [];
+  for (let i = 6; i < N - 6; i++) {
     const x = solver.x[i] * xScale;
-    const re = solver.re[i], im = solver.im[i];
-    const prob = re * re + im * im;
-    probPts.push([x, -1.2 + prob * 3.4, -1.1]);
-    helixPts.push([x, re * 1.85 + 0.45, im * 1.85]);
-    if (i % 3 === 0 && prob > 0.02) {
-      stage.line3D([x, -1.2, -1.1], [x, -1.2 + prob * 3.4, -1.1], pal.primary, 1.8);
+    const p = solver.re[i] * solver.re[i] + solver.im[i] * solver.im[i];
+    probTop.push([x, yBase + Math.min(2.65, p * pScale), 0]);
+  }
+  stage.curve3D(probTop, dark ? '#f8fafc' : '#0f172a', 1.8);
+
+  const yE = yBase + Math.min(2.45, Math.max(0.15, obs.energyMean * vScale));
+  stage.line3D([-4.0, yE, 1.05], [4.0, yE, 1.05], pal.primary, 1.5, [6, 4]);
+  stage.label3D([3.95, yE + 0.22, 1.05], `E = ${obs.energyMean}`, pal.primary, { bold: true, size: 10, pill: dark ? 'rgba(8,18,34,0.82)' : 'rgba(255,255,255,0.88)' });
+
+  // Smooth Phase-Colored 3D Complex Wave Helix [x, Re(psi), Im(psi)] on dedicated foreground rail z = +2.05
+  // (completely clear of the crystal barrier so zero visual clutter!)
+  const hz = 2.05;
+  const hy = -0.32;
+  stage.line3D([-3.9, hy, hz], [3.9, hy, hz], pal.axis, 1.0, [4, 4]);
+  for (let i = 7; i < N - 7; i++) {
+    const pA = solver.re[i] * solver.re[i] + solver.im[i] * solver.im[i];
+    const pB = solver.re[i + 1] * solver.re[i + 1] + solver.im[i + 1] * solver.im[i + 1];
+    if (pA < 0.002 && pB < 0.002) continue;
+    const x0 = solver.x[i] * xScale, x1 = solver.x[i + 1] * xScale;
+    const a = [x0, hy + solver.re[i] * 0.95, hz + solver.im[i] * 0.95];
+    const b = [x1, hy + solver.re[i + 1] * 0.95, hz + solver.im[i + 1] * 0.95];
+    const rgb = phaseToRgb01(Math.atan2(solver.im[i], solver.re[i]), dark);
+    const col = `rgb(${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)})`;
+    stage.line3D(a, b, col, 2.3);
+    if (i % 4 === 0 && pA > 0.03) {
+      stage.line3D([x0, hy, hz], a, `rgba(${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)},0.45)`, 1.1);
     }
   }
-  stage.curve3D(probPts, pal.primary, 3.0);
-  stage.curve3D(helixPts, pal.purple, 2.5);
-  stage.line3D([-4.6, 0.45, 0], [4.6, 0.45, 0], pal.axis, 1.0, [4, 4]);
+  stage.label3D([0, hy - 0.85, hz], 'Complex Phase Helix ψ(x) = Re + i·Im', pal.muted, { size: 9.8 });
 
-  const obs = solver.observables();
-  stage.label3D([0, 2.25, 0], `SSFM TDSE · Norm=${obs.norm} · T=${(obs.transmission * 100).toFixed(1)}% · Δx·Δp=${obs.heisenberg}`, pal.text, { bold: true });
-  return { metric: `t=${solver.time.toFixed(2)} | Norm=${obs.norm} | ⟨x⟩=${obs.xMean} | Δx·Δp=${obs.heisenberg} | T=${(obs.transmission * 100).toFixed(1)}% / R=${(obs.reflection * 100).toFixed(1)}%` };
+  // Live Probability Current J(x) Flux Arrows along the floor rail
+  const J = solver.probabilityCurrent();
+  for (let i = 14; i < N - 14; i += 10) {
+    const jv = J[i];
+    if (Math.abs(jv) < 0.08) continue;
+    const x = solver.x[i] * xScale;
+    const dir = Math.sign(jv) * Math.min(0.62, 0.22 + Math.abs(jv) * 0.28);
+    stage.arrow3D([x, yBase + 0.06, -1.25], [x + dir, yBase + 0.06, -1.25], jv > 0 ? pal.teal : pal.danger, 2.2, 8);
+  }
+
+  // Reflected (R%) & Transmitted (T%) Detector End-Pads (framed cleanly inside viewport!)
+  const pillBg = dark ? 'rgba(8,18,34,0.84)' : 'rgba(255,255,255,0.92)';
+  stage.box3D([-3.15, yBase + 0.14, 0], 0.30, 0.26, 1.3, dark ? 'rgba(225,29,72,0.32)' : 'rgba(200,45,76,0.22)', pal.danger);
+  stage.box3D([3.15, yBase + 0.14, 0], 0.30, 0.26, 1.3, dark ? 'rgba(20,184,166,0.32)' : 'rgba(4,134,125,0.22)', pal.teal);
+  stage.label3D([-3.15, yBase + 0.65, 0], `R = ${(obs.reflection * 100).toFixed(1)}%`, pal.danger, { bold: true, size: 10.5, pill: pillBg });
+  stage.label3D([3.15, yBase + 0.65, 0], `T = ${(obs.transmission * 100).toFixed(1)}%`, pal.teal, { bold: true, size: 10.5, pill: pillBg });
+
+  stage.label3D([0, 2.25, 0], `SSFM TDSE · E=${obs.energyMean} · Norm=${obs.norm} · Δx·Δp=${obs.heisenberg}`, pal.text, { bold: true, size: 11 });
+  return { obs, metric: `t=${solver.time.toFixed(2)} | E=${obs.energyMean} | Norm=${obs.norm} | Δx·Δp=${obs.heisenberg} | T=${(obs.transmission * 100).toFixed(1)}% / R=${(obs.reflection * 100).toFixed(1)}%` };
 }
 
 /**

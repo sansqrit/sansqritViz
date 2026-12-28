@@ -87,11 +87,37 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
 
   const frames = [];
   const curve = [];
+  const pulses = [];
   let echoed = false;
   const midStep = Math.floor(steps / 2);
 
   for (let s = 0; s <= steps; s++) {
     const t = s * dt;
+    const u = s / steps;
+    // Compute live I/Q microwave pulse waveform & pulse glow intensity for 3D RF waveguide
+    let pI = 0, pQ = 0, pGlow = 0;
+    if (seq === 'rabi') {
+      const env = pulseShape === 'square' ? 1.0 : Math.exp(-Math.pow((u - 0.5) / 0.32, 2));
+      const dEnv = pulseShape === 'drag' ? -2 * ((u - 0.5) / (0.32 * 0.32)) * env * 0.14 : 0;
+      pI = env; pQ = dEnv; pGlow = env;
+    } else if (seq === 'hahn_echo') {
+      const gStart = Math.exp(-Math.pow((u - 0.02) / 0.022, 2)) * 0.65;
+      const gMid = Math.exp(-Math.pow((u - 0.5) / 0.028, 2)) * 1.0;
+      const gEnd = Math.exp(-Math.pow((u - 0.98) / 0.022, 2)) * 0.65;
+      pI = gStart + gMid + gEnd;
+      pQ = pulseShape === 'drag' ? (-2 * ((u - 0.5) / 0.0008) * gMid * 0.009) : 0;
+      pGlow = Math.max(gStart, gMid, gEnd);
+    } else if (seq === 'ramsey') {
+      const gStart = Math.exp(-Math.pow((u - 0.02) / 0.022, 2)) * 0.65;
+      const gEnd = Math.exp(-Math.pow((u - 0.98) / 0.022, 2)) * 0.65;
+      pI = gStart + gEnd;
+      pGlow = Math.max(gStart, gEnd);
+    } else if (seq === 't1_decay') {
+      const gStart = Math.exp(-Math.pow((u - 0.025) / 0.025, 2)) * 1.0;
+      pI = gStart; pGlow = gStart;
+    }
+    pulses.push({ t: +t.toFixed(2), I: +pI.toFixed(3), Q: +pQ.toFixed(3), glow: +pGlow.toFixed(3) });
+
     // Record current ensemble average Bloch vector
     let mx = 0, my = 0, mz = 0;
     for (const sp of spins) { mx += sp[0]; my += sp[1]; mz += sp[2]; }
@@ -100,8 +126,9 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
     const coherence = Math.hypot(mx, my);
     // Signal measured after final readout pi/2 projection for Ramsey/Echo, or P(|1>) for Rabi/T1
     const signal = (seq === 'ramsey' || seq === 'hahn_echo') ? 0.5 * (1 + mx) : p1;
-    frames.push({ t, avg: [mx, my, mz], spins: spins.map((v) => [...v]), signal, coherence, p1, piPulseFired: seq === 'hahn_echo' && s >= midStep });
-    curve.push({ t: +t.toFixed(2), signal: +signal.toFixed(4), coherence: +coherence.toFixed(4) });
+    const envT2 = Math.exp(-t / Math.max(1, effT2));
+    frames.push({ t, avg: [mx, my, mz], spins: spins.map((v) => [...v]), signal, coherence, p1, envT2, pulseGlow: pGlow, piPulseFired: seq === 'hahn_echo' && s >= midStep });
+    curve.push({ t: +t.toFixed(2), signal: +signal.toFixed(4), coherence: +coherence.toFixed(4), envT2: +envT2.toFixed(4) });
 
     if (s === steps) break;
 
@@ -115,9 +142,9 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
     // Advance every spin in ensemble via exact RK4 Lindblad integration
     spins = spins.map((sp, idx) => {
       if (seq === 'rabi') {
-        const u = t / totalT;
-        const env = pulseShape === 'square' ? 1.0 : Math.exp(-Math.pow((u - 0.5) / 0.32, 2));
-        const dEnv = pulseShape === 'drag' ? -2 * ((u - 0.5) / (0.32 * 0.32)) * env * 0.08 : 0;
+        const uNow = t / totalT;
+        const env = pulseShape === 'square' ? 1.0 : Math.exp(-Math.pow((uNow - 0.5) / 0.32, 2));
+        const dEnv = pulseShape === 'drag' ? -2 * ((uNow - 0.5) / (0.32 * 0.32)) * env * 0.08 : 0;
         return blochStepRK4(sp, dt, omDrive * env, omDrive * dEnv, delta, t1Us, effT2, zEq);
       }
       if (seq === 't1_decay') {
@@ -131,10 +158,12 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
   // Compute DRAG vs Square/Gaussian |2> leakage metric for anharmonic transmon (alpha = -300 MHz)
   const leakagePct = pulseShape === 'drag' ? 0.02 : pulseShape === 'gaussian' ? 0.45 : 2.85;
   const echoGain = seq === 'hahn_echo' ? +(frames[steps].coherence / Math.max(0.01, frames[midStep].coherence)).toFixed(2) : 1.0;
+  const t2StarUs = +(1 / ((1 / Math.max(1, effT2)) + disorderMhz * 1.4)).toFixed(1);
 
   return {
-    seq, frames, curve, nTh: +nTh.toFixed(4), zEq: +zEq.toFixed(3),
-    effT2: +effT2.toFixed(1), leakagePct, echoGain,
+    seq, pulseShape, frames, curve, pulses, nTh: +nTh.toFixed(4), zEq: +zEq.toFixed(3),
+    effT2: +effT2.toFixed(1), t2StarUs, leakagePct, echoGain,
+    midStep, totalT,
   };
 }
 
@@ -180,6 +209,14 @@ export const TDSE_POTENTIALS = [
   { id: 'step', name: 'Potential Step Scattering', desc: 'Wavepacket encounters a step increase in potential, producing real-time standing interference fringes.' },
 ];
 
+export const TDSE_PRESETS = [
+  { id: 'split50', label: '50/50 Tunnel Split', pot: 'single_barrier', v0: 4.8, width: 0.7, k0: 3.1 },
+  { id: 'resonant', label: 'Resonant Double Barrier', pot: 'double_barrier', v0: 6.0, width: 1.0, k0: 3.0 },
+  { id: 'double_well', label: 'Double-Well Tunneling', pot: 'double_well', v0: 3.6, width: 1.0, k0: 0.0 },
+  { id: 'harmonic', label: 'Harmonic Coherent', pot: 'harmonic', v0: 4.5, width: 1.0, k0: 0.0 },
+  { id: 'step_fringe', label: 'Step Interference', pot: 'step', v0: 4.2, width: 1.0, k0: 3.1 },
+];
+
 export class TDSE1DSolver {
   constructor(N = 128) {
     this.N = N;
@@ -190,6 +227,9 @@ export class TDSE1DSolver {
     this.V = new Float64Array(N);
     this.re = new Float64Array(N);
     this.im = new Float64Array(N);
+    this.history = [];
+    this.maxHistory = 42;
+    this._histStep = 0;
     for (let i = 0; i < N; i++) {
       this.x[i] = -this.L / 2 + i * this.dx;
       const ki = i < N / 2 ? i : i - N;
@@ -197,7 +237,19 @@ export class TDSE1DSolver {
     }
     this.time = 0;
     this.potentialId = 'single_barrier';
-    this.reset('single_barrier', { v0: 4.5, width: 1.0, k0: 3.2 });
+    this.reset('single_barrier', { v0: 4.8, width: 0.7, k0: 3.1 });
+  }
+
+  _pushHistory() {
+    const N = this.N;
+    const prob = new Float32Array(N);
+    const phase = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      prob[i] = this.re[i] * this.re[i] + this.im[i] * this.im[i];
+      phase[i] = Math.atan2(this.im[i], this.re[i]);
+    }
+    this.history.push({ t: this.time, prob, phase });
+    if (this.history.length > this.maxHistory) this.history.shift();
   }
 
   setPotential(id, { v0 = 4.5, width = 1.0 } = {}) {
@@ -217,7 +269,7 @@ export class TDSE1DSolver {
   }
 
   reset(id = this.potentialId, opts = {}) {
-    const { v0 = 4.5, width = 1.0, k0 = 3.2 } = opts;
+    const { v0 = 4.8, width = 0.7, k0 = 3.1 } = opts;
     this.setPotential(id, { v0, width });
     const x0 = (id === 'double_well') ? -2.0 : (id === 'harmonic' ? -2.4 : -3.8);
     const sig = (id === 'harmonic') ? 0.9 : 0.72;
@@ -233,6 +285,9 @@ export class TDSE1DSolver {
     const inv = 1 / Math.sqrt(norm2 || 1);
     for (let i = 0; i < this.N; i++) { this.re[i] *= inv; this.im[i] *= inv; }
     this.time = 0;
+    this.history = [];
+    this._histStep = 0;
+    this._pushHistory();
   }
 
   /** Advance wavefunction via exact Strang Split-Step Fourier Method (unitary norm-preserving!). */
@@ -270,6 +325,8 @@ export class TDSE1DSolver {
       }
       this.time += h;
     }
+    this._histStep++;
+    if (this._histStep % 2 === 0) this._pushHistory();
   }
 
   /** Falstad-style live Born Position Measurement Collapse! */
@@ -288,35 +345,57 @@ export class TDSE1DSolver {
     }
     const inv = 1 / Math.sqrt(norm2 || 1);
     for (let i = 0; i < this.N; i++) this.re[i] *= inv;
+    this._pushHistory();
     return +pickX.toFixed(2);
   }
 
-  /** Exact quantum observables: norm, <x>, dx, <p>, dp, Heisenberg product, Transmission T, Reflection R. */
+  /** Probability current J(x) = Im(psi* dpsi/dx) for live 3D quantum flux arrows. */
+  probabilityCurrent() {
+    const N = this.N;
+    const J = new Float32Array(N);
+    const inv2dx = 1 / (2 * this.dx);
+    for (let i = 1; i < N - 1; i++) {
+      const dre = (this.re[i + 1] - this.re[i - 1]) * inv2dx;
+      const dim = (this.im[i + 1] - this.im[i - 1]) * inv2dx;
+      J[i] = this.re[i] * dim - this.im[i] * dre;
+    }
+    return J;
+  }
+
+  /** Exact quantum observables: norm, <x>, dx, <p>, dp, Heisenberg product, Energy <H>, Transmission T, Reflection R, and centered kSpectrum. */
   observables() {
     const N = this.N;
-    let norm = 0, xMean = 0, x2Mean = 0, pTrans = 0, pRefl = 0;
+    let norm = 0, xMean = 0, x2Mean = 0, pTrans = 0, pRefl = 0, potMean = 0;
     for (let i = 0; i < N; i++) {
       const p = (this.re[i] * this.re[i] + this.im[i] * this.im[i]) * this.dx;
       norm += p;
       xMean += this.x[i] * p;
       x2Mean += this.x[i] * this.x[i] * p;
+      potMean += this.V[i] * p;
       if (this.x[i] > 0.5) pTrans += p;
       if (this.x[i] < -0.5) pRefl += p;
     }
     const dxStd = Math.sqrt(Math.max(0, x2Mean - xMean * xMean));
-    // Momentum spread via FFT copy
+    // Momentum spread & centered k-spectrum via FFT copy
     const kr = new Float64Array(this.re), ki = new Float64Array(this.im);
     fft1D(kr, ki, false);
-    let kNorm = 0, kMean = 0, k2Mean = 0;
+    let kNorm = 0, kMean = 0, k2Mean = 0, kMaxP = 1e-9;
+    const kSpec = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       const pk = kr[i] * kr[i] + ki[i] * ki[i];
       kNorm += pk;
       kMean += this.k[i] * pk;
       k2Mean += this.k[i] * this.k[i] * pk;
+      if (pk > kMaxP) kMaxP = pk;
+      // FFT-shift into centered array [-k_max .. +k_max]
+      const si = (i + N / 2) % N;
+      kSpec[si] = pk;
     }
+    for (let i = 0; i < N; i++) kSpec[i] /= kMaxP;
     kMean /= kNorm || 1;
     k2Mean /= kNorm || 1;
     const dpStd = Math.sqrt(Math.max(0, k2Mean - kMean * kMean));
+    const energyMean = 0.5 * k2Mean + potMean / (norm || 1);
     return {
       norm: +norm.toFixed(4),
       xMean: +xMean.toFixed(2),
@@ -324,8 +403,10 @@ export class TDSE1DSolver {
       dx: +dxStd.toFixed(3),
       dp: +dpStd.toFixed(3),
       heisenberg: +(dxStd * dpStd).toFixed(3),
+      energyMean: +energyMean.toFixed(2),
       transmission: +(pTrans / (norm || 1)).toFixed(3),
       reflection: +(pRefl / (norm || 1)).toFixed(3),
+      kSpec,
     };
   }
 }

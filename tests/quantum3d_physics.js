@@ -10,14 +10,17 @@ import {
   BOND_PRESETS, evalBondPhysics, sampleBondCloud, nucleusParticles,
   SUPERPOSITION_PRESETS, packMorphClouds, grotrianLevels, CHEMICAL_REACTIONS,
 } from '../public/app/q3d/atomic_physics.js';
-import { buildSphericalHarmonicMesh, buildWignerMesh } from '../public/app/q3d/webgl_engine.js';
+import {
+  buildSphericalHarmonicMesh, buildWignerMesh,
+  buildBlochGlassMesh, buildTDSEBarrierAndRibbonMesh, buildTDSESpacetimeMesh,
+} from '../public/app/q3d/webgl_engine.js';
 import {
   CIRCUIT_EXPERIMENTS, evaluateCircuitSteps, sampleShotsFromProbs, thermalDamping,
 } from '../public/app/q3d/gate_bench.js';
 import { PHYSICS_EXPERIMENTS, SCALE_STOPS } from '../public/app/q3d/experiments_3d.js';
 import {
   HARDWARE_PROFILES, getHardwareProfile, solveLindbladCalibration, TDSE1DSolver,
-  TDSE_POTENTIALS, evalWignerGrid, WIGNER_STATES, computeDecisionMetrics,
+  TDSE_POTENTIALS, TDSE_PRESETS, evalWignerGrid, WIGNER_STATES, computeDecisionMetrics,
   runParameterSweep, VerletMDSimulator, circuitToOpenQasm2,
 } from '../public/app/q3d/scientist_solvers.js';
 
@@ -102,16 +105,25 @@ assert.equal(HARDWARE_PROFILES.length, 6);
 const hahn = solveLindbladCalibration('hahn_echo', { t1Us: 80, t2Us: 50, tempK: 0.015, disorderMhz: 0.35 });
 assert.equal(hahn.frames.length, 161, 'Hahn Echo must produce 161 RK4 frames');
 assert.ok(hahn.echoGain > 1.2, `Hahn Echo pi-pulse must refocus coherence (got echoGain=${hahn.echoGain})`);
+assert.equal(hahn.pulses.length, 161, 'Calibration must emit 161 AWG I/Q pulse samples');
+assert.ok(hahn.t2StarUs < hahn.effT2, 'Ramsey T2* under static disorder must be shorter than echoed T2');
+const blochMesh = buildBlochGlassMesh(2.2, true);
+assert.ok(blochMesh.count > 2000, 'WebGL2 Bloch glass shell mesh must generate triangles');
 const rabiDrag = solveLindbladCalibration('rabi', { pulseShape: 'drag' });
 const rabiSq = solveLindbladCalibration('rabi', { pulseShape: 'square' });
 assert.ok(rabiDrag.leakagePct < rabiSq.leakagePct, 'DRAG pulse must suppress |2> leakage below Square pulse');
 
 assert.equal(TDSE_POTENTIALS.length, 5);
+assert.equal(TDSE_PRESETS.length, 5);
 const tdse = new TDSE1DSolver(128);
 for (let i = 0; i < 20; i++) tdse.step(0.03, 2);
 const obs = tdse.observables();
 assert.ok(Math.abs(obs.norm - 1) < 1e-3, `SSFM FFT TDSE must conserve unitarity (norm=${obs.norm})`);
 assert.ok(obs.heisenberg >= 0.49, `TDSE must satisfy Heisenberg uncertainty >= 0.5 (got ${obs.heisenberg})`);
+assert.ok(obs.energyMean > 1.0 && obs.kSpec.length === 128, 'TDSE must compute mean energy <H> and 128-pt momentum spectrum');
+const tdseSolidMesh = buildTDSEBarrierAndRibbonMesh(tdse, obs.energyMean, true);
+const tdseCarpetMesh = buildTDSESpacetimeMesh(tdse, true);
+assert.ok(tdseSolidMesh.count > 400 && tdseCarpetMesh.count > 400, 'WebGL2 TDSE solid barrier & spacetime carpet meshes must build triangles');
 const collapsedX = tdse.measureCollapse(0.5);
 assert.ok(Number.isFinite(collapsedX), 'Born measurement collapse must yield finite x');
 assert.ok(Math.abs(tdse.observables().norm - 1) < 1e-3, 'Post-collapse wavefunction must be renormalized');

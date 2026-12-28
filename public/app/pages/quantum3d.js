@@ -36,12 +36,13 @@ import {
 } from '../q3d/experiments_3d.js';
 import {
   HARDWARE_PROFILES, getHardwareProfile, solveLindbladCalibration,
-  TDSE_POTENTIALS, TDSE1DSolver, WIGNER_STATES, evalWignerGrid,
+  TDSE_POTENTIALS, TDSE_PRESETS, TDSE1DSolver, WIGNER_STATES, evalWignerGrid,
   computeDecisionMetrics, runParameterSweep, VerletMDSimulator, circuitToOpenQasm2,
 } from '../q3d/scientist_solvers.js';
 import {
   renderWavefunctionSliceCanvas, buildRadialDistributionSvg, buildZeemanFanSvg,
   renderEspSliceCanvas, buildSweepPlotSvg, buildCalibrationPlotSvg,
+  renderCalibrationOscilloscopeCanvas, renderTDSEOscilloscopeCanvas, renderTDSEMomentumCanvas,
 } from '../q3d/scientific_plots.js';
 
 css('quantum3d', `
@@ -226,8 +227,10 @@ export default {
       calSeq: 'hahn_echo', // 'hahn_echo' | 'ramsey' | 'rabi' | 't1_decay'
       calPulse: 'drag', // 'drag' | 'gaussian' | 'square'
       calT1: 80, calT2: 50, calDetune: 0.25, calDisorder: 0.32,
-      calData: null, calFrameIdx: 0,
-      tdsePot: 'single_barrier', tdseV0: 4.5, tdseW: 1.0, tdseK0: 3.2,
+      calData: null, calFrameIdx: 0, calPlaying: true,
+      tdsePot: 'single_barrier', tdseV0: 4.8, tdseW: 0.7, tdseK0: 3.1,
+      tdseView: 'solid', // 'solid' | 'spacetime'
+      tdseSpeed: 1.0, tdsePlaying: true,
       wigState: 'cat', wigAlpha: 1.9, wigLoss: 0.0, wigData: null,
       physDetector: false, physAngle: 60, physPhase: 0, physTempK: 0.015, physEve: false,
       physMetric: '',
@@ -235,6 +238,9 @@ export default {
       scaleExp: -10,
       scaleDivePlaying: false,
     };
+
+    // Live in-place oscilloscope & telemetry handles (avoids DOM flicker on every frame!)
+    const liveHud = { calCv: null, calTauEl: null, calCohEl: null, calSigEl: null, calSlider: null, tdsePosCv: null, tdseMomCv: null, tdseVals: null };
 
     const mdSim = new VerletMDSimulator(BOND_PRESETS[0]);
     const tdseSolver = new TDSE1DSolver(128);
@@ -507,6 +513,22 @@ export default {
         }
         download(`sansqrit_pes_${S.bondId}.csv`, rows.join('\n'), 'text/csv');
         toast('Exported Morse Potential Energy Surface CSV!', 'ok');
+      } else if (S.mode === 'experiments' && S.physId === 'hahn_echo' && S.calData) {
+        const rows = ['tau_us,signal,coherence,env_T2,pulse_I,pulse_Q'];
+        S.calData.curve.forEach((c, i) => {
+          const p = S.calData.pulses?.[i] || { I: 0, Q: 0 };
+          rows.push(`${c.t},${c.signal},${c.coherence},${c.envT2 ?? 1},${p.I},${p.Q}`);
+        });
+        download(`sansqrit_calibration_${S.calSeq}.csv`, rows.join('\n'), 'text/csv');
+        toast(`Exported ${S.calSeq} calibration trace CSV!`, 'ok');
+      } else if (S.mode === 'experiments' && S.physId === 'tdse_solver') {
+        const rows = ['x,V_x,prob_density,re_psi,im_psi'];
+        for (let i = 0; i < tdseSolver.N; i++) {
+          const p = tdseSolver.re[i] * tdseSolver.re[i] + tdseSolver.im[i] * tdseSolver.im[i];
+          rows.push(`${tdseSolver.x[i].toFixed(3)},${tdseSolver.V[i].toFixed(3)},${p.toFixed(5)},${tdseSolver.re[i].toFixed(5)},${tdseSolver.im[i].toFixed(5)}`);
+        }
+        download(`sansqrit_tdse_${S.tdsePot}.csv`, rows.join('\n'), 'text/csv');
+        toast(`Exported TDSE ${S.tdsePot} wavefunction CSV!`, 'ok');
       } else {
         const elObj = getElement(S.z);
         download(`sansqrit_atom_${elObj.sym}.json`, JSON.stringify({ element: elObj, orbital: orbitalName(S.n, S.l, S.m), tempK: S.atomTempK, bFieldT: S.bFieldT, thermal: computeThermalEnvironment(elObj, S.atomTempK, S.bFieldT, S.eField) }, null, 2), 'application/json');
@@ -673,7 +695,9 @@ export default {
           type: 'button', class: `q3d-pill${S.physId === p.id ? ' active' : ''}`, style: 'width:100%;text-align:left',
           onclick: () => {
             S.physId = p.id; wignerCacheKey = ''; stage.clearMesh();
-            if (p.id === 'wigner_3d') rebuildWignerMesh();
+            if (p.id === 'wigner_3d') { rebuildWignerMesh(); stage.camera.setPreset(0.62, 0.54, 8.2, [0, 0, 0]); }
+            else if (p.id === 'hahn_echo') { stage.camera.setPreset(0.58, 0.34, 8.2, [-0.2, -0.15, 0]); }
+            else if (p.id === 'tdse_solver') { stage.camera.setPreset(S.tdseView === 'spacetime' ? 0.55 : 0.22, S.tdseView === 'spacetime' ? 0.52 : 0.36, S.tdseView === 'spacetime' ? 8.8 : 10.4, [0, -0.1, 0.15]); }
             renderChrome();
           },
         }, p.name));
@@ -686,18 +710,41 @@ export default {
             type: 'button', class: `q3d-pill${S.calPulse === id ? ' active' : ''}`, onclick: () => { S.calPulse = id; rebuildCalibration(); renderChrome(); },
           }, lbl));
           ctrlBox.append(h('div', { class: 'q3d-pills', style: 'margin-bottom:5px' }, ...seqPills));
-          if (S.calSeq === 'rabi') ctrlBox.append(h('div', { class: 'q3d-pills', style: 'margin-bottom:5px' }, ...pPills));
+          if (S.calSeq === 'rabi' || S.calSeq === 'hahn_echo') {
+            ctrlBox.append(h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Microwave Pulse Shaping:'));
+            ctrlBox.append(h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...pPills));
+          }
           ctrlBox.append(
-            sliderRow('T1 Relaxation', 10, 250, 5, S.calT1, (v) => `${v} µs`, (v) => { S.calT1 = v; rebuildCalibration(); }).el,
-            sliderRow('T2 Coherence', 5, 200, 5, S.calT2, (v) => `${v} µs`, (v) => { S.calT2 = v; rebuildCalibration(); }).el,
-            sliderRow('Detuning Δ', 0, 1.0, 0.05, S.calDetune, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDetune = v; rebuildCalibration(); }).el,
-            sliderRow('Static Disorder σ', 0, 0.8, 0.04, S.calDisorder, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDisorder = v; rebuildCalibration(); }).el);
+            sliderRow('T1 Relaxation', 10, 250, 5, S.calT1, (v) => `${v} µs`, (v) => { S.calT1 = v; rebuildCalibration(); renderRightDock(); }).el,
+            sliderRow('T2 Coherence', 5, 200, 5, S.calT2, (v) => `${v} µs`, (v) => { S.calT2 = v; rebuildCalibration(); renderRightDock(); }).el,
+            sliderRow('Detuning Δ', 0, 1.0, 0.05, S.calDetune, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDetune = v; rebuildCalibration(); renderRightDock(); }).el,
+            sliderRow('Static Disorder σ', 0, 0.8, 0.04, S.calDisorder, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDisorder = v; rebuildCalibration(); renderRightDock(); }).el);
         } else if (S.physId === 'tdse_solver') {
+          const viewPills = [['solid', 'Solid Barrier + Helix'], ['spacetime', '3D Spacetime Carpet']].map(([id, lbl]) => h('button', {
+            type: 'button', class: `q3d-pill${S.tdseView === id ? ' active' : ''}`,
+            onclick: () => {
+              S.tdseView = id;
+              stage.camera.setPreset(id === 'spacetime' ? 0.55 : 0.22, id === 'spacetime' ? 0.52 : 0.36, id === 'spacetime' ? 8.8 : 9.4, [0, -0.1, 0.15]);
+              renderChrome();
+            },
+          }, lbl));
+          const presetPills = TDSE_PRESETS.map((pr) => h('button', {
+            type: 'button', class: `q3d-pill${S.tdsePot === pr.pot && Math.abs(S.tdseV0 - pr.v0) < 0.2 ? ' active' : ''}`,
+            onclick: () => {
+              S.tdsePot = pr.pot; S.tdseV0 = pr.v0; S.tdseW = pr.width; S.tdseK0 = pr.k0;
+              tdseSolver.reset(S.tdsePot, { v0: S.tdseV0, width: S.tdseW, k0: S.tdseK0 });
+              renderChrome();
+            },
+          }, pr.label));
           const potSel = h('select', {
             class: 'input', style: 'width:100%;height:30px;padding:0 6px;margin-bottom:6px',
             onchange: (e) => { S.tdsePot = e.target.value; tdseSolver.reset(S.tdsePot, { v0: S.tdseV0, width: S.tdseW, k0: S.tdseK0 }); renderChrome(); },
           }, ...TDSE_POTENTIALS.map((pt) => h('option', { value: pt.id, selected: pt.id === S.tdsePot }, pt.name)));
           ctrlBox.append(
+            h('div', { class: 'small muted', style: 'margin-bottom:3px' }, '3D WebGL Representation:'),
+            h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...viewPills),
+            h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Physicist Scenarios:'),
+            h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...presetPills),
             potSel,
             sliderRow('Potential Height V₀', 0.5, 10.0, 0.25, S.tdseV0, (v) => `${v.toFixed(1)}`, (v) => { S.tdseV0 = v; tdseSolver.setPotential(S.tdsePot, { v0: S.tdseV0, width: S.tdseW }); }).el,
             sliderRow('Barrier Width L', 0.4, 2.4, 0.1, S.tdseW, (v) => `${v.toFixed(1)}`, (v) => { S.tdseW = v; tdseSolver.setPotential(S.tdsePot, { v0: S.tdseV0, width: S.tdseW }); }).el,
@@ -889,25 +936,59 @@ export default {
               h('p', { class: 'small', style: 'line-height:1.45;margin-bottom:6px' }, ex.desc),
               h('div', { class: 'q3d-narr' }, S.physMetric || 'Running real-time numerical integration…')));
           if (S.physId === 'hahn_echo' && S.calData) {
+            const calCv = h('canvas', { class: 'q3d-slice-cv', width: 262, height: 154, style: 'height:154px' });
+            renderCalibrationOscilloscopeCanvas(calCv, S.calData, S.calFrameIdx, stage.isDarkTheme());
+            const fr = S.calData.frames[Math.min(S.calData.frames.length - 1, S.calFrameIdx)] || S.calData.frames[0];
+            const tauEl = h('strong', `${fr.t.toFixed(1)} µs`);
+            const cohEl = h('strong', `${(fr.coherence * 100).toFixed(1)}%`);
+            const sigEl = h('strong', `${(fr.signal * 100).toFixed(1)}%`);
+            liveHud.calCv = calCv; liveHud.calTauEl = tauEl; liveHud.calCohEl = cohEl; liveHud.calSigEl = sigEl;
+            liveHud.tdsePosCv = null; liveHud.tdseMomCv = null; liveHud.tdseVals = null;
+            const verdictTone = S.calSeq === 'hahn_echo' && S.calData.echoGain > 1.5 ? 'green' : S.calData.leakagePct > 1 ? 'red' : 'orange';
+            const verdictTxt = S.calSeq === 'hahn_echo'
+              ? `DD Gain ${S.calData.echoGain}× — π-refocus extends T2* (${S.calData.t2StarUs}µs) → T2 (${S.calData.effT2}µs)`
+              : S.calSeq === 'rabi'
+                ? `${S.calPulse.toUpperCase()} pulse: |2⟩ leakage = ${S.calData.leakagePct}% (${S.calPulse === 'drag' ? 'Optimal' : 'Switch to DRAG'})`
+                : `Free T2* = ${S.calData.t2StarUs} µs · Thermal n_th = ${S.calData.nTh}`;
             panel.append(h('div', { class: 'q3d-sec' },
-              h('div', { class: 'q3d-sec-h' }, `Lindblad Signal (${S.calSeq})`),
-              h('div', { html: buildCalibrationPlotSvg(S.calData, S.calFrameIdx) }),
-              h('div', { class: 'q3d-kv', style: 'margin-top:6px' },
-                h('span', 'Effective T2'), h('strong', `${S.calData.effT2} µs`),
-                h('span', 'Thermal n_th'), h('strong', String(S.calData.nTh)),
-                h('span', '|2⟩ Leakage (DRAG)'), h('strong', `${S.calData.leakagePct}%`),
-                h('span', 'Echo Revival Gain'), h('strong', `${S.calData.echoGain}×`))));
+              h('div', { class: 'q3d-sec-h' }, 'Dual-Channel Calibration Scope', tag(S.calSeq.replace('_', ' '), 'blue')),
+              calCv,
+              h('div', { class: `q3d-verdict ${verdictTone}`, style: 'margin-top:6px' }, verdictTxt),
+              h('div', { class: 'q3d-kv' },
+                h('span', 'Clock τ / Signal'), h('span', { style: 'display:flex;gap:6px' }, tauEl, sigEl),
+                h('span', 'Coherence r⊥'), cohEl,
+                h('span', 'T2 Echo / T2*'), h('strong', `${S.calData.effT2}µs / ${S.calData.t2StarUs}µs`),
+                h('span', '|2⟩ Leakage / Echo Gain'), h('strong', `${S.calData.leakagePct}% · ${S.calData.echoGain}×`))));
           } else if (S.physId === 'tdse_solver') {
             const obs = tdseSolver.observables();
-            panel.append(h('div', { class: 'q3d-sec' },
-              h('div', { class: 'q3d-sec-h' }, 'Live SSFM FFT Observables'),
-              h('div', { class: 'q3d-kv' },
-                h('span', 'Norm ∫|ψ|²dx'), h('strong', String(obs.norm)),
-                h('span', 'Expectation ⟨x⟩ / ⟨p⟩'), h('strong', `${obs.xMean} / ${obs.pMean}`),
-                h('span', 'Uncertainty Δx · Δp'), h('strong', `${obs.heisenberg} (≥ 0.500)`),
-                h('span', 'Transmission T'), h('strong', `${(obs.transmission * 100).toFixed(1)}%`),
-                h('span', 'Reflection R'), h('strong', `${(obs.reflection * 100).toFixed(1)}%`))));
+            const posCv = h('canvas', { class: 'q3d-slice-cv', width: 262, height: 118, style: 'height:118px' });
+            const momCv = h('canvas', { class: 'q3d-slice-cv', width: 262, height: 84, style: 'height:84px;margin-top:6px' });
+            renderTDSEOscilloscopeCanvas(posCv, tdseSolver, obs, stage.isDarkTheme());
+            renderTDSEMomentumCanvas(momCv, tdseSolver, obs, stage.isDarkTheme());
+            const vNorm = h('strong', String(obs.norm));
+            const vEnergy = h('strong', `${obs.energyMean} (V₀=${S.tdseV0})`);
+            const vXP = h('strong', `${obs.xMean} / ${obs.pMean}`);
+            const vHeis = h('strong', `${obs.heisenberg} (≥ 0.500)`);
+            const vT = h('strong', `${(obs.transmission * 100).toFixed(1)}%`);
+            const vR = h('strong', `${(obs.reflection * 100).toFixed(1)}%`);
+            liveHud.tdsePosCv = posCv; liveHud.tdseMomCv = momCv;
+            liveHud.tdseVals = { vNorm, vEnergy, vXP, vHeis, vT, vR };
+            liveHud.calCv = null;
+            panel.append(
+              h('div', { class: 'q3d-sec' },
+                h('div', { class: 'q3d-sec-h' }, 'Live Phase Wavepacket & k-Spectrum', tag('128-pt FFT', 'blue')),
+                posCv, momCv),
+              h('div', { class: 'q3d-sec' },
+                h('div', { class: 'q3d-sec-h' }, 'Exact SSFM FFT Observables'),
+                h('div', { class: 'q3d-kv' },
+                  h('span', 'Norm ∫|ψ|²dx'), vNorm,
+                  h('span', 'Mean Energy ⟨H⟩'), vEnergy,
+                  h('span', 'Expectation ⟨x⟩ / ⟨p⟩'), vXP,
+                  h('span', 'Heisenberg Δx · Δp'), vHeis,
+                  h('span', 'Transmission T'), vT,
+                  h('span', 'Reflection R'), vR)));
           } else if (S.physId === 'wigner_3d' && S.wigData) {
+            liveHud.calCv = null; liveHud.tdsePosCv = null; liveHud.tdseMomCv = null; liveHud.tdseVals = null;
             panel.append(h('div', { class: 'q3d-sec' },
               h('div', { class: 'q3d-sec-h' }, 'Wigner Non-Classicality Audit'),
               h('div', { class: 'q3d-kv' },
@@ -915,6 +996,8 @@ export default {
                 h('span', 'Min W(x,p)'), h('strong', String(S.wigData.minW)),
                 h('span', 'Max W(x,p)'), h('strong', String(S.wigData.maxW)),
                 h('span', 'Quantum Regime'), h('strong', S.wigData.negativity > 0.02 ? 'Non-Classical!' : 'Classical Positive'))));
+          } else {
+            liveHud.calCv = null; liveHud.tdsePosCv = null; liveHud.tdseMomCv = null; liveHud.tdseVals = null;
           }
         } else {
           const nearest = SCALE_STOPS.reduce((a, b) => (Math.abs(b.exp - S.scaleExp) < Math.abs(a.exp - S.scaleExp) ? b : a));
@@ -962,7 +1045,32 @@ export default {
           sStep.el,
           btn('Read Once', { sm: true, onClick: () => { S.benchPlaying = false; const one = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1, Math.floor(Math.random() * 99999)); S.collapsedBits = Object.keys(one)[0]; toast(`Measured single collapse outcome: |${S.collapsedBits}⟩`, 'ok'); } }),
           sTemp.el, sNoise.el);
+      } else if (S.mode === 'experiments' && S.physId === 'hahn_echo' && S.calData) {
+        const maxF = S.calData.frames.length - 1;
+        const sTau = sliderRow('Scrub Time τ', 0, maxF, 1, S.calFrameIdx, (v) => `${(S.calData.frames[Math.min(maxF, v)]?.t ?? 0).toFixed(1)} µs`, (v) => {
+          S.calPlaying = false; S.calFrameIdx = v;
+        });
+        sTau.el.style.flex = '1 1 180px';
+        liveHud.calSlider = sTau;
+        mount(bottomBar,
+          btn(S.calPlaying ? '❚❚ Pause' : '▶ Play', { sm: true, kind: 'primary', onClick: () => { S.calPlaying = !S.calPlaying; renderBottomBar(); } }),
+          btn('Start (0µs)', { sm: true, onClick: () => { S.calPlaying = false; S.calFrameIdx = 0; sTau.set(0); } }),
+          btn('Jump to π-Pulse', { sm: true, onClick: () => { S.calPlaying = false; S.calFrameIdx = S.calData.midStep || 80; sTau.set(S.calFrameIdx); } }),
+          btn('Echo Peak', { sm: true, onClick: () => { S.calPlaying = false; S.calFrameIdx = maxF; sTau.set(maxF); } }),
+          sTau.el);
+      } else if (S.mode === 'experiments' && S.physId === 'tdse_solver') {
+        liveHud.calSlider = null;
+        const sSpd = sliderRow('Sim Speed', 0.25, 2.5, 0.25, S.tdseSpeed, (v) => `${v.toFixed(2)}×`, (v) => { S.tdseSpeed = v; });
+        sSpd.el.style.flex = '0 1 140px';
+        mount(bottomBar,
+          btn(S.tdsePlaying ? '❚❚ Pause' : '▶ Evolve ψ', { sm: true, kind: 'primary', onClick: () => { S.tdsePlaying = !S.tdsePlaying; renderBottomBar(); } }),
+          btn('Step +Δt', { sm: true, onClick: () => { S.tdsePlaying = false; tdseSolver.step(0.04, 2); renderBottomBar(); } }),
+          btn('Measure Collapse!', { sm: true, onClick: () => { const xHit = tdseSolver.measureCollapse(); toast(`Born position collapse at x = ${xHit}!`, 'ok'); } }),
+          btn('Reset ψ(x,0)', { sm: true, onClick: () => { tdseSolver.reset(S.tdsePot, { v0: S.tdseV0, width: S.tdseW, k0: S.tdseK0 }); } }),
+          btn(S.tdseView === 'solid' ? 'Switch → Spacetime 3D' : 'Switch → Solid Barrier 3D', { sm: true, onClick: () => { S.tdseView = S.tdseView === 'solid' ? 'spacetime' : 'solid'; stage.camera.setPreset(S.tdseView === 'spacetime' ? 0.55 : 0.22, S.tdseView === 'spacetime' ? 0.52 : 0.36, S.tdseView === 'spacetime' ? 8.8 : 9.4, [0, -0.1, 0.15]); renderChrome(); } }),
+          sSpd.el);
       } else {
+        liveHud.calSlider = null;
         mount(bottomBar,
           h('span', { class: 'small muted' }, 'Real-Time Numerical 3D Physics · Drag to orbit · Shift+Drag to pan · Scroll to zoom · Space Play/Pause · R Reset.'),
           h('span', { class: 'small right mono muted' }, stage.hasWebGL ? 'WebGL2 Dual-Shader + Numerical Solvers (Offline)' : 'Software 3D Canvas (Offline)'));
@@ -1159,13 +1267,37 @@ export default {
       } else if (S.mode === 'experiments') {
         let out = null;
         if (S.physId === 'hahn_echo') {
-          if (S.playing && S.calData) S.calFrameIdx = Math.floor((animT * 18) % S.calData.frames.length);
-          out = drawCalibration3D(stage, S.calData, S.calFrameIdx, animT);
-          if (uiTick % 12 === 0 && S.rightTab === 'props') renderRightDock();
+          if (S.playing && S.calPlaying && S.calData) {
+            S.calFrameIdx = (S.calFrameIdx + dt * 22) % S.calData.frames.length;
+          }
+          const fIdx = Math.floor(S.calFrameIdx);
+          out = drawCalibration3D(stage, S.calData, fIdx, animT);
+          if (uiTick % 3 === 0 && S.calData) {
+            if (liveHud.calCv) renderCalibrationOscilloscopeCanvas(liveHud.calCv, S.calData, fIdx, stage.isDarkTheme());
+            const fr = S.calData.frames[Math.min(S.calData.frames.length - 1, fIdx)];
+            if (fr) {
+              if (liveHud.calTauEl) liveHud.calTauEl.textContent = `${fr.t.toFixed(1)} µs`;
+              if (liveHud.calCohEl) liveHud.calCohEl.textContent = `${(fr.coherence * 100).toFixed(1)}%`;
+              if (liveHud.calSigEl) liveHud.calSigEl.textContent = `${(fr.signal * 100).toFixed(1)}%`;
+              if (liveHud.calSlider && S.calPlaying) liveHud.calSlider.set(fIdx);
+            }
+          }
         } else if (S.physId === 'tdse_solver') {
-          if (S.playing) tdseSolver.step(0.032, 2);
-          out = drawTDSE3D(stage, tdseSolver, animT);
-          if (uiTick % 16 === 0 && S.rightTab === 'props') renderRightDock();
+          if (S.playing && S.tdsePlaying) tdseSolver.step(0.03 * S.tdseSpeed, 2);
+          out = drawTDSE3D(stage, tdseSolver, animT, S.tdseView);
+          if (uiTick % 3 === 0 && out && out.obs) {
+            const obs = out.obs;
+            if (liveHud.tdsePosCv) renderTDSEOscilloscopeCanvas(liveHud.tdsePosCv, tdseSolver, obs, stage.isDarkTheme());
+            if (liveHud.tdseMomCv) renderTDSEMomentumCanvas(liveHud.tdseMomCv, tdseSolver, obs, stage.isDarkTheme());
+            if (liveHud.tdseVals) {
+              liveHud.tdseVals.vNorm.textContent = String(obs.norm);
+              liveHud.tdseVals.vEnergy.textContent = `${obs.energyMean} (V₀=${S.tdseV0})`;
+              liveHud.tdseVals.vXP.textContent = `${obs.xMean} / ${obs.pMean}`;
+              liveHud.tdseVals.vHeis.textContent = `${obs.heisenberg} (≥ 0.500)`;
+              liveHud.tdseVals.vT.textContent = `${(obs.transmission * 100).toFixed(1)}%`;
+              liveHud.tdseVals.vR.textContent = `${(obs.reflection * 100).toFixed(1)}%`;
+            }
+          }
         } else if (S.physId === 'wigner_3d') {
           rebuildWignerMesh();
           const ws = WIGNER_STATES.find((w) => w.id === S.wigState);
