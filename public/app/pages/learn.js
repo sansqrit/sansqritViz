@@ -122,17 +122,11 @@ export default {
     let query = '';
     let filterId = 'all';
 
-    const headStats = h('span', { class: 'small muted' }, '');
     const pillsWrap = h('div', { class: 'tut-pills' });
-    const searchIn = h('input', { class: 'input', type: 'search', placeholder: `Search ${ALL.length} illustrated chapters…`, style: 'width:100%;margin-bottom:8px' });
+    const searchIn = h('input', { class: 'input', type: 'search', placeholder: 'Search chapters…', style: 'width:100%;margin-bottom:8px' });
     const treeWrap = h('div');
     const navPane = h('nav', { class: 'tut-nav' }, pillsWrap, searchIn, treeWrap);
     const bodyPane = h('div');
-
-    function updateStats() {
-      const readCount = ALL.filter((a) => done[a.id] || (a.lessonId && done[a.lessonId])).length;
-      headStats.textContent = `${ALL.length} chapters (2,000+ words each) · ${Object.keys(DIAGRAMS).length} animated SVGs · 10 live labs · ${readCount}/${ALL.length} read`;
-    }
 
     function renderPills() {
       mount(pillsWrap, AUDIENCE_FILTERS.map((f) => btn(f.label, {
@@ -185,7 +179,6 @@ export default {
           ...subEls));
       }
       mount(treeWrap, secEls.length ? secEls : h('div', { class: 'small muted', style: 'padding:8px' }, 'No matching chapters.'));
-      updateStats();
     }
 
     function renderInteractiveLesson(L) {
@@ -286,7 +279,7 @@ export default {
     searchIn.oninput = () => { query = searchIn.value; renderTree(); };
 
     el.append(
-      h('div', { class: 'page-head' }, h('h1', 'Tutorials & Quantum Handbook'), headStats),
+      h('div', { class: 'page-head' }, h('h1', 'Tutorials & Quantum Handbook')),
       h('div', { class: 'page-scroll' }, h('div', { class: 'tut-shell' }, navPane, bodyPane)));
     renderPills();
     renderTree();
