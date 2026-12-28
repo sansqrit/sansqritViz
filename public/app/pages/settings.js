@@ -15,7 +15,7 @@ export default {
     // ── IBM Quantum: the user's own account, or nothing at all ────────────────
     const ibmState = h('div', { class: 'small muted' }, 'Checking…');
     const ibmList = h('div');
-    const key = h('input', { class: 'input mono', type: 'password', placeholder: 'Paste your 44-character API key', autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
+    const key = h('input', { class: 'input mono', type: 'password', placeholder: 'Paste your IBM Quantum API token / key', autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
     const crn = h('input', { class: 'input mono', type: 'text', placeholder: 'crn:v1:bluemix:public:quantum-computing:us-east:a/…', autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
     const region = select([['us-east', 'us-east (quantum.cloud.ibm.com)'], ['eu-de', 'eu-de (eu-de.quantum.cloud.ibm.com)']], 'us-east');
     const maxJobs = h('input', { class: 'input', type: 'number', min: 0, max: 1000, value: 10, style: 'width:110px' });
@@ -196,7 +196,7 @@ export default {
           'Until you save one, nothing in this app contacts any provider. IBM charges your account for hardware time.'),
         ibmState,
         h('div', { style: 'margin-top:12px;display:grid;gap:10px' },
-          field('API key', key, 'From the IBM Quantum Platform home dashboard. Leave blank to keep the key already saved.'),
+          field('IBM API Token / Key', key, 'From your IBM Quantum Platform dashboard. Once saved, “Run on IBM” works directly in Circuit Composer and Flow Canvas. Leave blank to keep the saved token.'),
           field('Instance CRN', crn, 'The CRN of the Qiskit Runtime instance this key may use.'),
           h('div', { class: 'row', style: 'gap:18px;flex-wrap:wrap' },
             field('Region', region, 'Where your instance lives'),

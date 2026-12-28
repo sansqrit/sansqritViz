@@ -6,6 +6,7 @@
  * each block did, so the canvas can show rows, timings, charts and errors as they happen.
  */
 import { h, icon, btn, clear, toast, menu, modal, confirmDialog, promptDialog, download, debounce, esc } from '../ui.js';
+import * as charts from '../charts.js';
 import { FlowDoc, emptyFlow, box, size } from '../flow/model.js';
 import { Canvas, COLOURS } from '../flow/canvas.js';
 import { Palette, nextBlocks } from '../flow/palette.js';
@@ -155,6 +156,125 @@ export default {
       }
     }
     async function stop() { try { await ctx.flow.stop(); say('Stopped', 'warn'); } catch (e) { toast(e.message, 'err'); } }
+
+    // ── Run on IBM Quantum hardware from Flow Canvas ────────────────────────
+    async function runOnIbm() {
+      const { ibmHealth, runOnIbmDialog } = await import('../ibm_client.js');
+      const health = await ibmHealth(ctx);
+      if (!health.ready) {
+        modal({
+          title: 'Run on IBM hardware',
+          body: h('div',
+            h('p', {}, 'No IBM Quantum API token is saved on this computer yet.'),
+            h('p', { class: 'small muted', style: 'margin-top:8px' }, 'Open Settings → IBM Quantum, paste your IBM Cloud API Token and Instance CRN, and click “Save and check”. Then return here to submit circuits directly to IBM hardware.')),
+          actions: [
+            { label: 'Cancel' },
+            { label: 'Open Settings', kind: 'primary', onClick: (close) => { close(); ctx.nav('settings'); } },
+          ],
+        });
+        return;
+      }
+
+      // Case 1: The flow already contains an IBM hardware block — run the full flow directly.
+      const ibmNodes = doc.nodes.filter((n) => n.type === 'ibm_run' || n.type === 'ibm_quantum_step');
+      if (ibmNodes.length) {
+        say(`Running flow on IBM Quantum hardware (${ibmNodes.map((n) => nameOf(n.id)).join(', ')})`, 'info');
+        return run({});
+      }
+
+      // Case 2: Find a circuit-producing block (picked node first, else last circuit output node).
+      const outputsCircuit = (n) => (doc.def(n)?.out || []).some((p) => p.type === 'circuit');
+      const picked = [...doc.selection].map((id) => doc.node(id)).find((n) => n && outputsCircuit(n));
+      const targetNode = picked || [...doc.nodes].reverse().find(outputsCircuit);
+
+      if (!targetNode) {
+        modal({
+          title: 'Run on IBM hardware',
+          body: h('div',
+            h('p', {}, 'This flow does not have a quantum circuit block yet.'),
+            h('p', { class: 'small muted', style: 'margin-top:8px' }, 'Add a circuit block (such as New circuit, Circuit from text, or an Algorithm) or drop an “IBM Quantum hardware” block onto the canvas.')),
+          actions: [
+            { label: 'Close' },
+            { label: 'Add IBM Hardware Block', kind: 'primary', onClick: (close) => {
+              close();
+              const r = canvas.svg.getBoundingClientRect();
+              const at = canvas.at({ clientX: r.left + r.width / 2, clientY: r.top + r.height / 3 });
+              const def = blocks.get('ibm_quantum_step') || blocks.get('ibm_run');
+              if (def) {
+                const s = size(def), spot = doc.freeSpot(at.x - s.w / 2, at.y - s.h / 2, s);
+                const id = doc.add(def.id, spot.x, spot.y);
+                canvas.centreOn(id); validate();
+              }
+            } },
+          ],
+        });
+        return;
+      }
+
+      // Extract the circuit JSON up to targetNode (use cached preview or run a quick local preview).
+      const findCircuitPreview = (ports) => {
+        if (!ports) return null;
+        for (const v of Object.values(ports)) if (v?.kind === 'circuit' && v.circuit) return v.circuit;
+        return null;
+      };
+      let circ = findCircuitPreview(lastPorts.get(targetNode.id));
+      if (!circ) {
+        say(`Preparing circuit from “${nameOf(targetNode.id)}” for IBM hardware…`, 'info');
+        ibmBtn.disabled = true;
+        try {
+          await ctx.flow.run({ flow: doc.toJSON(), until: targetNode.id, preview: true, rows: 50 }, (e) => {
+            if (e.event === 'result') lastPorts.set(e.id, e.ports);
+          });
+          circ = findCircuitPreview(lastPorts.get(targetNode.id));
+        } catch (e) {
+          toast(`Could not build circuit for IBM: ${e.message}`, 'err', 6000);
+          say(`IBM prepare failed: ${e.message}`, 'err');
+          return;
+        } finally {
+          ibmBtn.disabled = false;
+        }
+      }
+      if (!circ) {
+        toast(`Block “${nameOf(targetNode.id)}” did not output a valid circuit. Fix any flow errors first.`, 'err', 6000);
+        return;
+      }
+
+      const started = new Date().toISOString();
+      const shotsDefault = ctx.store.get('composer.run', { shots: 1024 }).shots;
+      runOnIbmDialog(ctx, circ, {
+        shots: shotsDefault,
+        name: `${doc.flow.name || 'flow'}-${nameOf(targetNode.id)}`,
+        onJob: (job) => {
+          say(`Submitted IBM job ${job.id} on ${job.backend} (${job.state})`, 'info');
+        },
+        onCounts: (counts, info) => {
+          const total = info.shots || Object.values(counts || {}).reduce((a, b) => a + b, 0) || 1;
+          const rows = Object.entries(counts || {})
+            .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+            .map(([bits, n]) => [bits, n, +(n / total).toFixed(6), info.backend, info.jobId]);
+          const chartSvgEl = charts.countsChart(counts, { height: 220 });
+          const chartSvg = chartSvgEl ? chartSvgEl.outerHTML : '';
+          const ibmPorts = {
+            counts: { kind: 'table', columns: ['bits', 'count', 'probability', 'backend', 'job_id'], rows, total: rows.length },
+            ...(chartSvg ? { chart: { kind: 'chart', svg: chartSvg } } : {}),
+            details: { kind: 'value', value: { jobId: info.jobId, backend: info.backend, shots: total, hardware: true, exact: false } },
+          };
+          lastPorts.set(targetNode.id, { ...(lastPorts.get(targetNode.id) || {}), ...ibmPorts });
+          results.tab = 'data';
+          results.show(`IBM Hardware (${info.backend} · job ${info.jobId})`, ibmPorts, [
+            `Measured on real IBM Quantum hardware (${info.backend}, ${total} shots, job ${info.jobId}).`,
+          ]);
+          say(`IBM job ${info.jobId} completed on ${info.backend}: ${total} shots across ${rows.length} outcomes`, 'ok');
+          ctx.recordRun({
+            name: `${doc.flow.name || 'Flow'} · ${nameOf(targetNode.id)}`,
+            kind: 'circuit', source: 'flow', path: state.path || null,
+            backend: `IBM ${info.backend}`, exact: false, status: 'succeeded',
+            startedAt: started, shots: total, qubits: circ.qubits, tags: ['hardware', 'ibm', 'flow'],
+            circuit: circ, result: { counts, jobId: info.jobId },
+          });
+        },
+      });
+    }
 
     // ── files ───────────────────────────────────────────────────────────────
     async function open(path) {
@@ -392,6 +512,7 @@ export default {
     const title = h('input', { class: 'fc-title', value: doc.flow.name, 'aria-label': 'Flow name' });
     title.addEventListener('change', () => doc.setName(title.value.trim() || 'Untitled flow'));
     const runBtn = btn('Run', { icon: 'play', kind: 'primary', onClick: () => run({}) });
+    const ibmBtn = btn('Run on IBM', { icon: 'cloud', title: 'Run this flow’s circuit on real IBM Quantum hardware using your Settings token', onClick: () => runOnIbm().catch((e) => toast(e.message, 'err')) });
     const stopBtn = btn('Stop', { icon: 'stop', kind: 'danger', onClick: () => stop() }); stopBtn.hidden = true;
     const progress = h('span', { class: 'fc-progress small muted', hidden: true });
     const count = h('span', { class: 'small muted fc-count-all' }, summary());
@@ -399,7 +520,7 @@ export default {
     head.append(
       h('div', { class: 'fc-head-left' }, icon('flow', 18), title, count),
       h('div', { class: 'fc-head-mid' },
-        runBtn, stopBtn, progress,
+        runBtn, ibmBtn, stopBtn, progress,
         btn('', { icon: 'eye', kind: 'ghost', title: 'Preview: run everything except the blocks that write or take long  (Ctrl+Shift+Enter)', onClick: () => run({ preview: true }) }),
         h('span', { class: 'fc-sep' }),
         btn('', { icon: 'undo', kind: 'ghost', title: 'Undo  (Ctrl+Z)', onClick: () => doc.undo() }),

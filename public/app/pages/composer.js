@@ -114,11 +114,12 @@ export default {
     const view3dBtn = btn('View in 3D', { icon: 'box', kind: 'ghost', title: 'Open this circuit live on the 3D Quantum Optical Bench', onClick: () => handoff('quantum3d') });
     const stepBox = h('span', { class: 'row gap4' });
     const saveBtn = btn('Save', { icon: 'save', title: 'Save to the workspace (Ctrl+S)', onClick: () => save() });
-    const runBtn = btn('Run', { icon: 'play', kind: 'primary', title: 'Sample measurement outcomes (Ctrl+Enter)', onClick: () => runDialog() });
+    const ibmBtn = btn('Run on IBM', { icon: 'cloud', title: 'Compile and run this circuit on real IBM Quantum hardware using your Settings token', onClick: () => runOnIbm() });
+    const runBtn = btn('Run', { icon: 'play', kind: 'primary', title: 'Sample measurement outcomes locally (Ctrl+Enter)', onClick: () => runDialog() });
     const head = h('div', { class: 'page-head' },
       h('div', { class: 'col', style: 'gap:2px;min-width:0' }, crumbs, nameInput),
       h('div', { class: 'toolbar', style: 'margin-left:auto' }, undoBtn, redoBtn, h('span', { class: 'vsep' }), inspectBtn, view3dBtn, stepBox, h('span', { class: 'vsep' }),
-        btn('', { icon: 'more', kind: 'ghost', title: 'More actions', onClick: (e) => moreMenu(e.currentTarget) }), saveBtn, runBtn));
+        btn('', { icon: 'more', kind: 'ghost', title: 'More actions', onClick: (e) => moreMenu(e.currentTarget) }), saveBtn, ibmBtn, runBtn));
 
     const palette = h('div', { class: 'cmp-palette', role: 'toolbar', 'aria-label': 'Gate palette' });
     const canvas = h('div', { class: 'cmp-canvas', tabindex: 0, 'aria-label': 'Circuit canvas' });
@@ -407,11 +408,19 @@ export default {
       const L = S.live;
       vizNote.textContent = S.marker !== null ? `State after column ${S.marker} of ${S.columns.length}` : L && L.dynamic ? 'Dynamic circuit: one seeded trajectory' : 'Exact state, updates as you edit';
       if (S.viz === 'counts') {
-        if (!S.lastRun) return void mount(vizBody, empty('play', 'No run yet', 'Press Run to sample measurement outcomes with a seed.', btn('Run', { kind: 'primary', icon: 'play', onClick: () => runDialog() })));
+        if (!S.lastRun) return void mount(vizBody, empty('play', 'No run yet', 'Press Run to sample locally, or Run on IBM to execute on real IBM Quantum hardware.', h('div', { class: 'row gap4' }, btn('Run', { kind: 'primary', icon: 'play', onClick: () => runDialog() }), btn('Run on IBM', { icon: 'cloud', onClick: () => runOnIbm() }))));
         const r = S.lastRun;
-        const rows = Object.entries(r.counts).sort((a, b) => b[1] - a[1]).slice(0, 12);
-        return void mount(vizBody, h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' }, maturity(r.exact ? 'exact' : 'approximate'), tag(`backend: ${r.backend}`), tag(`${fmtInt(r.shots)} shots`), tag(`seed ${r.seed}`), h('span', { class: 'small muted' }, fmtMs(r.elapsedMs)), r.stale && tag('circuit changed since this run', 'orange')),
-          r.measured ? h('div', { class: 'row', style: 'align-items:flex-start;gap:20px;flex-wrap:wrap' }, h('div', { style: 'overflow:auto;max-width:100%' }, charts.countsChart(r.counts, { height: 210 })),
+        const rows = Object.entries(r.counts || {}).sort((a, b) => b[1] - a[1]).slice(0, 12);
+        const hasCounts = r.measured || rows.length > 0;
+        return void mount(vizBody, h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+          r.jobId ? tag('IBM hardware', 'blue') : maturity(r.exact ? 'exact' : 'approximate'),
+          tag(`backend: ${r.backend}`),
+          tag(`${fmtInt(r.shots)} shots`),
+          r.jobId ? tag(`job ${r.jobId}`, 'blue') : tag(`seed ${r.seed}`),
+          r.elapsedMs != null ? h('span', { class: 'small muted' }, fmtMs(r.elapsedMs)) : null,
+          r.jobId ? btn('View in Jobs', { sm: true, kind: 'ghost', onClick: () => ctx.nav('jobs') }) : null,
+          r.stale && tag('circuit changed since this run', 'orange')),
+          hasCounts ? h('div', { class: 'row', style: 'align-items:flex-start;gap:20px;flex-wrap:wrap' }, h('div', { style: 'overflow:auto;max-width:100%' }, charts.countsChart(r.counts, { height: 210 })),
             table([{ label: 'Outcome', mono: true, render: (x) => x[0] }, { label: 'Counts', num: true, render: (x) => fmtInt(x[1]) }, { label: 'Share', num: true, render: (x) => (100 * x[1] / r.shots).toFixed(1) + '%' }], rows, { compact: true }))
             : alertBox('warn', 'This circuit has no measurements, so there is nothing to count. Add measure gates (More → Measure all qubits) and run again.'));
       }
@@ -575,7 +584,7 @@ export default {
       runOnIbmDialog(ctx, circ, {
         shots: ctx.store.get('composer.run', { shots: 1024 }).shots, params: paramEnv(), name: S.name,
         onCounts: (counts, info) => {
-          S.lastRun = { counts, shots: info.shots, seed: null, backend: `IBM ${info.backend}`, exact: false, measured: null, elapsedMs: null, snapshot: snapshot(), stale: false, jobId: info.jobId };
+          S.lastRun = { counts, shots: info.shots, seed: null, backend: `IBM ${info.backend}`, exact: false, measured: Object.keys(counts || {}).length > 0, elapsedMs: null, snapshot: snapshot(), stale: false, jobId: info.jobId };
           S.viz = 'counts'; vizTabs.setActive('counts'); renderViz();
           ctx.recordRun({ name: S.name, kind: 'circuit', source: 'composer', path: S.path, backend: `IBM ${info.backend}`, exact: false, status: 'succeeded', startedAt: started, shots: info.shots, qubits: circ.qubits, tags: ['hardware', 'ibm'],
             circuit: circ, result: { counts, jobId: info.jobId },
