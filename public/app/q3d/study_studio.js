@@ -148,7 +148,7 @@ function drawPlot([title, xLabel, yLabel, input], exportId = 'study') {
 export function createStudyStudio(host, ctx, getBenchCircuit) {
   let group = GROUPS[0], study = group.studies[0], values = defaultsFor(study);
   let source = 'bell', current = null, comparison = null, history = [], active = null, disposed = false, reporting = false;
-  let studyQuery = '';
+  let studyQuery = '', useRawJson = false, rawJsonText = '';
   let historySeq = 0, openSeq = 0, compareSeq = 0;
   const settings = h('aside', { class: 'q3d-study-input', 'aria-label': 'Study inputs' });
   const status = h('p', { class: 'q3d-study-status', role: 'status', 'aria-live': 'polite' });
@@ -165,6 +165,8 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
     if (foundGroup) group = foundGroup;
     study = group.studies.find(item => item.operation === operation) ?? group.studies[0];
     values = defaultsFor(study);
+    useRawJson = false;
+    try { rawJsonText = JSON.stringify(study.argumentsFor(values, study.hasCircuit ? getCircuit() : null), null, 2); } catch { rawJsonText = '{}'; }
     drawInputs();
   }
   function getCircuit() {
@@ -234,8 +236,24 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
         value => { source = value; drawInputs(); }, Boolean(active)),
       study.hasCircuit && h('p', `${getCircuit().name || 'Current circuit'} · ${getCircuit().qubits} qubits · ${getCircuit().ops.length} operations`),
       study.fields.map(drawField),
+      h('details', { open: useRawJson, ontoggle: e => {
+        if (!e.target.isConnected) return;
+        if (e.target.open && !rawJsonText) {
+          try { rawJsonText = JSON.stringify(study.argumentsFor(values, study.hasCircuit ? getCircuit() : null), null, 2); } catch { rawJsonText = '{}'; }
+        }
+      } },
+        h('summary', 'Advanced: Raw Rust JSON override (zero limits)'),
+        h('label', { class: 'q3d-work-field' },
+          h('span', h('input', { type: 'checkbox', checked: useRawJson, onchange: e => {
+            useRawJson = e.target.checked;
+            if (useRawJson) {
+              try { rawJsonText = JSON.stringify(study.argumentsFor(values, study.hasCircuit ? getCircuit() : null), null, 2); } catch { rawJsonText = '{}'; }
+            }
+            drawInputs();
+          } }), ' Run raw JSON below instead of form fields'),
+          h('textarea', { class: 'input', value: rawJsonText, disabled: Boolean(active), spellcheck: 'false', oninput: e => { rawJsonText = e.target.value; } }))),
       buttonRow(btn('Run study', { kind: 'primary', sm: true, disabled: Boolean(active),
-        onClick: () => launch(study, structuredClone(values), study.hasCircuit ? getCircuit() : null) }),
+        onClick: () => launch(study, structuredClone(values), study.hasCircuit ? getCircuit() : null, useRawJson ? rawJsonText : null) }),
         active && btn('Stop waiting', { sm: true, disabled: active.signal.aborted, onClick: () => {
           active.abort(); message('Stopping after the current native operation returns.'); drawInputs();
         } })));
@@ -251,14 +269,26 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
       if (!disposed && request === historySeq) message(`Study history is unavailable. ${error.message}`, true);
     }
   }
-  async function launch(chosen, requested, circuit) {
+  async function launch(chosen, requested, circuit, rawOverride = null) {
     if (active) return;
     active = new AbortController();
     const { signal } = active;
     drawInputs(); drawResults();
     message(`Running ${chosen.name} on the local Rust engine…`);
     try {
-      const run = await executeStudy(ctx.api, chosen, requested, circuit, ctx.session.version, signal);
+      const targetStudy = rawOverride ? { ...chosen, fields: [], hasCircuit: false, argumentsFor: () => JSON.parse(rawOverride) } : chosen;
+      const run = rawOverride
+        ? await (async () => {
+            const parsedArgs = JSON.parse(rawOverride);
+            const t0 = performance.now();
+            const startedAt = new Date().toISOString();
+            const id = 'q3ds_' + globalThis.crypto.randomUUID();
+            const data = await callNative(ctx.api, chosen.operation, parsedArgs);
+            const durationMs = performance.now() - t0;
+            const manifest = { schemaVersion: 1, runId: id, engine: 'Rust', engineVersion: ctx.session.version, appVersion: ctx.session.version, operation: chosen.operation, args: parsedArgs, startedAt, durationMs, draft: { values: requested, circuit }, finishedAt: new Date().toISOString(), inputHash: 'raw-json' };
+            return { id, kind: STUDY_KIND, name: `${chosen.name} (Raw JSON)`, startedAt, durationMs, status: 'completed', backend: 'Local Rust engine', engine: 'rust', source: { path: '#/quantum3d?mode=studies' }, summary: chosen.operation, tags: [chosen.operation, 'raw-json'], result: { manifest, data } };
+          })()
+        : await executeStudy(ctx.api, targetStudy, requested, circuit, ctx.session.version, signal);
       if (disposed) return;
       openSeq++;
       compareSeq++;

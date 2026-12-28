@@ -21,6 +21,7 @@
 import { h, btn, tag, modal, toast, download, css, mount } from '../ui.js';
 import { createStudyStudio } from '../q3d/study_studio.js';
 import { createResearchStudio } from '../q3d/research_studio.js';
+import { createCampaignStudio } from '../q3d/campaign_studio.js';
 import { Stage3D, buildSphericalHarmonicMesh, buildWignerMesh } from '../q3d/webgl_engine.js';
 import {
   ELEMENTS, getElement, orbitalName, realSphericalHarmonic, computeThermalEnvironment,
@@ -313,11 +314,12 @@ export default {
     const bodyGrid = h('div', { class: 'q3d-body' }, leftDock, stageCol, rightDock);
     const researchHost = h('div', { class: 'q3d-research', hidden: true });
     const studiesHost = h('div', { class: 'q3d-studies', hidden: true });
-    const root = h('div', { class: 'q3d-root' }, headBar, researchHost, studiesHost, bodyGrid);
+    const campaignHost = h('div', { class: 'q3d-camp', hidden: true });
+    const root = h('div', { class: 'q3d-root' }, headBar, researchHost, studiesHost, campaignHost, bodyGrid);
     el.appendChild(root);
 
     const stage = new Stage3D(canvasWrap);
-    let research, studies;
+    let research, studies, campaigns;
     let cloudCacheKey = '', bondCache = null, bondCacheKey = '', bondMorphReady = false;
     let nucleusCache = null, nucleusCacheZ = -1, wignerCacheKey = '';
 
@@ -404,6 +406,7 @@ export default {
     const MODES = [
       ['research', 'Research Studio'],
       ['studies', 'Advanced Studies'],
+      ['campaigns', 'Campaigns & Sweeps'],
       ['atoms', 'Atoms & Orbitals'],
       ['bonding', 'Bonding & MD'],
       ['gates', 'Gate Bench'],
@@ -416,7 +419,8 @@ export default {
       S.mode = m; S.benchPlaying = false; S.reactionPlaying = false; S.scaleDivePlaying = false; S.mdRunning = false;
       researchHost.hidden = m !== 'research';
       studiesHost.hidden = m !== 'studies';
-      bodyGrid.hidden = m === 'research' || m === 'studies';
+      campaignHost.hidden = m !== 'campaigns';
+      bodyGrid.hidden = m === 'research' || m === 'studies' || m === 'campaigns';
       if (m === 'research') {
         research ??= createResearchStudio(researchHost, ctx, () => S.circuit);
         research.show();
@@ -427,6 +431,12 @@ export default {
       if (m === 'studies') {
         studies ??= createStudyStudio(studiesHost, ctx, () => S.circuit);
         studies.show();
+        renderHead();
+        return;
+      }
+      if (m === 'campaigns') {
+        campaigns ??= createCampaignStudio(campaignHost, ctx);
+        campaigns.show();
         renderHead();
         return;
       }

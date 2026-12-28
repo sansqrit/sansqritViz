@@ -48,6 +48,7 @@ const NAV = [
   { id: 'experiments', label: 'Experiments', icon: 'flask' },
   { id: 'functions', label: 'Decision Functions', icon: 'bolt' },
   { id: 'platform', label: 'Platform', icon: 'compute' },
+  { id: 'apidocs', label: 'API, OAuth & MCP', icon: 'lock' },
   { group: 'Data Engineering' },
   { id: 'notebook', label: 'Notebooks', icon: 'notebook' },
   { id: 'connectors', label: 'Connectors', icon: 'table' },

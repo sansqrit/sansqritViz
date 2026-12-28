@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T11:01:07.410Z",
+ "at": "2026-12-28T11:35:30.518Z",
  "totals": {
-  "files": 3581,
-  "bytes": 42974743
+  "files": 3586,
+  "bytes": 43119415
  },
- "digest": "c09443cc7bf45f30be9d361a65df6f4aaf0808633e99c50b9f9bdd41cdf04a58",
+ "digest": "28430f46b6f33eb70097cd44b089e27f4bb1d6281a9a7ab414dd9b67cb37d293",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -138,8 +138,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 97,
-   "bytes": 449156
+   "files": 107,
+   "bytes": 529397
   },
   {
    "path": "workspace",
@@ -232,7 +232,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "7ac6df1af81d53b8d4ad06bc400df59e87d1ff461a160b0a8f70c392582ccfc5"
+   "sha256": "a394f80d3f8f7c9ed4c2ee737d3d2d8d641965a07e4a7f256323667823937fc0"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -257,7 +257,7 @@
   {
    "path": "docs/counts.json",
    "bytes": 143,
-   "sha256": "4f87acdb3ae17eb3856e1db585cf2135f8c4a3912d719e488bcb53bf581e6c41"
+   "sha256": "fe3f4a5dd54aa3203da3cd4cf119ed19b3f0509068ee1bc8a5690818f1661989"
   },
   {
    "path": "docs/COVERAGE_SUMMARY.md",
@@ -272,7 +272,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "0fdbdd32913585698aa05ca41ced9ecc6a474663f63c7ffc7ac111892e4c0329"
+   "sha256": "6797109939eada248642beb76a76ef99d2ca6d44f7eefa7049865c7b249e5de5"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -287,7 +287,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153835,
-   "sha256": "6ee6b09c6b718739b72a99337d0dd189a2996eb57177e97c14b7f88bdc4f454a"
+   "sha256": "1816aacf4893dc12284c0e598a9ab8fc18405c509d429f9db032471870549de8"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -371,13 +371,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8996,
-   "sha256": "4d054a4d363f6965cdc010288aee27408f577a9bb4a1026aa61288e9b3b683b3"
+   "bytes": 8995,
+   "sha256": "979ce7523c47421f149954fa729b65896de99b1c191ac297ae511f7eb6598712"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8674,
-   "sha256": "b759e5dce2c77fce3c2c7617b1b7727f8b59154646e1ecebd4d3f1d28bcfb12d"
+   "bytes": 8673,
+   "sha256": "d33291dbe29a391cab46b2190b33756b21b49dadb4fb3616461840092b00c47e"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -431,13 +431,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 658988,
-   "sha256": "3e93b6bd794868538fb3899c1e3bd2146f3a0c33edc9844a30e6e72721e55550"
+   "bytes": 659733,
+   "sha256": "771574e4971a11b0c69b9f9920a44f18435cbe3738858681eb9187704fbc8be3"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
-   "bytes": 2898,
-   "sha256": "1ca154bcd5306671d4b5b382ecdf223e3b53a0d57d4645a2c2e7f3ef1bd077eb"
+   "bytes": 2899,
+   "sha256": "0fc91aa45e8aeaa9694420d28550011b7d3dac04c50c4d3785698ad1df5bfbd5"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -15141,13 +15141,18 @@
   },
   {
    "path": "public/app/main.js",
-   "bytes": 32994,
-   "sha256": "98f4dc15a9b7fd4cbcf4cbba3ee53189f26a16002647a7a4c18dd98bbcfdca98"
+   "bytes": 33056,
+   "sha256": "148e2cbff14ff7723dd189a1557d904812c584ed4b91de6baa64ab63d6cac2ed"
   },
   {
    "path": "public/app/pages/algorithms.js",
    "bytes": 16471,
    "sha256": "09041baf1b59f46ebd925b3bdd616f7f07d2663d9a3d36c9ff957a41af0ee05f"
+  },
+  {
+   "path": "public/app/pages/apidocs.js",
+   "bytes": 15806,
+   "sha256": "940100ee43e21d679d5e465716d516402792ecd53820c5e996033b6e384b2256"
   },
   {
    "path": "public/app/pages/arcade.js",
@@ -15301,8 +15306,8 @@
   },
   {
    "path": "public/app/pages/quantum3d.js",
-   "bytes": 103513,
-   "sha256": "98ea6afab73f10eea54f5dbce0900479ceeda3d179e78f355747bb18417cb700"
+   "bytes": 103953,
+   "sha256": "a985a6a97c95ee10f24e6b9843fda90e8a862ce793ec7d037da4e2f6138a0a9b"
   },
   {
    "path": "public/app/pages/recents.js",
@@ -15311,8 +15316,8 @@
   },
   {
    "path": "public/app/pages/settings.js",
-   "bytes": 23004,
-   "sha256": "04eefd79b7d7292a93d17b89188b43f455098ab67e38795bb8330a9416eafdf0"
+   "bytes": 23202,
+   "sha256": "87c6bc3b56523b6b55649b0cd9e188c46369e06269111b226de3399a98a5daf0"
   },
   {
    "path": "public/app/pages/simulators.js",
@@ -15375,6 +15380,11 @@
    "sha256": "d2dc1b6160d5f9edc75a04e2d4001b38ff90073c0dd61fd8ece662001b608683"
   },
   {
+   "path": "public/app/q3d/campaign_studio.js",
+   "bytes": 26456,
+   "sha256": "b73f6a06e6944d736cede54f8681d84087c841f21d3fd0cf9f63e3826158ebc6"
+  },
+  {
    "path": "public/app/q3d/experiments_3d.js",
    "bytes": 40714,
    "sha256": "e85dafd74ea7b2ad3895e46b86294234c65d05b70cd11ded34741341263ea20d"
@@ -15416,8 +15426,8 @@
   },
   {
    "path": "public/app/q3d/study_studio.js",
-   "bytes": 22300,
-   "sha256": "223fce39f384fb511dab06def1c1ef9e0799bd1dbf4d0f3e220e48769a06a31b"
+   "bytes": 24787,
+   "sha256": "800bdd29bc34c0730c7c19ccb47fc062ae0cad2e9895d07a1f65c945c491e68e"
   },
   {
    "path": "public/app/q3d/webgl_engine.js",
@@ -16507,7 +16517,7 @@
   {
    "path": "python/__pycache__/sqv_functions.cpython-314.pyc",
    "bytes": 160720,
-   "sha256": "559dd2ea5cc3dd5ae4df063d67328bf93a893cd807307944d0c5c6043ca9ed40"
+   "sha256": "4b6bac80f999a6db80d40150b39d45dce8047f2ee92e660a745e075d1d03360b"
   },
   {
    "path": "python/sqv_circuit.py",
@@ -16527,7 +16537,7 @@
   {
    "path": "README.md",
    "bytes": 9550,
-   "sha256": "9dda037b0184851d380268704b803cb1b2b55d19033e76b7aca40422375a7172"
+   "sha256": "fed6ce0364f3b0c3726c140fdc898289fcd5a3a2d7ef3723a55444dc588917d8"
   },
   {
    "path": "rust/bin/sqv-engine.exe",
@@ -16836,8 +16846,8 @@
   },
   {
    "path": "scripts/mcp_server.mjs",
-   "bytes": 2628,
-   "sha256": "343f4cc3989d2ca76539661767ea6b5aced68f70191f2c413e0ebe4762872c5e"
+   "bytes": 5842,
+   "sha256": "07c5392009633959f2bc396bd13c9b32603056da1fa1532f004b055d96a8782e"
   },
   {
    "path": "scripts/model_cards.mjs",
@@ -17576,8 +17586,8 @@
   },
   {
    "path": "src/server/api_public.js",
-   "bytes": 20562,
-   "sha256": "7760b2504adf2d7249e5e0032a5f88f6293c822c351ec8e10e31cbb7369ac321"
+   "bytes": 41012,
+   "sha256": "3c35952351c8693a8d7d6cfadbe6ff5c591e938385c28305791874de197564e9"
   },
   {
    "path": "src/server/api_python.js",
@@ -17586,8 +17596,8 @@
   },
   {
    "path": "src/server/api_v4.js",
-   "bytes": 46496,
-   "sha256": "8a15d9e156681e22bccc148e86096857ef76cbb7ebb9d0843c772d550e824960"
+   "bytes": 56492,
+   "sha256": "cb70fe81f758981eae3d552b759d13f9f1b305aa999a16f64f115db44d28a204"
   },
   {
    "path": "src/server/engine.js",
@@ -17606,8 +17616,13 @@
   },
   {
    "path": "src/server/mcp.js",
-   "bytes": 10861,
-   "sha256": "718b94a6f0e4299073977fdae512cc6f97f24a830909df1871620efb588a700f"
+   "bytes": 20520,
+   "sha256": "d9308cd90a517a032e79ccc2b3f2dffa2fbb29ac448ccbdf89d8624c3cb9be12"
+  },
+  {
+   "path": "src/server/oauth.js",
+   "bytes": 21789,
+   "sha256": "2ab8f11aa0c912249b50641c3e98574af8a590d72f8f2ae6a02073a090c6b97b"
   },
   {
    "path": "src/server/pybridge.js",
@@ -17623,6 +17638,11 @@
    "path": "src/server/server.js",
    "bytes": 102372,
    "sha256": "2c00f2188b94ec07b6bc876c6f05147d7b7965e8c38435d5807544ad8d62db56"
+  },
+  {
+   "path": "src/server/swagger_ui.js",
+   "bytes": 16374,
+   "sha256": "b98f33fc182e8f250d89e720228e91dafdc01edec50bc9be6cc1fc37e298a8c1"
   },
   {
    "path": "src/server/tool_worker.js",
@@ -17900,6 +17920,11 @@
    "sha256": "d184ff34ae138db1ac1e33c6ce5fc37000b3a19dcc24552da77d76fae28acafa"
   },
   {
+   "path": "tests/oauth_swagger_mcp.js",
+   "bytes": 16973,
+   "sha256": "7d0b3c725e70f53d56c88bbc59f662472ee5efc8c6b9ec52fc3c86db27e61caf"
+  },
+  {
    "path": "tests/offline_guard.mjs",
    "bytes": 1518,
    "sha256": "0fd92a2d7e57c76a67e72852e7c02001792be1cbe82e58b73d08407c349ae625"
@@ -17991,8 +18016,8 @@
   },
   {
    "path": "tests/run_all.js",
-   "bytes": 2319,
-   "sha256": "5311a306fe37ade2cd6c171aa95fdcb71b909605679bd3c5e5886fe70d2e0333"
+   "bytes": 2343,
+   "sha256": "5e8d659bd898dde351681c7c8990110b4434282650141b980aa1311289b08776"
   },
   {
    "path": "tests/runtime_enterprise.js",

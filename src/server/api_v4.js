@@ -18,6 +18,9 @@ import v8 from 'v8';
 import crypto from 'crypto';
 import { createFlowApi } from './flow_api.js';
 import { createPublicApi, API_VERSION as PUBLIC_API_VERSION, LIMITS as PUBLIC_LIMITS } from './api_public.js';
+import { createOAuthService, ALL_SCOPES, SCOPE_DESCRIPTIONS } from './oauth.js';
+import { createMcpServer } from './mcp.js';
+import { renderSwaggerHtml } from './swagger_ui.js';
 import { runEngine, engineCatalog } from './engine.js';
 
 export const VERSION = '4.0.0';
@@ -333,7 +336,7 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
   }
 
   // ── security gate ──────────────────────────────────────────────────────────
-  const TOKEN_ROUTES = [/^\/api\/github\//, /^\/api\/v4\/py\//, /^\/api\/v4\/ws\/(write|mkdir|move|copy|delete|restore)$/, /^\/api\/v4\/settings$/, /^\/api\/v4\/runs/, /^\/api\/v4\/flow\/(run|stop)$/, /^\/api\/v4\/ibm\//, /^\/api\/v4\/process\//, /^\/api\/v4\/apikeys$/, /^\/api\/v4\/agent\//];
+  const TOKEN_ROUTES = [/^\/api\/github\//, /^\/api\/v4\/py\//, /^\/api\/v4\/ws\/(write|mkdir|move|copy|delete|restore)$/, /^\/api\/v4\/settings$/, /^\/api\/v4\/runs/, /^\/api\/v4\/flow\/(run|stop)$/, /^\/api\/v4\/ibm\//, /^\/api\/v4\/process\//, /^\/api\/v4\/apikeys$/, /^\/api\/v4\/oauth\//, /^\/api\/v4\/agent\//];
   function gate(req, url) {
     const host = String(req.headers.host || '');
     const hostname = host.replace(/:\d+$/, '');
@@ -413,14 +416,24 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
     // ── keys for the public API (the key itself is shown once, then only its hash is kept) ──
     if (url === '/api/v4/apikeys') {
       if (m === 'GET') {
-        // The MCP server takes the same keys, so the page can show how to start it without guessing paths.
         const script = path.join(ROOT, 'scripts', 'mcp_server.mjs');
+        const host = String(req.headers.host || 'localhost:3456');
         return send(res, 200, {
-          keys: publicApi.keys.list(), api: PUBLIC_API_VERSION, limits: PUBLIC_LIMITS, document: '/api/public/v1/openapi.json',
+          keys: publicApi.keys.list(), api: PUBLIC_API_VERSION, limits: PUBLIC_LIMITS,
+          document: '/api/public/v1/openapi.json', swagger: '/swagger',
+          scopes: ALL_SCOPES, scopeDescriptions: SCOPE_DESCRIPTIONS,
+          oauth: {
+            clients: oauthService.listClients(),
+            discovery: `http://${host}/.well-known/oauth-authorization-server`,
+            tokenEndpoint: `http://${host}/oauth/token`,
+            authorizeEndpoint: `http://${host}/oauth/authorize`,
+          },
           mcp: {
             script,
-            tools: ['list_operations', 'run_operation', 'start_job', 'job_status', 'job_artifact', 'cancel_job', 'health'],
-            config: JSON.stringify({ mcpServers: { sansqrit: { command: process.execPath, args: [script], env: { SQV_API_KEY: '<your key>' } } } }, null, 2),
+            httpUrl: `http://${host}/mcp`,
+            tools: mcpFull.tools().map((t) => t.name),
+            config: JSON.stringify({ mcpServers: { sansqrit: { command: process.execPath, args: [script, '--full'], env: { SQV_API_KEY: '<your key>' } } } }, null, 2),
+            httpConfig: JSON.stringify({ mcpServers: { sansqrit_http: { type: 'http', url: `http://${host}/mcp`, headers: { Authorization: 'Bearer <your API key or OAuth JWT>' } } } }, null, 2),
           },
         });
       }
@@ -428,6 +441,18 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
         const b = await readJson(req);
         if (b.remove) return send(res, publicApi.keys.remove(b.remove) ? 200 : 404, { removed: true });
         return send(res, 200, publicApi.keys.create(b.name, b.scopes));
+      }
+    }
+
+    // ── OAuth 2.0 client management (browser session protected) ──────────────
+    if (url === '/api/v4/oauth/clients') {
+      if (m === 'GET') {
+        return send(res, 200, { clients: oauthService.listClients(), scopes: ALL_SCOPES, scopeDescriptions: SCOPE_DESCRIPTIONS });
+      }
+      if (m === 'POST') {
+        const b = await readJson(req);
+        if (b.remove) return send(res, oauthService.removeClient(b.remove) ? 200 : 404, { removed: true });
+        return send(res, 200, oauthService.createClient(b || {}));
       }
     }
 
@@ -657,20 +682,181 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
     throw new HttpError(404, 'Not found');
   }
 
-  // ── the public API: /api/public/v1, for other programs ───────────────────────
-  // Its own key, its own version, its own limits; the pages here never use it.
+  // ── OAuth 2.0 + Full-Environment Public API + Streamable HTTP MCP ──────────
+  const oauthService = createOAuthService({ dataDir: DATA });
+  const envHooks = {
+    async systemStatus() {
+      const heap = v8.getHeapStatistics();
+      const ops = await engineCatalog().catch(() => []);
+      return {
+        version: VERSION, api: PUBLIC_API_VERSION, node: process.version,
+        platform: `${os.type()} ${os.release()}`, arch: process.arch,
+        cpus: os.cpus().length, totalMem: os.totalmem(), freeMem: os.freemem(),
+        heapUsed: heap.used_heap_size, uptimeSeconds: Math.round(process.uptime()),
+        engineOperations: Array.isArray(ops) ? ops.length : 0,
+        workspaceFiles: walk(WORKSPACE, []).filter((e) => e.type === 'file').length,
+        savedRuns: loadRunIndex().length,
+        oauthClients: oauthService.listClients().length,
+      };
+    },
+    async getSettings() {
+      const { ibm: _ibm, ...safe } = loadSettings();
+      return safe;
+    },
+    async patchSettings(patch) {
+      const { ibm: _ibm, ...safePatch } = patch || {};
+      const next = { ...loadSettings(), ...safePatch };
+      saveSettings(next);
+      const { ibm: _ibm2, ...shown } = next;
+      return shown;
+    },
+    async listWorkspace(rel = '') {
+      const abs = wsPath(rel);
+      if (!fs.existsSync(abs)) throw new HttpError(404, 'Folder not found');
+      return { path: relOf(abs), entries: listDir(abs) };
+    },
+    async readWorkspaceFile(rel) {
+      const abs = wsPath(rel);
+      if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw new HttpError(404, 'File not found');
+      const st = fs.statSync(abs);
+      if (st.size > MAX_READ) throw new HttpError(413, `File exceeds ${MAX_READ} bytes`);
+      return { ...entryOf(abs), content: fs.readFileSync(abs, 'utf8') };
+    },
+    async writeWorkspaceFile({ path: rel, content, createOnly = false }) {
+      const abs = wsPath(rel);
+      if (abs === WORKSPACE) throw new HttpError(400, 'Missing file path');
+      if (createOnly && fs.existsSync(abs)) throw new HttpError(409, 'File already exists');
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      snapshot(abs);
+      fs.writeFileSync(abs, String(content), 'utf8');
+      return entryOf(abs);
+    },
+    async deleteWorkspaceFile(rel) {
+      const abs = wsPath(rel);
+      if (abs === WORKSPACE || !fs.existsSync(abs)) throw new HttpError(404, 'File not found');
+      const trash = path.join(WORKSPACE, '.trash');
+      fs.mkdirSync(trash, { recursive: true });
+      const dest = path.join(trash, `${new Date().toISOString().replace(/[:.]/g, '-')}__${path.basename(abs)}`);
+      fs.renameSync(abs, dest);
+      return { ok: true, trashed: path.basename(dest) };
+    },
+    async listRuns({ kind = '', q = '', limit = 100 } = {}) {
+      let list = loadRunIndex();
+      if (kind) list = list.filter((r) => r.kind === kind);
+      if (q) list = list.filter((r) => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
+      const lim = Math.min(500, Math.max(1, Number(limit) || 100));
+      return { total: list.length, runs: list.slice(0, lim) };
+    },
+    async getRun(id) {
+      const f = runFile(id);
+      if (!fs.existsSync(f)) throw new HttpError(404, 'Run not found');
+      return JSON.parse(fs.readFileSync(f, 'utf8'));
+    },
+    async saveRun(record) {
+      const r = { ...record };
+      r.id = r.id || `run_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
+      r.startedAt = r.startedAt || new Date().toISOString();
+      const text = JSON.stringify(r);
+      if (text.length > 6 * 1024 * 1024) throw new HttpError(413, 'Run record too large');
+      fs.writeFileSync(runFile(r.id), text);
+      const idx = loadRunIndex();
+      const i = idx.findIndex((x) => x.id === r.id);
+      if (i >= 0) idx[i] = runSummary(r); else idx.unshift(runSummary(r));
+      return runSummary(r);
+    },
+    async deleteRun(id) {
+      fs.rmSync(runFile(id), { force: true });
+      runIndex = loadRunIndex().filter((r) => r.id !== id);
+      return { ok: true, id };
+    },
+    async validateWorkflow(processObj) {
+      const b = await getBpmn();
+      return { problems: b.model.validate(processObj) };
+    },
+    async runWorkflow({ process: processObj, variables = {}, dryRun = false }) {
+      const b = await getBpmn();
+      const services = await processServices();
+      const runOne = (p, o = {}) => b.engine.runProcess(p, { ...o, handlers: b.handlers.createHandlers(services, { runProcess: runOne, depth: (o.depth || 0) + 1 }) });
+      const handlers = b.handlers.createHandlers(services, { runProcess: runOne });
+      return b.engine.runProcess(processObj, { variables, handlers: dryRun ? b.engine.dryRunHandlers() : handlers, maxSteps: 2000 });
+    },
+  };
+
   const publicApi = createPublicApi({
     dataDir: DATA,
     catalog: () => { try { return engineCatalog(); } catch { return []; } },
     run: (name, args, seconds) => runEngine(name, args, (seconds || 120) * 1000),
     engineVersion: (() => { try { return VERSION; } catch { return 'unknown'; } })(),
     appVersion: VERSION,
+    oauth: oauthService,
+    env: envHooks,
   });
+  const mcpFull = createMcpServer({ api: publicApi, name: 'sansqrit-visual', version: VERSION, envControl: true });
+
+  async function readBodyFlexible(req, maxBytes = PUBLIC_LIMITS.bodyBytes + 1024) {
+    let bytes = 0;
+    const raw = await new Promise((resolve, reject) => {
+      const parts = [];
+      req.on('data', (chunk) => {
+        bytes += chunk.length;
+        if (bytes > maxBytes) { reject(new HttpError(413, `Body exceeds ${maxBytes} bytes`)); req.destroy(); return; }
+        parts.push(chunk);
+      });
+      req.on('end', () => resolve(Buffer.concat(parts).toString('utf8')));
+      req.on('error', reject);
+    });
+    const ct = String(req.headers['content-type'] || '').toLowerCase();
+    if (!raw.trim()) return { body: {}, bytes };
+    if (ct.includes('application/x-www-form-urlencoded')) {
+      return { body: Object.fromEntries(new URLSearchParams(raw).entries()), bytes };
+    }
+    try { return { body: JSON.parse(raw), bytes }; } catch { throw new HttpError(400, 'Request body is not valid JSON'); }
+  }
+
+  async function oauthRoute(req, res) {
+    const parsed = ['POST', 'PUT', 'PATCH'].includes(req.method) ? await readBodyFlexible(req, 256 * 1024) : { body: {} };
+    const out = oauthService.handle({ method: req.method, url: req.url, host: String(req.headers.host || 'localhost:3456'), headers: req.headers, body: parsed.body });
+    if (!out) return send(res, 404, { error: 'Unknown OAuth endpoint' });
+    if (out.isRaw) {
+      res.writeHead(out.status, { 'X-Content-Type-Options': 'nosniff', ...(out.headers || {}) });
+      res.end(out.body);
+      return;
+    }
+    res.writeHead(out.status, { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...(out.headers || {}) });
+    res.end(JSON.stringify(out.body));
+  }
+
+  async function mcpHttpRoute(req, res) {
+    if (req.method === 'GET') {
+      const host = String(req.headers.host || 'localhost:3456');
+      return send(res, 200, {
+        name: 'sansqrit-visual', version: VERSION, protocolVersion: mcpFull.PROTOCOL_VERSION,
+        transport: 'streamable-http', endpoint: `http://${host}/mcp`,
+        auth: ['Authorization: Bearer <sqv_api_key>', 'Authorization: Bearer <oauth2_jwt>'],
+        oauthDiscovery: `http://${host}/.well-known/oauth-authorization-server`,
+        swagger: `http://${host}/swagger`,
+        tools: mcpFull.tools().map((t) => ({ name: t.name, title: t.title })),
+      });
+    }
+    if (req.method !== 'POST') return send(res, 405, { error: 'Use GET for MCP discovery or POST for JSON-RPC 2.0' });
+    const { body } = await readBodyFlexible(req);
+    const authHeader = req.headers.authorization || (req.headers['x-api-key'] ? `Bearer ${req.headers['x-api-key']}` : null);
+    const reply = await mcpFull.handleMessage(body, { authHeader, stateless: true });
+    if (reply === null) { res.writeHead(202); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'application/json;charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+    res.end(JSON.stringify(reply));
+  }
 
   async function publicRoute(req, res) {
+    const cleanPath = req.url.split('?')[0];
+    if (req.method === 'GET' && (cleanPath === '/api/public/v1/docs' || cleanPath === '/api/public/v1/swagger')) {
+      res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+      return res.end(renderSwaggerHtml({ specUrl: '/api/public/v1/openapi.json' }));
+    }
+    if (cleanPath === '/api/public/v1/mcp') return mcpHttpRoute(req, res);
     let raw = '';
     let bytes = 0;
-    if (req.method === 'POST' || req.method === 'PUT') {
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
       raw = await new Promise((resolve, reject) => {
         const parts = [];
         req.on('data', (chunk) => {
@@ -696,6 +882,12 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
     try {
       gate(req, url);
       if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+      if (url === '/swagger' || url === '/swagger/' || url === '/api-docs') {
+        res.writeHead(200, { 'Content-Type': 'text/html;charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
+        return res.end(renderSwaggerHtml({ specUrl: '/api/public/v1/openapi.json' }));
+      }
+      if (url.startsWith('/oauth/') || url.startsWith('/.well-known/oauth-')) return await oauthRoute(req, res);
+      if (url === '/mcp' || url === '/mcp/') return await mcpHttpRoute(req, res);
       if (url.startsWith('/api/public/')) return await publicRoute(req, res);
       if (url.startsWith('/api/v4/')) return await api(req, res, url, new URL('http://x' + req.url).searchParams);
       if (url.startsWith('/api/')) return legacy(req, res);
