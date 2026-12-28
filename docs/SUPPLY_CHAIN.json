@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T11:35:30.518Z",
+ "at": "2026-12-28T11:48:51.395Z",
  "totals": {
   "files": 3586,
   "bytes": 43119415
  },
- "digest": "28430f46b6f33eb70097cd44b089e27f4bb1d6281a9a7ab414dd9b67cb37d293",
+ "digest": "52a1b976785a64818055d5104c26584395c5d13b9b5582cf0a1c80884dcff1b2",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -138,8 +138,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 107,
-   "bytes": 529397
+   "files": 111,
+   "bytes": 544758
   },
   {
    "path": "workspace",
@@ -272,7 +272,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "6797109939eada248642beb76a76ef99d2ca6d44f7eefa7049865c7b249e5de5"
+   "sha256": "4d44167e5b56a80cde3a5b0a2e803fa2c4254c689e3ac32344a603cf0a6f545f"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -287,7 +287,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153835,
-   "sha256": "1816aacf4893dc12284c0e598a9ab8fc18405c509d429f9db032471870549de8"
+   "sha256": "2eb5d1814a79b349c8756a11c5706dea9bde8eb49e5e06b411f831f7a24db9a5"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -432,12 +432,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 659733,
-   "sha256": "771574e4971a11b0c69b9f9920a44f18435cbe3738858681eb9187704fbc8be3"
+   "sha256": "faa098705d70ef5a7e5d7a9f2d70ca981685f7f597259d265bf547e7a56b5491"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2899,
-   "sha256": "0fc91aa45e8aeaa9694420d28550011b7d3dac04c50c4d3785698ad1df5bfbd5"
+   "sha256": "fec6a7aacf756f8070a020571baafcb7f4f311079cd986d64e591dfa02697bfc"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
