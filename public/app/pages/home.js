@@ -9,13 +9,14 @@ const QUICK = [
 ];
 const AREAS = [
   ['composer', 'circuit', 'Circuit Composer', 'Visual editor with live probabilities, state vector, Q-sphere, Bloch spheres, step-through and two-way OpenQASM.'],
+  ['quantum3d', 'box', '3D Quantum & Atomic Lab', 'Real 3D WebGL2 simulator for all 118 atomic orbitals, bonding, thermal noise, Composer-linked 3D gate bench, 7 physics experiments & scale dive.'],
   ['synthesize', 'wand', 'Functional Synthesizer', 'Classiq-style high-level synthesis (MCX, adders, QAOA, Trotter, AQFT) with Width vs. Depth Pareto exploration.'],
   ['pqc', 'lock', 'PQC & CBOM Security Lab', 'Offline Cryptography Bill of Materials scanner (CycloneDX 1.6) plus interactive NIST FIPS 203 ML-KEM lattice lab.'],
   ['compare', 'cloud', 'Cloud Comparator', 'Vendor-neutral cost, routing SWAP overhead, fidelity & queue estimates across 7 backends with HTML/PDF lab reports.'],
   ['arcade', 'star', 'Quantum Arcade', '4 engine-backed interactive games (Bloch Target Rush, QEC Syndrome Detective, Gate Golf, Entanglement Maze).'],
   ['flow', 'flow', 'Flow Canvas (1,014 Examples)', 'Block-and-wire builder with 1,000 real-world quantum workflows (Biology, Astronomy & 2026 Frontiers) and block answers.'],
   ['optimize', 'estimate', 'Optimisation & Benchmark Hub', 'Classical exact baselines vs QAOA plus QOBLIB, DIMACS, QUBO & TSPLIB public benchmark importer.'],
-  ['learn', 'text', 'Tutorials & Handbook (470)', '470 plain-English chapters (2,000+ words each), 47 animated & interactive SVG diagrams, quizzes, and 10 live QASM labs.'],
+  ['learn', 'text', 'Tutorials & Handbook (471)', '471 plain-English chapters (2,000+ words each), 47 animated & interactive SVG diagrams, quizzes, and 10 live QASM labs.'],
   ['transpiler', 'transpile', 'Transpiler & ZX-Calculus', 'Layout, routing, ZX phase-gadget simplification, pass timeline and equivalence check.'],
   ['simulators', 'noise', 'Simulators & Noise', 'State vector, density matrix, stabilizer, MPS and sparse backends, a backend planner and noise models.'],
   ['matrix', 'matrix', 'Matrix Engine', 'Structural plans, coefficient palettes and block-level reuse, with measured cold and warm costs.'],

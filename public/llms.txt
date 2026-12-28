@@ -11,7 +11,7 @@
 - [Python Client](docs/PYTHON.md): Standard-library Python wrapper calling `sqv-engine`.
 - [2026 Worldwide Research & 500 Biology/Astronomy/Frontier Examples](docs/QUANTUM_2026_RESEARCH_AND_EXAMPLES.md): Practical problems and block-based answers for `Q501`–`Q1000`.
 - [10-Phase Handover Summary](docs/handoff/TEN_PHASE_SUMMARY.md): Verified bug fixes and 424/424 Rust test summary.
-- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, 1000 quantum workflows, 470 tutorial articles, and Hugging Face datasets.
+- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, 1000 quantum workflows, 471 tutorial articles, and Hugging Face datasets.
 - [Full LLM Knowledge Bundle](llms-full.txt): Single-file complete Markdown corpus for LLM ingestion.
 
 ## File Formats
@@ -23,8 +23,8 @@
 ## Examples & Datasets
 - [1000 Pure Quantum Use Cases](examples/README.md): 40 domain folders × 25 workflows (22–25 blocks each, explicit block-based answers, `.sq` JSON + `.rs` Rust).
 - [4 Real-Time BPMN Workflows](examples/bpmn/README.md): Portfolio, Vehicle Routing, Drug Screening, and QPU Dispatch with fallback.
-- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1760 SFT instruction-tuning rows, 1000 quantum flows, 470 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
+- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1761 SFT instruction-tuning rows, 1000 quantum flows, 471 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **470 nested, plain-English chapters (2,000+ words each)** (Parts 1–20) with **47 animated & interactive offline SVG diagrams**, self-check quizzes, and **10 live QASM circuit challenges**.
+- **471 nested, plain-English chapters (2,000+ words each)** (Parts 1–20) with **47 animated & interactive offline SVG diagrams**, self-check quizzes, and **10 live QASM circuit challenges**.
 - Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (`Q501`–`Q650`)**, **Astronomy & Astrophysics (`Q651`–`Q800`)**, and **2026 Frontiers (`Q801`–`Q1000`)**.

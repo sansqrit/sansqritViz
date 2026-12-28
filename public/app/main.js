@@ -21,6 +21,7 @@ const NAV = [
   { id: 'compute', label: 'Compute', icon: 'compute' },
   { group: 'Quantum' },
   { id: 'composer', label: 'Circuit Composer', icon: 'circuit' },
+  { id: 'quantum3d', label: '3D Quantum Lab', icon: 'box' },
   { id: 'synthesize', label: 'Functional Synthesizer', icon: 'wand' },
   { id: 'algorithms', label: 'Algorithms', icon: 'algo' },
   { id: 'transpiler', label: 'Transpiler', icon: 'transpile' },

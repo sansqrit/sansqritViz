@@ -568,4 +568,20 @@ Alongside the universal **circuit (gate) model** above, **adiabatic quantum comp
 | Small Catalyst Active Space | ~50 – 100 | \`10⁷ – 10⁹\` | ~100,000 – 500,000 | **Resource Estimator (#/estimator)** |
 | RSA-2048 Shor Factoring | ~4,000 – 6,000 | \`~10⁹ – 10¹⁰\` | ~1 – 20 million | **PQC Lab (#/pqc) & Q926** |`,
     'Open Resource Estimator (#/estimator) and Functional Synthesizer (#/synthesize) to trace a circuit across every layer of the stack!'),
+
+  ka('kp-quantum3d-lab', 'Core Quantum Physics', 'Interactive 3D Quantum & Atomic Lab (#/quantum3d): Orbitals, Bonding, Thermal Noise & 3D Gates',
+    'Seeing a 2D equation on paper tells you the rules, while orbiting a live 3D electron cloud, pulling two bonded atoms apart, or watching a 3D Bloch sphere shrink as temperature climbs from 15 mK to 300 K makes the physics immediate.',
+    'bloch_sphere', 'fault_tolerant_stack', 'quantum3d', 'Beginner',
+    `## Five Unified 3D Studios Inside Sansqrit Visual (#/quantum3d)
+The **3D Quantum & Atomic Lab** runs 100% offline with zero external packages using hardware-accelerated WebGL2 shaders (with automatic 2D Canvas 3D fallback) styled in Sansqrit Visual's native light and dark themes:
+1. **Atoms & Orbitals 3D**: Explore all **118 elements** (including Sodium \`11 Na\`), exact hydrogenic/Slater \`R_{n,ℓ}(r)·Y_ℓ^m(θ,φ)\` Born-sampled electron clouds, \`+ / −\` signed phase lobes, cutaway node slices, clickable Aufbau spin-orbital boxes, and a clickable **200–1200 nm emission spectrum** that fires live 3D photon wave packets. Adjust **Temperature \`T\` (15 mK → 5,000 K)**, **Magnetic Field \`B\` (Zeeman splitting & Larmor precession)**, and **Electric Field \`E\` (Stark shift)**.
+2. **Atom Interactions & Bonding 3D**: Drag **Bond Distance \`R (Å)\`** and **Temperature \`T\`** across \`H₂\` covalent \`σ\`, repulsive \`σ*\` antibonding, \`σ (p–p)\`, \`π (p–p)\`, \`NaCl\` ionic electron transfer, \`HeH⁺\`, \`H₂O\`, and \`CH₄\` while watching the live **Morse potential curve** and thermal bond dissociation.
+3. **3D Gate Optical Bench (Composer-Linked)**: Two-way live link with **Circuit Composer (\`#/composer\`)**! Switch between **3D Optical Bench**, **3D Q-Sphere**, and **3D State City (\`ρ\`)**, run **10 built-in 3D experiments** (Grover 2q/3q/Overshoot, Bell, GHZ, Teleportation, Superdense Coding, Phase Kickback, QFT, Bernstein-Vazirani), click any gate live, and raise **QPU Temperature \`T\`** to watch Bose-Einstein thermal decoherence collapse Bloch vectors and off-diagonal coherences.
+4. **7 Quantum Physics Experiments 3D**: Double-Slit, Stern-Gerlach, Mach-Zehnder + Elitzur-Vaidman Bomb Tester, Quantum Tunneling, QuTiP-style 3D Rabi/Ramsey Bloch trajectories, CHSH Bell Nonlocality (\`S = 2√2\`), and BB84 QKD with Eve.
+5. **Powers-of-10 Scale & Nucleus Dive 3D**: Smooth logarithmic 3D zoom from \`10⁻¹⁵ m\` (Fibonacci-packed protons/neutrons + gluon exchange) up to \`10⁰ m\` (15 mK dilution cryostat).`,
+    `## Two-Way Workflow Between Circuit Composer & 3D Lab
+1. Design any problem or circuit in **Circuit Composer (#/composer)** and click **View in 3D** in the top toolbar.
+2. Step through every gate on the **3D Optical Bench**, inspect the plain-English **What This Gate Does** physics narrator, switch to **3D Q-Sphere** or **3D State City**, and compare \`15 mK\` vs \`300 K Noisy\`.
+3. Add or undo gates live in 3D and click **Edit in Composer** to send the updated circuit straight back to Circuit Composer!`,
+    'Open 3D Quantum Lab (#/quantum3d) right now, orbit Sodium 3dz², then switch to 3D Gate Bench and compare 15 mK vs 300 K!'),
 ];

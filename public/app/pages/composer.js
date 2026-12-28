@@ -111,12 +111,13 @@ export default {
     const undoBtn = btn('', { icon: 'undo', kind: 'ghost', title: 'Undo (Ctrl+Z)', onClick: undo });
     const redoBtn = btn('', { icon: 'redo', kind: 'ghost', title: 'Redo (Ctrl+Y)', onClick: redo });
     const inspectBtn = btn('Inspect', { icon: 'step', kind: 'ghost', title: 'Step through the circuit column by column', onClick: () => { S.inspect = !S.inspect; S.marker = S.inspect ? 0 : null; refresh(); } });
+    const view3dBtn = btn('View in 3D', { icon: 'box', kind: 'ghost', title: 'Open this circuit live on the 3D Quantum Optical Bench', onClick: () => handoff('quantum3d') });
     const stepBox = h('span', { class: 'row gap4' });
     const saveBtn = btn('Save', { icon: 'save', title: 'Save to the workspace (Ctrl+S)', onClick: () => save() });
     const runBtn = btn('Run', { icon: 'play', kind: 'primary', title: 'Sample measurement outcomes (Ctrl+Enter)', onClick: () => runDialog() });
     const head = h('div', { class: 'page-head' },
       h('div', { class: 'col', style: 'gap:2px;min-width:0' }, crumbs, nameInput),
-      h('div', { class: 'toolbar', style: 'margin-left:auto' }, undoBtn, redoBtn, h('span', { class: 'vsep' }), inspectBtn, stepBox, h('span', { class: 'vsep' }),
+      h('div', { class: 'toolbar', style: 'margin-left:auto' }, undoBtn, redoBtn, h('span', { class: 'vsep' }), inspectBtn, view3dBtn, stepBox, h('span', { class: 'vsep' }),
         btn('', { icon: 'more', kind: 'ghost', title: 'More actions', onClick: (e) => moreMenu(e.currentTarget) }), saveBtn, runBtn));
 
     const palette = h('div', { class: 'cmp-palette', role: 'toolbar', 'aria-label': 'Gate palette' });
@@ -616,6 +617,7 @@ export default {
         { label: 'Group selection into custom gate…', icon: 'box', disabled: !S.selected.size, onClick: groupSelection },
         { label: 'Compact columns', icon: 'collapse', onClick: () => edit(() => { S.columns = layoutColumns(circuitJSON()); }) },
         '-',
+        { label: 'Open in 3D Quantum Lab', icon: 'box', onClick: () => handoff('quantum3d') },
         { label: 'Open in Transpiler', icon: 'transpile', onClick: () => handoff('transpiler') },
         { label: 'Open in Simulators & Noise', icon: 'noise', onClick: () => handoff('simulators') },
         { label: 'Open in Resource Estimator', icon: 'estimate', onClick: () => handoff('estimator') },
