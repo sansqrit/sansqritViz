@@ -4,6 +4,8 @@
  * and exact statevector parity for all 10 3D Gate Optical Bench experiments.
  */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { ENGINE_PATH } from '../src/server/engine.js';
 import * as sv from '../src/core/statevector.js';
 import {
   ELEMENTS, getElement, evalOrbital, sampleOrbitalCloud, computeThermalEnvironment,
@@ -164,3 +166,9 @@ const qasm = circuitToOpenQasm2(bellCircuit);
 assert.ok(qasm.startsWith('OPENQASM 2.0;') && qasm.includes('cx q[0],q[1];'), 'OpenQASM 2.0 export must match Bell circuit');
 
 console.log('ok   3D Quantum & Atomic Lab verified: 118 elements, GPU superposition & Fresnel mesh, Grotrian Zeeman, 3 reactions, 8 bonding models, 10 exact 3D circuits, 8 physics rigs (Lindblad Hahn Echo, FFT TDSE, 3D Wigner), 6 HW profiles, Verlet MD, OpenQASM, 8 scale stops');
+
+if (existsSync(ENGINE_PATH)) {
+  await import('./quantum3d_research.js');
+  await import('./quantum3d_studies.js');
+}
+else console.log('skip  3D Research Studio native checks (build the Rust engine first)');
