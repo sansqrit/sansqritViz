@@ -49,6 +49,11 @@ const cases = [
     ['cross_validate', 'Cross-engine agreement', 'The native reference harness compares applicable simulator methods on small circuits.',
       [number('count', 'Reference circuits', 4, 1, 12), number('width', 'Qubits', 3, 2, 6)],
       ({ count, width }) => ({ random_circuits: count, qubits: width })],
+    ['zx_simplify', 'ZX-calculus simplification', 'Convert the circuit into a ZX-diagram, apply native spider/phase fusion rules and inspect gate and T-count reduction.', [],
+      (_, circuit) => ({ circuit }), true],
+    ['phase_estimation', 'Quantum phase estimation', 'Estimate an eigenphase with n counting qubits using the native QPE reference circuit.',
+      [number('phase', 'Target phase (turns in [0,1))', 0.3125, 0, 0.999, 0.0001), number('counting', 'Counting qubits', 4, 2, 6)],
+      ({ phase, counting }) => ({ phase, counting_qubits: counting })],
   ]],
   ['state', 'State and noise', [
     ['state_analysis', 'Entanglement and purity', 'Von Neumann entropy, reduced states, negativity and two-qubit concurrence where defined.', [],
@@ -104,6 +109,27 @@ const cases = [
       ({ bond, shots, seed }, circuit) => ({ circuit, max_bond: bond, shots, seed }), true],
     ['stabilizer', 'Clifford stabilizer simulator', 'Native tableau simulation. A circuit with unsupported gates is refused.',
       [shots, seed], ({ shots, seed }, circuit) => ({ circuit, shots, seed, ...(circuit.qubits > 1 && { cut: 1 }) }), true],
+    ['classical_shadows', 'Classical shadows tomography', 'Randomized Pauli snapshots predicting Pauli observables on the selected circuit.',
+      [number('snapshots', 'Shadow snapshots', 1000, 100, 8000, 100)],
+      ({ snapshots }, circuit) => ({
+        snapshots, circuit,
+        observables: circuit.qubits >= 2
+          ? [['I'.repeat(circuit.qubits - 2) + 'ZZ', 1], ['I'.repeat(circuit.qubits - 2) + 'XX', 1]]
+          : [['Z', 1], ['X', 1]],
+      }), true],
+    ['qfi', 'Quantum Fisher information', 'Exact Quantum Fisher Information and Cramér–Rao metrology precision for a collective Z generator.', [],
+      (_, circuit) => ({ circuit }), true,
+      async (api, { circuit }) => {
+        const { amplitudes } = await callNative(api, 'statevector', { circuit });
+        const generator = Array.from({ length: circuit.qubits }, (_, q) => [
+          'I'.repeat(circuit.qubits - 1 - q) + 'Z' + 'I'.repeat(q), 0.5,
+        ]);
+        return callNative(api, 'qfi', { state: amplitudes, generator });
+      }],
+    ['error_injection', 'Correlated crosstalk & fault injection', 'Inject coherent over-rotation, ZZ crosstalk and spectator phase errors into the selected circuit.',
+      [number('over', 'Over-rotation (rad)', 0.02, 0, 0.5, 0.005), number('zz', 'ZZ crosstalk (rad)', 0.05, 0, 0.5, 0.005),
+        number('spec', 'Spectator phase (rad)', 0.02, 0, 0.5, 0.005)],
+      ({ over, zz, spec }, circuit) => ({ over_rotation: over, zz_crosstalk: zz, spectator_phase: spec, circuit }), true],
   ]],
   ['physics', 'Dynamics and optics', [
     ['open_system', 'Custom spin Hamiltonian', 'One or two spins with explicit Pauli terms, optional cosine drive, and Lindblad T1/T2 relaxation.',
@@ -134,6 +160,14 @@ const cases = [
     ['optimal_control', 'Pulse optimization', 'Run a native GRAPE example for the selected target rotation.',
       [select('target', 'Target rotation', 'x', [['x', 'X'], ['h', 'H'], ['t', 'T']]), number('slices', 'Pulse slices', 12, 4, 32)],
       ({ target, slices }) => ({ method: 'grape', target, slices })],
+    ['memory_noise', 'Non-Markovian memory noise', 'Simulate a qubit coupled to a finite-correlation-time bath and compare memory revival against Markovian decay.',
+      [number('strength', 'Coupling strength', 2, 0.1, 10, 0.1), number('corr', 'Correlation time', 2, 0.1, 10, 0.1),
+        number('depth', 'Time steps', 40, 10, 120), number('time', 'Duration', 4, 0.5, 20, 0.5)],
+      ({ strength, corr, depth, time }) => ({ strength, correlation_time: corr, depth, time })],
+    ['qsvt', 'Quantum singular value transform', 'Approximate polynomial operator functions cos(Ht), sin(Ht) or exp(−Ht) via native QSVT.',
+      [select('fn', 'Function', 'cos', [['cos', 'cos(H·t)'], ['sin', 'sin(H·t)'], ['exp', 'exp(−H·t)']]),
+        number('time', 'Evolution time', 1.5, 0.1, 6, 0.1), number('degree', 'Polynomial degree', 8, 2, 16)],
+      ({ fn, time, degree }) => ({ function: fn, time, degree, hamiltonian: { Z: 0.6, X: 0.3 } })],
   ]],
   ['qec', 'Error correction and networks', [
     ['qec_code', 'Stabilizer code inspection', 'Inspect physical and logical qubit counts and the generated stabilizers.',
@@ -171,6 +205,14 @@ const cases = [
       [number('links', 'Elementary links', 4, 2, 16), number('length', 'Total length (km)', 80, 1, 500),
         number('fidelity', 'Link fidelity', 0.98, 0.5, 1, 0.001)],
       ({ links, length, fidelity }) => ({ links, total_km: length, link_fidelity: fidelity, purification_rounds: 1, memory_seconds: 5 })],
+    ['fault_analysis', 'Flag-qubit fault propagation', 'Enumerate single-fault hook errors across a flagged syndrome extraction circuit.', [],
+      () => ({ data_qubits: [0, 1, 2, 3], flag_bits: [1], circuit: { qubits: 6, clbits: 2, ops: [
+        { gate: 'cx', qubits: [4, 0] }, { gate: 'cx', qubits: [4, 5] }, { gate: 'cx', qubits: [4, 1] },
+        { gate: 'cx', qubits: [4, 2] }, { gate: 'cx', qubits: [4, 5] }, { gate: 'cx', qubits: [4, 3] },
+        { gate: 'measure', qubits: [4], clbits: [0] }, { gate: 'measure', qubits: [5], clbits: [1] }] } })],
+    ['lattice_surgery', 'Logical lattice surgery', 'Simulate logical XX or ZZ lattice-surgery merge and split across multiple syndrome rounds.',
+      [select('op', 'Logical parity', 'xx', [['xx', 'XX merge/split'], ['zz', 'ZZ merge/split']]), rounds, number('shots', 'Shots', 50, 10, 500)],
+      ({ op, rounds, shots }) => ({ operation: op, rounds, shots })],
   ]],
   ['applied', 'Chemistry and machine learning', [
     ['molecule', 'Hydrogen electronic structure', 'Native H₂ geometry, Hartree–Fock, full-CI reference and fermion-to-qubit mapping.',
@@ -198,6 +240,13 @@ const cases = [
       ({ study, seeds }) => ({ study, seeds })],
     ['variational_study', 'Adaptive variational study', 'Run the native adaptive ansatz workflow and inspect its reported diagnostics.',
       [], () => ({ study: 'adapt' })],
+    ['geometry_optimize', 'Molecular geometry optimization', 'Relax H₂ interatomic bond length to minimum ground-state energy using native chemistry forces.',
+      [number('initial', 'Initial H–H distance (Å)', 0.9, 0.4, 2.5, 0.05)],
+      ({ initial }) => ({ atoms: atoms(initial) })],
+    ['reaction_energy', 'Chemical reaction energy (H₂ ⇌ 2H)', 'Compute bond dissociation enthalpy between equilibrium H₂ and two isolated hydrogen atoms.',
+      [separation], ({ separation }) => ({ species: [
+        { name: 'H2', coefficient: 1, atoms: atoms(separation) },
+        { name: 'H', coefficient: -2, atoms: [['H', 0, 0, 0]] }] })],
   ]],
   ['hardware', 'Hardware preflight', [
     ['capability_check', 'Capability and calibration checks', 'Validate circuit compatibility using a supplied device profile. The default device is a synthetic example.',
@@ -212,6 +261,11 @@ const cases = [
       }, true],
     ['calibration', 'Import device calibration', 'Read a device calibration document provided by the user and inspect its profile and round-trip diagnostics.',
       [json('document', 'Provider properties JSON', '')], ({ document }) => ({ action: 'ingest', document: JSON.parse(document) })],
+    ['cost_preflight', 'Shot & spend-cap cost preflight', 'Compare estimated execution cost across provider tariffs against an explicit spend ceiling.',
+      [number('shots', 'Planned shots', 1000, 1, 1000000), number('cap', 'Spend cap ($)', 50, 1, 10000)],
+      ({ shots, cap }) => ({ today: new Date().toISOString().slice(0, 10), shots, spend_cap: cap, tariffs: [
+        { provider: 'example', device: 'sim-A', per_shot: 0.01, per_task: 0.3, read: '2026-01-02', source: 'contract', queue_minutes: 5 },
+        { provider: 'example', device: 'sim-B', per_minute: 90, read: '2025-01-02', source: 'prior quote' }] })],
   ]],
 ];
 

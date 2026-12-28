@@ -4,7 +4,7 @@ Open the **3D Quantum Lab** in the SansqritViz navigation. The direct route is `
 
 ## Run locally
 
-The application uses Node.js 18 or later and the native Rust engine. Node.js 22 or later is recommended. The source ZIP includes an Apple Silicon engine binary. On another platform, or if the bundled binary is incompatible, install the stable Rust toolchain and build the engine.
+The application uses Node.js 22.5 or later (Node 24 LTS recommended) and the native Rust engine (`rust/bin/sqv-engine` on macOS/Linux, `rust/bin/sqv-engine.exe` on Windows). On macOS, double-click `START-Mac.command` (or run `./START-Mac.command`) to build the native macOS binary automatically and launch the app; on Linux/Windows, build the engine with:
 
 ```sh
 node scripts/build_engine.mjs
@@ -25,7 +25,7 @@ The Research Studio circuit runner accepts up to six qubits, 64 unitary operatio
 
 ## Advanced Studies
 
-The tab provides 37 curated, editable workflows through the same local Rust API. Circuit-based studies can use the Bell reference, the saved Research Studio draft or the Gate Bench circuit. Dynamic OpenQASM 3 is parsed by the engine and subject to explicit size limits. Review raw engine output and provenance alongside numerical tables, density and channel heatmaps, and selected plots. JSON includes the exact arguments, output and engine metadata. Numerical tables can also be exported as CSV or Parquet.
+The tab provides 49 curated, editable workflows through the same local Rust API across Circuit & Compiler (including ZX-calculus simplification & QPE), State & Noise (including Classical Shadows, Quantum Fisher Information & correlated crosstalk fault injection), Dynamics & Optics (including non-Markovian memory noise & QSVT), Error Correction & Networks (including flag-qubit fault analysis & logical lattice surgery), Chemistry & ML (including geometry optimization & reaction enthalpy), and Hardware Preflight (including shot/spend-cap cost preflight). Circuit-based studies can use the Bell reference, the saved Research Studio draft or the Gate Bench circuit. Dynamic OpenQASM 3 is parsed by the engine and subject to explicit size limits. Review raw engine output and provenance alongside numerical tables, density and channel heatmaps, and selected SVG plots (with one-click SVG export). JSON includes the exact arguments, output and engine metadata. Numerical tables can also be exported as CSV or Parquet.
 
 Completed runs are saved through the parent Runs API under two lab-specific run kinds. Verify saved records when opening them. Compare study runs with compatible metrics. A request to stop prevents additional lab work from being scheduled and prevents a stopped run from being saved. An engine operation already in flight can still finish.
 
@@ -34,19 +34,19 @@ Completed runs are saved through the parent Runs API under two lab-specific run 
 | Blueprint module | Delivered or reused in the lab | Remaining verification or implementation |
 |---|---|---|
 | Circuit Studio | Editable bounded unitary drafts, circuit source selection, OpenQASM 3, undo/redo, native compilation, dynamic circuit sampling and preflight | Full independent drag-and-drop Composer parity, custom gate definition editing and expanded register controls |
-| Real-time 3D | Existing orbit, pan, zoom and scientific scenes, plus Bloch inspection, ordered circuit checkpoints and replay | Remote subscriptions, reconnect recovery, saved scene layouts, annotations and reference-device performance |
-| Quantum State Laboratory | Statevector, pure density, reduced states, Pauli expectation and variance, Schmidt, tomography, purity and entanglement metrics, channel forms | Broader subsystem editing and measured-hardware tomography validation |
-| Quantum Algorithm Laboratory | Bell, GHZ, W, superdense coding and quantum walk, plus the existing teaching circuits in Gate Bench | Additional approved algorithm templates and case-specific acceptance tests |
-| Quantum Physics Laboratory | Existing TDSE and pulse experiments, Rabi, relaxation, one- and two-spin Hamiltonians, Fock optics and pulse optimization | External solver adapters, extended spin and oscillator cases, and independent validation beyond the reference cases |
-| Noise and Calibration | Six configurable channel models, trajectories, readout mitigation, zero-noise extrapolation, cancellation estimator and calibration import | Full correlated noise, hardware-calibrated validation and uncertainty coverage for all mitigation models |
-| Quantum Hardware Laboratory | Offline device capability preflight, calibration parsing and existing hardware profile visualizations | Live device discovery, authorized submissions, queue recovery and independent hardware validation |
+| Real-time 3D | Existing orbit, pan, zoom and scientific scenes, plus Bloch inspection with axis presets (`+X`, `+Y`, `+Z`, `Reset`), run annotations, ordered circuit checkpoints and replay | Remote subscriptions, reconnect recovery and reference-device performance |
+| Quantum State Laboratory | Statevector, pure density, 1-qubit and arbitrary 2-qubit subsystem partial trace (`Subsystem (2q)`), Pauli expectation/variance, Schmidt, tomography, Classical Shadows, QFI, purity/entanglement metrics, channel forms | Measured-hardware tomography validation |
+| Quantum Algorithm Laboratory | Bell, GHZ, W, superdense coding, quantum walk, Grover 2q, QFT 3q, Bernstein–Vazirani, unitary teleportation, QPE, QSVT, plus Gate Bench circuits | Broader multi-register algorithm benchmarks |
+| Quantum Physics Laboratory | Existing TDSE and pulse experiments, Rabi, relaxation, detuned damped Rabi, pure T2 dephasing, one- and two-spin Hamiltonians, non-Markovian memory noise, Fock optics and GRAPE pulse optimization | External solver adapters and independent validation beyond the reference cases |
+| Noise and Calibration | Six configurable channel models, correlated crosstalk & over-rotation fault injection, non-Markovian memory noise, trajectories, readout mitigation, ZNE, PEC and calibration import | Hardware-calibrated empirical validation across physical devices |
+| Quantum Hardware Laboratory | Offline device capability preflight, shot & spend-cap cost preflight, calibration parsing and hardware profile visualizations | Live device discovery, authorized submissions and queue recovery |
 | PQC Security Workbench | The parent checkout retains its separate PQC page | No new PQC workbench or provider assurance claims were added in the 3D Lab |
 | Quantum Communication | Offline decoy-state link model, entanglement repeater and distributed circuit planning | Broader protocol suite, finite-key validation, and physical network integration |
-| Quantum Error Correction | Stabilizer inspection, check incidence matrices, decoding, threshold studies, repeated syndrome simulation and resource estimates | Interactive fault-injection timeline, broader empirical reference sets and hardware experiments |
-| Chemistry and Materials | XYZ input, H₂ structure, mappings, VQE, energy curves and reported reference comparisons | Broader molecular/material benchmarks, additional drivers and external chemistry packages |
+| Quantum Error Correction | Stabilizer inspection, check incidence matrices, decoding, threshold studies, repeated syndrome rounds, flag-qubit fault propagation, logical lattice surgery and resource estimates | Broader empirical reference sets and physical hardware experiments |
+| Chemistry and Materials | XYZ input, H₂ structure, mappings, VQE, energy curves, geometry optimization and chemical reaction energy | Broader molecular/material benchmarks and external chemistry drivers |
 | Quantum Machine Learning | Several native quantum/classical comparison studies and an adaptive variational study | General dataset pipelines, external ML frameworks and deployment benchmarks |
-| Experiment Manager | Draft persistence, saved checkpoints, provenance and hashes, reopen/rerun, compatible comparisons and parameter sweep | Unattended scheduling, remote checkpoint recovery, enterprise retention and cross-user project management |
-| Research Analytics | Numerical tables, selected plots, matrix heatmaps, JSON/CSV/Parquet and native Parquet round-trip checks | HDF5/Zarr, publication reports, standalone chart exports, and broader uncertainty views |
+| Experiment Manager | Draft persistence, researcher annotations, saved checkpoints, provenance and hashes, reopen/rerun, compatible comparisons and parameter sweep | Unattended scheduling, remote checkpoint recovery, enterprise retention and cross-user project management |
+| Research Analytics | Numerical tables, SVG plots with standalone SVG export, publication HTML report export, matrix heatmaps, JSON/CSV/Parquet and native Parquet round-trip checks | HDF5/Zarr and broader uncertainty views |
 | Collaboration and Notebooks | The parent checkout retains its notebook and workspace pages | Shared live scenes, roles, approvals and multi-user collaboration |
 | Enterprise and Developer Platform | The parent checkout retains its existing API and local application facilities | Tenant infrastructure, SSO/SCIM rollout, GPU/Slurm execution, restore drills, and production load and security review |
 

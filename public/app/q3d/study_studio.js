@@ -113,7 +113,7 @@ function chartFor(operation, data) {
   }
 }
 
-function drawPlot([title, xLabel, yLabel, input]) {
+function drawPlot([title, xLabel, yLabel, input], exportId = 'study') {
   const datasets = input.map(({ name, points }) => ({ name, points: points.filter(([x,y]) => Number.isFinite(x) && Number.isFinite(y)) }));
   const points = datasets.flatMap(series => series.points);
   if (!points.length) return null;
@@ -123,8 +123,7 @@ function drawPlot([title, xLabel, yLabel, input]) {
   const y = value => yMax === yMin ? 113 : 203 - 163 * (value - yMin) / (yMax - yMin);
   const ticks = (lo, hi) => hi === lo ? [lo] : [lo, (lo + hi) / 2, hi];
   const seriesStyle = [['var(--primary)', ''], ['var(--warning)', '6 4'], ['var(--success)', '2 4']];
-  return section(h('h3', title), h('p', yLabel),
-    h('svg', { class: 'q3d-study-plot', viewBox: '0 0 600 250', role: 'img', 'aria-label': `${title}. ${yLabel} versus ${xLabel}.` },
+  const svgEl = h('svg', { class: 'q3d-study-plot', viewBox: '0 0 600 250', role: 'img', 'aria-label': `${title}. ${yLabel} versus ${xLabel}.` },
       ticks(yMin, yMax).map(v => [h('line', { x1: 67, y1: y(v), x2: 562, y2: y(v), stroke: 'var(--border2)' }),
         svgText(61, y(v) + 4, numberText(v), 'end')]),
       ticks(xMin, xMax).map(v => svgText(x(v), 221, numberText(v))),
@@ -134,7 +133,11 @@ function drawPlot([title, xLabel, yLabel, input]) {
           fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-dasharray': dash }),
           points.length <= 20 && points.map(([a,b]) => h('circle', { cx: x(a), cy: y(b), r: 3, fill: color }))];
       }),
-      svgText(315, 240, xLabel)),
+      svgText(315, 240, xLabel));
+  return section(
+    h('div', { class: 'q3d-work-toolbar' }, h('h3', title), btn('Export SVG', { sm: true, onClick: () => download(`${exportId}-plot.svg`, svgEl.outerHTML, 'image/svg+xml') })),
+    h('p', yLabel),
+    svgEl,
     h('div', { class: 'q3d-study-legend' }, datasets.map(({ name }, i) =>
       h('span', `${i === 0 ? '━' : i === 1 ? '┄' : '···'} ${name}`))));
 }
@@ -146,7 +149,7 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
   const settings = h('aside', { class: 'q3d-study-input', 'aria-label': 'Study inputs' });
   const status = h('p', { class: 'q3d-study-status', role: 'status', 'aria-live': 'polite' });
   const results = h('section', { class: 'q3d-study-section' });
-  const content = h('main', { class: 'q3d-study-output' }, h('h2', 'Advanced Studies'), status, results);
+  const content = h('section', { class: 'q3d-study-output', 'aria-label': 'Study output' }, h('h2', 'Advanced Studies'), status, results);
   const saved = h('aside', { class: 'q3d-study-history', 'aria-label': 'Saved studies' });
   host.append(settings, content, saved);
   function message(value, error = false) {
@@ -305,7 +308,7 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
       h('p', `Rust ${manifest.engineVersion || 'version unavailable'} · ${numberText(manifest.durationMs)} ms · ${manifest.inputHash.slice(7,19)}`),
       buttonRow(btn('Export JSON', { sm: true, onClick: () => download(current.id + '.json', JSON.stringify(current, null, 2), 'application/json') }),
         manifest.draft && btn('Rerun saved inputs', { sm: true, disabled: Boolean(active), onClick: rerun })),
-      chart && drawPlot(chart),
+      chart && drawPlot(chart, current.id),
       matrixFor(data, manifest.operation),
       headline.length > 0 && resultTable('Reported metrics', ['name','value'], headline),
       datasets.map(group => h('details', { open: group === datasets[0] }, h('summary', human(group.key) + ` (${group.rows.length})`),

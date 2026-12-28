@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 import { runEngine, stopEngine } from '../src/server/engine.js';
 import {
-  CIRCUIT_TEMPLATES, DYNAMICS_TEMPLATES, amplitudeRows, callNative, dynamicsArgs,
-  executeResearchRun, reducedQubit, validateCircuit, verifyResearchRun, zzCorrelations,
+  CIRCUIT_TEMPLATES, DYNAMICS_TEMPLATES, amplitudeRows, buildResearchHtmlReport, callNative, dynamicsArgs,
+  executeResearchRun, reducedQubit, reducedTwoQubit, validateCircuit, verifyResearchRun, zzCorrelations,
 } from '../public/app/q3d/research_runs.js';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -59,6 +59,42 @@ try {
   near(positiveY.bloch[1], 1);
   near(positiveY.rho[0][1][1], -0.5);
   near(positiveY.purity, 1);
+
+  // Verify new algorithm templates (Grover 2q, QFT 3q, Bernstein-Vazirani 101, Teleportation) + 2-qubit partial trace + HTML report
+  const grover = await run({ ...draft, circuit: CIRCUIT_TEMPLATES.grover2, noise: 0, note: 'Grover <script>safe</script>' });
+  near(amplitudeRows(grover.result.snapshots.at(-1).amplitudes, 2)[3].probability, 1);
+  const html = buildResearchHtmlReport(grover);
+  assert.ok(html.includes('&lt;script&gt;safe&lt;/script&gt;') && !html.includes('<script>safe</script>'));
+  assert.ok(html.includes(grover.result.manifest.payloadChecksum) && html.includes('OPENQASM 3.0'));
+
+  const qft = await run({ ...draft, circuit: CIRCUIT_TEMPLATES.qft3, noise: 0 });
+  for (const row of amplitudeRows(qft.result.snapshots.at(-1).amplitudes, 3)) near(row.probability, 0.125);
+
+  const bv = await run({ ...draft, circuit: CIRCUIT_TEMPLATES.bv3, noise: 0 });
+  const bvRows = amplitudeRows(bv.result.snapshots.at(-1).amplitudes, 4);
+  const bvSecretProb = bvRows.filter(r => r.basis.endsWith('101')).reduce((s, r) => s + r.probability, 0);
+  near(bvSecretProb, 1);
+
+  const tele = await run({ ...draft, circuit: CIRCUIT_TEMPLATES.teleport, noise: 0 });
+  const teleOut = reducedQubit(tele.result.snapshots.at(-1).amplitudes, 3, 2);
+  near(teleOut.bloch[2], Math.cos(Math.PI / 3), 1e-8);
+  near(teleOut.bloch[0], Math.sin(Math.PI / 3), 1e-8);
+
+  const ghz = await run({ ...draft, circuit: CIRCUIT_TEMPLATES.ghz, noise: 0 });
+  const subBell = reducedTwoQubit(snapshots[2].amplitudes, 2, 0, 1);
+  near(subBell.trace, 1);
+  near(subBell.purity, 1);
+  const subGhz = reducedTwoQubit(ghz.result.snapshots.at(-1).amplitudes, 3, 0, 1);
+  near(subGhz.trace, 1);
+  near(subGhz.purity, 0.5);
+  near(subGhz.re[0][0], 0.5);
+  near(subGhz.re[3][3], 0.5);
+  assert.throws(() => reducedTwoQubit(ghz.result.snapshots.at(-1).amplitudes, 3, 1, 1), /distinct/);
+
+  const detuned = await run({ kind: 'dynamics', dynamics: DYNAMICS_TEMPLATES.ramsey_detuned });
+  near(detuned.result.artifacts.refined.trace, 1, 1e-6);
+  const deph = await run({ kind: 'dynamics', dynamics: DYNAMICS_TEMPLATES.dephasing });
+  near(deph.result.artifacts.refined.trace, 1, 1e-6);
 
   const rabi = await run({ kind: 'dynamics', dynamics: { ...DYNAMICS_TEMPLATES.rabi, time: Math.PI } });
   const rabiResult = rabi.result;

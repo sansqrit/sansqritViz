@@ -3,7 +3,8 @@ import { matrixInspector, pureDensity } from './matrix_views.js';
 import { Stage3D } from './webgl_engine.js';
 import {
   BASIS, CIRCUIT_TEMPLATES, DYNAMICS_TEMPLATES, LIMITS, NOISE_CHANNELS, RUN_KIND, UNITARY_GATES,
-  amplitudeRows, callNative, executeResearchRun, reducedQubit, validateCircuit, verifyResearchRun, zzCorrelations,
+  amplitudeRows, buildResearchHtmlReport, callNative, executeResearchRun, reducedQubit, reducedTwoQubit,
+  validateCircuit, verifyResearchRun, zzCorrelations,
 } from './research_runs.js';
 
 css('q3d-research', `
@@ -131,7 +132,7 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
   let draft = cached?.circuit && cached?.dynamics ? cached : {
     kind: 'circuit', circuit: clone(CIRCUIT_TEMPLATES.bell), dynamics: clone(DYNAMICS_TEMPLATES.rabi), shots: 1024, seed: 42, noise: 0,
   };
-  let active = null, comparison = null, index = 0, selectedQubit = 0, busy = null, disposed = false, visible = false;
+  let active = null, comparison = null, index = 0, selectedQubit = 0, subQubitA = 0, subQubitB = 1, busy = null, disposed = false, visible = false;
   let liveCheckpoint = null;
   let openRequest = 0, compareRequest = 0, historyRequest = 0, history = [], historyMessage = '';
   let gateName = 'h', wires = '0', params = '', editor = -1, oldDrafts = [], futureDrafts = [];
@@ -290,6 +291,11 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
               .map(([key, label, min, max]) => number(label, dyn[key], value => setDraft({ dynamics: { ...draft.dynamics, [key]: value } }, false),
                 { min, max, step: key === 'steps' ? 1 : 'any' })))),
       ],
+      section(h('h3', 'Annotation'),
+        field('Experiment note (saved in manifest)', h('input', {
+          class: 'input', value: draft.note || '', maxlength: 600, placeholder: 'Hypothesis, device target, or parameter rationale…',
+          oninput: e => setDraft({ note: e.target.value }, false),
+        }))),
       viewMode === 'explore' && h('p', { class: 'q3d-work-guide' }, draft.kind === 'circuit'
         ? 'Run an experiment and scrub the checkpoints to see how each gate changes the selected qubit.'
         : 'Run the model to see the population difference ⟨Z⟩ evolve over simulation time.'));
@@ -400,6 +406,8 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
     comparison = null;
     index = run.result.snapshots.length - 1;
     selectedQubit = 0;
+    subQubitA = 0;
+    subQubitB = run.result.manifest.input.kind === 'circuit' && run.result.manifest.input.circuit.qubits > 1 ? 1 : 0;
     resultView = 'state';
     renderTitle();
     renderTimeline();
@@ -437,6 +445,7 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
         busy && btn('Stop', { sm: true, onClick: () => busy?.abort() }),
         active && btn('Rerun saved inputs', { sm: true, disabled: Boolean(busy), onClick: rerun }),
         active && btn('Export CSV', { sm: true, onClick: exportCsv }),
+        active && btn('Export HTML Report', { sm: true, onClick: () => download(active.id + '-report.html', buildResearchHtmlReport(active, index), 'text/html') }),
         active && btn('Export run JSON', { sm: true, onClick: () => download(active.id + '.json', JSON.stringify(active, null, 2), 'application/json') })));
   }
 
@@ -504,6 +513,7 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
       manifest && h('div', { class: 'q3d-work-section' },
         h('h3', active.name), h('p', manifest.backend),
         h('p', `${manifest.representation} · ${textValue(manifest.durationMs)} ms wall time`),
+        manifest.note && h('p', { class: 'q3d-work-guide' }, manifest.note),
         h('p', { class: 'q3d-work-state' }, `Version ${manifest.experimentVersion.slice(7, 19)}`),
         viewMode !== 'explore' && h('details', h('summary', 'Provenance and assumptions'),
           manifest.warnings.map(w => h('p', w)), h('pre', { class: 'q3d-work-pre' }, JSON.stringify(manifest, null, 2)))),
@@ -568,6 +578,23 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
         ];
       } else if (resultView === 'matrix') {
         content = matrixInspector(pureDensity(snap.amplitudes), { label: 'Ideal global density matrix', basisQubits: circuit.qubits });
+      } else if (resultView === 'subsystem') {
+        if (circuit.qubits < 2) {
+          content = h('p', 'Two-qubit subsystem partial trace requires at least two qubits.');
+        } else {
+          if (subQubitA >= circuit.qubits) subQubitA = 0;
+          if (subQubitB >= circuit.qubits || subQubitB === subQubitA) subQubitB = (subQubitA + 1) % circuit.qubits;
+          const sub = reducedTwoQubit(snap.amplitudes, circuit.qubits, subQubitA, subQubitB);
+          const wireOpts = Array.from({ length: circuit.qubits }, (_, i) => [i, `q[${i}]`]);
+          content = [
+            actions(
+              choose('Wire A', wireOpts, subQubitA, v => { subQubitA = Number(v); if (subQubitB === subQubitA) subQubitB = (subQubitA + 1) % circuit.qubits; renderResult(false); }),
+              choose('Wire B', wireOpts.filter(([i]) => i !== subQubitA), subQubitB, v => { subQubitB = Number(v); renderResult(false); }),
+            ),
+            h('p', `2-qubit reduced density matrix ρ(q[${sub.qa}], q[${sub.qb}]) · Trace = ${textValue(sub.trace)} · Purity Tr(ρ²) = ${textValue(sub.purity)} (1 = pure separable from rest, < 1 = entangled with environment).`),
+            matrixInspector(sub, { label: `Reduced subsystem ρ(q[${sub.qa}], q[${sub.qb}])`, basisQubits: 2 }),
+          ];
+        }
       } else if (resultView === 'shots') {
         const noisy = artifacts.noisy;
         const byBasis = new Map((noisy?.top || []).map(item => [item.state, item.p]));
@@ -608,17 +635,22 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
       mount(data, h('div', { class: 'q3d-work-toolbar' }, h('h3', `Reduced qubit · ${active.name}`),
         actions(choose('Qubit', Array.from({ length: circuit.qubits }, (_, i) => [i, `q[${i}]`]), selectedQubit,
           value => { selectedQubit = Number(value); renderResult(); data.querySelector('select')?.focus(); }),
+          btn('+X', { sm: true, onClick: () => stage?.camera.setPreset(0, 0.06, 5.8) }),
+          btn('+Y', { sm: true, onClick: () => stage?.camera.setPreset(Math.PI / 2, 0.06, 5.8) }),
+          btn('+Z', { sm: true, onClick: () => stage?.camera.setPreset(0.45, 1.38, 5.8) }),
           btn('Reset camera', { sm: true, onClick: () => stage?.camera.setPreset(0.62, 0.36, 5.8) }),
           btn('Export QASM 3', { sm: true, onClick: () => download(active.id + '.qasm', artifacts.qasm) }))),
-        actions(...[['state', 'State'], ['matrix', 'Density matrix'], ['shots', 'Final measurements'], ['correlations', 'Z correlations'], ['compare', 'Compare']].map(([id, label]) =>
+        actions(...[['state', 'State'], ['matrix', 'Density matrix'], ['subsystem', 'Subsystem (2q)'], ['shots', 'Final measurements'], ['correlations', 'Z correlations'], ['compare', 'Compare']].map(([id, label]) =>
           h('button', { class: `btn sm${resultView === id ? ' primary' : ''}`, type: 'button', 'aria-pressed': String(resultView === id),
             'data-view': id, onclick: () => { resultView = id; renderResult(); data.querySelector(`[data-view="${id}"]`)?.focus(); } }, label))),
         content);
     } else {
       vector = null;
-      mount(plot, drawObservables(snapshots, snap, comparison));
+      const svgEl = drawObservables(snapshots, snap, comparison);
+      mount(plot, svgEl);
       const compared = comparison?.result.snapshots.at(-1);
-      mount(data, h('h3', `Lindblad observables · ${active.name}`),
+      mount(data, h('div', { class: 'q3d-work-toolbar' }, h('h3', `Lindblad observables · ${active.name}`),
+        btn('Export SVG', { sm: true, onClick: () => download(active.id + '-plot.svg', svgEl.outerHTML, 'image/svg+xml') })),
         h('p', `Solid line: ⟨Z⟩. Dashed line: purity.${compared ? ' Dotted line: comparison ⟨Z⟩.' : ''}  Selected checkpoint t = ${textValue(snap.time.value)} µs.`),
         table('Selected dynamics checkpoint', ['⟨Z⟩', 'P(1)', 'Purity', 'Final trace', 'Final Δ⟨Z⟩ (step refinement)'],
           [[snap.z, (1 - snap.z) / 2, snap.purity, artifacts.refined.trace, artifacts.finalZDifference].map(textValue)]),

@@ -21,6 +21,19 @@ export const CIRCUIT_TEMPLATES = {
   walk: { name: 'Coined walk · two steps', qubits: 3, ops: [
     gate('h', 2), gate('ccx', 2, 0, 1), gate('x', 0), gate('x', 2), gate('ccx', 2, 0, 1), gate('x', 2),
     gate('h', 2), gate('ccx', 2, 0, 1), gate('x', 0), gate('x', 2), gate('ccx', 2, 0, 1), gate('x', 2)] },
+  grover2: { name: 'Grover 2-qubit search · |11⟩', qubits: 2, ops: [
+    gate('h', 0), gate('h', 1), gate('cz', 0, 1),
+    gate('h', 0), gate('h', 1), gate('x', 0), gate('x', 1), gate('cz', 0, 1),
+    gate('x', 0), gate('x', 1), gate('h', 0), gate('h', 1)] },
+  qft3: { name: 'Quantum Fourier Transform · 3 qubits', qubits: 3, ops: [
+    gate('h', 2), { ...gate('cp', 1, 2), params: [Math.PI / 2] }, { ...gate('cp', 0, 2), params: [Math.PI / 4] },
+    gate('h', 1), { ...gate('cp', 0, 1), params: [Math.PI / 2] }, gate('h', 0), gate('swap', 0, 2)] },
+  bv3: { name: 'Bernstein–Vazirani · secret 101', qubits: 4, ops: [
+    gate('x', 3), gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
+    gate('cx', 0, 3), gate('cx', 2, 3), gate('h', 0), gate('h', 1), gate('h', 2)] },
+  teleport: { name: 'Unitary teleportation · Ry(π/3)', qubits: 3, ops: [
+    { ...gate('ry', 0), params: [Math.PI / 3] }, gate('h', 1), gate('cx', 1, 2),
+    gate('cx', 0, 1), gate('h', 0), gate('cx', 1, 2), gate('cz', 0, 2)] },
 };
 export const NOISE_CHANNELS = Object.freeze({
   depolarizing: 'Depolarizing', bit_flip: 'Bit flip', phase_flip: 'Phase flip',
@@ -29,6 +42,8 @@ export const NOISE_CHANNELS = Object.freeze({
 export const DYNAMICS_TEMPLATES = {
   rabi: { name: 'Rabi oscillation', omega: 1, detuning: 0, frequency: 0, time: 12.5663706144, steps: 200, t1: 0, t2: 0, initial: 0 },
   relaxation: { name: 'Excited-state relaxation', omega: 0, detuning: 0, frequency: 0, time: 10, steps: 200, t1: 4, t2: 6, initial: 1 },
+  ramsey_detuned: { name: 'Detuned damped Rabi (Δ=1.5)', omega: 2, detuning: 1.5, frequency: 0, time: 12, steps: 300, t1: 12, t2: 8, initial: 0 },
+  dephasing: { name: 'Pure T2 dephasing (no T1)', omega: 1.2, detuning: 0.4, frequency: 0, time: 10, steps: 240, t1: 0, t2: 3, initial: 0 },
 };
 
 function numberIn(value, min, max, label, integer = false) {
@@ -116,6 +131,74 @@ export function reducedQubit(amplitudes, qubits, selection) {
     purity: p0 * p0 + p1 * p1 + 2 * (re * re + im * im),
     entropy: -eigenvalues.reduce((sum, p) => p > 0 ? sum + p * Math.log2(p) : sum, 0),
   };
+}
+
+/** Exact 2-qubit partial trace ρ_ab for any distinct pair (qa, qb) in a 2–6 qubit statevector. */
+export function reducedTwoQubit(amplitudes, qubits, qa, qb) {
+  if (qubits < 2) throw new Error('Two-qubit subsystem reduction requires at least two qubits.');
+  numberIn(qa, 0, qubits - 1, 'First subsystem wire', true);
+  numberIn(qb, 0, qubits - 1, 'Second subsystem wire', true);
+  if (qa === qb) throw new Error('Select two distinct subsystem wires.');
+  amplitudeRows(amplitudes, qubits);
+  const re = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+  const im = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+  const nStates = 1 << qubits;
+  const maskA = 1 << qa, maskB = 1 << qb;
+  for (let i = 0; i < nStates; i++) {
+    const ba = (i & maskA) ? 1 : 0, bb = (i & maskB) ? 1 : 0;
+    const rowIdx = (ba << 1) | bb;
+    const env = i & ~(maskA | maskB);
+    const ar = amplitudes[2 * i], ai = amplitudes[2 * i + 1];
+    for (let colIdx = 0; colIdx < 4; colIdx++) {
+      const j = env | ((colIdx & 2) ? maskA : 0) | ((colIdx & 1) ? maskB : 0);
+      const br = amplitudes[2 * j], bi = amplitudes[2 * j + 1];
+      re[rowIdx][colIdx] += ar * br + ai * bi;
+      im[rowIdx][colIdx] += ai * br - ar * bi;
+    }
+  }
+  const trace = re[0][0] + re[1][1] + re[2][2] + re[3][3];
+  let purity = 0;
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) purity += re[r][c] * re[r][c] + im[r][c] * im[r][c];
+  return { qa, qb, re, im, trace, purity };
+}
+
+/** Generate a standalone, formula-safe, offline HTML publication report for a verified Research Studio run. */
+export function buildResearchHtmlReport(run, checkpointIdx = null) {
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const { manifest, snapshots, artifacts } = run.result;
+  const idx = checkpointIdx === null ? snapshots.length - 1 : Math.max(0, Math.min(snapshots.length - 1, checkpointIdx));
+  const isCircuit = manifest.input.kind === 'circuit';
+  let bodyTable = '';
+  if (isCircuit) {
+    const rows = amplitudeRows(snapshots[idx].amplitudes, manifest.input.circuit.qubits);
+    bodyTable = `<h2>Statevector Checkpoint ${idx} / ${snapshots.length - 1}</h2>
+      <table><thead><tr><th>Basis</th><th>Real</th><th>Imaginary</th><th>Probability</th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>|${esc(r.basis)}⟩</td><td>${r.re.toPrecision(6)}</td><td>${r.im.toPrecision(6)}</td><td>${r.probability.toPrecision(6)}</td></tr>`).join('')}
+      </tbody></table>
+      <h2>OpenQASM 3.0</h2><pre>${esc(artifacts.qasm)}</pre>`;
+  } else {
+    bodyTable = `<h2>Lindblad Dynamics Time Series (${snapshots.length} checkpoints)</h2>
+      <p>Final trace: ${artifacts.refined.trace.toPrecision(6)} · Final step-refinement Δ⟨Z⟩: ${artifacts.finalZDifference.toExponential(3)}</p>
+      <table><thead><tr><th>Checkpoint</th><th>Time (µs)</th><th>⟨Z⟩</th><th>P(|1⟩)</th><th>Purity</th></tr></thead><tbody>
+      ${snapshots.filter((_, i) => i % Math.max(1, Math.floor(snapshots.length / 40)) === 0 || i === snapshots.length - 1)
+        .map(r => `<tr><td>${r.sequence}</td><td>${r.time.value.toPrecision(5)}</td><td>${r.z.toPrecision(6)}</td><td>${((1 - r.z) / 2).toPrecision(6)}</td><td>${r.purity.toPrecision(6)}</td></tr>`).join('')}
+      </tbody></table>`;
+  }
+  const noteBlock = manifest.note ? `<h2>Researcher Note</h2><p>${esc(manifest.note)}</p>` : '';
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(run.name)} — Sansqrit Visual Report</title>
+<style>body{font-family:system-ui,sans-serif;max-width:920px;margin:28px auto;padding:0 18px;color:#0f172a;line-height:1.5}
+h1,h2{margin-top:22px}table{border-collapse:collapse;width:100%;font-size:13px;font-family:ui-monospace,monospace}
+th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left}th{background:#f1f5f9}
+pre{background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:6px;overflow:auto;font-size:12px}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:8px;font-size:13px}</style></head>
+<body><h1>${esc(run.name)}</h1>
+<div class="meta">
+  <div><strong>Run ID:</strong> ${esc(run.id)}</div><div><strong>Backend:</strong> ${esc(manifest.backend)}</div>
+  <div><strong>Engine:</strong> ${esc(manifest.engineVersion || 'Rust')}</div><div><strong>Completed:</strong> ${esc(manifest.completedAt)}</div>
+  <div><strong>Experiment Hash:</strong> ${esc(manifest.experimentVersion)}</div><div><strong>Payload Checksum:</strong> ${esc(manifest.payloadChecksum)}</div>
+</div>${noteBlock}
+<h2>Model Assumptions &amp; Warnings</h2><ul>${(manifest.warnings || []).map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+${bodyTable}</body></html>`;
 }
 
 export function zzCorrelations(amplitudes, qubits) {
@@ -237,11 +320,12 @@ export async function executeResearchRun(api, draft, appVersion, progress, signa
     throw new Error('Select a supported research workflow.');
   }
   checkActive();
+  const note = String(draft.note || '').trim().slice(0, 600);
   const manifest = {
     schemaVersion: 1, runId, experimentVersion, input, backend, engineVersion: engineVersion ?? null, appVersion,
     precision: 'float64', runtime: { platform: globalThis.navigator?.platform || null }, representation: input.kind === 'circuit' ? 'complex128 statevector' : 'Lindblad observables',
     basisOrder: BASIS, startedAt, completedAt: new Date().toISOString(), durationMs: performance.now() - started,
-    seed: seed ?? null, shots: shots ?? null, exact, warnings,
+    seed: seed ?? null, shots: shots ?? null, exact, warnings, ...(note ? { note } : {}),
   };
   manifest.payloadChecksum = await sha256({ manifest, snapshots, artifacts });
   checkActive();
