@@ -15,7 +15,7 @@ const AREAS = [
   ['arcade', 'star', 'Quantum Arcade', '4 engine-backed interactive games (Bloch Target Rush, QEC Syndrome Detective, Gate Golf, Entanglement Maze).'],
   ['flow', 'flow', 'Flow Canvas (1,014 Examples)', 'Block-and-wire builder with 1,000 real-world quantum workflows (Biology, Astronomy & 2026 Frontiers) and block answers.'],
   ['optimize', 'estimate', 'Optimisation & Benchmark Hub', 'Classical exact baselines vs QAOA plus QOBLIB, DIMACS, QUBO & TSPLIB public benchmark importer.'],
-  ['learn', 'text', 'Tutorials & Handbook (396+)', 'Kid-friendly, deeply detailed articles, 19 offline SVG diagrams, and 10 live interactive QASM circuit labs.'],
+  ['learn', 'text', 'Tutorials & Handbook (460)', '460 plain-English illustrated chapters (2,000+ words each), 37 offline SVG diagrams, quizzes, and 10 live QASM labs.'],
   ['transpiler', 'transpile', 'Transpiler & ZX-Calculus', 'Layout, routing, ZX phase-gadget simplification, pass timeline and equivalence check.'],
   ['simulators', 'noise', 'Simulators & Noise', 'State vector, density matrix, stabilizer, MPS and sparse backends, a backend planner and noise models.'],
   ['matrix', 'matrix', 'Matrix Engine', 'Structural plans, coefficient palettes and block-level reuse, with measured cold and warm costs.'],

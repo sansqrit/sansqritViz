@@ -1,6 +1,6 @@
 # Sansqrit Visual 4.0.0 — Knowledge & LLM Crawl Index
 
-Everything in this repository is structured for humans, kids learning quantum computing, search engines, LLMs (ChatGPT, Gemini, Claude, Perplexity), and Hugging Face fine-tuning pipelines.
+Everything in this repository is structured for learners, engineers, search engines, LLMs (ChatGPT, Gemini, Claude, Perplexity), and Hugging Face fine-tuning pipelines.
 
 - **LLM Index**: [`llms.txt`](../llms.txt) · [`llms-full.txt`](../llms-full.txt)
 - **Examples Library**: [`examples/README.md`](../examples/README.md) (1000 pure quantum `.sq` + `.rs` workflows across 40 groups, 4 BPMN workflows, 14 flagship guides)

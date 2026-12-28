@@ -1,7 +1,7 @@
 /**
- * Tutorials (`#/learn`) — Complete, Kid-Friendly Illustrated Quantum Encyclopedia
- * covering 460+ deeply detailed 2,000+ word chapters across 20 Parts, 37 offline SVG
- * diagrams, 10 live interactive QASM circuit labs, and interactive self-check quizzes!
+ * Tutorials (`#/learn`) — Complete Illustrated Quantum Reference & Learning Portal
+ * covering 460 detailed 2,000+ word chapters across 20 Parts, 37 offline SVG
+ * diagrams, 10 live interactive QASM circuit labs, and self-check quizzes.
  */
 import { h, btn, mount, alertBox, tag, markdown, esc, css } from '../ui.js';
 import { circuitPreview } from '../circuit_canvas.js';
@@ -81,7 +81,7 @@ function shortLabel(s, max = 34) {
 
 const AUDIENCE_FILTERS = [
   { id: 'all', label: 'All (20 Parts)', match: () => true },
-  { id: 'kids', label: 'Kids Start Here', match: (n) => [1, 2, 18, 19, 20].includes(n) },
+  { id: 'kids', label: 'Fundamentals', match: (n) => [1, 2, 18, 19, 20].includes(n) },
   { id: 'science', label: 'Bio, Space & 2026', match: (n) => [11, 12, 13, 14, 15, 16, 17].includes(n) },
   { id: 'tools', label: 'Tabs, Blocks & Engine', match: (n) => [3, 4, 5, 6, 7, 8, 9, 10].includes(n) },
 ];
@@ -197,7 +197,7 @@ export default {
     function renderQuiz(quizList) {
       if (!quizList || !quizList.length) return null;
       const box = h('div', { class: 'tut-quiz' },
-        h('strong', { style: 'font-size:15px' }, 'Quick Fun Self-Check Quiz (Click an Answer!)'));
+        h('strong', { style: 'font-size:15px' }, 'Check Your Understanding'));
       quizList.forEach((item, qi) => {
         const fb = h('div', { class: 'small', style: 'margin-top:6px' });
         const optBtns = item.options.map((opt, oi) => {
@@ -209,7 +209,7 @@ export default {
               const ok = oi === item.answer;
               b.classList.add(ok ? 'right' : 'wrong');
               if (!ok) optBtns[item.answer].classList.add('right');
-              mount(fb, alertBox(ok ? 'ok' : 'warn', '', h('span', { html: `<strong>${ok ? 'Spot on! ' : 'Almost! '}</strong>${inlineHtml(item.explain)}` })));
+              mount(fb, alertBox(ok ? 'ok' : 'warn', '', h('span', { html: `<strong>${ok ? 'Correct. ' : 'Not quite. '}</strong>${inlineHtml(item.explain)}` })));
             },
           }, `${String.fromCharCode(65 + oi)}. ${opt}`);
           return b;
@@ -240,7 +240,7 @@ export default {
           isRead ? tag('✓ Read', 'green') : null,
           A.route ? btn(`Open ${A.route}`, { sm: true, kind: 'ghost', onClick: () => ctx.nav(A.route) }) : null),
         h('h1', { style: 'margin:4px 0 10px' }, A.title.replace(/`/g, '')),
-        h('div', { class: 'tut-analogy' }, h('strong', 'Kid-Friendly Analogy: '), h('span', { html: inlineHtml(A.kidAnalogy) })),
+        h('div', { class: 'tut-analogy' }, h('strong', 'Analogy: '), h('span', { html: inlineHtml(A.kidAnalogy) })),
         A.diagram && DIAGRAMS[A.diagram] ? h('div', { html: DIAGRAMS[A.diagram] }) : null,
         L ? renderInteractiveLesson(L) : null,
         toc.length > 1 ? h('div', { class: 'tut-toc' },
@@ -252,7 +252,7 @@ export default {
           ? h('div', { style: 'margin-top:14px' }, h('strong', { class: 'small muted' }, 'Companion Visual Diagram'), h('div', { html: DIAGRAMS[A.diagram2] }))
           : null,
         renderQuiz(A.quiz),
-        A.tryIt ? h('div', { class: 'tut-try' }, h('strong', 'Try It Yourself Right Now: '), h('span', { html: inlineHtml(A.tryIt) })) : null,
+        A.tryIt ? h('div', { class: 'tut-try' }, h('strong', 'Try It Yourself: '), h('span', { html: inlineHtml(A.tryIt) })) : null,
         h('div', { class: 'tut-pager' },
           prev ? btn(`← ${shortLabel(prev.title)}`, { sm: true, onClick: () => openArticle(prev.id) }) : h('span'),
           btn(isRead ? '✓ Marked Read' : 'Mark Read', { sm: true, kind: isRead ? 'ghost' : 'primary', onClick: () => { done[A.id] = !done[A.id]; ctx.store.set('learn.done', done); renderTree(); renderArticle(); } }),
@@ -262,7 +262,7 @@ export default {
     searchIn.oninput = () => { query = searchIn.value; renderTree(); };
 
     el.append(
-      h('div', { class: 'page-head' }, h('h1', 'Tutorials & Kids’ Illustrated Quantum Encyclopedia'), headStats),
+      h('div', { class: 'page-head' }, h('h1', 'Tutorials & Quantum Handbook'), headStats),
       h('div', { class: 'page-scroll' }, h('div', { class: 'tut-shell' }, navPane, bodyPane)));
     renderPills();
     renderTree();

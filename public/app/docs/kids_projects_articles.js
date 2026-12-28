@@ -1,11 +1,11 @@
 /**
- * public/app/docs/kids_projects_articles.js — Part 20: Hands-On Kid Projects,
- * Science Fair Starter Kit & Plain-English A–Z Quantum Encyclopedia (17 NEW articles).
+ * public/app/docs/kids_projects_articles.js — Part 20: Hands-On Projects,
+ * Lab Report Guide & Plain-English A–Z Quantum Glossary (17 chapters).
  */
 
 const kp = (id, sub, title, kidAnalogy, diagram, diagram2, route, level, content, tryIt) => ({
   id,
-  section: '20. Kid Projects, Science Fair & A–Z Glossary',
+  section: '20. Hands-On Projects & A–Z Glossary',
   sub,
   title,
   kidAnalogy,
@@ -55,8 +55,8 @@ Compare a clean **BB84** quantum key exchange against a noisy/intercepted channe
 3. Click **\`Ideal Shot Counts\`** vs **\`Noisy\`** to observe how channel disturbance raises bit errors (QBER) and alerts Alice & Bob!`,
     'Open Flow Canvas (#/flow) → Examples → open Q929 and press Run!'),
 
-  kp('prj-grover', '12 Hands-On Projects', 'Project 4: Find the Hidden Treasure Box with Grover’s Magnifying Glass',
-    'Hide one secret 3-bit code out of 8 boxes and watch Grover’s amplitude wave find it in just 2 magical flips!',
+  kp('prj-grover', '12 Hands-On Projects', 'Project 4: Find a Marked 3-Bit Target with Grover’s Search',
+    'Mark one 3-bit code out of 8 states and watch Grover’s amplitude amplification isolate it in just 2 oracle-diffuser iterations.',
     'grover_haystack', 'interference_waves', 'synthesize', 'Beginner',
     `## What You Will Build
 Use the **Functional Circuit Synthesizer (#/synthesize)** to automatically synthesize 1-iteration vs. 2-iteration Grover circuits—zero manual gate wiring!
@@ -89,7 +89,7 @@ A 5-block Flow Canvas noise-fighting workbench!
     'Wire algo_bell → zne in Flow Canvas (#/flow) and watch ZNE pull noisy ZZ closer to +1.0!'),
 
   kp('prj-qec', '12 Hands-On Projects', 'Project 7: Build a 5-Qubit Error-Correction Shield & Play Syndrome Detective',
-    'Become a quantum superhero decoding flashing red stabilizer lights before noise corrupts your logical qubit!',
+    'Decode flashing red stabilizer indicators to locate and correct bit-flip errors before they cause a logical flip.',
     'qec_surface_patch', 'arcade_games', 'arcade', 'Beginner',
     `## What You Will Build & Play
 1. Open **Quantum Arcade (#/arcade)** → **Syndrome Detective (QEC)** and decode 5 rounds in a row without causing a logical flip!
@@ -151,55 +151,55 @@ A 5-block Flow Canvas noise-fighting workbench!
 5. **Honest Conclusion**: Explain both what worked AND what real hardware limits remain!`,
     'Pick any of Projects 1–12 above and export its HTML Lab Report to attach to your science fair board!'),
 
-  kp('gloss-ag', 'A–Z Kids’ Quantum Dictionary', 'Kids’ A–G Quantum Dictionary (Amplitude to Gate Fidelity)',
-    'Every fancy quantum word translated into everyday plain English you can explain to your friends at lunch!',
+  kp('gloss-ag', 'A–Z Quantum Glossary', 'Quantum Glossary: A–G (Amplitude to Fidelity)',
+    'Core quantum terms translated into direct, plain English with everyday analogies.',
     'gates_gallery', 'bloch_sphere', 'learn', 'Beginner',
-    `## Plain-English Dictionary: A through G
-| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+    `## Plain-English Glossary: A through G
+| Term | Plain-English Meaning | Everyday Analogy |
 |---|---|---|
 | **Amplitude (\`α, β\`)** | The wave height + direction of a quantum outcome; square it to get probability! | Height & angle of a water ripple |
 | **Ancilla Qubit** | A temporary scratchpad qubit used during math and cleaned back to \`\|0⟩\`. | Scratch paper during a math quiz |
 | **Ansatz** | A customizable starter circuit with adjustable rotation dials (used in VQE/QAOA). | A clay sculpture you mold until it fits |
-| **Bell State** | Two maximally entangled twin qubits (\`\|00⟩ + \|11⟩\`). | Two magic dice that always match |
+| **Bell State** | Two maximally entangled twin qubits (\`\|00⟩ + \|11⟩\`). | Two correlated dice that always match |
 | **Bloch Sphere** | A 3D globe showing every possible single-qubit pure state. | Earth map: North=\`\|0⟩\`, South=\`\|1⟩\` |
-| **CBOM** | Cryptography Bill of Materials — inventory list of every encryption lock you use. | Checklist of every lock in a castle |
-| **Clifford Gate** | Fast gates (\`H, S, CX\`) simulatable up to 4,096 qubits via Stabilizer! | Easy Lego bricks (need \`T\` for full magic!) |
-| **CNOT / CX** | Two-qubit gate that flips Target if Control is \`\|1⟩\` — creates entanglement! | Domino chain switch |
-| **Decoherence** | Unwanted room noise destroying superposition before a calculation finishes. | Earthquake shaking a card tower |
-| **Entanglement** | Deep quantum link where qubits share one combined fate across any distance. | Inseparable twin compasses |
+| **CBOM** | Cryptography Bill of Materials — inventory list of every encryption lock you use. | Checklist of every lock in a building |
+| **Clifford Gate** | Fast gates (\`H, S, CX\`) simulatable up to 4,096 qubits via Stabilizer! | Basic gates (add \`T\` for universality) |
+| **CNOT / CX** | Two-qubit gate that flips Target if Control is \`\|1⟩\` — creates entanglement! | Conditional domino switch |
+| **Decoherence** | Unwanted environmental noise destroying superposition before a calculation finishes. | Vibrations toppling a balanced tower |
+| **Entanglement** | Deep quantum link where qubits share one combined state across any distance. | Linked twin compasses |
 | **Fidelity** | Score from 0% to 100% measuring how close your actual state is to the ideal target. | Bullseye accuracy score |`,
-    'Bookmark this dictionary and check H–P and Q–Z right below!'),
+    'Bookmark this glossary and continue with H–P and Q–Z below.'),
 
-  kp('gloss-hp', 'A–Z Kids’ Quantum Dictionary', 'Kids’ H–P Quantum Dictionary (Hadamard to Post-Quantum Cryptography)',
-    'More big quantum vocabulary unlocked in plain, friendly English!',
+  kp('gloss-hp', 'A–Z Quantum Glossary', 'Quantum Glossary: H–P (Hadamard to Post-Quantum Cryptography)',
+    'Key quantum terminology from Hadamard gates to Post-Quantum Cryptography in plain English.',
     'interference_waves', 'pqc_shield', 'learn', 'Beginner',
-    `## Plain-English Dictionary: H through P
-| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+    `## Plain-English Glossary: H through P
+| Term | Plain-English Meaning | Everyday Analogy |
 |---|---|---|
 | **Hadamard (\`H\`)** | Turns \`\|0⟩\` into an equal 50/50 spinning blend \`\|+⟩\`. | Tossing a coin straight into the air |
 | **Hamiltonian (\`H\`)** | Energy rulebook of a molecule, magnet, or optimization puzzle. | Rulebook telling you the cost of every state |
 | **Interference** | Waves adding up (bright/winner) or canceling out (dark/wrong answer erased). | Noise-canceling headphones |
-| **Logical Qubit** | One super-reliable protected qubit built from a team of noisy physical qubits. | A superhero team guarding one treasure |
+| **Logical Qubit** | One protected error-corrected qubit built from a group of noisy physical qubits. | A team guarding a single vault |
 | **Matrix** | A neat grid of numbers representing how a quantum gate transforms qubits. | Number transformer machine |
-| **ML-KEM (FIPS 203)** | NIST's new quantum-safe lattice key-exchange lock replacing RSA/ECDH. | Unpickable multi-dimensional maze lock |
-| **NISQ** | Noisy Intermediate-Scale Quantum — today's bridge era before full fault tolerance. | Early airplanes before modern jumbo jets |
+| **ML-KEM (FIPS 203)** | NIST's new quantum-safe lattice key-exchange lock replacing RSA/ECDH. | Multi-dimensional lattice lock |
+| **NISQ** | Noisy Intermediate-Scale Quantum — today's bridge era before full fault tolerance. | Early airplanes before modern jets |
 | **OpenQASM** | Standard text language for writing and sharing quantum circuits anywhere. | Sheet music for quantum computers |
-| **Oracle** | A black-box circuit that recognizes winning answers and flips their phase. | Secret referee nodding yes/no |
+| **Oracle** | A black-box circuit that recognizes winning answers and flips their phase. | Referee marking matching inputs |
 | **Phase** | Hidden rotation direction of a quantum wave that controls interference. | Direction a clock hand points |
-| **PQC** | Post-Quantum Cryptography — classical math locks safe from quantum computers! | Upgraded steel locks installed TODAY |`,
-    'Try spotting 5 of these words live inside Circuit Composer (#/composer) and PQC Lab (#/pqc)!'),
+| **PQC** | Post-Quantum Cryptography — classical math locks safe from quantum computers! | Upgraded steel locks installed today |`,
+    'Try spotting 5 of these terms live inside Circuit Composer (#/composer) and PQC Lab (#/pqc).'),
 
-  kp('gloss-qz', 'A–Z Kids’ Quantum Dictionary', 'Kids’ Q–Z Quantum Dictionary (QAOA to Zero-Noise Extrapolation)',
-    'The final third of your pocket quantum encyclopedia — from QAOA all the way to ZNE!',
+  kp('gloss-qz', 'A–Z Quantum Glossary', 'Quantum Glossary: Q–Z (QAOA to Zero-Noise Extrapolation)',
+    'The final section of the plain-English quantum glossary — from QAOA to ZNE.',
     'qec_surface_patch', 'noise_zne', 'learn', 'Beginner',
-    `## Plain-English Dictionary: Q through Z
-| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+    `## Plain-English Glossary: Q through Z
+| Term | Plain-English Meaning | Everyday Analogy |
 |---|---|---|
 | **QAOA** | Hybrid quantum-classical pulse algorithm for graph & routing optimization. | Alternating shake-and-settle puzzle solver |
 | **QEC** | Quantum Error Correction — fixing bumped qubits using stabilizer parity checks. | Outvoting a misheard whisper without peeking |
 | **QFT** | Quantum Fourier Transform — finds hidden repeating rhythms in waves. | Musical prism separating chords into notes |
 | **QKD (BB84)** | Sharing secret keys with single photons so any spy leaves detectable errors. | Disappearing-ink postcards |
-| **Qubit** | Basic unit of quantum info: \`α\|0⟩ + β\|1⟩\`. | Spinning magic coin |
+| **Qubit** | Basic unit of quantum info: \`α\|0⟩ + β\|1⟩\`. | Spinning coin in mid-air |
 | **Shot** | One single run + measurement of a quantum circuit (typically 1,024+ shots). | One roll of the dice |
 | **Superposition** | Being in a weighted wave blend of multiple basis states before measurement. | Playing a musical chord |
 | **Syndrome** | Flashing parity clue telling a QEC decoder WHERE an error occurred. | Smoke detector pointing to the right room |
@@ -212,7 +212,7 @@ A 5-block Flow Canvas noise-fighting workbench!
   kp('prj-30day', 'Science Fair & Reference', 'Your 30-Day Quantum Explorer Roadmap (Beginner to Builder)',
     'Follow this fun 4-week adventure map—just 15 minutes a day turns you from a total beginner into someone who builds real quantum circuits, workflows, and Rust apps!',
     'quantum_2026_map', 'arcade_games', 'home', 'Beginner',
-    `## Week 1 — Quantum Superpowers (Days 1–7)
+    `## Week 1 — Quantum Fundamentals (Days 1–7)
 - Read **Part 18** (*Why Tiny Things Act Differently*, *Superposition*, *Phase*, *Interference*, *Entanglement*).
 - Complete **Interactive Lessons 1–5** in **Part 2** and earn 15 stars in **Quantum Arcade (#/arcade)**!
 

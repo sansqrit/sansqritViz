@@ -5,7 +5,7 @@
  *   Part 15: Quantum Computing in Astronomy & Astrophysics — Q651–Q800 (7 articles)
  *   Part 16: 2026 Worldwide Quantum Frontiers — Q801–Q1000 (9 articles)
  *
- * Every article pairs kid-friendly analogies with authentic 2025–2026 research, concrete
+ * Every article pairs clear everyday analogies with authentic 2025–2026 research, concrete
  * practical problem statements, and exact block-by-block answers inside Sansqrit Visual.
  */
 
@@ -91,7 +91,7 @@ Every workflow in \`Q501\`–\`Q1000\` wires **22 to 25 blocks** into 4 clean ro
     '13. 2026 Worldwide Quantum Landscape',
     'Using the 1,000-Example Bank',
     'How to Read Problems & Block-Based Answers in the 1,014-Example Library',
-    'Every example is like a cookbook recipe card: the Problem tells you what meal to cook, the Answer tells you which LEGO kitchen tools make it, and Open in Canvas drops the whole working kitchen onto your table!',
+    'Every example works like a recipe card: the Problem states the objective, the Answer lists which blocks solve it, and Open in Canvas loads the complete runnable graph onto your workspace.',
     `## 1. Anatomy of Every Example Card (\`Q001\`–\`Q1000\`)
 When you click **Examples** in **Flow Canvas** (\`#/flow\`), you can browse **1,014 ready-to-run workflows**:
 - **500 Core Industry & Science** (\`Q001\`–\`Q500\`, 20 groups)
@@ -178,7 +178,7 @@ Every simulation carries a Truth Label (\`exact\`, \`simulated\`, \`approximate\
     '14. Biology & Life Sciences (Q501–Q650)',
     'Biology Overview',
     'Why Living Cells Need Quantum Physics: 150 Biological Workflows (Q501–Q650)',
-    'Classical AI like AlphaFold is amazing at taking a photo of a folded origami bird—but quantum computing shows you the actual forces folding the paper, electrons jumping inside enzymes, and protons tunneling through walls!',
+    'Classical AI like AlphaFold predicts static folded shapes well, while quantum simulation models the underlying electron interactions, bond energetics, and proton tunneling inside active sites.',
     `## 1. The 2026 Convergence of Biology and Quantum Computing
 Even after AlphaFold revolutionized static protein structure prediction, **six biological frontiers still hit exponential classical walls**:
 1. **Protein Folding & Structural Biophysics (\`Q501\`–\`Q525\`)**: Free-energy landscapes, mRNA pseudoknots, Cryo-EM ensembles, and allosteric transitions (inspired by Kipu/IonQ 3D folding & Haiqu 120-qubit structural circuits).
@@ -588,7 +588,7 @@ Covers NEA deflection, LEO debris avoidance, DSN 70 m antennas, JWST/Roman queue
     '16. 2026 Worldwide Frontiers (Q801–Q1000)',
     'Eight Frontier Pillars',
     'Below-Threshold QEC & Logical Qubit Fleets (Q801–Q825)',
-    'Think of a logical qubit like a superhero team where 17 or 49 physical qubits constantly watch each other’s backs and fix mistakes faster than noise can sneak in!',
+    'A logical qubit works like a coordinated error-checking crew where 17 or 49 physical qubits continuously monitor parity and correct faults faster than noise accumulates.',
     `## 1. Key Problems & Block Answers (\`Q801\`–\`Q825\`)
 - **\`Q801\` — Below-Threshold Surface Code Distance-3 Exponential Suppression**: \`code_error\` + \`line_chart\` + \`engine_qec_code\` plot logical vs physical error curves alongside 4-technology FTQC budgets in \`resources\`.
 - **\`Q802\` — Bivariate Bicycle qLDPC High-Rate Logical Memory**: \`code_error\` + \`engine_resource_estimate\` + \`resources\` compare constant-rate logical overhead across nanosecond and microsecond qubit platforms.
@@ -749,7 +749,7 @@ Drag **\`PQC CBOM scanner\`** (\`pqc_cbom_scan\`) or **\`ML-KEM (FIPS 203) test\
     '17. New 2026 Product Suite',
     'Functional Compilation',
     'Functional Circuit Synthesizer (#/synthesize): Intent-Driven Pareto Exploration',
-    'Instead of placing 60 tiny LEGO bricks one by one, tell the Synthesizer "build me a 4-control switch or a 3-bit quantum adder"—it hands you a whole chart of smart blueprints so you can pick the smallest OR fastest one!',
+    'Instead of manually placing 60 individual gates, tell the Synthesizer to build a 4-control switch or a 3-bit quantum adder — it generates competing blueprints so you can pick the smallest width or shortest depth.',
     `## 1. Closing the Classiq Functional-Modeling Gap
 Manual gate-by-gate wiring breaks down quickly past 4–5 qubits. **Functional Circuit Synthesizer** (\`#/synthesize\`) accepts high-level models (\`mcx\`, \`adder\`, \`state_prep\`, \`grover_oracle\`, \`trotter_ising\`, \`qaoa_graph\`, \`qft_approx\`) and hardware constraints (\`Max Qubits\`, \`Max Depth\`):
 - Generates competing implementations (e.g., **Ancilla-Free Gray-Code** vs **V-Chain Exact** vs **Margolus Relative-Phase CX-Optimal**; **Draper QFT Adder** vs **Approximate Draper** vs **Ripple-Carry Clifford+T**).
@@ -809,7 +809,7 @@ Open **Optimisation Lab** (\`#/optimize\`) → **Public Benchmarks (QOBLIB / DIM
     '17. New 2026 Product Suite',
     'Interactive Learning & Onboarding',
     'Quantum Arcade (#/arcade): 4 Engine-Backed Challenge Games',
-    'Learning quantum computing should feel like beating boss levels in a video game—except every move runs real quantum physics under the hood!',
+    'Interactive puzzles turn abstract gate math, error decoding, and circuit simplification into hands-on drills powered by the live quantum simulator.',
     `## 1. Four Live Quantum Simulator Games
 1. **Bloch Target Rush**: Rotate a qubit on the live Bloch sphere using minimal gates (\`H, X, Y, Z, S, T\`) to hit target states within par!
 2. **Syndrome Detective (QEC Decoding)**: Red stabilizer tiles flash when bit-flip errors strike a 5-qubit code—click faulty data qubits to clear all syndromes without triggering a logical error!

@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T04:15:58.601Z",
+ "at": "2026-12-28T04:32:25.723Z",
  "totals": {
   "files": 3563,
-  "bytes": 42297871
+  "bytes": 42296111
  },
- "digest": "b3194198110c619fc7d791cc312fd2916c594bc847c4335f348689bd73c7d858",
+ "digest": "75384cbf4a7b75ded83d6f9c50f0432e7e2366e4ca8cf2661e0ab2e744d07044",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 39,
-   "bytes": 141803
+   "files": 41,
+   "bytes": 147435
   },
   {
    "path": "workspace",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "7221293798dacb6a7abd4ee2bfc1a6d942b8b8609dcac68d34c24f79c476d2f4"
+   "sha256": "8ab7315a193825834feb657f5b1d0b4e52507925ca655389cbd525a11b2c5c9d"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -278,8 +278,8 @@
   },
   {
    "path": "docs/EXAMPLES_ALL.json",
-   "bytes": 153782,
-   "sha256": "998b88fe068a481161146dbc56e67378e91a136ea2e0e5c4861e0f9309483f91"
+   "bytes": 153835,
+   "sha256": "d74d1bbff6a2a6a08f40f8c4c6ae234435eb2c4feceeec806281508b0b68f745"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -338,8 +338,8 @@
   },
   {
    "path": "docs/KNOWLEDGE_INDEX.md",
-   "bytes": 1687,
-   "sha256": "8c93c245a679c0e505c536d09e7ce10bf62e8f049c1b4fd0bb24f082fd57e0ec"
+   "bytes": 1667,
+   "sha256": "2a7a859594bbf80bf417ec7d5ed28cc9e98e2000ae4b69ef0b4171cec18c9cb1"
   },
   {
    "path": "docs/LEGACY_README.md",
@@ -363,13 +363,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8997,
-   "sha256": "abc85775364617009c6159a30da163edb28c37076ca2928d5e5e0fb0bff90d2e"
+   "bytes": 8995,
+   "sha256": "8d5673fd76b7319b0eeb66adaf0ec3efcbad3faa6f45e11cf282b5241a4582cd"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8675,
-   "sha256": "f10c1a73e3363354546e745278cd2761bb306377da9876852c41d66a6a4f3641"
+   "bytes": 8673,
+   "sha256": "2995986488311556e37692446ee808974da7fad4390ca4a0e66ab5110051fd32"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -419,12 +419,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 656026,
-   "sha256": "191b98c286e243d4f8e721dac38abf21990f004645315c81524f95f02d78cec0"
+   "sha256": "6d6f36eebc3727e349c1f99d26c53058df0912330c5f3f2615f990bbb697669c"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2762,
-   "sha256": "b5b3ab73bd703daf7b5167907f9cb5118f1d976c2d47b6527b7e14a6826f584c"
+   "sha256": "57f0160d7f45d9ece5316f117d92d47126bfa84e03bc412d8a43694379261fbd"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -15033,43 +15033,43 @@
   },
   {
    "path": "public/app/docs/articles.js",
-   "bytes": 107242,
-   "sha256": "9d5c60663ff4d893a575f0e122902a845366aeb8409a9b6ba42828f90324e8de"
+   "bytes": 107364,
+   "sha256": "2194232870fa3668ddb6a451dfc85f5b43cd7176adec5afe3f29d956860b507d"
   },
   {
    "path": "public/app/docs/block_guides.js",
-   "bytes": 5801,
-   "sha256": "c663ac2e4fd5bb4f4d32f0b86ead7c548585643b3cf5406482f28054281624de"
+   "bytes": 5836,
+   "sha256": "035bb69dacf0adb50eb982073110290c85249b390266c4dd9c1654e50d7efaaa"
   },
   {
    "path": "public/app/docs/diagrams.js",
-   "bytes": 39616,
-   "sha256": "0bbf708bca49b6a9db4844f86fffd65c01e47859ed56326aa72c4ea11bd96064"
+   "bytes": 39584,
+   "sha256": "0929286ee6310eb767ee98c2547159880c2ab895c95816d08360b52d58b41c6b"
   },
   {
    "path": "public/app/docs/enrich_articles.js",
-   "bytes": 99853,
-   "sha256": "17a6f881f4d340165b8242da89fc8b9875de598f2907654340a54aac16c8bb03"
+   "bytes": 97629,
+   "sha256": "991fe8869f50a22f4a88928a953ea20e5adc48aeb43c0ede501352b28e63539a"
   },
   {
    "path": "public/app/docs/frontiers_articles.js",
-   "bytes": 71660,
-   "sha256": "693eb478a786c2df9cf522b13b41f996ee992b4acb55340f3c2aced1ee6401d2"
+   "bytes": 71614,
+   "sha256": "b0ec215c690fff5963800c889df1669002441861bf474a20d6fafd0ac0d54db9"
   },
   {
    "path": "public/app/docs/kids_algo_articles.js",
-   "bytes": 25237,
-   "sha256": "19526cb95af07e08290cf31dad7a313d543cf659f8395f6a0efd70a65c3ecbcc"
+   "bytes": 25233,
+   "sha256": "6c4aa2347793d3141f5ed8409073bae55070985bd5e357658e1a7d47cdb58751"
   },
   {
    "path": "public/app/docs/kids_physics_articles.js",
-   "bytes": 28822,
-   "sha256": "f6f98a86e10aed2c3a12dd0c333cd418209a8fba70ee93d1cbc93ac0af6c749c"
+   "bytes": 28714,
+   "sha256": "980c5135dca647fe9a9659109c1d7e249bc66c3b6083d9890278ccc2cce3452b"
   },
   {
    "path": "public/app/docs/kids_projects_articles.js",
-   "bytes": 19570,
-   "sha256": "1cdedebf51e86e370800f50cbef81f0f3d00aef1e95cb9222bb1e5e58edfad14"
+   "bytes": 19467,
+   "sha256": "aa6c0a5c36560f8743da41bbf198a39647455d326a997999df13d716d3911303"
   },
   {
    "path": "public/app/editor.js",
@@ -15133,8 +15133,8 @@
   },
   {
    "path": "public/app/pages/arcade.js",
-   "bytes": 16206,
-   "sha256": "6bff77a59bf955e99b83899017fd38a7ce09fbf45b027b0f12f02d0460248bda"
+   "bytes": 16202,
+   "sha256": "bdbd4f7447d56ce565c340bfe197636b12afe5019f0e33175c5c70e2fc141ced"
   },
   {
    "path": "public/app/pages/catalog.js",
@@ -15208,8 +15208,8 @@
   },
   {
    "path": "public/app/pages/home.js",
-   "bytes": 7382,
-   "sha256": "a5e10df330687277bce2fdd1171cca336ad78f7dcc96324a3efffe2e25b7d56c"
+   "bytes": 7390,
+   "sha256": "137a4fda141b1be823ef48cd2ae7fcff703bf948a30d82df9c3dad07a72b220f"
   },
   {
    "path": "public/app/pages/jobs.js",
@@ -15223,8 +15223,8 @@
   },
   {
    "path": "public/app/pages/learn.js",
-   "bytes": 15822,
-   "sha256": "dd17d0160c88ef8e7f9642c29af7f19276acaafeea8e093d5f7df2236bb01ec6"
+   "bytes": 15736,
+   "sha256": "da4ed016cc292e82835ca907d2541022d48def5fae76d29d7c34b57834a42c81"
   },
   {
    "path": "public/app/pages/matrix.js",
@@ -16388,13 +16388,13 @@
   },
   {
    "path": "public/llms-full.txt",
-   "bytes": 987566,
-   "sha256": "9c4338c41a40adf2ec4891c57f6ff99ec651c5b9c1e28e0d7480db2a92f0f465"
+   "bytes": 988242,
+   "sha256": "366380d7b11edf252c7aafc306377f9bf3e1afc1d66f726e61d8957988af9e4f"
   },
   {
    "path": "public/llms.txt",
    "bytes": 3083,
-   "sha256": "4be80ed5d767bf72ee4d9f5f9b10ffd42e4582d395754ce604b6a9b6170b22c1"
+   "sha256": "2a6c8a8f41de44b91bea6ccb5f8dce21846a00e81b2a84d87d2449e1ffa32b73"
   },
   {
    "path": "public/robots.txt",
@@ -16743,8 +16743,8 @@
   },
   {
    "path": "scripts/export_examples_and_datasets.mjs",
-   "bytes": 28911,
-   "sha256": "c917ec614a220f7bbf7c5158ecf946a3502c087bb459e2d5e9109109030ed3cb"
+   "bytes": 28888,
+   "sha256": "eb8a056d4f712983cbb097c6c180e8bd4a43329367d9f04e75c54f4e02ceb2a7"
   },
   {
    "path": "scripts/flow_examples.mjs",

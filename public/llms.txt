@@ -26,5 +26,5 @@
 - [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1750 SFT instruction-tuning rows, 1000 quantum flows, 460 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **460 nested, kid-friendly chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, interactive quizzes, and **10 live QASM circuit challenges**.
+- **460 nested, plain-English chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, self-check quizzes, and **10 live QASM circuit challenges**.
 - Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (`Q501`–`Q650`)**, **Astronomy & Astrophysics (`Q651`–`Q800`)**, and **2026 Frontiers (`Q801`–`Q1000`)**.

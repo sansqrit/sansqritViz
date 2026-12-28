@@ -1,26 +1,26 @@
 /**
- * public/app/docs/block_guides.js — Builds detailed, nested, kid-friendly block-by-block
+ * public/app/docs/block_guides.js — Builds detailed, nested block-by-block
  * reference articles (Part 9) and native Rust Engine group guides (Part 10) directly from
- * the live `/api/v4/flow/catalog` payload so ports and settings never drift from the code!
+ * the live `/api/v4/flow/catalog` payload so ports and settings never drift from the code.
  */
 
 const ANALOGY_BY_GROUP = {
-  Sources: 'Think of this block like opening the kitchen pantry to grab fresh ingredients!',
-  Rows: 'Like sorting LEGO pieces or baseball cards to keep just the ones you need!',
-  Columns: 'Like trimming, renaming, or adding brand-new columns to your notebook table!',
-  Combine: 'Like snapping two halves of a puzzle together using a matching clue!',
-  Summarise: 'Like pouring a giant bowl of marbles into neat piles so you can count them fast!',
-  Quality: 'Like a detective’s magnifying glass hunting for missing or weird values!',
-  Learn: 'Like training a tiny robot helper to spot patterns and guess what comes next!',
-  Plan: 'Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!',
-  Algorithms: 'Like a famous magic trick ready to drop onto your quantum wire!',
-  Circuits: 'Like a workbench for building, twisting, measuring, and translating circuits!',
-  Run: 'Like pressing LAUNCH to watch your quantum circuit run with or without noise!',
-  'Quantum studies': 'Like a real science kit for molecules, magnets, error correction, and QML!',
-  Charts: 'Like a box of bright crayons turning numbers into pictures you can read at a glance!',
-  Outputs: 'Like putting your finished project in a shiny frame or saving it to disk!',
-  Flow: 'Like traffic lights, pause buttons, and helper code steering your flow!',
-  BPMN: 'Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!',
+  Sources: 'Think of this block like opening a supply pantry to pull raw data into your pipeline.',
+  Rows: 'Like sorting and filtering index cards to keep only the records you need.',
+  Columns: 'Like trimming, renaming, or adding computed columns to a spreadsheet table.',
+  Combine: 'Like matching two tables side by side on a shared key column.',
+  Summarise: 'Like grouping records into buckets to compute totals, counts, and averages.',
+  Quality: 'Like an inspection checklist scanning a dataset for missing or out-of-range values.',
+  Learn: 'Like fitting a model on labeled examples so it can predict unseen cases.',
+  Plan: 'Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.',
+  Algorithms: 'A packaged quantum subroutine ready to drop directly onto your circuit wires.',
+  Circuits: 'A workbench for building, compiling, measuring, and translating quantum circuits.',
+  Run: 'The execution stage that runs your quantum circuit ideally or under realistic hardware noise.',
+  'Quantum studies': 'A dedicated physics toolkit for chemistry, spin models, error correction, and QML.',
+  Charts: 'A plotting stage that turns result tables into readable offline SVG charts.',
+  Outputs: 'The final step that displays a table, writes a file, or exports a report.',
+  Flow: 'Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.',
+  BPMN: 'Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.',
 };
 
 function fmtPorts(list) {

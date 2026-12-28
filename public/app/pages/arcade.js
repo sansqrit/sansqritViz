@@ -1,6 +1,6 @@
 /**
  * public/app/pages/arcade.js — Quantum Arcade: 4 Engine-Backed Interactive Quantum Games
- * for workforce onboarding, classrooms, and kids learning quantum computing.
+ * for onboarding, classrooms, and self-paced quantum computing practice.
  * Every move runs on the real `src/core/statevector.js` exact quantum simulator!
  */
 import { h, btn, tabs, mount, alertBox, toast, tag, css } from '../ui.js';

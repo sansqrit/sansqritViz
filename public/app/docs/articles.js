@@ -1,6 +1,6 @@
 /**
- * public/app/docs/articles.js — Kid-friendly, deeply detailed, multi-level nested
- * documentation articles for Sansqrit Visual 4 (Parts 1–8, ~146 hand-crafted articles).
+ * public/app/docs/articles.js — Detailed, multi-level nested documentation
+ * articles for Sansqrit Visual 4 (Parts 1–8, ~146 hand-crafted articles).
  * Grounded directly in the repository's real code and docs/ handover files.
  */
 
@@ -35,12 +35,12 @@ const p = (id, sec, sub, title, analogy, what, steps, deep, tryIt, opts = {}) =>
 
 export const STATIC_ARTICLES = [
   // ═══════════════════════════════════════════════════════════════════════════
-  // PART 1 — WELCOME, KIDS' GUIDE & HOW THE TOOL WORKS (14 articles)
+  // PART 1 — WELCOME, FUNDAMENTALS & HOW THE TOOL WORKS (14 articles)
   // ═══════════════════════════════════════════════════════════════════════════
-  p('w-welcome', '1. Welcome & How It Works', 'Getting Started', 'Welcome to Sansqrit Visual!',
-    'Think of Sansqrit Visual like a giant LEGO laboratory on your computer where you can build quantum magic tricks, smart charts, and robot helpers!',
-    'Sansqrit Visual is a local quantum and data playground. You can snap **blocks** together, drag **gates** onto glowing qubit wires, write **Python or `.sq` code**, draw **BPMN process maps**, and inspect **real math** — all privately on your own computer without needing the internet.',
-    '1. Look at the **left sidebar**: every button is a different room in your lab.\n2. Start in **Circuit Composer** to play with qubits.\n3. Open **Flow Canvas** to connect blocks like LEGO bricks.\n4. Click **Examples** in Flow Canvas to explore **1,014 ready-to-run projects** (including Biology, Astronomy & 2026 Frontiers)!',
+  p('w-welcome', '1. Welcome & How It Works', 'Getting Started', 'Welcome to Sansqrit Visual',
+    'Think of Sansqrit Visual as a self-contained local workbench where you can build quantum circuits, data workflows, charts, and process models offline.',
+    'Sansqrit Visual is a local quantum and data workbench. You can connect **blocks** together, place **gates** onto qubit wires, write **Python or `.sq` code**, draw **BPMN process maps**, and inspect **exact linear algebra** — all privately on your own computer without needing the internet.',
+    '1. Look at the **left sidebar**: every button opens a dedicated studio.\n2. Start in **Circuit Composer** to experiment with qubits and gates.\n3. Open **Flow Canvas** to connect typed data and quantum blocks.\n4. Click **Examples** in Flow Canvas to explore **1,014 ready-to-run projects** (including Biology, Astronomy & 2026 Frontiers).',
     'Every page runs inside `public/app/pages/<id>.js` and talks to a zero-dependency Node.js server (`src/server/server.js`) plus a zero-crate native Rust engine (`rust/bin/sqv-engine.exe`).',
     'Press `Ctrl+K` right now to jump to any room in the lab by typing its name!', { diagram: 'arch_overview', route: 'home' }),
 
@@ -58,22 +58,22 @@ export const STATIC_ARTICLES = [
     'Each page follows the contract in `docs/UI_CONTRACT.md`: `export default { mount(el, ctx, params) { return () => cleanup; } }`.',
     'Try jumping between `composer`, `matrix`, `flow`, and `packages` using only `Ctrl+K`!', { route: 'home', sourceDoc: 'docs/UI_CONTRACT.md' }),
 
-  p('w-qubits', '1. Welcome & How It Works', 'Quantum Basics for Kids', 'What Is a Qubit? (Spinning Magic Coin!)',
-    'A normal bit is a coin lying flat on a table: Heads (0) or Tails (1). A qubit is a coin spinning fast in the air!',
-    'Normal computers use **bits** that are always `0` OR `1`. Quantum computers use **qubits** that can be in a **superposition** — a blend of `|0⟩` and `|1⟩` written as `α|0⟩ + β|1⟩`. When you measure (peek at) the spinning coin, it lands on `0` with chance `|α|²` or `1` with chance `|β|²`!',
-    '1. Open **Circuit Composer**.\n2. Start with one wire at `|0⟩`.\n3. Drop an **`H` (Hadamard)** gate on it — now it is spinning!\n4. Watch the probability bars change to **50% `0`** and **50% `1`**.',
+  p('w-qubits', '1. Welcome & How It Works', 'Quantum Basics', 'What Is a Qubit? (Superposition Explained)',
+    'A classical bit is a coin lying flat on a table: Heads (0) or Tails (1). A qubit is a coin spinning in the air before it lands.',
+    'Normal computers use **bits** that are always `0` OR `1`. Quantum computers use **qubits** that can be in a **superposition** — a blend of `|0⟩` and `|1⟩` written as `α|0⟩ + β|1⟩`. When you measure the qubit, it lands on `0` with probability `|α|²` or `1` with probability `|β|²`.',
+    '1. Open **Circuit Composer**.\n2. Start with one wire at `|0⟩`.\n3. Drop an **`H` (Hadamard)** gate on it to put it into equal superposition.\n4. Watch the probability bars change to **50% `0`** and **50% `1`**.',
     'Core modules store complex amplitudes as interleaved `Float64Array` pairs `[re, im, re, im, ...]`. Total probability `∑(|α_i|²)` always equals `1.0`.',
-    'Try Interactive Lesson 2 (**Superposition**) in Part 2 below!', { diagram: 'qubit_coin', route: 'composer' }),
+    'Try Interactive Lesson 2 (**Superposition**) in Part 2 below.', { diagram: 'qubit_coin', route: 'composer' }),
 
-  p('w-bloch', '1. Welcome & How It Works', 'Quantum Basics for Kids', 'The Bloch Sphere (A Planet Map for One Qubit)',
-    'Imagine Earth! North Pole is |0⟩, South Pole is |1⟩, and the Equator holds spinning mixes like |+⟩ and |−⟩.',
-    'Every single-qubit pure state sits on the surface of a ball called the **Bloch sphere**. Quantum gates are just rotations of a tiny red arrow pointing from the center of the ball to the surface!',
-    '1. Open **Circuit Composer**.\n2. Drop `H` → arrow tips to the equator (`|+⟩`).\n3. Drop `Z` → arrow spins to the back (`|−⟩`).\n4. Drop `X` → arrow flips North ↔ South!\n5. Drop `RY(pi/3)` → arrow tilts cleanly by 60°.',
+  p('w-bloch', '1. Welcome & How It Works', 'Quantum Basics', 'The Bloch Sphere (A Globe Map for One Qubit)',
+    'Picture Earth: the North Pole is |0⟩, the South Pole is |1⟩, and the Equator holds equal superpositions like |+⟩ and |−⟩.',
+    'Every single-qubit pure state sits on the surface of a ball called the **Bloch sphere**. Quantum gates are rotations of a state vector pointing from the center of the sphere to its surface.',
+    '1. Open **Circuit Composer**.\n2. Drop `H` → arrow tips to the equator (`|+⟩`).\n3. Drop `Z` → arrow spins to the opposite side (`|−⟩`).\n4. Drop `X` → arrow flips North ↔ South.\n5. Drop `RY(pi/3)` → arrow tilts cleanly by 60°.',
     'Mixed (noisy or entangled) qubits shrink *inside* the sphere (`purity < 1`). A maximally entangled Bell-pair qubit sits right at the center (`x=0, y=0, z=0, purity=0.5`).',
-    'Drop `H` then `CX` on 2 qubits and check the Bloch sphere purity — it drops to `0.5`!', { diagram: 'bloch_sphere', route: 'composer' }),
+    'Drop `H` then `CX` on 2 qubits and check the Bloch sphere purity — it drops to `0.5`.', { diagram: 'bloch_sphere', route: 'composer' }),
 
-  p('w-entangle', '1. Welcome & How It Works', 'Quantum Basics for Kids', 'Entanglement: Magic Twin Qubits (Bell Pair)',
-    'Imagine two magic dice that always roll the exact same number — even if one is on Earth and one is on Mars!',
+  p('w-entangle', '1. Welcome & How It Works', 'Quantum Basics', 'Entanglement: Correlated Qubit Pairs (Bell State)',
+    'Picture two linked dice that always land on the same number — even miles apart — yet neither die settles on a value until measured.',
     'When you put qubit 0 into superposition (`H`) and link it to qubit 1 with **`CX` (CNOT)**, they become **entangled**. Measuring `00` happens 50% of the time and `11` happens 50% of the time — NEVER `01` or `10` (unless noise messes them up).',
     '1. Go to **Circuit Composer** or **Algorithms → Bell**.\n2. Put **`H`** on `q[0]`.\n3. Put **`CX`** from `q[0]` (control) to `q[1]` (target).\n4. Measure both qubits and run 1,000 shots!',
     'Entanglement entropy of each half of a Bell pair is `1.0` bit and concurrence is `1.0` (verified in `src/core/qinfo.js` and `tests/flow_blocks.js`).',
@@ -87,14 +87,14 @@ export const STATIC_ARTICLES = [
     'Open `docs/ARCHITECTURE.md` or visit **Native Engine** (`#/engine`) to compare!', { diagram: 'arch_overview', sourceDoc: 'docs/ARCHITECTURE.md', route: 'engine' }),
 
   p('w-two-brains', '1. Welcome & How It Works', 'Architecture & Handover', 'Two Brains: Node.js + Native Rust (sqv-engine)',
-    'Node.js is like the friendly shopkeeper who listens to you; Rust is the super-fast math wizard in the back room!',
+    'Node.js handles the front desk and web UI; native Rust handles the heavy linear-algebra and simulation compute in the back room.',
     'Sansqrit Visual splits work cleanly:\n- **Browser (`public/app/`)**: Fast live previews (`src/core/` runs right inside your browser!).\n- **Node.js Server (`src/server/`)**: Serves pages, runs Flow workers (`src/flow/worker.js`), handles workspace files, BPMN processes, and streams progress.\n- **Rust Engine (`rust/bin/sqv-engine.exe`)**: Executes 276 heavy quantum, chemistry, optimization, QEC, and compiler operations over stdin/stdout.',
     '1. Run `node bin/sqv.js engine list` in a terminal to see the Rust brain answer.\n2. Visit **Compute** (`#/compute`) to check Python and Rust status.\n3. Any heavy Flow block with `Engine:` in its name calls Rust directly!',
     'Because `sqv-engine` uses zero external crates, it builds offline cleanly using only the Rust standard library (`rustc` / `cargo`).',
     'Visit **Native Engine** (`#/engine`) and try clicking **Run** on `statevector`!', { route: 'engine' }),
 
   p('w-zero-deps', '1. Welcome & How It Works', 'Architecture & Handover', 'Why Zero npm Packages & Zero Rust Crates?',
-    'Imagine cooking an awesome feast using only fresh ingredients already in your kitchen — nothing could break because a delivery truck got stuck!',
+    'Cooking a full meal using only ingredients already in your kitchen means nothing breaks if a delivery truck gets stuck.',
     'Both `package.json` (zero npm dependencies) and `rust/Cargo.toml` (zero external crates) stay completely self-contained. That means:\n- Works **100% offline**!\n- Installs in **seconds** with no supply-chain surprises!\n- Every line of math can be read, tested, and trusted by you!',
     '1. Peek at **Packages** (`#/packages`) to learn the difference between the zero-crate core and *optional* external crates if you ever export a Rust workflow.\n2. Run `node scripts/supply_chain.mjs` to see the SHA-256 manifest of every file in the project.',
     'Supply chain integrity is tracked in `docs/SUPPLY_CHAIN.json` and `docs/SUPPLY_CHAIN.md` (auto-refreshed on commits).',
@@ -122,13 +122,13 @@ export const STATIC_ARTICLES = [
     'Open **Jobs & Runs** (`#/jobs`) after running any circuit to inspect its evidence passport!', { route: 'jobs' }),
 
   p('w-limits', '1. Welcome & How It Works', 'Safety & Trust', 'Honest Limits (What Simulators Can & Cannot Do)',
-    'A laptop simulator is like a super-smart flight simulator: awesome for learning and testing, but it is still pretend wings!',
+    'A laptop simulator is like a flight simulator: ideal for learning and testing, while still running on classical hardware.',
     '### Qubit Limits\n- **Exact dense state vector**: stores `2^n` complex numbers, capped at **26 qubits** (`src/core/statevector.js`).\n- **Stabilizer (Clifford)**: exact up to **4,096 qubits**!\n- **MPS / Sparse**: handles wider circuits only when entanglement or support stays low.\n### No Fake Fallbacks\nIf a circuit is too wide or noisy for a backend, you get a plain error explaining *why* — never a silent wrong answer.',
     '1. Try checking a wide Clifford GHZ circuit (e.g., 40 qubits) in **Simulators & Noise** — Stabilizer runs it effortlessly!\n2. Try adding a `T` gate to 40 qubits — the planner honestly refuses!',
     'Every result also warns you that no local result claims quantum advantage; optimization pages always display classical baselines beside quantum heuristics.',
     'Open **Simulators & Noise** (`#/simulators`) to watch the planner explain its choice!', { route: 'simulators' }),
 
-  p('w-conventions', '1. Welcome & How It Works', 'Safety & Trust', 'Qubit Ordering & Keyboard Shortcuts Treasure Map',
+  p('w-conventions', '1. Welcome & How It Works', 'Safety & Trust', 'Qubit Ordering & Keyboard Shortcuts Reference',
     'Always read bit strings right-to-left: qubit 0 sits on the far right, just like the ones place in 123!',
     '### Golden Conventions\n1. **Qubit 0** is the top wire AND the rightmost bit (`qiskit` little-endian style).\n2. **Control qubits** come first in controlled gate lists.\n3. Angles accept numbers, formulas (`3*pi/8`), or parameter names (`theta`).\n4. Same circuit + same `shots` + same `seed` = **exact same counts every time!**\n### Fast Keys\n- `Ctrl+K` / `Ctrl+P`: Command Palette\n- `Ctrl+Enter`: Run cell / Run dialog\n- `Ctrl+S`: Save\n- `Ctrl+Z` / `Ctrl+Shift+Z`: Undo / Redo\n- `Ctrl+/`: Comment line',
     '1. Put an `X` gate on `q[0]` (top wire) of a 2-qubit circuit.\n2. Notice the state reads **`|01⟩`** (NOT `|10⟩`) because bit 0 is on the right!',
@@ -145,22 +145,22 @@ export const STATIC_ARTICLES = [
     'Flip your coin straight into the air so it spins evenly between 0 and 1!',
     '## Learn by Doing\nThe Hadamard gate **`h`** creates an equal 50/50 mix of `|0⟩` and `|1⟩`.', { lessonId: 'h', diagram: 'bloch_sphere' }),
   art('les-phase', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 3: Phase Matters (Z Gate)',
-    'Phase is like which way the spinning coin faces — invisible on one coin, magical when coins collide!',
+    'Phase is like which direction a spinning top faces — invisible on a single qubit alone, decisive when waves interfere.',
     '## Learn by Doing\nThe **`z`** gate flips the sign of `|1⟩`, turning `|+⟩` into `|−⟩`.', { lessonId: 'phase', diagram: 'bloch_sphere' }),
   art('les-interfere', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 4: Interference (H → Z → H)',
-    'Two ripples can cancel or combine into a giant wave — quantum waves do the exact same thing!',
-    '## Learn by Doing\nSandwich a **`z`** gate between two **`h`** gates and watch `|0⟩` turn into `|1⟩` with 100% certainty!', { lessonId: 'interfere' }),
+    'Two ripples can cancel or combine into a larger wave — quantum amplitudes interfere the exact same way.',
+    '## Learn by Doing\nSandwich a **`z`** gate between two **`h`** gates and watch `|0⟩` turn into `|1⟩` with 100% certainty.', { lessonId: 'interfere' }),
   art('les-bell', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 5: Entanglement (Bell Pair)',
-    'Link two qubits together like invisible magic twins!',
+    'Link two qubits into a shared entangled state so their measurement outcomes always match.',
     '## Learn by Doing\nCombine **`h q[0];`** and **`cx q[0],q[1];`** to prepare `(|00⟩ + |11⟩)/√2`.', { lessonId: 'bell', diagram: 'bell_circuit' }),
   art('les-ghz', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 6: Three-Way Entanglement (GHZ)',
-    'Add a third twin so all three qubits ALWAYS roll 000 or 111 together!',
+    'Extend entanglement to a third qubit so all three always measure 000 or 111 together.',
     '## Learn by Doing\nChain a second **`cx q[1],q[2];`** to build a 3-qubit GHZ state.', { lessonId: 'ghz', diagram: 'bell_circuit' }),
   art('les-kickback', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 7: Phase Kickback',
-    'A secret surprise! Sometimes changing the target actually whispers a sign back onto the control!',
-    '## Learn by Doing\nWith `q[1]` in `|−⟩`, watch `cx` kick a phase back onto `q[0]`!', { lessonId: 'kickback' }),
+    'When a target qubit is in an eigenstate like |−⟩, applying a controlled gate transfers a phase back onto the control qubit.',
+    '## Learn by Doing\nWith `q[1]` in `|−⟩`, watch `cx` kick a phase back onto `q[0]`.', { lessonId: 'kickback' }),
   art('les-grover', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 8: Grover Search on 2 Qubits',
-    'Find a hidden treasure card in a 4-card deck in just ONE magic look!',
+    'Find a marked target item in a 4-item search space in a single oracle query.',
     '## Learn by Doing\nUse an **oracle** (`cz`) to mark `|11⟩`, then apply **diffusion** to make it pop up to 100%!', { lessonId: 'grover', diagram: 'grover_amp' }),
   art('les-superdense', '2. Interactive Quantum Lessons', 'Hands-On Challenges', 'Lesson 9: Superdense Coding',
     'Send TWO classical bits by mailing only ONE entangled qubit!',
@@ -329,7 +329,7 @@ export const STATIC_ARTICLES = [
     'Powered by `rust/src/platform.rs`, `src/plugins/host.js`, and `src/ops/recovery.js`.', 'Learn about persistent workflow resume in Part 5 (`TEN_PHASE_SUMMARY`).', { route: 'platform' }),
 
   p('tab-notebook', '3. Every Tab & Page Guide', 'Data Engineering', 'Notebooks Tab (`#/notebook`)',
-    'A magical homework notebook where each box can speak Python, OpenQASM, Sansqrit `.sq`, or Markdown!',
+    'An interactive lab notebook where each cell runs Python, OpenQASM, Sansqrit `.sq`, or Markdown.',
     '**Notebooks** (`public/app/pages/notebook.js`) lets you mix stories and live code cell by cell. Start a cell with **`%python`**, **`%qasm`**, **`%dsl`**, or **`%md`** to switch languages!',
     '1. Open **Notebooks** and create a new notebook.\n2. Type `%qasm` + a Bell circuit, press `Shift+Enter`.\n3. Add a `%python` cell right below to analyze results.\n4. Save with `Ctrl+S`!',
     'Python cells run in the interpreter configured in Settings (they are **not** sandboxed — only run code you trust!). `.sq` DSL cells *are* sandboxed.', 'Mix a `%md` title, `%qasm` Bell circuit, and `%python` print cell!', { route: 'notebook' }),
@@ -341,7 +341,7 @@ export const STATIC_ARTICLES = [
     'Implemented in `src/data/connectors.js`, `src/data/sqlite.js`, `src/data/writeback.js`, and `src/core/dataio.js`.', 'Try loading `sales.csv` or `customers.csv` from `public/sample-data/`!', { route: 'connectors' }),
 
   p('tab-flow', '3. Every Tab & Page Guide', 'Data Engineering', 'Flow Canvas Tab (`#/flow`)',
-    'The giant LEGO table where you snap 465+ data, AI, quantum, native Rust, and BPMN blocks together!',
+    'A visual pipeline workbench where you connect 465+ data, ML, quantum, native Rust, and BPMN blocks.',
     '**Flow Canvas** (`public/app/pages/flow.js`) is the flagship visual studio combining:\n- **16 Core Groups** (Sources, Rows, Columns, Combine, Summarise, Quality, Learn, Plan, Circuits, Algorithms, Run, Quantum studies, Charts, Outputs, Flow, **BPMN**)\n- **276 Native Rust `Engine:` Blocks**\n- **Examples (514)**: 14 Flagship Guides + **500 pure-quantum 22–25 block use cases across 20 domain groups**!\n- Live **Preview**, **Run**, **Stop**, **Tidy Up**, **SVG/JSON export**, and **Rust compilation**.',
     '1. Click **Examples** in the top-right bar.\n2. Filter any of the 21 groups or search `VQE`, `QEC`, `Shor`, `routing`.\n3. Click **Open in Canvas**, then hit **Run**!\n4. Click **Compile & Rust** on any example to download standalone `.rs` + `Cargo.toml`!',
     'Runs in an isolated Node worker thread (`src/flow/worker.js`) so clicking **Stop** cleanly terminates stuck runs without freezing the server.', 'Open `Q001` from **Examples** and inspect all 23 connected blocks!', { diagram: 'flow_pipeline', route: 'flow' }),
@@ -353,7 +353,7 @@ export const STATIC_ARTICLES = [
     'Powered by `src/bpmn/model.js`, `engine.js`, `handlers.js`, `xml.js`, and `rust_codegen.js`. Passes 27/27 automated checks including `rustc` compilation.', 'Load **Portfolio Optimization & Risk Rebalance** and press **Run**!', { diagram: 'bpmn_pool_lane', route: 'process' }),
 
   p('tab-packages', '3. Every Tab & Page Guide', 'Data Engineering', 'Packages Tab (`#/packages`)',
-    'A treasure chest showing optional Rust add-on toolkits and real copy-paste workflow code!',
+    'A catalog of optional Rust crates and ready-to-run workflow code templates.',
     '**Packages** (`public/app/pages/packages.js`) explains `sqv-engine`’s **zero-crate offline core policy**, catalogs 12 optional external Rust crates (`tokio`, `serde`, `quick-xml`, `uuid`, `tracing`, `rayon`, `num-complex`, `faer`/`nalgebra`, `sprs`, `good_lp`, `axum`/`reqwest`, `rusqlite`/`parquet`), builds live `Cargo.toml` & `use` headers, AND showcases **4 Real-Time BPMN & `sqv-engine` Code Samples** with 1-click **Load Full BPMN in Studio**!',
     '1. Search or filter crates by category.\n2. Check/uncheck crates to regenerate `Cargo.toml` and `use` lines live.\n3. Scroll down to copy Python / Rust snippets or click **Load Full BPMN in Studio**!',
     'Keeps `rust/Cargo.toml` dependency-free while giving microservice teams exact crate recommendations.', 'Uncheck `tokio`, check `rayon`, and watch `Cargo.toml` update live!', { route: 'packages' }),
@@ -388,11 +388,11 @@ export const STATIC_ARTICLES = [
   ...[
     ['mx-intro', 'What Is the Matrix Engine?', 'Imagine multiplying giant checkerboards of numbers — the Matrix Engine skips all the zeros so your computer finishes way faster!', 'Everything in `src/core/matrix_engine.js` and `src/core/matrix_advanced.js` is zero-dependency ES-module JavaScript that runs in both Node and the browser. Conventions: little-endian qubits, controls first, interleaved `Float64Array` amplitudes.', 'Open **Matrix Engine** (`#/matrix`) to try interactive plans.'],
     ['mx-router', 'routeRun(): Smart Backend Picker', 'A smart train conductor who checks the size of your circuit and puts it on the fastest exact track!', '`routeRun(circuit, { shots, seed, allowApproximate })` inspects width, Clifford gates, sparsity, and entanglement. It returns `{ backend, reason, approximate, attempts, result, elapsedMs }` and refuses honestly if nothing fits.', 'Test `routeRun` with a 40-qubit GHZ circuit (Stabilizer) vs a 40-qubit T circuit (refused!).'],
-    ['mx-sparse', 'SparseMatrix & multiply()', 'Why write down a million zeros when you can just list the handful of squares that actually have treasure inside?', '`new MatrixEngine().multiply(a, b)` multiplies two sparse matrices without expanding empty zeros. Call `.toDense()` when you want interleaved real/imaginary entries.', 'Run `node tests/matrix_engine_standalone.js` to verify check #3.'],
+    ['mx-sparse', 'SparseMatrix & multiply()', 'Instead of storing a million zeros, record only the coordinates that hold nonzero values.', '`new MatrixEngine().multiply(a, b)` multiplies two sparse matrices without expanding empty zeros. Call `.toDense()` when you want interleaved real/imaginary entries.', 'Run `node tests/matrix_engine_standalone.js` to verify check #3.'],
     ['mx-plan', 'compileProduct() & Structural Plans', 'Write down the recipe once ("multiply box A with box B"), then swap in fresh numbers over and over without re-reading the cookbook!', '`compileProduct(a, b)` compiles matrix product structure into a reusable plan with `.evaluate(a, b)`, `.formulas()`, `.terms()`, and `.fingerprint()`. Different numbers with the same shape share the exact same fingerprint!', 'Check that swapping values keeps `.fingerprint()` identical!'],
     ['mx-explain', 'explainEntry(): Showing Its Math Work!', 'Just like your math teacher asking you to show your steps, `explainEntry` prints the exact formula for any cell!', '`explainEntry(p, i, j, values)` prints an entry written out as `A[0,0]*B[0,1] + …` so learners can inspect every single multiplication contributing to an answer.', 'Use `plan(expr)` then `explainEntry` in Node or Matrix Lab.'],
     ['mx-session', 'numericSession(): Remembering Finished Work', 'If someone asks "what is 37 × 49?" twice, don’t multiply it twice — read your sticky note!', '`engine.numericSession(opts).evaluate(expr, bindings)` returns `{ handle, value, work, hits, misses, ms }`. On a repeated call, `work: 0` proves the cache reused the answer honestly!', 'Watch `hits` climb from `0` to `1` on the second call.'],
-    ['mx-local-gate', 'compileLocalGate() & SparseState', 'To paint just one brick in a giant LEGO wall, only touch the bricks connected to that wire!', '`compileLocalGate(width, wires, matrix)` + `applyGate(state, plan, matrix)` returns a new `SparseState` whose `.entries()` yields `[index, [re, im]]` using `BigInt` indices — supporting huge widths when support stays small!', 'Verify against dense gates in `tests/matrix_engine_standalone.js` check #9.'],
+    ['mx-local-gate', 'compileLocalGate() & SparseState', 'To update one section of a large wall, touch only the cells wired to that qubit instead of repainting the entire surface.', '`compileLocalGate(width, wires, matrix)` + `applyGate(state, plan, matrix)` returns a new `SparseState` whose `.entries()` yields `[index, [re, im]]` using `BigInt` indices — supporting huge widths when support stays small!', 'Verify against dense gates in `tests/matrix_engine_standalone.js` check #9.'],
     ['mx-sqr1', 'SQR1 Row Storage Format', 'Zip up one row of numbers into a tight tiny parcel with a label so it fits neatly on disk!', '`encodeSQR1` and `decodeSQR1` convert a single sparse row to compact bytes and back bit-for-bit without losing precision.', 'Check SQR1 round-trip in `tests/matrix_engine_standalone.js` check #11.'],
     ['mx-sqcsr1', 'SQCSR1 Content-Addressed Matrix Bundles', 'Put a whole sparse matrix in a tamper-proof box whose name is calculated from its own fingerprint!', '`encodeSQCSR1` and `decodeSQCSR1` pack an entire sparse matrix into a content-addressed bundle (`smx1:`) that refuses wrong versions or tampered bytes (`MS-005`, `MS-031`).', 'Test `src/store/smx.js` integrity via `tests/smx.js`.'],
     ['mx-breakeven', 'Cache Admission & Break-Even Measurement', 'A shortcut only counts as a shortcut if you actually time it with a stopwatch!', 'As `docs/ARCHITECTURE.md` promises: `matrix_plan` reports a **measured break-even point**, or `null` when caching does not pay off. A cache that cannot prove savings is not admitted.', 'Run `cache_benefit` in **Native Engine** (`#/engine`).'],
@@ -424,7 +424,7 @@ export const STATIC_ARTICLES = [
     ['hd-cli', 'Command Line Tool (`bin/sqv.js`)', 'Control the engine, flows, processes, bundles, and MCP right from PowerShell or bash!', 'Commands: `node bin/sqv.js engine list`, `node bin/sqv.js engine translate --args req.json --out out.json`, `node bin/sqv.js tools`, `node bin/sqv.js run_circuit`, `node bin/sqv.js mcp`. Exit `0` = OK, `1` = op error, `2` = bad args.', 'docs/COMPILER_SDK.md', null],
     ['hd-mcp', 'MCP Server (`src/server/mcp.js`)', 'A universal translator plug letting AI coding tools call pure Sansqrit computations over stdio!', 'Run `node bin/sqv.js mcp`. Exposes pure computation tools with schema validation; none reads/writes files or touches the network.', 'docs/MATRIX_ENGINE.md', null],
     ['hd-rest', 'Local REST API (`/api/v4/*`)', 'How web pages and scripts knock cleanly on the local server’s door!', 'Key endpoints: `POST /api/v4/engine/<op>`, `GET /api/v4/flow/catalog`, `GET /api/v4/flow/examples` (514 merged!), `POST /api/v4/flow/example/:file/compile`, `POST /api/v4/process/run`, `POST /api/v4/process/xml`, `POST /api/v4/process/rust`. Requires `X-Sansqrit-Token`.', 'docs/ENGINE_API.md', null],
-    ['hd-dsl', 'Sansqrit `.sq` DSL Language', 'A clean, safe mini-language for writing quantum circuits without scary JavaScript `eval`!', 'Interpreted and sandboxed in `src/dsl/interpreter.js` (zero `eval`, no constructor escape). Over 820 documented programs compile cleanly (`docs/SQ_PROGRAMS_REPORT.json`).', 'docs/ARCHITECTURE.md', null],
+    ['hd-dsl', 'Sansqrit `.sq` DSL Language', 'A clean, sandboxed mini-language for writing quantum circuits without unsafe JavaScript `eval`.', 'Interpreted and sandboxed in `src/dsl/interpreter.js` (zero `eval`, no constructor escape). Over 820 documented programs compile cleanly (`docs/SQ_PROGRAMS_REPORT.json`).', 'docs/ARCHITECTURE.md', null],
     ['hd-supply-chain', 'Supply Chain & Integrity (`SUPPLY_CHAIN.json`)', 'A tamper-evident receipt listing every file and its SHA-256 fingerprint!', 'Run `node scripts/supply_chain.mjs` to regenerate `docs/SUPPLY_CHAIN.json` and `docs/SUPPLY_CHAIN.md`. Combined with zero npm deps and zero Rust crates, every byte is auditable.', 'docs/SUPPLY_CHAIN.md', 'settings_map'],
     ['hd-ci', 'Offline CI & Validation Scripts', 'An automatic robot referee that runs tests every time code changes — completely offline!', '`.github/workflows/ci.yml` validates syntax, Node suites, and Rust tests offline. Run `node scripts/validate.mjs` or `npm test` locally anytime.', 'docs/handoff/TEN_PHASE_SUMMARY.md', 'ten_phases'],
     ['hd-troubleshoot', 'Troubleshooting & Common Fixes', 'A friendly first-aid kit when a port is busy, a circuit is too wide, or Python is missing!', '### Port Already in Use\nSet `$env:PORT="3457"` or stop the older Node process.\n### Missing `sqv-engine`\nBuild with `cargo build --release` in `rust/` and set `SQV_ENGINE`.\n### Python Not Found\nPick your Python binary in **Settings → Python** (`C:\\Python314\\python.exe` etc.).\n### Browser Shows Old JS\nHard refresh (`Ctrl+Shift+R`) after editing frontend files.', 'docs/handoff/NEXT_STEPS.md', 'settings_map'],
@@ -443,7 +443,7 @@ export const STATIC_ARTICLES = [
     ['bp-tasks', 'Tasks: Script, Rules, Service, User & Quantum', 'Rectangular cards are the workers doing real chores along the path!', '`scriptTask` (Python or Expression), `businessRuleTask` (DMN-style rule table), `serviceTask` (HTTP or native `sqv-engine` op), `userTask` (waits for human answer), `quantumTask` (local simulator), `ibmTask` (IBM hardware or emulator).', 'process'],
     ['bp-xml', 'BPMN 2.0 XML Export & Import (`<bpmn:laneSet>`)', 'Save your diagram in a universal language that bpmn.io and Camunda Modeler both understand!', '`src/bpmn/xml.js` emits `<bpmn:laneSet>`, `<bpmn:lane>`, and `<bpmn:flowNodeRef>` inside `<bpmn:process>`, skips pools/lanes as standalone flow nodes, and rejects XML entity-expansion attacks!', 'process'],
     ['bp-rust', 'Flowable-Style Rust Codegen & sqv-engine Stitch', 'Turn your picture into a real compiled Rust program that zips through every step and calls `sqv-engine`!', '`src/bpmn/rust_codegen.js` + `POST /api/v4/process/rust` emits standalone zero-crate Rust (`enum Val`, `resolve_val`, `eval_cond`, `eval_num`, `call_sqv_engine`) plus a `Cargo.toml` template. Download `.rs` and build with `rustc --edition 2021`!', 'process'],
-    ['bp-packages', 'Packages & Optional Rust Crates (`#/packages`)', 'A catalog of optional superhero toolkits you can add IF you turn an exported Rust flow into a big web server!', 'Documents `tokio`, `serde`/`serde_json`, `quick-xml`, `uuid`, `tracing`, `rayon`, `num-complex`, `faer`/`nalgebra`, `sprs`, `good_lp`, `axum`/`reqwest`, and `rusqlite`/`parquet` — plus an interactive `Cargo.toml` builder!', 'packages'],
+    ['bp-packages', 'Packages & Optional Rust Crates (`#/packages`)', 'A catalog of optional external Rust crates you can include if you expand an exported workflow into a standalone service.', 'Documents `tokio`, `serde`/`serde_json`, `quick-xml`, `uuid`, `tracing`, `rayon`, `num-complex`, `faer`/`nalgebra`, `sprs`, `good_lp`, `axum`/`reqwest`, and `rusqlite`/`parquet` — plus an interactive `Cargo.toml` builder!', 'packages'],
     ['bp-rt-portfolio', 'Real-Time Workflow 1: Portfolio Optimization', 'Automatically re-balance investments when markets get bumpy — powered by `optimize_model` + Python!', 'Pool: `Quant Portfolio Desk` with 2 lanes (`Market & Optimization`, `Risk & Execution`). Runs `optimize_model`, checks volatility rules (`high_vol` → `hedge_ratio: 0.35`), sizes hedged order in Python (`order_usd: 162500`), and compiles to Rust!', 'process'],
     ['bp-rt-routing', 'Real-Time Workflow 2: Fleet Vehicle Routing & Audit', 'Pick the shortest truck paths AND check policy rules at the same time using an inclusive gateway!', 'Runs `vehicle_routing` on `sqv-engine`, fans out to `policy_check` and express landed-cost expression, joins, and builds the dispatch manifest in Python.', 'process'],
     ['bp-rt-chem', 'Real-Time Workflow 3: Drug Discovery Screening', 'Test a tiny molecule’s energy and noisy fidelity in parallel before sending it to a doctor to approve!', 'Runs `molecular_vqe` (H₂) + noisy `density` in parallel, scores pass/fail in Python, and pauses at a `Clinician Sign-off` `userTask`.', 'process'],
@@ -456,7 +456,7 @@ export const STATIC_ARTICLES = [
   // PART 7 — THE 500 PRACTICAL QUANTUM USE CASES GUIDE (21 articles)
   // ═══════════════════════════════════════════════════════════════════════════
   p('q500-overview', '7. The 500 Quantum Use Cases', 'Overview', 'How to Browse, Run & Compile All 500 Use Cases',
-    'Imagine a giant arcade with 500 real quantum machines grouped into 20 themed rooms — and every single machine has 22–25 working LEGO blocks!',
+    'A structured library of 500 working quantum workflows grouped into 20 domains — each built from 22 to 25 connected blocks.',
     'All **500 practical quantum use cases** (`Q001`–`Q500`) live inside **Flow Canvas → Examples (514)** alongside the 14 flagship guides! Every single one has **zero BPMN blocks**, **22–25 connected blocks**, **0 errors, 0 warnings**, and compiles to **standalone zero-crate Rust** (`rustc --edition 2021`) + target quantum SDKs (`qasm3`, `qasm2`, `qiskit`, `cirq`, `braket`, `pennylane`, `qsharp`, `quil`).',
     '1. Open **Flow Canvas** (`#/flow`).\n2. Click **Examples** (top right).\n3. Pick any of the **21 groups**, search a keyword (`VQE`, `Shor`, `QEC`, `routing`), or choose **Show all**!\n4. Click **Open in Canvas** → **Run**, or **Compile & Rust** → **Download .rs**!',
     'Generated from `src/flow/quantum_domains.js` + `src/flow/quantum_examples_500.js` across 5 architectures (`algo`, `chem`, `optim`, `qec`, `qml`). Verified by `tests/quantum_examples_500.js` (all 500 validated, 79 unique variants executed, 5/5 Rust binaries compiled & run!).', 'Try searching `Q001` or `VQE` inside **Examples**!', { diagram: 'flow_pipeline', route: 'flow' }),
@@ -489,8 +489,8 @@ export const STATIC_ARTICLES = [
   // ═══════════════════════════════════════════════════════════════════════════
   // PART 8 — FLOW CANVAS & ALL 16 CORE BLOCK GROUPS (20 articles)
   // ═══════════════════════════════════════════════════════════════════════════
-  p('fl-start', '8. Flow Canvas & Block Groups', 'Canvas Basics', 'Building Your First Flow (Snap, Wire, Run!)',
-    'Building a flow is just like drawing a treasure map with colorful puzzle pieces connected by arrows!',
+  p('fl-start', '8. Flow Canvas & Block Groups', 'Canvas Basics', 'Building Your First Flow (Connect, Wire, Run)',
+    'Building a flow is like drawing a clean engineering flowchart where each typed block passes its output along wires to the next stage.',
     'Open **Flow Canvas** (`#/flow`), pick a block from the left palette rail, drop it on the grid, drag a dot from an **output port** to an **input port**, and click **Run**!',
     '1. Click **More → New flow**.\n2. Add a source (`sample_data` or `algo_bell`).\n3. Drag from its right dot to add the next matching block.\n4. Click **Tidy up** (`Ctrl+Shift+L`) to line everything up neatly.\n5. Press **Run** (or **Preview** to skip slow/write steps)!',
     'The Flow engine caches unchanged upstream results so tweaking a late chart re-runs in milliseconds. Click **Forget kept results** in `More` to recompute fresh.', 'Try wiring `algo_bell → simulate → bar_chart`!', { diagram: 'flow_pipeline', route: 'flow' }),
@@ -542,8 +542,8 @@ export const STATIC_ARTICLES = [
     '11. Post-Quantum Cryptography (PQC)',
     'Complete PQC Guide',
     'Using Post-Quantum Cryptography (PQC) in Detail',
-    'Imagine every password padlock on the internet today works like a Rubik’s cube that takes normal people 1,000 years to twist open — but a future big quantum computer has a super-fast trick! PQC swaps those old padlocks for brand-new *math puzzles* (like 3D lattice mazes) that run on normal laptops today AND stay safe even against giant quantum computers.',
-    `## 1. What Is PQC? (The Kid-Friendly Explanation)
+    'Today’s internet locks (RSA, ECC) are like hard puzzles that take classical computers millennia to solve — until a large fault-tolerant quantum computer applies Shor’s algorithm. PQC replaces them with lattice, hash, and code-based math problems that run on normal laptops today and resist quantum attacks.',
+    `## 1. What Is PQC? (Plain-English Overview)
 **Post-Quantum Cryptography (PQC)** is a family of **classical** math locks that run on **ordinary computers** (no qubits, no giant fridges, no lasers!) — designed specifically to resist attacks from future fault-tolerant quantum computers.
 
 As noted directly in this repository (\`rust/src/network.rs\`):

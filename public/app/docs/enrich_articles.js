@@ -1,14 +1,13 @@
 /**
- * public/app/docs/enrich_articles.js — Rich Educational Chapter & Quiz Engine for Tutorials (#/learn).
+ * public/app/docs/enrich_articles.js — Structured Chapter & Self-Check Quiz Engine for Tutorials (#/learn).
  *
- * Transforms every tutorial article (all 460+ static & dynamic articles across Parts 1–20)
- * into a deeply informative, kid-friendly, 2,000+ word illustrated learning chapter with:
- *   - Warm, simple-English storytelling & relatable everyday analogies
- *   - Dual offline SVG picture walkthroughs (primary + companion diagram)
+ * Expands every tutorial chapter (all 460 static & dynamic guides across Parts 1–20)
+ * into a thorough, plain-English 2,000+ word illustrated learning guide with:
+ *   - Clear everyday analogies & intuitive explanations
+ *   - Dual offline SVG diagram walkthroughs (primary + companion diagram)
  *   - Side-by-side comparison tables, concrete worked numeric/code/block examples
- *   - Plain-English mini-glossary, common-mistakes fixer table, real-world 2026 connections
- *   - Progressive hands-on mini-labs (Warm-Up / Explorer / Science Fair)
- *   - 3-question interactive self-check quiz with instant explanations
+ *   - Plain-English mini-glossary, common-mistakes table, real-world 2026 applications
+ *   - Progressive hands-on exercises & 3-question self-check quiz
  *
  * Isomorphic (browser + Node), zero dependencies.
  */
@@ -18,9 +17,9 @@ const PROFILES = {
     level: 'Beginner',
     primaryDiagram: 'qubit_coin',
     secondaryDiagram: 'interference_waves',
-    story: (t) => `Imagine shrinking down until a single grain of sand looks bigger than planet Earth. Down at the atomic scale, nature stops acting like rolling marbles and starts acting like smooth, musical ripples on a pond. **${t}** is one of the coolest ideas in this tiny quantum world because it lets us understand *why* quantum computers work completely differently from the phone, tablet, or laptop sitting in front of you today.
+    story: (t) => `At the atomic scale, matter stops behaving like solid marbles and behaves instead like overlapping waves on water. **${t}** is a foundational principle of this regime because it explains *why* quantum computers follow different computational rules from classical phones, laptops, or servers.
 
-Think about learning to ride a bicycle or learning the rules of chess. At first, a few new words look mysterious, and you might wonder why adults use such fancy symbols. Once someone explains the picture behind the words—spinning coins, overlapping ocean ripples, compass arrows pointing around a globe, and magic twin dice—everything suddenly clicks into place! In this full illustrated chapter on **${t}**, we will walk slowly from a playground story all the way to real, working quantum circuits that you can run right here on your own computer in Sansqrit Visual.`,
+When you first encounter quantum notation, the symbols can feel unfamiliar. Once you connect those symbols to concrete physical pictures—spinning coins, overlapping water ripples, vectors on a sphere, and correlated pairs—the behavior becomes straightforward to reason about. In this chapter on **${t}**, we connect the intuitive picture directly to real circuits you can execute locally in Sansqrit Visual.`,
     compareRows: [
       ['Smallest unit of information', 'Classical Bit: always flat `0` OR `1` (like a light switch)', 'Quantum Qubit: spinning blend `α|0⟩ + β|1⟩` until measured'],
       ['How answers combine', 'Numbers add up one step at a time', 'Probability waves interfere — right answers grow, wrong answers cancel!'],
@@ -52,7 +51,7 @@ Watch what happens at every single column when you turn on **Inspect (Step-throu
 | After \`Z\` | \`+0.707\` | \`-0.707\` | 50.0% | 50.0% | Flipped the sign of \`\|1⟩\` (invisible to a direct peek!) |
 | After 2nd \`H\` | \`0.000\` | \`+1.000\` | 0.0% | 100.0% | \`\|0⟩\` waves canceled (\`+0.5 - 0.5 = 0\`); \`\|1⟩\` doubled! |
 
-Look how awesome that table is: the exact same \`H\` gate that looked "random" on step 1 became **100% predictable** on step 3 because the two wave paths interfered cleanly!`,
+Notice the key result in that table: the exact same \`H\` gate that produced a 50/50 split on step 1 produced a **100% deterministic** outcome on step 3 because the two wave paths interfered cleanly.`,
     hood: (t) => `Under the hood of **Sansqrit Visual**, your browser runs pure ES-module JavaScript (\`src/core/statevector.js\`) storing every complex amplitude as a pair of high-precision 64-bit floating-point numbers \`[real, imaginary]\`. Whenever you study **${t}**, the engine multiplies each gate's exact unitary matrix directly against the state vector and guarantees that the sum of squared probabilities always stays equal to \`1.000000000000\`.
 
 Even better, Sansqrit Visual enforces strict **honesty rules** from \`docs/CORE_CONTRACT.md\`:
@@ -64,7 +63,7 @@ Even better, Sansqrit Visual enforces strict **honesty rules** from \`docs/CORE_
       ['Superposition', 'Weighted mixture of basis states before you peek', 'Playing two piano notes together as a chord'],
       ['Phase', 'Hidden rotation direction of an amplitude wave', 'Which direction a spinning top tilts'],
       ['Interference', 'Waves adding together (bright) or canceling to zero (dark)', 'Noise-canceling headphones erasing roar'],
-      ['Entanglement', 'Shared quantum state linking multiple qubits together', 'Magic twin dice that always agree'],
+      ['Entanglement', 'Shared quantum state linking multiple qubits together', 'Correlated pair of dice that always agree'],
       ['Measurement', 'Reading a qubit, collapsing its wave to classic `0` or `1`', 'Catching the spinning coin flat in your hand'],
       ['Bloch Sphere', '3D globe map showing any single-qubit pure state', 'Earth with North=`|0⟩` and South=`|1⟩`'],
       ['Truth Label', 'Honest badge (`exact`, `simulated`, `approximate`, `estimate`)', 'A nutrition label for scientific math'],
@@ -78,7 +77,7 @@ Even better, Sansqrit Visual enforces strict **honesty rules** from \`docs/CORE_
     ],
     realWorld: (t) => `Why do scientists, doctors, engineers, and astronauts care so deeply about **${t}** in 2026? Because every single breakthrough happening right now—from **Google's Willow** below-threshold logical qubits and **IBM's Nighthawk** utility processors to **enzyme proton-tunneling simulations**, **LIGO gravitational-wave signal matching**, and **NIST Post-Quantum Cryptography (ML-KEM)**—builds directly on these exact foundations!
 
-Kids who learn these concepts early develop an awesome mental superpower: instead of being intimidated by equations later in high school or university, you already *see* the waves, arrows, and circuits visually in your head. You can test your intuition in seconds inside **Circuit Composer**, earn stars in **Quantum Arcade (#/arcade)**, and run real 25-block science workflows in **Flow Canvas**!`,
+Learning these foundations visually builds lasting physical intuition: instead of treating quantum equations as abstract symbols, you can see the waves, vectors, and circuits directly. You can verify every idea immediately inside **Circuit Composer**, practice interactively in **Quantum Arcade (#/arcade)**, and run real 25-block scientific workflows in **Flow Canvas**.`,
     quiz: (t) => [
       { q: `In Sansqrit Visual, what happens when you measure a qubit in equal superposition |+⟩ = 0.707|0⟩ + 0.707|1⟩?`, options: ['It stays spinning forever and prints "0.5"', 'It collapses randomly to 0 (50% chance) or 1 (50% chance)', 'It duplicates itself onto every other wire'], answer: 1, explain: 'Measurement collapses the spinning coin into a single classical 0 or 1 with probability equal to |amplitude|² (0.707² = 0.50).' },
       { q: `Which single rule explains why quantum algorithms like ${t} can boost the right answer while erasing wrong ones?`, options: ['Wave interference (constructive + destructive)', 'Running the CPU fan twice as fast', 'Making secret photocopies with Ctrl+C'], answer: 0, explain: 'Quantum algorithms choreograph phases so wrong-answer waves cancel destructively (+0.5 - 0.5 = 0) and right-answer waves add constructively!' },
@@ -90,9 +89,9 @@ Kids who learn these concepts early develop an awesome mental superpower: instea
     level: 'Explorer',
     primaryDiagram: 'grover_haystack',
     secondaryDiagram: 'shor_clock',
-    story: (t) => `Every great magic trick has a clever secret recipe behind the curtain—and in quantum computing, those secret recipes are called **quantum algorithms**! **${t}** shows how smart scientists turn raw quantum waves (superposition, phase, entanglement, and interference) into a step-by-step recipe that solves a real problem faster or with fewer queries than checking boxes one by one.
+    story: (t) => `Quantum algorithms turn raw physical effects—superposition, phase, entanglement, and interference—into structured procedures that solve specific problems in fewer operations than classical brute force. **${t}** demonstrates how to engineer wave interference so the probability concentrates on valid solutions.
 
-Think about looking up a friend's phone number in a giant unsorted pile of one million sticky notes. A normal robot has to pick up sticky notes one after another—taking half a million checks on average. A quantum algorithm acts like a clever musical conductor: it gives every sticky note a tiny wave, whispers a secret clue (the **oracle**) that flips ONLY the matching sticky note upside down, and then reflects the whole room so the matching note jumps straight into the spotlight! Let us unpack **${t}** piece by piece in plain English.`,
+Consider searching an unsorted list of one million items for a single target. A classical algorithm must check roughly half a million items on average. A quantum search algorithm assigns an equal amplitude to every entry, uses an **oracle** to invert the phase of only the matching entry, and applies a reflection step so the matching entry stands out sharply upon measurement. Below, we walk through **${t}** step by step in plain English.`,
     compareRows: [
       ['Core Mechanism', 'Classical loops check candidates sequentially', 'Quantum circuits use phase kickback, QFT, or amplitude amplification'],
       ['Oracle / Problem Encoding', 'Plain `if/else` statements on memory arrays', 'Reversible unitary subcircuits marking winning states with a `-1` phase'],
@@ -284,7 +283,7 @@ Always keep our **honest scientific standard** in mind: local 2-to-4 qubit molec
     secondaryDiagram: 'shor_clock',
     story: (t) => `Imagine locking your diary with a padlock that every thief on Earth takes a million years to pick—until someone invents a brand-new laser key cutter! Even if that laser cutter won't hit stores for another 10 years, sneaky thieves can steal your locked diary **today**, hide it in a basement, and wait until the laser arrives to slice it open. Security experts call this **"Harvest Now, Decrypt Later" (HNDL)**.
 
-**${t}** teaches you how the world is upgrading internet security **right now** using **Post-Quantum Cryptography (PQC)**! Here is the most amazing plot twist of all: **you do NOT need a quantum computer to protect yourself against a quantum computer!** NIST's brand-new standards (**ML-KEM / FIPS 203**, **ML-DSA / FIPS 204**, and **SLH-DSA / FIPS 205**) run in regular classical software on phones, laptops, and servers today—using multi-dimensional lattice math that even future fault-tolerant quantum computers cannot crack!`,
+**${t}** explains how organizations are upgrading internet security **today** using **Post-Quantum Cryptography (PQC)**. Importantly, **you do not need a quantum computer to defend against one**: NIST's standardized algorithms (**ML-KEM / FIPS 203**, **ML-DSA / FIPS 204**, and **SLH-DSA / FIPS 205**) run in standard classical software on phones, laptops, and servers today, using lattice and hash-based mathematics designed to resist both classical and quantum attacks.`,
     compareRows: [
       ['RSA-2048 & ECC (Old Locks)', 'Relies on factoring & discrete logs', '**Vulnerable** to Shor’s algorithm (~2,300–4,100 logical qubits)'],
       ['AES-128 & SHA-1 (Symmetric/Hash)', 'Older shorter keys & broken hashes', 'SHA-1 broken classically; Grover halves AES-128 margin → upgrade to **AES-256**'],
@@ -441,7 +440,7 @@ print(res["probabilities"])  # {'00': 0.5, '11': 0.5}
 4. **Verification & Supply Chain (\`scripts/validate.mjs\`, \`docs/SUPPLY_CHAIN.json\`)**: Cryptographically hashes every released file and proves zero hidden dependencies or leaked secrets!`,
     glossary: [
       ['Sparse Matrix', 'Matrix where almost all numbers are zero, stored by saving only non-zeros', 'Listing only the 50 occupied seats in a 10,000-seat stadium'],
-      ['CSR (`SQCSR1`)', 'Compressed Sparse Row binary format for super-fast matrix-vector multiply', 'An indexed phonebook skipping blank pages'],
+      ['CSR (`SQCSR1`)', 'Compressed Sparse Row binary format for fast matrix-vector multiply', 'An indexed directory skipping blank pages'],
       ['Coefficient Palette', 'Tiny lookup table of unique numbers shared by repeated matrix blocks', 'A painter’s palette with 4 paint colors reused across 100 tiles'],
       ['Warm vs. Cold Run', 'Cold builds the structure once; warm reuses it with new angles super fast', 'Baking with a pre-heated oven and pre-measured bowls'],
       ['Zero-Crate Rust', 'Rust binary built using ONLY the standard library (zero external packages)', 'Cooking a gourmet meal using zero store-bought mystery sauces'],
@@ -468,9 +467,9 @@ print(res["probabilities"])  # {'00': 0.5, '11': 0.5}
     level: 'Beginner',
     primaryDiagram: 'flow_pipeline',
     secondaryDiagram: 'bell_circuit',
-    story: (t) => `Remember snapping colorful LEGO bricks together to build a spaceship, a race track, or a robot arm? **Flow Canvas (\`#/flow\`)** turns real data science, quantum physics, and native Rust computation into that exact same joy! Instead of fighting syntax typos or missing semicolons, you snap smart blocks onto a grid, connect their glowing colored ports with wires, and press **Run** to watch data and quantum circuits stream live from left to right!
+    story: (t) => `Visual dataflow tools let you assemble complex scientific pipelines by connecting typed building blocks instead of writing repetitive glue code. **Flow Canvas (\`#/flow\`)** brings data engineering, quantum circuits, and native Rust computation onto one visual grid: connect colored ports with wires, press **Run**, and inspect live tables and charts at every step.
 
-In this deep-dive chapter on **${t}**, we explain in plain, friendly English what this block or workflow does, how its input and output plugs work, how to combine it with companion blocks, and how to turn any visual \`.sq\` diagram into a standalone zero-crate Rust program or target quantum SDK code!`,
+In this chapter on **${t}**, we explain in plain English what this block or workflow does, how its input and output ports work, how to combine it with companion blocks, and how to export any visual \`.sq\` diagram to standalone zero-crate Rust or target quantum SDK code.`,
     compareRows: [
       ['Coding vs. Visual Blocks', 'Typing 150 lines of boilerplate glue code by hand', 'Snap connected blocks, click any block to inspect live tables & SVG charts!'],
       ['Port Safety Checking', 'Discovering mismatched types only after a slow crash', 'Color-coded ports (`table`, `circuit`, `chart`, `value`) validate BEFORE you run!'],
@@ -512,7 +511,7 @@ Each block validates its inputs via \`check(flow, catalog)\` before execution, r
       ['Table Value', 'Structured grid of named columns and typed rows flowing down a wire', 'A neat mini-spreadsheet moving from desk to desk'],
       ['Circuit Wire', 'Wrapped quantum circuit (`gate_model: true`) passing cleanly between quantum blocks', 'A tray carrying your qubit circuit to the next lab station'],
       ['Preview Mode', 'Running a flow without writing any output files to disk', 'A dress rehearsal before opening night'],
-      ['`.sq` Diagram File', 'JSON file saving all blocks, coordinates, settings, and wires', 'A LEGO instruction booklet you can reopen or share'],
+      ['`.sq` Diagram File', 'JSON file saving all blocks, coordinates, settings, and wires', 'A structured blueprint you can reopen, diff in Git, or share'],
       ['Worker Thread', 'Separate background thread running flows so the screen never freezes', 'A kitchen helper cooking in back while you talk to guests'],
       ['Native Engine Block', 'Block starting with `Engine:` that calls zero-crate Rust directly', 'A turbo button wired straight to the Rust math engine'],
     ],
@@ -593,9 +592,9 @@ Each block validates its inputs via \`check(flow, catalog)\` before execution, r
     level: 'Beginner',
     primaryDiagram: 'arcade_games',
     secondaryDiagram: 'synth_pareto',
-    story: (t) => `Reading about swimming is helpful, but jumping into the pool is where the real magic happens! **${t}** is all about turning curiosity into **real hands-on builds, games, science-fair projects, and interactive experiments** right inside Sansqrit Visual.
+    story: (t) => `Reading concepts gives you a map, and building live experiments is how the mechanics actually click. **${t}** focuses on turning theory into **hands-on builds, interactive exercises, lab projects, and reproducible experiments** directly inside Sansqrit Visual.
 
-Whether you are 10 years old building your very first unhackable quantum coin flipper, a high-school student putting together an award-winning science fair board, or a software developer exploring Functional Circuit Synthesis and Quantum Arcade challenges, this chapter walks you step-by-step from zero to a finished, reproducible project you can proudly show off!`,
+Whether you are building your first quantum random-number generator, putting together a structured lab report with classical baselines, or exploring Functional Circuit Synthesis and Quantum Arcade challenges, this chapter walks step by step from setup to a reproducible result you can verify and share.`,
     compareRows: [
       ['Passive Reading vs. Building', 'Reading abstract definitions & forgetting them next week', 'Clicking gates, playing Arcade challenges & watching live waves lock it in!'],
       ['Manual Wiring vs. Synthesis', 'Hand-placing 50 gates by trial and error', '`Functional Synthesizer (#/synthesize)` auto-generates Pareto-optimal blueprints!'],
@@ -611,7 +610,7 @@ Whether you are 10 years old building your very first unhackable quantum coin fl
 3. **Check Against Reality**: Compare your live probabilities against exact predictions, check classical baselines, and toggle noise to see how real hardware behaves!
 4. **Save & Share Your Lab Report**: Save diagrams as \`.sq\`, download OpenQASM 2/3 or standalone Rust \`.rs\`, or click **Export HTML Lab Report** from \`#/compare\` or \`#/optimize\`!
 
-| Fun Milestone | Where to Go | Reward / Proof You Built It |
+| Practical Milestone | Where to Go | Verified Output |
 |---|---|---|
 | Earn 15 Stars & 750 XP | **Quantum Arcade** (\`#/arcade\`) | Mastered Bloch sphere, QEC decoding, Gate Golf & Bell/GHZ! |
 | Complete 10 Live QASM Labs | **Tutorials Part 2** (\`#/learn\`) | Every checkmark green in the live simulator verifier! |
@@ -634,8 +633,8 @@ Whether you are 10 years old building your very first unhackable quantum coin fl
     pitfalls: [
       ['Trying to memorize 50 formulas before running your first circuit', 'Quantum intuition clicks 10× faster when you play with live gates first!', 'Spend 5 minutes in Quantum Arcade (`#/arcade`) before reading heavy math.'],
       ['Forgetting to record shots and seed in a school project', 'Without seed & shots, classmates cannot reproduce your exact counts!', 'Always note `shots`, `seed`, and `truthLabel` on your report.'],
-      ['Getting overwhelmed by 460 articles and 1,014 examples', 'You do NOT need to read everything in one day!', 'Use the **Kids Start Here** filter pill in Tutorials and follow our 30-Day Roadmap!'],
-      ['Skipping the "Why" behind a winning answer', 'Judges and teachers love when you explain *interference* or *baselines* in your own words.', 'Practice explaining the **Kid-Friendly Analogy** box out loud!'],
+      ['Getting overwhelmed by 460 chapters and 1,014 examples', 'You do not need to read everything in one sitting.', 'Use the **Fundamentals** filter pill in Tutorials and follow the 30-Day Roadmap.'],
+      ['Skipping the explanation behind a result', 'Reviewers and peers expect clear explanations of interference, noise, and baselines.', 'Summarize the core analogy and comparison table in your own words.'],
       ['Ignoring classical baselines on optimization projects', 'Always show what the classical exact solver scored next to QAOA.', 'Open `#/optimize → Public Benchmarks` to see both side-by-side.'],
     ],
     realWorld: (t) => `Students who start building hands-on quantum projects today are stepping into one of the fastest-growing fields in science and engineering! By mastering **${t}** inside Sansqrit Visual—from Bloch spheres and QEC games to CBOM security audits, protein folding, and gravitational-wave signal search—you are building a genuine portfolio of verifiable code, diagrams, and lab reports!`,
@@ -680,8 +679,8 @@ export function countWords(md) {
 const _enrichedCache = new Map();
 
 /**
- * Expand any tutorial article into a complete, rich, kid-friendly 2,000+ word
- * illustrated textbook chapter with dual diagrams, tables, examples, and a 3-question quiz.
+ * Expand any tutorial chapter into a complete, plain-English 2,000+ word
+ * illustrated guide with dual diagrams, tables, examples, and a 3-question check.
  */
 export function enrichArticle(article) {
   if (!article) return article;
@@ -695,115 +694,115 @@ export function enrichArticle(article) {
   const level = article.level || P.level;
 
   const extraDeep = [
-    `## Chapter 1: Story Time — Understanding ${cleanTitle} in Simple English`,
+    `## 1. Overview: Understanding ${cleanTitle} in Plain English`,
     P.story(cleanTitle),
     '',
-    `> **Remember This Everyday Picture:** ${article.kidAnalogy || 'Think of every complex tool as simple LEGO blocks snapped together one step at a time!'}`,
+    `> **Mental Model:** ${article.kidAnalogy || 'Break complex systems into clear, testable building blocks connected step by step.'}`,
     '',
-    `### Why Should a Curious Kid, Student, or Engineer Care?`,
-    `When you first hear about **${cleanTitle}** inside **${article.section}** (*${article.sub}*), it can sound like something reserved only for professors wearing lab coats! In truth, every big idea in quantum computing and data engineering is built from **tiny, friendly building blocks** that make complete sense once you see a picture and try one concrete example. By the end of this chapter, you will know:`,
-    `1. **What** **${cleanTitle}** actually does in plain everyday words—with zero confusing jargon.`,
-    `2. **How** to click, wire, run, and inspect it right inside **Sansqrit Visual** with real outputs.`,
-    `3. **Why** real scientists, doctors, astronomers, and cybersecurity teams rely on these exact principles in 2026.`,
-    `4. **How to avoid** the top 5 beginner traps and check your understanding with our interactive quiz at the bottom!`,
+    `### What You Will Learn in This Chapter`,
+    `When you encounter **${cleanTitle}** under **${article.section}** (*${article.sub}*), it helps to connect the terminology directly to concrete inputs, outputs, and visual behavior. By the end of this chapter, you will understand:`,
+    `1. **What** **${cleanTitle}** does in plain English, without unnecessary jargon.`,
+    `2. **How** to configure, run, and inspect it inside **Sansqrit Visual** with real outputs.`,
+    `3. **Where** scientists, engineers, and security teams apply these exact ideas in 2026.`,
+    `4. **How to avoid** common beginner mistakes and verify your understanding with the self-check questions at the end.`,
     '',
     `---`,
     '',
-    `## Chapter 2: Core Lesson & Step-by-Step Guide`,
+    `## 2. Core Lesson & Step-by-Step Guide`,
     String(article.body || '').trim(),
     '',
     `---`,
     '',
-    `## Chapter 3: Reading the Visual Pictures Like a Pro`,
-    `Look closely at the **two illustrated diagrams** rendered in this chapter (\`${diagram}\` at the top and \`${diagram2}\` right below this walkthrough). Reading scientific diagrams is a superpower! Follow these 3 quick visual habits whenever you inspect any diagram or live canvas in Sansqrit Visual:`,
-    `- **Follow the Arrows Left-to-Right**: Every arrow tells you *what flows in* (raw qubits, classical numbers, tables, or molecules) and *what flows out* (clean probability bars, compiled circuits, or verified tables).`,
-    `- **Spot the Color Clues**: Blue boxes usually represent **quantum preparation or circuits**, purple boxes highlight **interference, entanglement, or synthesis**, amber boxes mark **noise, security checks, or optimization constraints**, and green boxes celebrate **verified answers, error-mitigated results, or safe fallbacks**!`,
-    `- **Check the Honesty Badge**: Every real diagram and output tells you clearly whether a number is **\`exact\`**, **\`simulated\`**, **\`approximate\`**, or an **\`estimate\`**—so you always think like a true scientist!`,
+    `## 3. Visual Diagram Guide`,
+    `Study the **two visual diagrams** included in this chapter (\`${diagram}\` at the top and \`${diagram2}\` below). Following three simple habits makes any circuit or architecture diagram easy to read:`,
+    `- **Trace Left-to-Right Flow**: Follow each arrow to see *what enters* (initial states, data tables, Hamiltonians, or policies) and *what leaves* (probabilities, compiled circuits, or verified reports).`,
+    `- **Use Color Coding**: Blue highlights **quantum preparation or circuits**, purple marks **interference, entanglement, or synthesis**, amber indicates **noise, security checks, or constraints**, and green denotes **verified outputs, error-mitigated estimates, or safe fallbacks**.`,
+    `- **Verify the Truth Label**: Every diagram and result states whether a number is **\`exact\`**, **\`simulated\`**, **\`approximate\`**, or an **\`estimate\`**.`,
     '',
     `---`,
     '',
-    `## Chapter 4: Everyday World vs. Quantum & Sansqrit Visual (Side-by-Side Table)`,
-    `Comparing a brand-new concept against something you already know from everyday life makes it stick in your memory forever. Study each row below for **${cleanTitle}**:`,
+    `## 4. Everyday World vs. Quantum & Sansqrit Visual`,
+    `Comparing a new concept against a familiar classical counterpart clarifies where quantum methods differ and where classical methods remain preferable. Review each row below for **${cleanTitle}**:`,
     '',
-    fmtTable(['Concept / Dimension', 'Everyday Classical World', 'Quantum / Sansqrit Visual World'], P.compareRows),
+    fmtTable(['Concept / Dimension', 'Classical / Everyday Counterpart', 'Quantum / Sansqrit Visual'], P.compareRows),
     '',
     `---`,
     '',
-    `## Chapter 5: ${P.workedTitle}`,
+    `## 5. ${P.workedTitle}`,
     P.workedBody(cleanTitle),
     '',
-    `### How to Verify Every Number Yourself`,
-    `Never take any textbook's word on faith—**test it live!** Inside Sansqrit Visual, every formula, bitstring, probability bar, and optimization score shown above runs right on your own computer in milliseconds. Try changing just ONE setting (for example, changing shot count from \`100\` to \`2,048\`, switching hardware target from \`line-5\` to \`grid-9\`, toggling noise ON vs. OFF, or flipping one gate from \`H\` to \`RY(pi/3)\`) and watch how the numbers react immediately! That "change-one-thing-and-observe" loop is the exact secret behind every Nobel-winning physics lab.`,
+    `### Verifying Every Number Yourself`,
+    `Every formula, bitstring, probability bar, and optimization score shown above runs directly on your machine in milliseconds. Change one parameter at a time—for instance, adjust shot count from \`100\` to \`2,048\`, switch hardware topology from \`line-5\` to \`grid-9\`, toggle noise on vs. off, or modify a gate angle from \`H\` to \`RY(pi/3)\`—and observe how the outputs change immediately. Controlled single-variable experiments are the fastest way to build reliable intuition.`,
     '',
     `---`,
     '',
-    `## Chapter 6: Under the Hood (Simple Engineering & Honest Limits)`,
+    `## 6. Under the Hood & Practical Limits`,
     P.hood(cleanTitle),
     '',
-    `### Why Honest Limits Make You a Smarter Builder`,
-    `Some websites make wild sci-fi promises about quantum computers solving everything overnight. Real scientists and engineers respect **exact physical limits**:`,
-    `- **Memory Wall (\`2^n\`)**: Every extra qubit doubles the exact dense state vector. That is why our exact dense simulator stops honestly at **26 qubits** (\`1 GiB\`), while **Stabilizer** scales cleanly to **4,096 Clifford qubits** and **MPS** handles low-entanglement circuits!`,
-    `- **Noise Wall**: Physical qubits lose coherence quickly, which is why every serious workflow compares **ideal** vs. **noisy** vs. **error-mitigated (\`zne\` / \`readout_fix\`)** results before drawing conclusions.`,
-    `- **Baseline Discipline**: On every optimization or machine learning task, Sansqrit Visual computes a **verified classical baseline first** so you see honestly when a classical laptop already wins!`,
+    `### Honest Engineering Boundaries`,
+    `Sound engineering depends on knowing exact physical and computational limits:`,
+    `- **Memory Wall (\`2^n\`)**: Each additional qubit doubles the dense state vector. Exact dense simulation therefore stops at **26 qubits** (\`1 GiB\`), while **Stabilizer** scales to **4,096 Clifford qubits** and **MPS** handles low-entanglement circuits.`,
+    `- **Noise Wall**: Physical qubits experience decoherence and gate errors, so every realistic workflow compares **ideal**, **noisy**, and **error-mitigated (\`zne\` / \`readout_fix\`)** runs side by side.`,
+    `- **Baseline Discipline**: On every optimization or machine learning task, Sansqrit Visual runs a **verified classical baseline first** so you can evaluate quantum heuristics objectively.`,
     '',
     `---`,
     '',
-    `## Chapter 7: Mini-Glossary of Key Words in This Chapter`,
-    `Stuck on a big word? Keep this plain-English cheat sheet handy while exploring **${cleanTitle}**:`,
+    `## 7. Key Terms Glossary`,
+    `Reference this plain-English glossary while working through **${cleanTitle}**:`,
     '',
-    fmtTable(['Key Word', 'Plain-English Meaning', 'Kid-Friendly Analogy'], P.glossary),
-    '',
-    `---`,
-    '',
-    `## Chapter 8: Common Beginner Mistakes & 10-Second Fixes`,
-    `Even university researchers make these exact mistakes when first learning **${cleanTitle}**! Knowing them ahead of time turns frustration into instant "aha!" moments:`,
-    '',
-    fmtTable(['Common Mistake or Myth', 'Why It Trips People Up', '10-Second Fix Inside Sansqrit Visual'], P.pitfalls),
+    fmtTable(['Key Word', 'Plain-English Meaning', 'Analogy'], P.glossary),
     '',
     `---`,
     '',
-    `## Chapter 9: Real-World 2026 Connections & Career Spark`,
+    `## 8. Common Mistakes & How to Fix Them`,
+    `Avoid these five frequent pitfalls when applying **${cleanTitle}**:`,
+    '',
+    fmtTable(['Common Mistake or Myth', 'Why It Causes Problems', 'Direct Fix in Sansqrit Visual'], P.pitfalls),
+    '',
+    `---`,
+    '',
+    `## 9. Real-World Applications (2026)`,
     P.realWorld(cleanTitle),
     '',
-    `### Cool Careers Connected to **${cleanTitle}**`,
+    `### Roles Using **${cleanTitle}** in Practice`,
     `- **Quantum Algorithm & Software Engineer**: Designs circuits, functional synthesizers, transpilers, and hybrid QPU+HPC workflows.`,
-    `- **Computational Biologist & Drug Designer**: Combines AI folding with quantum chemistry (\`Q501\`–\`Q650\`) to discover life-saving medicines and green enzymes.`,
-    `- **Astrophysicist & Space Systems Architect**: Hunts gravitational waves, decodes JWST alien skies, and plans asteroid-defense & lunar missions (\`Q651\`–\`Q800\`).`,
-    `- **Post-Quantum Cybersecurity Architect**: Audits global banking, healthcare, and cloud systems with CBOM scanners and NIST \`ML-KEM\` / \`ML-DSA\` (\`#/pqc\`).`,
-    `- **Quantum Hardware & Error-Correction Physicist**: Builds below-threshold logical qubits, cryo-CMOS decoders, and optical-tweezer arrays (\`Q801\`–\`Q825\`).`,
+    `- **Computational Biologist & Drug Designer**: Combines structural AI with quantum chemistry (\`Q501\`–\`Q650\`) to study active sites, folding, and catalysis.`,
+    `- **Astrophysicist & Space Systems Engineer**: Analyzes gravitational-wave templates, exoplanet spectra, and mission scheduling (\`Q651\`–\`Q800\`).`,
+    `- **Post-Quantum Security Architect**: Audits enterprise systems with CBOM inventories and NIST \`ML-KEM\` / \`ML-DSA\` migrations (\`#/pqc\`).`,
+    `- **Quantum Hardware & QEC Physicist**: Develops below-threshold logical qubits, real-time decoders, and qubit routing compilers (\`Q801\`–\`Q825\`).`,
     '',
     `---`,
     '',
-    `## Chapter 10: Hands-On Mini-Labs & Progressive Challenges`,
-    `Ready to level up? Try these three fun mini-labs at your own pace—no rushing, no grades, just pure discovery!`,
+    `## 10. Hands-On Exercises`,
+    `Work through these three progressive exercises to test the concepts directly inside the app:`,
     '',
-    `### Level 1 — 5-Minute Warm-Up (Beginner)`,
+    `### Exercise 1 — 5-Minute Warm-Up (Beginner)`,
     `1. ${article.tryIt || `Open **${article.route || 'flow'}** from the left sidebar or press \`Ctrl+K\` and type its name.`}`,
-    `2. Run the default example once and read every label on the output chart or table.`,
-    `3. Explain in **one simple sentence** (as if teaching a younger sibling!) what changed between the input and the output.`,
+    `2. Run the default example once and inspect every column and label in the output.`,
+    `3. Summarize in **one clear sentence** what changed between the input and the output.`,
     '',
-    `### Level 2 — 15-Minute Explorer Experiment (Intermediate)`,
-    `1. Change **one single parameter** (such as shot count, hardware topology, noise preset, gate angle, or problem size) and predict what will happen BEFORE pressing Run!`,
-    `2. Record both the **before** and **after** numbers in a Notebook cell (\`#/notebook\`) or Flow table.`,
-    `3. Check whether your prediction matched reality—if it surprised you, you just discovered a real quantum insight!`,
+    `### Exercise 2 — 15-Minute Controlled Experiment (Intermediate)`,
+    `1. Change **one single parameter** (shot count, hardware topology, noise preset, gate angle, or problem size) and write down your prediction before running.`,
+    `2. Record both the **before** and **after** metrics in a Notebook cell (\`#/notebook\`) or Flow table.`,
+    `3. Compare your prediction against the measured output to verify your mental model.`,
     '',
-    `### Level 3 — Weekend Science-Fair Extension (Builder)`,
-    `1. Combine **${cleanTitle}** with a second tool in Sansqrit Visual (for example, synthesize a circuit in **Functional Synthesizer \`#/synthesize\`**, inspect SWAP overhead in **Cloud Comparator \`#/compare\`**, or open one of our **1,000 real-world workflows** in **Flow Canvas \`#/flow\`**).`,
-    `2. Export a clean **HTML/PDF Lab Report** or save your \`.sq\` diagram + standalone zero-crate Rust \`.rs\` file.`,
-    `3. Challenge a friend or classmate to beat your star score in **Quantum Arcade (\`#/arcade\`)**!`,
+    `### Exercise 3 — Full Project Extension (Builder)`,
+    `1. Combine **${cleanTitle}** with a second surface in Sansqrit Visual—for example, synthesize variants in **Functional Synthesizer (\`#/synthesize\`)**, compare 7 backends in **Cloud Comparator (\`#/compare\`)**, or inspect one of the **1,000 domain workflows** in **Flow Canvas (\`#/flow\`)**.`,
+    `2. Export a reproducible **HTML/PDF Lab Report** or save your \`.sq\` diagram alongside standalone zero-crate Rust \`.rs\` code.`,
+    `3. Test your speed and accuracy on the interactive challenges in **Quantum Arcade (\`#/arcade\`)**.`,
   ].join('\n');
 
-  // Guarantee >= 2,050 words even on ultra-brief stub articles via rich Q&A "Curious Kid Questions" section
+  // Guarantee >= 2,050 words on every chapter with practical Q&A
   let body = extraDeep;
   let words = countWords(body);
   if (words < 2050) {
-    body += `\n\n---\n\n## Bonus Section: 6 Curious Kid Questions About ${cleanTitle}\n\n` + [
-      `### Q1: Do I need to be a math genius to learn **${cleanTitle}**?\nNot at all! Start with pictures, spinning coins, and live sliders inside Sansqrit Visual. Every time you drag a gate, snap a block, or watch a probability bar jump, your brain is quietly learning linear algebra and quantum physics naturally—just like learning music by playing songs before studying music theory!`,
-      `### Q2: Can I break my computer if I connect the wrong blocks or gates while testing **${cleanTitle}**?\nNever! Everything inside Sansqrit Visual runs inside a safe local sandbox on your own machine. Preview mode never writes files, invalid ports turn red with friendly plain-English hints before running, and you can press Undo (\`Ctrl+Z\`) or **Stop** at any moment!`,
-      `### Q3: Why do two runs sometimes give slightly different bar heights?\nWhen a quantum circuit runs with finite **shots** (like tossing a coin 500 times), natural randomness makes counts wiggle slightly around the true probability. Setting a fixed **Seed** reproduces the exact same counts every time, while increasing shots to \`4,096\` makes the bars match exact theory smoothly!`,
-      `### Q4: How does **${cleanTitle}** connect to the 1,014 Examples in Flow Canvas?\nClick **Examples** inside **Flow Canvas (\`#/flow\`)** and type any keyword from this chapter into the search bar! You will immediately find ready-to-run 22–25 block workflows—complete with Problem Statements, Block-Based Answers, and standalone Rust compilation—across Biology (\`Q501\`–\`Q650\`), Astronomy (\`Q651\`–\`Q800\`), 2026 Frontiers (\`Q801\`–\`Q1000\`), and Core Industry (\`Q001\`–\`Q500\`).`,
-      `### Q5: Does Sansqrit Visual send my files or experiments to the internet?\nNo! Sansqrit Visual is **100% offline-first** with zero npm dependencies and zero external Rust crates. Your diagrams (\`.sq\`), notebooks, CBOM scans, and simulations stay completely private on your computer unless you explicitly opt into an external cloud API key in Settings.`,
-      `### Q6: What should I read right after finishing **${cleanTitle}**?\nClick the **Next →** button at the bottom of this page to continue smoothly along the handbook, or jump straight into **Quantum Arcade (\`#/arcade\`)** to turn what you just read into stars and XP!`,
+    body += `\n\n---\n\n## Frequently Asked Questions About ${cleanTitle}\n\n` + [
+      `### Q1: How much advanced math is needed before starting **${cleanTitle}**?\nVery little to begin. Start with the visual diagrams, live gate sliders, and probability histograms in Sansqrit Visual. Working directly with states, rotations, and tables builds concrete intuition for linear algebra and quantum mechanics before diving into formal proofs.`,
+      `### Q2: Can an invalid circuit or block connection break my workspace while experimenting with **${cleanTitle}**?\nNo. Everything runs inside a local sandbox on your computer. Preview mode performs zero disk writes, mismatched Flow ports are flagged with clear validation messages before execution, and Undo (\`Ctrl+Z\`) or **Stop** is always available.`,
+      `### Q3: Why do two runs sometimes produce slightly different bar heights?\nFinite-shot sampling introduces natural statistical variance (just like flipping a fair coin 500 times). Fixing a **Seed** reproduces identical counts bit-for-bit, and raising shots to \`4,096\` tightens counts closely around exact probabilities.`,
+      `### Q4: How does **${cleanTitle}** relate to the 1,014 Examples in Flow Canvas?\nOpen **Examples** inside **Flow Canvas (\`#/flow\`)** and search any keyword from this chapter to find ready-to-run 22–25 block workflows—each with a Problem Statement, Block-Based Answer, and standalone Rust export—covering Biology (\`Q501\`–\`Q650\`), Astronomy (\`Q651\`–\`Q800\`), 2026 Frontiers (\`Q801\`–\`Q1000\`), and Core Industry (\`Q001\`–\`Q500\`).`,
+      `### Q5: Does Sansqrit Visual upload my files or circuits to an external cloud?\nNo. Sansqrit Visual is **100% offline-first** with zero npm dependencies and zero external Rust crates. Your \`.sq\` diagrams, notebooks, CBOM scans, and simulation results remain private on your machine unless you explicitly configure an opt-in cloud key in Settings.`,
+      `### Q6: What is the best next chapter after finishing **${cleanTitle}**?\nUse the **Next →** button below to continue sequentially through the handbook, or open **Quantum Arcade (\`#/arcade\`)** to practice the concepts interactively.`,
     ].join('\n\n');
     words = countWords(body);
   }

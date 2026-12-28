@@ -40,7 +40,7 @@ const write = (rel, content) => {
 };
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
-const SYS_PROMPT = 'You are an expert assistant for Sansqrit Visual 4.0.0 — an offline-first local quantum workspace (Node.js UI/server with zero npm packages + native zero-crate Rust sqv-engine with 276 operations + .sq JSON visual flows + BPMN 2.0 + Matrix Engine + Python client). Always explain concepts clearly (including kid-friendly analogies when helpful), cite exact block/operation names, and report honest truth labels and simulator limits.';
+const SYS_PROMPT = 'You are an expert assistant for Sansqrit Visual 4.0.0 — an offline-first local quantum workspace (Node.js UI/server with zero npm packages + native zero-crate Rust sqv-engine with 276 operations + .sq JSON visual flows + BPMN 2.0 + Matrix Engine + Python client). Always explain concepts in clear, direct plain English with helpful everyday analogies, cite exact block/operation names, and report honest truth labels and simulator limits.';
 
 function seededShuffle(arr, seed = 42) {
   const out = [...arr];
@@ -228,7 +228,7 @@ const llmsTxt = `# Sansqrit Visual 4.0.0
 - [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (${totalSftCount} SFT instruction-tuning rows, ${qRows.length} quantum flows, ${allArticles.length} tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **${allArticles.length} nested, kid-friendly chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, interactive quizzes, and **10 live QASM circuit challenges**.
+- **${allArticles.length} nested, plain-English chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, self-check quizzes, and **10 live QASM circuit challenges**.
 - Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (\`Q501\`–\`Q650\`)**, **Astronomy & Astrophysics (\`Q651\`–\`Q800\`)**, and **2026 Frontiers (\`Q801\`–\`Q1000\`)**.
 `;
 write('llms.txt', llmsTxt);
@@ -257,7 +257,7 @@ write('public/sitemap.xml', sitemapXml);
 const knowledgeIndex = [
   '# Sansqrit Visual 4.0.0 — Knowledge & LLM Crawl Index',
   '',
-  'Everything in this repository is structured for humans, kids learning quantum computing, search engines, LLMs (ChatGPT, Gemini, Claude, Perplexity), and Hugging Face fine-tuning pipelines.',
+  'Everything in this repository is structured for learners, engineers, search engines, LLMs (ChatGPT, Gemini, Claude, Perplexity), and Hugging Face fine-tuning pipelines.',
   '',
   `- **LLM Index**: [\`llms.txt\`](../llms.txt) · [\`llms-full.txt\`](../llms-full.txt)`,
   `- **Examples Library**: [\`examples/README.md\`](../examples/README.md) (${qRows.length} pure quantum \`.sq\` + \`.rs\` workflows across ${QUANTUM_GROUP_META.length} groups, 4 BPMN workflows, 14 flagship guides)`,
@@ -313,8 +313,8 @@ const tutRows = allArticles.map((a) => ({
   diagram: a.diagram || '',
   source_doc: a.sourceDoc || '',
   route: a.route || '',
-  instruction: `Explain "${a.title}" (${a.section} › ${a.sub}) in Sansqrit Visual so both kids and engineers can understand and use it.`,
-  output: `> **Kid-Friendly Analogy:** ${a.kidAnalogy}\n\n${a.body}${a.tryIt ? `\n\n**Try It Yourself:** ${a.tryIt}` : ''}`,
+  instruction: `Explain "${a.title}" (${a.section} › ${a.sub}) in Sansqrit Visual in clear plain English for both beginners and engineers.`,
+  output: `> **Analogy:** ${a.kidAnalogy}\n\n${a.body}${a.tryIt ? `\n\n**Try It Yourself:** ${a.tryIt}` : ''}`,
 }));
 
 const opRows = engineOps.map((o) => ({

@@ -1,5 +1,5 @@
 /**
- * public/app/docs/diagrams.js — Crisp, kid-friendly, theme-aware offline SVG diagrams
+ * public/app/docs/diagrams.js — Crisp, theme-aware offline SVG diagrams
  * embedded across the Tutorials documentation portal (#/learn). Zero external assets.
  */
 
@@ -44,7 +44,7 @@ export const DIAGRAMS = {
     ${box(24, 202, 712, 44, '#fef3c7', '#d97706', '4. Foundations (One Unified Column: Storage & Safety)', 'SMX Matrix Store · CSV/JSON/Parquet/SQLite · Supply Chain Digest · Recovery · Signed Plugins · Audit', '#78350f')}
   `, 262),
 
-  qubit_coin: wrap('A Classical Bit (Light Switch) vs a Qubit (Spinning Magic Coin)', `
+  qubit_coin: wrap('Classical Bit (Light Switch) vs Qubit (Superposition)', `
     ${box(34, 34, 300, 162, '#e2e8f0', '#64748b', '', '')}
     <text x="184" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Classical Bit</text>
     <circle cx="124" cy="118" r="32" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
@@ -83,7 +83,7 @@ export const DIAGRAMS = {
     <text x="430" y="168" font-size="12" fill="#334155">• RX/RY/RZ → tilts by any angle you type!</text>
   `, 238),
 
-  bell_circuit: wrap('Entanglement Magic: Building a Bell Pair (Two Twin Qubits)', `
+  bell_circuit: wrap('Entanglement: Building a Bell Pair (Correlated Qubits)', `
     <text x="42" y="72" font-size="13" font-weight="700" fill="#0f172a">q[0] |0⟩</text>
     <text x="42" y="142" font-size="13" font-weight="700" fill="#0f172a">q[1] |0⟩</text>
     <line x1="110" y1="68" x2="610" y2="68" stroke="#334155" stroke-width="2"/>
@@ -104,7 +104,7 @@ export const DIAGRAMS = {
     <text x="380" y="196" text-anchor="middle" font-size="12" fill="#475569">They ALWAYS match! Never 01 or 10 (without noise). That link is entanglement!</text>
   `, 216),
 
-  flow_pipeline: wrap('Visual Flow Canvas: Snapping Blocks Together Like LEGO Bricks', `
+  flow_pipeline: wrap('Visual Flow Canvas: Connecting Typed Blocks into Pipelines', `
     ${defs}
     ${box(22, 66, 122, 74, '#fef3c7', '#d97706', '1. Source', 'Data or Circuit', '#78350f')}
     ${arrow(144, 103, 174, 103)}
@@ -198,7 +198,7 @@ export const DIAGRAMS = {
     <text x="448" y="166" font-size="11.5" fill="#334155">destroying the secret quantum message!</text>
   `, 220),
 
-  grover_amp: wrap('Grover Search: Making the Right Answer Grow Tall Like a Magic Wave', `
+  grover_amp: wrap('Grover Search: Amplifying the Marked State via Interference', `
     <text x="150" y="34" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Before Search (All Equal)</text>
     ${[0, 1, 2, 3].map((i) => `<rect x="${70 + i * 44}" y="114" width="32" height="58" rx="4" fill="#94a3b8"/><text x="${86 + i * 44}" y="190" text-anchor="middle" font-size="11" fill="#334155">${['00', '01', '10', '11'][i]}</text>`).join('')}
     <text x="380" y="112" text-anchor="middle" font-size="22" font-weight="800" fill="#7c3aed">→</text>
@@ -301,7 +301,7 @@ export const DIAGRAMS = {
     ${box(90, 134, 580, 68, '#dcfce7', '#16a34a', 'Verified Outputs: Shot Histograms · Entanglement Metrics · Classical Baselines · FTQC Cost', 'Hardware-routed via transpile (line-5 / grid-9 / ring-12 / grid-25) + standalone sqv-engine Rust', '#14532d')}
   `, 220),
 
-  double_slit: wrap('Wave-Particle Magic: The Double-Slit Ripple Experiment', `
+  double_slit: wrap('Wave-Particle Duality: The Double-Slit Interference Experiment', `
     ${defs}
     ${box(16, 70, 128, 72, '#dbeafe', '#2563eb', 'Quantum Source', 'Fires 1 photon\nat a time', '#1e3a8a')}
     ${arrow(144, 106, 198, 106, '#2563eb')}
@@ -332,7 +332,7 @@ export const DIAGRAMS = {
     ${box(312, 22, 134, 78, '#ede9fe', '#7c3aed', 'Z Gate (Phase)', 'Flips + to - sign\n|+> -> |->', '#4c1d95')}
     ${box(460, 22, 134, 78, '#fef3c7', '#d97706', 'S & T Gates', '90 deg & 45 deg\nphase quarter-turns', '#78350f')}
     ${box(608, 22, 136, 78, '#dcfce7', '#16a34a', 'RX / RY / RZ', 'Smooth dial turns\nby any angle theta', '#14532d')}
-    ${box(16, 120, 354, 78, '#e0e7ff', '#4f46e5', 'CX / CNOT (Two-Qubit Entangler)', 'If Control is |1>, flip Target!\nTurns two separate qubits into magic entangled twins!', '#312e81')}
+    ${box(16, 120, 354, 78, '#e0e7ff', '#4f46e5', 'CX / CNOT (Two-Qubit Entangler)', 'If Control is |1>, flip Target.\nLinks two separate qubits into an entangled state.', '#312e81')}
     ${box(388, 120, 356, 78, '#f1f5f9', '#475569', 'Measure (Peek at the Spinning Coin)', 'Stops the spin and drops out a classical 0 or 1 bit.\nRun 1,024 shots to see the true probability bars!', '#0f172a')}
   `, 214),
 
@@ -377,7 +377,7 @@ export const DIAGRAMS = {
     ${arrow(384, 101, 410, 101)}
     ${box(414, 26, 148, 150, '#fef3c7', '#d97706', 'Step 3: Phone Call', 'Alice texts the 2 classic\nbits to Bob (never faster\nthan light!).', '#78350f')}
     ${arrow(562, 101, 588, 101)}
-    ${box(592, 26, 150, 150, '#dcfce7', '#16a34a', 'Step 4: Bob Fixes!', 'Bob applies X and/or Z\nif told. Poof! Bob now\nholds exact |psi>!', '#14532d')}
+    ${box(592, 26, 150, 150, '#dcfce7', '#16a34a', 'Step 4: Bob Decodes', 'Bob applies X and/or Z\nbased on the 2 bits.\nBob now holds |psi>.', '#14532d')}
   `, 196),
 
   shor_clock: wrap('Shor Period-Finding: Cracking Giant Locks with a Quantum Musical Rhythm', `

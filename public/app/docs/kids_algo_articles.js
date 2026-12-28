@@ -1,12 +1,12 @@
 /**
- * public/app/docs/kids_algo_articles.js — Part 19: Famous Quantum Algorithms Made Super Easy
- * (18 step-by-step storybook guides explaining every landmark quantum algorithm in simple
- * English with analogies, diagrams, QASM code, and hands-on activities).
+ * public/app/docs/kids_algo_articles.js — Part 19: Quantum Algorithms Explained
+ * (18 step-by-step plain-English guides explaining landmark quantum algorithms with
+ * analogies, diagrams, QASM code, and hands-on exercises).
  */
 
 const aa = (id, sub, title, kidAnalogy, diagram, diagram2, route, level, story, codeBlock, tryIt) => ({
   id,
-  section: '19. Famous Quantum Algorithms Made Easy',
+  section: '19. Quantum Algorithms Explained',
   sub,
   title,
   kidAnalogy,
@@ -59,7 +59,7 @@ Cryptographers discovered that Simon's period-finding trick breaks certain legac
     'Open Flow Canvas (#/flow) → Examples → search `Q932` (Simon-Attack Periodicity Audit)!'),
 
   aa('ka-grover', 'Search & Counting', 'Grover’s Search: Finding One Gold Coin in a Million-Box Warehouse',
-    'Imagine 1,000,000 closed treasure chests with 1 gold coin inside. Classically you open ~500,000 chests on average. Grover’s quantum wave magnifies the hidden coin in only ~785 magical reflections!',
+    'Imagine 1,000,000 closed boxes with 1 marked item inside. Classically you inspect ~500,000 boxes on average. Grover’s interference reflection amplifies the marked item in only ~785 steps.',
     'grover_haystack', 'interference_waves', 'algorithms', 'Beginner',
     `## The Two-Step Dance That Amplifies the Needle
 Grover's algorithm repeats just two simple moves \`≈ (π/4)√N\` times:
@@ -75,13 +75,13 @@ Careful! If you repeat **too many** times, you overshoot the peak and the winnin
 | 1,000,000 boxes (20 qubits) | 500,000 checks | **785 steps** |`,
     'Open Algorithms (#/algorithms) → Grover, or open Q651 (LIGO Gravitational-Wave Grover Search) in Flow Canvas!'),
 
-  aa('ka-counting', 'Search & Counting', 'Quantum Counting: Counting Treasures Without Opening Every Chest',
-    'Instead of finding WHERE the gold coins are hiding, Quantum Counting measures HOW FAST Grover’s pendulum swings to tell you HOW MANY gold coins are inside!',
+  aa('ka-counting', 'Search & Counting', 'Quantum Counting: Estimating Matching Items Without Checking Every Box',
+    'Instead of finding WHERE the marked items are located, Quantum Counting measures how fast Grover’s rotation advances to estimate HOW MANY matching items exist.',
     'grover_haystack', 'shor_clock', 'algorithms', 'Explorer',
     `## Combining Grover + Quantum Phase Estimation
 Every time you apply one Grover step, the quantum state rotates by an angle \`θ\` that depends directly on the fraction of winning items \`M / N\`.
-- Lots of treasures → big rotation angle!
-- Very few treasures → tiny rotation angle!
+- Many matching items → large rotation angle.
+- Very few matching items → small rotation angle.
 Quantum Counting uses **Quantum Phase Estimation (QPE)** to measure that rotation angle \`θ\` and solve for \`M\` in \`O(√N)\` queries!`,
     `## Real-World Applications in Sansqrit Visual
 - **\`Q575\`**: Counting rare circulating tumor DNA (ctDNA) mutations
@@ -135,7 +135,7 @@ Factoring **\`N = 15\`** (worked teaching circuit \`algo_shor_15\`) takes a hand
     'Open PQC & CBOM Lab (#/pqc) to scan for RSA-2048 exposure and test quantum-safe ML-KEM!'),
 
   aa('ka-teleport', 'Quantum Communication & Security', 'Quantum Teleportation: Sending a Qubit Without Moving the Atom',
-    'Think of faxing a magic origami swan where the original swan vanishes on your desk and the EXACT atomic fold reappears on your friend’s desk—using shared entangled twins plus a 2-bit text message!',
+    'Picture transferring an exact folded origami pattern so the original disappears on your desk and the identical atomic state is reconstructed on your colleague’s desk using shared entanglement plus a 2-bit classical message.',
     'teleport_comic', 'bell_circuit', 'algorithms', 'Beginner',
     `## Teleportation Does NOT Break Einstein's Speed Limit!
 Sci-fi movies teleport spaceships instantly. Real **quantum teleportation** transfers an unknown quantum state \`|ψ⟩ = α|0⟩ + β|1⟩\` from Alice to Bob across any distance in 4 real steps:

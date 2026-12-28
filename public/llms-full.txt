@@ -26,7 +26,7 @@
 - [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1750 SFT instruction-tuning rows, 1000 quantum flows, 460 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **460 nested, kid-friendly chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, interactive quizzes, and **10 live QASM circuit challenges**.
+- **460 nested, plain-English chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, self-check quizzes, and **10 live QASM circuit challenges**.
 - Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (`Q501`–`Q650`)**, **Astronomy & Astrophysics (`Q651`–`Q800`)**, and **2026 Frontiers (`Q801`–`Q1000`)**.
 
 
@@ -508,17 +508,17 @@ Executed 2026-12-25 on local branch `feat/fix-four-audit-gaps` (not pushed).
 ---
 # Complete Tutorials Handbook (460 Articles)
 
-## [1. Welcome & How It Works › Getting Started] Welcome to Sansqrit Visual!
-> Analogy: Think of Sansqrit Visual like a giant LEGO laboratory on your computer where you can build quantum magic tricks, smart charts, and robot helpers!
+## [1. Welcome & How It Works › Getting Started] Welcome to Sansqrit Visual
+> Analogy: Think of Sansqrit Visual as a self-contained local workbench where you can build quantum circuits, data workflows, charts, and process models offline.
 
 ## 1. Big Idea (Simple Explanation)
-Sansqrit Visual is a local quantum and data playground. You can snap **blocks** together, drag **gates** onto glowing qubit wires, write **Python or `.sq` code**, draw **BPMN process maps**, and inspect **real math** — all privately on your own computer without needing the internet.
+Sansqrit Visual is a local quantum and data workbench. You can connect **blocks** together, place **gates** onto qubit wires, write **Python or `.sq` code**, draw **BPMN process maps**, and inspect **exact linear algebra** — all privately on your own computer without needing the internet.
 
 ## 2. Step-by-Step: How to Use It
-1. Look at the **left sidebar**: every button is a different room in your lab.
-2. Start in **Circuit Composer** to play with qubits.
-3. Open **Flow Canvas** to connect blocks like LEGO bricks.
-4. Click **Examples** in Flow Canvas to explore **1,014 ready-to-run projects** (including Biology, Astronomy & 2026 Frontiers)!
+1. Look at the **left sidebar**: every button opens a dedicated studio.
+2. Start in **Circuit Composer** to experiment with qubits and gates.
+3. Open **Flow Canvas** to connect typed data and quantum blocks.
+4. Click **Examples** in Flow Canvas to explore **1,014 ready-to-run projects** (including Biology, Astronomy & 2026 Frontiers).
 
 ## 3. Going Deeper (Under the Hood)
 ### Key Details & Rules
@@ -559,41 +559,41 @@ The shell (`public/app/main.js`) gives every page the same helpful frame:
 ### Key Details & Rules
 Each page follows the contract in `docs/UI_CONTRACT.md`: `export default { mount(el, ctx, params) { return () => cleanup; } }`.
 
-## [1. Welcome & How It Works › Quantum Basics for Kids] What Is a Qubit? (Spinning Magic Coin!)
-> Analogy: A normal bit is a coin lying flat on a table: Heads (0) or Tails (1). A qubit is a coin spinning fast in the air!
+## [1. Welcome & How It Works › Quantum Basics] What Is a Qubit? (Superposition Explained)
+> Analogy: A classical bit is a coin lying flat on a table: Heads (0) or Tails (1). A qubit is a coin spinning in the air before it lands.
 
 ## 1. Big Idea (Simple Explanation)
-Normal computers use **bits** that are always `0` OR `1`. Quantum computers use **qubits** that can be in a **superposition** — a blend of `|0⟩` and `|1⟩` written as `α|0⟩ + β|1⟩`. When you measure (peek at) the spinning coin, it lands on `0` with chance `|α|²` or `1` with chance `|β|²`!
+Normal computers use **bits** that are always `0` OR `1`. Quantum computers use **qubits** that can be in a **superposition** — a blend of `|0⟩` and `|1⟩` written as `α|0⟩ + β|1⟩`. When you measure the qubit, it lands on `0` with probability `|α|²` or `1` with probability `|β|²`.
 
 ## 2. Step-by-Step: How to Use It
 1. Open **Circuit Composer**.
 2. Start with one wire at `|0⟩`.
-3. Drop an **`H` (Hadamard)** gate on it — now it is spinning!
+3. Drop an **`H` (Hadamard)** gate on it to put it into equal superposition.
 4. Watch the probability bars change to **50% `0`** and **50% `1`**.
 
 ## 3. Going Deeper (Under the Hood)
 ### Key Details & Rules
 Core modules store complex amplitudes as interleaved `Float64Array` pairs `[re, im, re, im, ...]`. Total probability `∑(|α_i|²)` always equals `1.0`.
 
-## [1. Welcome & How It Works › Quantum Basics for Kids] The Bloch Sphere (A Planet Map for One Qubit)
-> Analogy: Imagine Earth! North Pole is |0⟩, South Pole is |1⟩, and the Equator holds spinning mixes like |+⟩ and |−⟩.
+## [1. Welcome & How It Works › Quantum Basics] The Bloch Sphere (A Globe Map for One Qubit)
+> Analogy: Picture Earth: the North Pole is |0⟩, the South Pole is |1⟩, and the Equator holds equal superpositions like |+⟩ and |−⟩.
 
 ## 1. Big Idea (Simple Explanation)
-Every single-qubit pure state sits on the surface of a ball called the **Bloch sphere**. Quantum gates are just rotations of a tiny red arrow pointing from the center of the ball to the surface!
+Every single-qubit pure state sits on the surface of a ball called the **Bloch sphere**. Quantum gates are rotations of a state vector pointing from the center of the sphere to its surface.
 
 ## 2. Step-by-Step: How to Use It
 1. Open **Circuit Composer**.
 2. Drop `H` → arrow tips to the equator (`|+⟩`).
-3. Drop `Z` → arrow spins to the back (`|−⟩`).
-4. Drop `X` → arrow flips North ↔ South!
+3. Drop `Z` → arrow spins to the opposite side (`|−⟩`).
+4. Drop `X` → arrow flips North ↔ South.
 5. Drop `RY(pi/3)` → arrow tilts cleanly by 60°.
 
 ## 3. Going Deeper (Under the Hood)
 ### Key Details & Rules
 Mixed (noisy or entangled) qubits shrink *inside* the sphere (`purity < 1`). A maximally entangled Bell-pair qubit sits right at the center (`x=0, y=0, z=0, purity=0.5`).
 
-## [1. Welcome & How It Works › Quantum Basics for Kids] Entanglement: Magic Twin Qubits (Bell Pair)
-> Analogy: Imagine two magic dice that always roll the exact same number — even if one is on Earth and one is on Mars!
+## [1. Welcome & How It Works › Quantum Basics] Entanglement: Correlated Qubit Pairs (Bell State)
+> Analogy: Picture two linked dice that always land on the same number — even miles apart — yet neither die settles on a value until measured.
 
 ## 1. Big Idea (Simple Explanation)
 When you put qubit 0 into superposition (`H`) and link it to qubit 1 with **`CX` (CNOT)**, they become **entangled**. Measuring `00` happens 50% of the time and `11` happens 50% of the time — NEVER `01` or `10` (unless noise messes them up).
@@ -634,7 +634,7 @@ Visual Canvas, `.sq` DSL, Notebooks, BPMN Processes, Terminal, CLI, Python clien
 Two planners exist today honestly: `plan()` in `src/contracts/runtime.js` (control-plane feasibility) and `run_circuit` inside `rust/` (simulator selection).
 
 ## [1. Welcome & How It Works › Architecture & Handover] Two Brains: Node.js + Native Rust (sqv-engine)
-> Analogy: Node.js is like the friendly shopkeeper who listens to you; Rust is the super-fast math wizard in the back room!
+> Analogy: Node.js handles the front desk and web UI; native Rust handles the heavy linear-algebra and simulation compute in the back room.
 
 ## 1. Big Idea (Simple Explanation)
 Sansqrit Visual splits work cleanly:
@@ -652,7 +652,7 @@ Sansqrit Visual splits work cleanly:
 Because `sqv-engine` uses zero external crates, it builds offline cleanly using only the Rust standard library (`rustc` / `cargo`).
 
 ## [1. Welcome & How It Works › Architecture & Handover] Why Zero npm Packages & Zero Rust Crates?
-> Analogy: Imagine cooking an awesome feast using only fresh ingredients already in your kitchen — nothing could break because a delivery truck got stuck!
+> Analogy: Cooking a full meal using only ingredients already in your kitchen means nothing breaks if a delivery truck gets stuck.
 
 ## 1. Big Idea (Simple Explanation)
 Both `package.json` (zero npm dependencies) and `rust/Cargo.toml` (zero external crates) stay completely self-contained. That means:
@@ -718,7 +718,7 @@ Sansqrit Visual NEVER tricks you:
 Truth labels are verified in `docs/TRUTH_LABELS.json` and enforced by `src/core/quantum_result.js` and `src/flow/`.
 
 ## [1. Welcome & How It Works › Safety & Trust] Honest Limits (What Simulators Can & Cannot Do)
-> Analogy: A laptop simulator is like a super-smart flight simulator: awesome for learning and testing, but it is still pretend wings!
+> Analogy: A laptop simulator is like a flight simulator: ideal for learning and testing, while still running on classical hardware.
 
 ## 1. Big Idea (Simple Explanation)
 ### Qubit Limits
@@ -736,7 +736,7 @@ If a circuit is too wide or noisy for a backend, you get a plain error explainin
 ### Key Details & Rules
 Every result also warns you that no local result claims quantum advantage; optimization pages always display classical baselines beside quantum heuristics.
 
-## [1. Welcome & How It Works › Safety & Trust] Qubit Ordering & Keyboard Shortcuts Treasure Map
+## [1. Welcome & How It Works › Safety & Trust] Qubit Ordering & Keyboard Shortcuts Reference
 > Analogy: Always read bit strings right-to-left: qubit 0 sits on the far right, just like the ones place in 123!
 
 ## 1. Big Idea (Simple Explanation)
@@ -773,37 +773,37 @@ Every qubit starts at **`|0⟩`**. Drag or type `x q[0];` to flip it to **`|1⟩
 The Hadamard gate **`h`** creates an equal 50/50 mix of `|0⟩` and `|1⟩`.
 
 ## [2. Interactive Quantum Lessons › Hands-On Challenges] Lesson 3: Phase Matters (Z Gate)
-> Analogy: Phase is like which way the spinning coin faces — invisible on one coin, magical when coins collide!
+> Analogy: Phase is like which direction a spinning top faces — invisible on a single qubit alone, decisive when waves interfere.
 
 ## Learn by Doing
 The **`z`** gate flips the sign of `|1⟩`, turning `|+⟩` into `|−⟩`.
 
 ## [2. Interactive Quantum Lessons › Hands-On Challenges] Lesson 4: Interference (H → Z → H)
-> Analogy: Two ripples can cancel or combine into a giant wave — quantum waves do the exact same thing!
+> Analogy: Two ripples can cancel or combine into a larger wave — quantum amplitudes interfere the exact same way.
 
 ## Learn by Doing
-Sandwich a **`z`** gate between two **`h`** gates and watch `|0⟩` turn into `|1⟩` with 100% certainty!
+Sandwich a **`z`** gate between two **`h`** gates and watch `|0⟩` turn into `|1⟩` with 100% certainty.
 
 ## [2. Interactive Quantum Lessons › Hands-On Challenges] Lesson 5: Entanglement (Bell Pair)
-> Analogy: Link two qubits together like invisible magic twins!
+> Analogy: Link two qubits into a shared entangled state so their measurement outcomes always match.
 
 ## Learn by Doing
 Combine **`h q[0];`** and **`cx q[0],q[1];`** to prepare `(|00⟩ + |11⟩)/√2`.
 
 ## [2. Interactive Quantum Lessons › Hands-On Challenges] Lesson 6: Three-Way Entanglement (GHZ)
-> Analogy: Add a third twin so all three qubits ALWAYS roll 000 or 111 together!
+> Analogy: Extend entanglement to a third qubit so all three always measure 000 or 111 together.
 
 ## Learn by Doing
 Chain a second **`cx q[1],q[2];`** to build a 3-qubit GHZ state.
 
 ## [2. Interactive Quantum Lessons › Hands-On Challenges] Lesson 7: Phase Kickback
-> Analogy: A secret surprise! Sometimes changing the target actually whispers a sign back onto the control!
+> Analogy: When a target qubit is in an eigenstate like |−⟩, applying a controlled gate transfers a phase back onto the control qubit.
 
 ## Learn by Doing
-With `q[1]` in `|−⟩`, watch `cx` kick a phase back onto `q[0]`!
+With `q[1]` in `|−⟩`, watch `cx` kick a phase back onto `q[0]`.
 
 ## [2. Interactive Quantum Lessons › Hands-On Challenges] Lesson 8: Grover Search on 2 Qubits
-> Analogy: Find a hidden treasure card in a 4-card deck in just ONE magic look!
+> Analogy: Find a marked target item in a 4-item search space in a single oracle query.
 
 ## Learn by Doing
 Use an **oracle** (`cz`) to mark `|11⟩`, then apply **diffusion** to make it pop up to 100%!
@@ -1209,7 +1209,7 @@ Backed by Rust `function_catalog` + Python bridge (`src/server/pybridge.js`).
 Powered by `rust/src/platform.rs`, `src/plugins/host.js`, and `src/ops/recovery.js`.
 
 ## [3. Every Tab & Page Guide › Data Engineering] Notebooks Tab (`#/notebook`)
-> Analogy: A magical homework notebook where each box can speak Python, OpenQASM, Sansqrit `.sq`, or Markdown!
+> Analogy: An interactive lab notebook where each cell runs Python, OpenQASM, Sansqrit `.sq`, or Markdown.
 
 ## 1. Big Idea (Simple Explanation)
 **Notebooks** (`public/app/pages/notebook.js`) lets you mix stories and live code cell by cell. Start a cell with **`%python`**, **`%qasm`**, **`%dsl`**, or **`%md`** to switch languages!
@@ -1240,7 +1240,7 @@ Python cells run in the interpreter configured in Settings (they are **not** san
 Implemented in `src/data/connectors.js`, `src/data/sqlite.js`, `src/data/writeback.js`, and `src/core/dataio.js`.
 
 ## [3. Every Tab & Page Guide › Data Engineering] Flow Canvas Tab (`#/flow`)
-> Analogy: The giant LEGO table where you snap 465+ data, AI, quantum, native Rust, and BPMN blocks together!
+> Analogy: A visual pipeline workbench where you connect 465+ data, ML, quantum, native Rust, and BPMN blocks.
 
 ## 1. Big Idea (Simple Explanation)
 **Flow Canvas** (`public/app/pages/flow.js`) is the flagship visual studio combining:
@@ -1279,7 +1279,7 @@ Runs in an isolated Node worker thread (`src/flow/worker.js`) so clicking **Stop
 Powered by `src/bpmn/model.js`, `engine.js`, `handlers.js`, `xml.js`, and `rust_codegen.js`. Passes 27/27 automated checks including `rustc` compilation.
 
 ## [3. Every Tab & Page Guide › Data Engineering] Packages Tab (`#/packages`)
-> Analogy: A treasure chest showing optional Rust add-on toolkits and real copy-paste workflow code!
+> Analogy: A catalog of optional Rust crates and ready-to-run workflow code templates.
 
 ## 1. Big Idea (Simple Explanation)
 **Packages** (`public/app/pages/packages.js`) explains `sqv-engine`’s **zero-crate offline core policy**, catalogs 12 optional external Rust crates (`tokio`, `serde`, `quick-xml`, `uuid`, `tracing`, `rayon`, `num-complex`, `faer`/`nalgebra`, `sprs`, `good_lp`, `axum`/`reqwest`, `rusqlite`/`parquet`), builds live `Cargo.toml` & `use` headers, AND showcases **4 Real-Time BPMN & `sqv-engine` Code Samples** with 1-click **Load Full BPMN in Studio**!
@@ -1390,7 +1390,7 @@ Grounded directly in `docs/MATRIX_ENGINE.md` and `src/core/matrix_engine.js`.
 Grounded directly in `docs/MATRIX_ENGINE.md` and `src/core/matrix_engine.js`.
 
 ## [4. Matrix Engine Deep Dive › Matrix Intelligence Core] SparseMatrix & multiply()
-> Analogy: Why write down a million zeros when you can just list the handful of squares that actually have treasure inside?
+> Analogy: Instead of storing a million zeros, record only the coordinates that hold nonzero values.
 
 ## 1. Big Idea (Simple Explanation)
 `new MatrixEngine().multiply(a, b)` multiplies two sparse matrices without expanding empty zeros. Call `.toDense()` when you want interleaved real/imaginary entries.
@@ -1450,7 +1450,7 @@ Grounded directly in `docs/MATRIX_ENGINE.md` and `src/core/matrix_engine.js`.
 Grounded directly in `docs/MATRIX_ENGINE.md` and `src/core/matrix_engine.js`.
 
 ## [4. Matrix Engine Deep Dive › Matrix Intelligence Core] compileLocalGate() & SparseState
-> Analogy: To paint just one brick in a giant LEGO wall, only touch the bricks connected to that wire!
+> Analogy: To update one section of a large wall, touch only the cells wired to that qubit instead of repainting the entire surface.
 
 ## 1. Big Idea (Simple Explanation)
 `compileLocalGate(width, wires, matrix)` + `applyGate(state, plan, matrix)` returns a new `SparseState` whose `.entries()` yields `[index, [re, im]]` using `BigInt` indices — supporting huge widths when support stays small!
@@ -1794,7 +1794,7 @@ Key endpoints: `POST /api/v4/engine/<op>`, `GET /api/v4/flow/catalog`, `GET /api
 Synthesized faithfully from `docs/ENGINE_API.md` inside the Sansqrit Visual repository.
 
 ## [5. Handover, Contracts & SDKs › Official Handover & Dev Docs] Sansqrit `.sq` DSL Language
-> Analogy: A clean, safe mini-language for writing quantum circuits without scary JavaScript `eval`!
+> Analogy: A clean, sandboxed mini-language for writing quantum circuits without unsafe JavaScript `eval`.
 
 ## 1. Big Idea (Simple Explanation)
 Interpreted and sandboxed in `src/dsl/interpreter.js` (zero `eval`, no constructor escape). Over 820 documented programs compile cleanly (`docs/SQ_PROGRAMS_REPORT.json`).
@@ -1962,7 +1962,7 @@ Also available as composable blocks inside the **BPMN** section of **Flow Canvas
 Also available as composable blocks inside the **BPMN** section of **Flow Canvas** (`src/flow/blocks/bpmn.js`).
 
 ## [6. Business Processes & Rust Packages › BPMN 2.0 + Flowable Rust] Packages & Optional Rust Crates (`#/packages`)
-> Analogy: A catalog of optional superhero toolkits you can add IF you turn an exported Rust flow into a big web server!
+> Analogy: A catalog of optional external Rust crates you can include if you expand an exported workflow into a standalone service.
 
 ## 1. Big Idea (Simple Explanation)
 Documents `tokio`, `serde`/`serde_json`, `quick-xml`, `uuid`, `tracing`, `rayon`, `num-complex`, `faer`/`nalgebra`, `sprs`, `good_lp`, `axum`/`reqwest`, and `rusqlite`/`parquet` — plus an interactive `Cargo.toml` builder!
@@ -2037,7 +2037,7 @@ Runs `backend_choice`, pre-flights on local simulator, executes emulator `ibmTas
 Also available as composable blocks inside the **BPMN** section of **Flow Canvas** (`src/flow/blocks/bpmn.js`).
 
 ## [7. The 500 Quantum Use Cases › Overview] How to Browse, Run & Compile All 500 Use Cases
-> Analogy: Imagine a giant arcade with 500 real quantum machines grouped into 20 themed rooms — and every single machine has 22–25 working LEGO blocks!
+> Analogy: A structured library of 500 working quantum workflows grouped into 20 domains — each built from 22 to 25 connected blocks.
 
 ## 1. Big Idea (Simple Explanation)
 All **500 practical quantum use cases** (`Q001`–`Q500`) live inside **Flow Canvas → Examples (514)** alongside the 14 flagship guides! Every single one has **zero BPMN blocks**, **22–25 connected blocks**, **0 errors, 0 warnings**, and compiles to **standalone zero-crate Rust** (`rustc --edition 2021`) + target quantum SDKs (`qasm3`, `qasm2`, `qiskit`, `cirq`, `braket`, `pennylane`, `qsharp`, `quil`).
@@ -2352,8 +2352,8 @@ Every workflow in this group contains **22–25 real connected blocks**, zero BP
 ### Key Details & Rules
 Every workflow in this group contains **22–25 real connected blocks**, zero BPMN blocks, and zero validation errors/warnings.
 
-## [8. Flow Canvas & Block Groups › Canvas Basics] Building Your First Flow (Snap, Wire, Run!)
-> Analogy: Building a flow is just like drawing a treasure map with colorful puzzle pieces connected by arrows!
+## [8. Flow Canvas & Block Groups › Canvas Basics] Building Your First Flow (Connect, Wire, Run)
+> Analogy: Building a flow is like drawing a clean engineering flowchart where each typed block passes its output along wires to the next stage.
 
 ## 1. Big Idea (Simple Explanation)
 Open **Flow Canvas** (`#/flow`), pick a block from the left palette rail, drop it on the grid, drag a dot from an **output port** to an **input port**, and click **Run**!
@@ -2665,9 +2665,9 @@ Every single block in all 16 groups is covered by `tests/flow_blocks.js` (465/46
 Every single block in all 16 groups is covered by `tests/flow_blocks.js` (465/465 passing!).
 
 ## [11. Post-Quantum Cryptography (PQC) › Complete PQC Guide] Using Post-Quantum Cryptography (PQC) in Detail
-> Analogy: Imagine every password padlock on the internet today works like a Rubik’s cube that takes normal people 1,000 years to twist open — but a future big quantum computer has a super-fast trick! PQC swaps those old padlocks for brand-new *math puzzles* (like 3D lattice mazes) that run on normal laptops today AND stay safe even against giant quantum computers.
+> Analogy: Today’s internet locks (RSA, ECC) are like hard puzzles that take classical computers millennia to solve — until a large fault-tolerant quantum computer applies Shor’s algorithm. PQC replaces them with lattice, hash, and code-based math problems that run on normal laptops today and resist quantum attacks.
 
-## 1. What Is PQC? (The Kid-Friendly Explanation)
+## 1. What Is PQC? (Plain-English Overview)
 **Post-Quantum Cryptography (PQC)** is a family of **classical** math locks that run on **ordinary computers** (no qubits, no giant fridges, no lasers!) — designed specifically to resist attacks from future fault-tolerant quantum computers.
 
 As noted directly in this repository (`rust/src/network.rs`):
@@ -2898,7 +2898,7 @@ Every workflow in `Q501`–`Q1000` wires **22 to 25 blocks** into 4 clean rows:
 - **Row 4**: Fault-tolerant `resources` sizing + multi-SDK `export_circuit` + native Rust `sqv-engine` verification.
 
 ## [13. 2026 Worldwide Quantum Landscape › Using the 1,000-Example Bank] How to Read Problems & Block-Based Answers in the 1,014-Example Library
-> Analogy: Every example is like a cookbook recipe card: the Problem tells you what meal to cook, the Answer tells you which LEGO kitchen tools make it, and Open in Canvas drops the whole working kitchen onto your table!
+> Analogy: Every example works like a recipe card: the Problem states the objective, the Answer lists which blocks solve it, and Open in Canvas loads the complete runnable graph onto your workspace.
 
 ## 1. Anatomy of Every Example Card (`Q001`–`Q1000`)
 When you click **Examples** in **Flow Canvas** (`#/flow`), you can browse **1,014 ready-to-run workflows**:
@@ -2958,7 +2958,7 @@ Every simulation carries a Truth Label (`exact`, `simulated`, `approximate`, `es
   - `datasets/huggingface/` — Structured JSONL & SFT instruction datasets
 
 ## [14. Biology & Life Sciences (Q501–Q650) › Biology Overview] Why Living Cells Need Quantum Physics: 150 Biological Workflows (Q501–Q650)
-> Analogy: Classical AI like AlphaFold is amazing at taking a photo of a folded origami bird—but quantum computing shows you the actual forces folding the paper, electrons jumping inside enzymes, and protons tunneling through walls!
+> Analogy: Classical AI like AlphaFold predicts static folded shapes well, while quantum simulation models the underlying electron interactions, bond energetics, and proton tunneling inside active sites.
 
 ## 1. The 2026 Convergence of Biology and Quantum Computing
 Even after AlphaFold revolutionized static protein structure prediction, **six biological frontiers still hit exponential classical walls**:
@@ -3239,7 +3239,7 @@ Covers NEA deflection, LEO debris avoidance, DSN 70 m antennas, JWST/Roman queue
 8. **Autonomous Robotics, 6G Networks & Smart Cities (`Q976`–`Q1000`)**: AMR warehouse swarms, 6G RIS beamforming, V2X intersections, GPS-denied quantum inertial navigation, and smart-city traffic.
 
 ## [16. 2026 Worldwide Frontiers (Q801–Q1000) › Eight Frontier Pillars] Below-Threshold QEC & Logical Qubit Fleets (Q801–Q825)
-> Analogy: Think of a logical qubit like a superhero team where 17 or 49 physical qubits constantly watch each other’s backs and fix mistakes faster than noise can sneak in!
+> Analogy: A logical qubit works like a coordinated error-checking crew where 17 or 49 physical qubits continuously monitor parity and correct faults faster than noise accumulates.
 
 ## 1. Key Problems & Block Answers (`Q801`–`Q825`)
 - **`Q801` — Below-Threshold Surface Code Distance-3 Exponential Suppression**: `code_error` + `line_chart` + `engine_qec_code` plot logical vs physical error curves alongside 4-technology FTQC budgets in `resources`.
@@ -3323,7 +3323,7 @@ Harvest-Now-Decrypt-Later (HNDL) threats target encrypted secrets *right now*. T
 Drag **`PQC CBOM scanner`** (`pqc_cbom_scan`) or **`ML-KEM (FIPS 203) test`** (`ml_kem_roundtrip`) directly into any Flow Canvas pipeline.
 
 ## [17. New 2026 Product Suite › Functional Compilation] Functional Circuit Synthesizer (#/synthesize): Intent-Driven Pareto Exploration
-> Analogy: Instead of placing 60 tiny LEGO bricks one by one, tell the Synthesizer "build me a 4-control switch or a 3-bit quantum adder"—it hands you a whole chart of smart blueprints so you can pick the smallest OR fastest one!
+> Analogy: Instead of manually placing 60 individual gates, tell the Synthesizer to build a 4-control switch or a 3-bit quantum adder — it generates competing blueprints so you can pick the smallest width or shortest depth.
 
 ## 1. Closing the Classiq Functional-Modeling Gap
 Manual gate-by-gate wiring breaks down quickly past 4–5 qubits. **Functional Circuit Synthesizer** (`#/synthesize`) accepts high-level models (`mcx`, `adder`, `state_prep`, `grover_oracle`, `trotter_ising`, `qaoa_graph`, `qft_approx`) and hardware constraints (`Max Qubits`, `Max Depth`):
@@ -3356,7 +3356,7 @@ Open **Optimisation Lab** (`#/optimize`) → **Public Benchmarks (QOBLIB / DIMAC
 - Computes an exact classical baseline (or 2-opt TSP tour), displays the Ising Z/ZZ term counts, synthesizes a ready-to-run **QAOA Circuit**, and hands it off directly to **Circuit Composer** or **Cloud Comparator**!
 
 ## [17. New 2026 Product Suite › Interactive Learning & Onboarding] Quantum Arcade (#/arcade): 4 Engine-Backed Challenge Games
-> Analogy: Learning quantum computing should feel like beating boss levels in a video game—except every move runs real quantum physics under the hood!
+> Analogy: Interactive puzzles turn abstract gate math, error decoding, and circuit simplification into hands-on drills powered by the live quantum simulator.
 
 ## 1. Four Live Quantum Simulator Games
 1. **Bloch Target Rush**: Rotate a qubit on the live Bloch sphere using minimal gates (`H, X, Y, Z, S, T`) to hit target states within par!
@@ -3364,7 +3364,7 @@ Open **Optimisation Lab** (`#/optimize`) → **Public Benchmarks (QOBLIB / DIMAC
 3. **Gate Golf**: Compress bloated multi-gate circuits (`H·Z·H`, `S·S`, `H·X·H`) down to par with exact unitary equivalence verification!
 4. **Entanglement Maze**: Build exact Bell (`|Φ+⟩`, `|Ψ+⟩`) and 3-qubit `GHZ` entangled states while tracking Stars and XP!
 
-## [18. Quantum Physics for Curious Kids › The Quantum World] Why Tiny Things Act Differently Than Baseballs
+## [18. Quantum Physics Fundamentals › The Quantum World] Why Tiny Things Act Differently Than Baseballs
 > Analogy: A baseball flying through the air follows one neat path—but an electron is so tiny it behaves like a ripple spreading across a swimming pool!
 
 ## Welcome to the Tiniest Playground in the Universe
@@ -3380,7 +3380,7 @@ Now shrink yourself down one billion times until you are the size of a single **
 | Peeking | Looking at a ball doesn't change it | Measuring a qubit makes it pick one outcome |
 | Copying | You can take a photo anytime | Impossible to clone an unknown qubit! |
 
-## [18. Quantum Physics for Curious Kids › The Quantum World] Waves vs. Particles: The Double-Slit Ripple Experiment
+## [18. Quantum Physics Fundamentals › The Quantum World] Waves vs. Particles: The Double-Slit Ripple Experiment
 > Analogy: Drop two pebbles into a pond at the same time—where two wave tops meet they make a tall splash, and where a wave top meets a valley the water turns completely flat!
 
 ## The Most Famous Mystery in Science
@@ -3401,10 +3401,10 @@ h q[0];   // Recombine the two waves!
 measure q[0] -> c[0]; // 100% lands on |1>, 0% on |0>!
 ```
 
-## [18. Quantum Physics for Curious Kids › Core Superpowers] Superposition: Spinning Coins, Musical Chords & Blended States
+## [18. Quantum Physics Fundamentals › Core Quantum Properties] Superposition: Spinning Coins, Musical Chords & Blended States
 > Analogy: A normal bit is playing ONE piano key at a time (either C or G). Superposition is pressing BOTH keys together to make a rich musical chord!
 
-## What Superposition Really Means (Without Scary Myths!)
+## What Superposition Actually Means
 You may have heard people say a qubit is "0 and 1 at the same time." A clearer picture is a **spinning coin** or a **musical chord** made of two notes mixed together: `α|0⟩ + β|1⟩`.
 - `α` (alpha) tells you how strong the `|0⟩` wave is.
 - `β` (beta) tells you how strong the `|1⟩` wave is.
@@ -3418,7 +3418,7 @@ You may have heard people say a qubit is "0 and 1 at the same time." A clearer p
 | `RY(pi/3)` | `0.866 |0⟩ + 0.500 |1⟩` | 75% | 25% |
 | `X` | `0.0 |0⟩ + 1.0 |1⟩` | 0% | 100% |
 
-## [18. Quantum Physics for Curious Kids › Core Superpowers] Quantum Phase: The Secret Hidden Direction of Every Wave
+## [18. Quantum Physics Fundamentals › Core Quantum Properties] Quantum Phase: The Secret Hidden Direction of Every Wave
 > Analogy: Imagine two twins spinning identical coins—both land 50/50 Heads or Tails, yet one spins clockwise and the other spins counter-clockwise. You only see the difference when they collide!
 
 ## Why Phase Is the Secret Sauce of Quantum Computing
@@ -3433,12 +3433,12 @@ If you measure right away, BOTH give 50% `0` and 50% `1`! So why does that minus
 2. Start at `|0⟩`, apply `H`, then `Z` → you get `|−⟩`. Apply `H` again → you land on **100% `|1⟩`**!
 That tiny invisible phase flip completely reversed the final answer!
 
-## [18. Quantum Physics for Curious Kids › Core Superpowers] Constructive & Destructive Interference: Canceling Wrong Answers
+## [18. Quantum Physics Fundamentals › Core Quantum Properties] Constructive & Destructive Interference: Canceling Wrong Answers
 > Analogy: Noise-canceling headphones listen to loud airplane roar and play the exact upside-down wave to erase it into silence—quantum algorithms do the exact same thing to wrong answers!
 
 ## Why Quantum Computers Are NOT Just "Try Everything in Parallel"
-A very common myth says quantum computers test every answer at once and magically print the best one. If you just put 20 qubits in equal superposition and measure, you only get a **random guess**!
-The real magic of quantum algorithms (like **Grover**, **Deutsch-Jozsa**, and **Shor**) is **choreographing wave interference**:
+A common myth says quantum computers test every answer at once and instantly print the best one. If you just put 20 qubits in equal superposition and measure, you only get a **random guess**.
+The core mechanism of quantum algorithms (like **Grover**, **Deutsch-Jozsa**, and **Shor**) is **choreographing wave interference**:
 1. **Destructive interference** makes wrong answer waves collide peak-to-valley and vanish to 0%.
 2. **Constructive interference** stacks right answer waves peak-to-peak so the right answer pops out nearly 100% of the time!
 
@@ -3447,7 +3447,7 @@ Suppose an algorithm sends two paths toward answer `|0⟩` and two paths toward 
 - Path to `|0⟩`: `(+0.5) + (-0.5) = 0.0` → Probability `0.0² = 0%` (Erased!)
 - Path to `|1⟩`: `(+0.5) + (+0.5) = +1.0` → Probability `1.0² = 100%` (Winner!)
 
-## [18. Quantum Physics for Curious Kids › Core Superpowers] Measurement Collapse: Why Peeking Changes the Game
+## [18. Quantum Physics Fundamentals › Core Quantum Properties] Measurement Collapse: Why Peeking Changes the Game
 > Analogy: Imagine shaking a mystery piggy bank to guess what coins are inside—the moment you smash it open, all the coins stop rattling and sit still forever!
 
 ## What Happens the Instant You Measure a Qubit?
@@ -3466,8 +3466,8 @@ That is why quantum computers run the same circuit **hundreds or thousands of ti
 | 1,024 shots | ~512 vs ~512 | Usually 496–528 (±1.5%) |
 | 10,000 shots | ~5,000 vs ~5,000 | Tight ±0.5% accuracy! |
 
-## [18. Quantum Physics for Curious Kids › Core Superpowers] Entanglement: Spooky Twin Dice Across the Galaxy
-> Analogy: Imagine two magic dice that always roll the exact same number—even if your friend flies one to Mars—yet neither die decides its number until someone peeks!
+## [18. Quantum Physics Fundamentals › Core Quantum Properties] Entanglement: Correlated Twin States Across Any Distance
+> Analogy: Picture two linked dice that always roll the exact same number—even miles apart—yet neither die settles on a value until measured.
 
 ## The Ultimate Quantum Teamwork
 When two qubits are **entangled**, you can no longer describe qubit 0 on its own or qubit 1 on its own—they share ONE single combined wave!
@@ -3481,7 +3481,7 @@ Look closely: `|01⟩` and `|10⟩` have **0% chance**! If qubit 0 lands on `0`,
 - **`|Ψ+⟩`** (Always opposite, + phase): `h q[0]; cx q[0],q[1]; x q[1];`
 - **`|Ψ−⟩`** (Singlet — opposite, − phase): `x q[0]; h q[0]; cx q[0],q[1]; x q[1];`
 
-## [18. Quantum Physics for Curious Kids › Core Superpowers] The No-Cloning Rule: Why You Cannot Photocopy a Secret Qubit
+## [18. Quantum Physics Fundamentals › Core Quantum Properties] The No-Cloning Rule: Why You Cannot Photocopy a Secret Qubit
 > Analogy: You can hit Ctrl+C and Ctrl+V on any photo or text file on your laptop—but nature put a cosmic copy-protection lock on every unknown quantum state!
 
 ## Why Can't We Copy a Qubit?
@@ -3499,7 +3499,7 @@ Because quantum gates are linear, **no universal quantum photocopier can exist**
 | Copy unknown blend | Easy (read & write) | **IMPOSSIBLE** (No-Cloning Theorem) |
 | Move state to another qubit | Copy then delete | **Quantum Teleportation** (destroys original!) |
 
-## [18. Quantum Physics for Curious Kids › The Quantum World] Quantum Tunneling: How Particles Walk Straight Through Solid Walls
+## [18. Quantum Physics Fundamentals › The Quantum World] Quantum Tunneling: How Particles Walk Straight Through Solid Walls
 > Analogy: If you roll a soccer ball gently at a tall brick wall, it always bounces back. If a quantum proton rolls at a thin energy wall, its wave leaks right through the other side!
 
 ## Why the Sun Shines and Your Body Stays Alive!
@@ -3514,7 +3514,7 @@ Quantum tunneling sounds like science fiction, yet **you would not exist without
 - **`Q756`**: Solar pp-Chain Deuterium Fusion Tunneling Rate VQE
 Open any of these in **Flow Canvas → Examples** to watch `bond_scan` and `vqe` map the energy mountain!
 
-## [18. Quantum Physics for Curious Kids › Hardware & Reality] Decoherence & Noise: Why Qubits Live Inside Giant Golden Freezers
+## [18. Quantum Physics Fundamentals › Hardware & Reality] Decoherence & Noise: Why Qubits Live Inside Giant Golden Freezers
 > Analogy: Imagine trying to balance a pencil on its sharp tip during an earthquake—even one tiny bump of heat, Wi-Fi, or stray light knocks a fragile qubit out of superposition!
 
 ## Meet the Biggest Villain in Quantum Computing: Noise!
@@ -3529,7 +3529,7 @@ There are three main gremlins that attack qubits:
 - **Error Mitigation (`zne`, `readout_fix`)**: Clean up noisy averages mathematically.
 - **Quantum Error Correction (QEC)**: Team up many physical qubits into one armored **logical qubit**!
 
-## [18. Quantum Physics for Curious Kids › Hardware & Reality] Inside Real Quantum Chips: Superconducting, Trapped-Ion, Neutral-Atom & Photonics
+## [18. Quantum Physics Fundamentals › Hardware & Reality] Inside Real Quantum Chips: Superconducting, Trapped-Ion, Neutral-Atom & Photonics
 > Analogy: Just like you can travel by racecar, airplane, train, or rocket, scientists build qubits out of 4 totally different physical ingredients!
 
 ## The Four Leading Quantum Hardware Families in 2026
@@ -3546,8 +3546,8 @@ There are three main gremlins that attack qubits:
 | Neutral-Atom | ~25 µs | Movable tweezers | ~99.5% | Laser cooling |
 | Photonic | Speed of light | Fiber / waveguides | Loss-limited | Near room temp |
 
-## [18. Quantum Physics for Curious Kids › Hardware & Reality] CPUs vs. GPUs vs. QPUs: When Does Each Computer Win?
-> Analogy: You would not use a bulldozer to butter toast, and you would not use a butter knife to dig a subway tunnel—every processor has its own superpower!
+## [18. Quantum Physics Fundamentals › Hardware & Reality] CPUs vs. GPUs vs. QPUs: When Does Each Computer Win?
+> Analogy: Every processor is built for a specific class of work—just like specialized tools in a workshop, each architecture excels at different tasks.
 
 ## Will Quantum Computers Replace Your Laptop or Gaming GPU?
 **NO!** Quantum computers are NOT faster at playing Minecraft, streaming video, or editing spreadsheets. Here is the honest truth:
@@ -3563,7 +3563,7 @@ There are three main gremlins that attack qubits:
 | 40-qubit Clifford stabilizer | Local Stabilizer Simulator | Exact up to 4,096 qubits! |
 | Full FeMo-co nitrogenase catalyst | Future Fault-Tolerant QPU | Exponential classical Hilbert space |
 
-## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Meet Every Quantum Gate: X, Y, Z, H, S, T, RX, RY, RZ & CNOT
+## [18. Quantum Physics Fundamentals › Quantum Language & Math] Meet Every Quantum Gate: X, Y, Z, H, S, T, RX, RY, RZ & CNOT
 > Analogy: Quantum gates are like dance moves on the Bloch sphere—X does a front-flip, Z does a spin in place, H tilts halfway, and CX makes two dancers mirror each other!
 
 ## Your Complete Pocket Guide to Quantum Gates
@@ -3572,7 +3572,7 @@ Every quantum circuit is just a recipe of gates applied from **left to right** a
 - **`Y` (Pauli-Y)**: Flips `|0⟩ ↔ |1⟩` AND adds an imaginary phase twist.
 - **`Z` (Pauli-Z)**: Keeps `|0⟩` unchanged, flips sign of `|1⟩ → −|1⟩`.
 - **`H` (Hadamard)**: Creates equal 50/50 superposition (`|0⟩ → |+⟩`, `|1⟩ → |−⟩`).
-- **`S` & `T`**: Quarter-turn (90°) and eighth-turn (45°) phase twists! `T` is the magic non-Clifford ingredient needed for universal quantum computing!
+- **`S` & `T`**: Quarter-turn (90°) and eighth-turn (45°) phase twists. `T` is the non-Clifford gate needed for universal quantum computing.
 - **`RX(θ)`, `RY(θ)`, `RZ(θ)`**: Smooth adjustable dials for any angle `θ`.
 - **`CX` (CNOT)**: Flips target qubit ONLY when control qubit is `|1⟩`.
 
@@ -3582,7 +3582,7 @@ Every quantum circuit is just a recipe of gates applied from **left to right** a
 - `H · Z · H = X` (sandwiching Z between two H's turns it into X!)
 - `S · S = Z` and `T · T = S` (two 45° turns make 90°, two 90° turns make 180°!)
 
-## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Reading Bra-Ket Notation |0⟩, |1⟩, |+⟩ & ⟨ψ|φ⟩ Without Fear
+## [18. Quantum Physics Fundamentals › Quantum Language & Math] Reading Bra-Ket Notation |0⟩, |1⟩, |+⟩ & ⟨ψ|φ⟩
 > Analogy: Those pointy brackets `|...⟩` are just fancy nametags invented by physicist Paul Dirac so he wouldn’t have to draw tall columns of numbers every five seconds!
 
 ## Decoding the Pointy Brackets in 60 Seconds
@@ -3597,8 +3597,8 @@ In Sansqrit Visual (matching Qiskit & OpenQASM), **`q[0]` is the RIGHTMOST bit**
 - `X` on `q[0]` in a 2-qubit circuit → **`|01⟩`**
 - `X` on `q[1]` in a 2-qubit circuit → **`|10⟩`**
 
-## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Complex Numbers & Spinning Clock Arrows Explained Simply
-> Analogy: Forget the scary word "imaginary"—a complex number is just a clock hand with a LENGTH (how big) and a DIRECTION (which hour it points to)!
+## [18. Quantum Physics Fundamentals › Quantum Language & Math] Complex Numbers & Spinning Clock Arrows Explained Simply
+> Analogy: Think of a complex number as a 2D clock hand with a LENGTH (magnitude) and a DIRECTION (angle).
 
 ## Why Quantum Mechanics Uses Complex Numbers
 Regular numbers only walk left or right on a straight ruler (`-2, -1, 0, +1, +2`). Quantum waves also **rotate** like ripples or spinning wheels, so each amplitude has two pieces:
@@ -3615,7 +3615,7 @@ Together they form a 2D arrow! Its **length squared** gives the measurement prob
 | `-1` | 9 o'clock (West) | `1.0` (100%) | 180° (after `Z` gate) |
 | `-i` | 6 o'clock (South) | `1.0` (100%) | −90° (after `S†` gate) |
 
-## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Matrices as Magic Transformers: How Number Grids Rotate Qubits
+## [18. Quantum Physics Fundamentals › Quantum Language & Math] Matrices as State Transformers: How Number Grids Rotate Qubits
 > Analogy: Think of a matrix like a vending machine for arrows—drop a qubit vector into the slot on the right, and a freshly rotated qubit pops out the left!
 
 ## Why Every Quantum Gate Is a Tiny Square Grid of Numbers
@@ -3631,7 +3631,7 @@ Every quantum gate matrix must be **unitary** (`U† · U = I`), which is math-s
 - **Z Gate**: `[[1, 0], [0, -1]]` — leaves `|0⟩` alone and multiplies `|1⟩` by `-1`!
 - **H Gate**: `(1/√2) * [[1, 1], [1, -1]]` — blends both rows evenly!
 
-## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Tensor Products: How Adding 1 Qubit Doubles Your Whole Universe (2^n)
+## [18. Quantum Physics Fundamentals › Quantum Language & Math] Tensor Products: How Adding 1 Qubit Doubles Your Whole Universe (2^n)
 > Analogy: Folding a sheet of paper in half 1 time gives 2 layers; 10 times gives 1,024 layers; 50 times reaches from Earth all the way to the Sun! Adding qubits works the exact same way!
 
 ## The Exponential Explosion of Hilbert Space
@@ -3645,7 +3645,7 @@ Every quantum gate matrix must be **unitary** (`U† · U = I`), which is math-s
 ## Why That Explains Both Quantum Power AND Simulator Limits
 Classical computers choke when simulating 50+ entangled qubits because they must write down all `2^n` amplitudes. Quantum hardware holds that state naturally in just 50 physical atoms or superconducting loops!
 
-## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Reversible Computing: Why Quantum Gates Can Always Run Backward
+## [18. Quantum Physics Fundamentals › Quantum Language & Math] Reversible Computing: Why Quantum Gates Can Always Run Backward
 > Analogy: You can un-shuffle a deck of cards if you remember every swap, but you can NEVER un-blend a fruit smoothie! Quantum gates are always like careful card shuffles, never blenders!
 
 ## Uncomputing & Ancilla Qubits Explained Simply
@@ -3656,11 +3656,11 @@ Because of reversibility, helper scratchpad qubits (**ancillas**) inside adders 
 ## Watch Reversibility & Uncomputation in Functional Synthesizer
 Open **Functional Synthesizer** (`#/synthesize`) → pick **Multi-Controlled X (MCX)** and notice how **V-Chain Clean Ancillas** runs Toffoli ladders forward AND backward to cleanly erase every ancilla back to `|0⟩`!
 
-## [18. Quantum Physics for Curious Kids › Hardware & Reality] Quantum Error Correction: How a Team of Qubits Protects One Secret
+## [18. Quantum Physics Fundamentals › Hardware & Reality] Quantum Error Correction: How Multiple Qubits Protect One Logical State
 > Analogy: Imagine whispering a secret word to 5 friends in a noisy gym—if 1 friend mishears a letter, the other 4 outvote them and save the message! Quantum error correction does that WITHOUT ever peeking at the secret!
 
 ## The Genius Trick: Check Parity, Never Peek at the Data!
-Earlier we learned two scary rules:
+Earlier we saw two strict quantum rules:
 1. You **cannot copy** an unknown qubit (No-Cloning).
 2. If you **measure** a qubit directly, you destroy its superposition!
 
@@ -3669,10 +3669,10 @@ So how can you possibly fix errors? By measuring **parity checks (stabilizers)**
 ## Try Being a Human QEC Decoder!
 In **Quantum Arcade → Syndrome Detective**, 5 data qubits protect 1 logical bit. When an X-error hits qubit 2, stabilizers `S1` and `S2` on both sides of qubit 2 flash **RED**—pointing straight at qubit 2 like arrows!
 
-## [18. Quantum Physics for Curious Kids › The Quantum World] What Quantum Computers Can (and Cannot!) Do in Your Lifetime
-> Analogy: A superhero has specific superpowers AND clear weaknesses—knowing both makes you a real scientist instead of falling for sci-fi hype!
+## [18. Quantum Physics Fundamentals › The Quantum World] What Quantum Computers Can (and Cannot!) Do in Your Lifetime
+> Analogy: Every computing architecture has clear strengths and clear limits—understanding both keeps expectations grounded in real physics.
 
-## Real Superpowers vs. Sci-Fi Myths
+## Proven Capabilities vs. Common Myths
 | Claim | True or Myth? | Honest 2026 Scientific Answer |
 |---|---|---|
 | Breaks old RSA/ECC locks (once FTQC scales) | **TRUE** | That is why banks & governments are migrating to NIST PQC (`ML-KEM`, `ML-DSA`) right now! |
@@ -3683,7 +3683,7 @@ In **Quantum Arcade → Syndrome Detective**, 5 data qubits protect 1 logical bi
 ## How Sansqrit Visual Keeps You Honest
 Every single simulation inside this app wears an honest **Truth Label** (`exact`, `simulated`, `approximate`, `estimate`, `illustrative`) and shows classical baselines right beside quantum solvers!
 
-## [19. Famous Quantum Algorithms Made Easy › Oracle & Query Speedups] Deutsch-Jozsa: Checking a Trick Coin Box in Just ONE Peek
+## [19. Quantum Algorithms Explained › Oracle & Query Speedups] Deutsch-Jozsa: Checking a Trick Coin Box in Just ONE Peek
 > Analogy: Imagine a mystery box that either always gives the same answer (constant) or half 0s and half 1s (balanced)—classically you might need half the box plus one peek; a quantum wave checks the WHOLE box in ONE single query!
 
 ## The First Proof That Quantum Waves Can Beat Classical Queries
@@ -3699,7 +3699,7 @@ Suppose someone hands you a sealed function `f(x)` promised to be either **const
 // Output register q[0..1] measures non-zero (|01>) with 100% certainty in 1 oracle call!
 ```
 
-## [19. Famous Quantum Algorithms Made Easy › Oracle & Query Speedups] Bernstein-Vazirani: Guessing a Secret Password in ONE Question
+## [19. Quantum Algorithms Explained › Oracle & Query Speedups] Bernstein-Vazirani: Guessing a Secret Password in ONE Question
 > Analogy: Instead of guessing a secret locker combination one dial at a time, Bernstein-Vazirani asks ONE quantum wave question and the entire secret bitstring prints right on screen!
 
 ## Reading an N-Bit Hidden Key in 1 Query Instead of N
@@ -3710,7 +3710,7 @@ Imagine a locked robot hiding a secret binary password `s = 1011`. When you feed
 ## Why This Trick Shows Up Everywhere
 Notice `H · Z · H = X`! That simple 3-gate interference identity from Lesson 4 is the entire engine powering Bernstein-Vazirani—and it also appears in our **AMR genomic motif search (`Q562`)** and **cryptographic oracle audits (`Q940`)**!
 
-## [19. Famous Quantum Algorithms Made Easy › Oracle & Query Speedups] Simon’s Algorithm: Finding Hidden Mirrors Exponentially Fast
+## [19. Quantum Algorithms Explained › Oracle & Query Speedups] Simon’s Algorithm: Finding Hidden Mirrors Exponentially Fast
 > Analogy: Imagine a secret hall of mirrors where every twin location `x` and `x ⊕ s` shows the exact same picture—Simon’s quantum wave finds the hidden shift `s` exponentially faster than any classical searcher!
 
 ## The Bridge to Shor's Algorithm
@@ -3721,8 +3721,8 @@ Simon's algorithm was the breakthrough that inspired Peter Shor! Given a 2-to-1 
 ## Real-World Cybersecurity Relevance
 Cryptographers discovered that Simon's period-finding trick breaks certain legacy symmetric block-cipher modes (`Even-Mansour`, `CBC-MAC`) if an attacker gets superposition oracle access—explored in **`Q932`**!
 
-## [19. Famous Quantum Algorithms Made Easy › Search & Counting] Grover’s Search: Finding One Gold Coin in a Million-Box Warehouse
-> Analogy: Imagine 1,000,000 closed treasure chests with 1 gold coin inside. Classically you open ~500,000 chests on average. Grover’s quantum wave magnifies the hidden coin in only ~785 magical reflections!
+## [19. Quantum Algorithms Explained › Search & Counting] Grover’s Search: Finding One Gold Coin in a Million-Box Warehouse
+> Analogy: Imagine 1,000,000 closed boxes with 1 marked item inside. Classically you inspect ~500,000 boxes on average. Grover’s interference reflection amplifies the marked item in only ~785 steps.
 
 ## The Two-Step Dance That Amplifies the Needle
 Grover's algorithm repeats just two simple moves `≈ (π/4)√N` times:
@@ -3738,13 +3738,13 @@ Careful! If you repeat **too many** times, you overshoot the peak and the winnin
 | 64 boxes (6 qubits) | 32 checks | **6 steps** |
 | 1,000,000 boxes (20 qubits) | 500,000 checks | **785 steps** |
 
-## [19. Famous Quantum Algorithms Made Easy › Search & Counting] Quantum Counting: Counting Treasures Without Opening Every Chest
-> Analogy: Instead of finding WHERE the gold coins are hiding, Quantum Counting measures HOW FAST Grover’s pendulum swings to tell you HOW MANY gold coins are inside!
+## [19. Quantum Algorithms Explained › Search & Counting] Quantum Counting: Estimating Matching Items Without Checking Every Box
+> Analogy: Instead of finding WHERE the marked items are located, Quantum Counting measures how fast Grover’s rotation advances to estimate HOW MANY matching items exist.
 
 ## Combining Grover + Quantum Phase Estimation
 Every time you apply one Grover step, the quantum state rotates by an angle `θ` that depends directly on the fraction of winning items `M / N`.
-- Lots of treasures → big rotation angle!
-- Very few treasures → tiny rotation angle!
+- Many matching items → large rotation angle.
+- Very few matching items → small rotation angle.
 Quantum Counting uses **Quantum Phase Estimation (QPE)** to measure that rotation angle `θ` and solve for `M` in `O(√N)` queries!
 
 ## Real-World Applications in Sansqrit Visual
@@ -3752,7 +3752,7 @@ Quantum Counting uses **Quantum Phase Estimation (QPE)** to measure that rotatio
 - **`Q660`**: Counting continuous gravitational-wave candidate crossings
 - **`Q746`**: Counting unseen dark-matter subhalo gaps in Milky Way stellar streams!
 
-## [19. Famous Quantum Algorithms Made Easy › Waves & Period Finding] Quantum Fourier Transform (QFT): Turning Waves into Musical Notes
+## [19. Quantum Algorithms Explained › Waves & Period Finding] Quantum Fourier Transform (QFT): Turning Waves into Musical Notes
 > Analogy: When you listen to an orchestra, your ear separates a messy air wave into violins, drums, and flutes—the QFT does that exact musical breakdown on quantum amplitudes exponentially fast!
 
 ## The Most Useful Subroutine in Quantum Computing
@@ -3765,7 +3765,7 @@ Even better: **Approximate QFT (AQFT)** drops tiny rotations smaller than `π / 
 - **Draper QFT Adder** (quantum arithmetic inside Functional Synthesizer `#/synthesize`)
 - **EHT Black-Hole Sparse VLBI Imaging (`Q676`)** & **CMB Acoustic Peaks (`Q733`)**!
 
-## [19. Famous Quantum Algorithms Made Easy › Waves & Period Finding] Quantum Phase Estimation (QPE): Measuring a Spinning Wheel’s Exact Speed
+## [19. Quantum Algorithms Explained › Waves & Period Finding] Quantum Phase Estimation (QPE): Measuring a Spinning Wheel’s Exact Speed
 > Analogy: Imagine shining a strobe light at a spinning bicycle wheel until the spokes freeze—QPE uses a row of counting qubits and an inverse QFT to read a quantum operator’s exact rotation speed!
 
 ## The Heart of Fault-Tolerant Quantum Chemistry & Shor's Algorithm
@@ -3783,7 +3783,7 @@ And with **Iterative QPE (`algo_iterative_qpe`)**, you only need **1 single anci
 | 4 qubits | 1/16 = 0.0625 | `|0010⟩` → `2/16 = 0.125` (T gate!) |
 | 10 qubits | 1/1024 ≈ 0.001 | Chemical-accuracy energy eigenvalues! |
 
-## [19. Famous Quantum Algorithms Made Easy › Waves & Period Finding] Shor’s Algorithm: Cracking Giant Locks by Finding Hidden Rhythms
+## [19. Quantum Algorithms Explained › Waves & Period Finding] Shor’s Algorithm: Cracking Giant Locks by Finding Hidden Rhythms
 > Analogy: Breaking a giant number `N = p × q` looks impossible—until you notice that multiplying a number over and over modulo `N` repeats like a musical beat, and hearing the beat unlocks the secret factors!
 
 ## Why Shor's Algorithm Changed Global Cybersecurity Forever
@@ -3797,8 +3797,8 @@ Factoring **`N = 15`** (worked teaching circuit `algo_shor_15`) takes a handful 
 - Powers `7^x mod 15`: `1, 7, 4, 13, 1, 7, 4, 13...` → Hidden rhythm **`r = 4`**!
 - Compute `gcd(7^(4/2) - 1, 15) = gcd(48, 15) = 3` and `gcd(48 + 2, 15) = gcd(50, 15) = 5` → **`3 × 5 = 15`**!
 
-## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] Quantum Teleportation: Sending a Qubit Without Moving the Atom
-> Analogy: Think of faxing a magic origami swan where the original swan vanishes on your desk and the EXACT atomic fold reappears on your friend’s desk—using shared entangled twins plus a 2-bit text message!
+## [19. Quantum Algorithms Explained › Quantum Communication & Security] Quantum Teleportation: Sending a Qubit Without Moving the Atom
+> Analogy: Picture transferring an exact folded origami pattern so the original disappears on your desk and the identical atomic state is reconstructed on your colleague’s desk using shared entanglement plus a 2-bit classical message.
 
 ## Teleportation Does NOT Break Einstein's Speed Limit!
 Sci-fi movies teleport spaceships instantly. Real **quantum teleportation** transfers an unknown quantum state `|ψ⟩ = α|0⟩ + β|1⟩` from Alice to Bob across any distance in 4 real steps:
@@ -3815,7 +3815,7 @@ Sci-fi movies teleport spaceships instantly. Real **quantum teleportation** tran
 | `10` | `Z` gate | Exact `α|0⟩ + β|1⟩`! |
 | `11` | `X` then `Z` | Exact `α|0⟩ + β|1⟩`! |
 
-## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] Superdense Coding: Packing 2 Secret Bits Inside 1 Single Qubit
+## [19. Quantum Algorithms Explained › Quantum Communication & Security] Superdense Coding: Packing 2 Secret Bits Inside 1 Single Qubit
 > Analogy: It is the exact mirror twin of Teleportation—using 1 shared entangled pair, Alice sends 1 single physical qubit to Bob and unpacks TWO full classical bits of information!
 
 ## Doubling Quantum Channel Capacity
@@ -3832,7 +3832,7 @@ Bob runs `CX` then `H` and measures the exact 2-bit message with 100% accuracy!
 | **Teleportation** | 1 Bell pair | 2 classical bits | **1 unknown qubit** |
 | **Superdense Coding** | 1 Bell pair | 1 physical qubit | **2 classical bits** |
 
-## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] BB84 Quantum Key Distribution: Catching a Spy Red-Handed
+## [19. Quantum Algorithms Explained › Quantum Communication & Security] BB84 Quantum Key Distribution: Catching a Spy Red-Handed
 > Analogy: Imagine sending secret postcards written with disappearing ink that smudges the moment anyone peaks—if a spy reads even a few cards, Alice and Bob spot the smudges immediately and throw the key away!
 
 ## Physics-Backed Eavesdropper Detection
@@ -3845,7 +3845,7 @@ In **BB84** (Bennett & Brassard, 1984):
 ## Important Honest Note: QKD vs. PQC
 QKD requires special optical fiber or satellites and protects link key exchange, whereas **Post-Quantum Cryptography (ML-KEM / ML-DSA in `#/pqc`)** runs in software on today's internet everywhere!
 
-## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] The CHSH Bell Test Game: Proving Nature Really Uses Entanglement
+## [19. Quantum Algorithms Explained › Quantum Communication & Security] The CHSH Bell Test Game: Proving Nature Really Uses Entanglement
 > Analogy: Two teammates in separate soundproof rooms play a trivia game where classical strategies can win at most 75% of the time—sharing an entangled Bell pair lets them win 85.4% of the time!
 
 ## How Physicists Won the 2022 Nobel Prize
@@ -3857,7 +3857,7 @@ Real laboratory experiments—even steered by light from ancient quasars (`Q748`
 ## Real-World Use: Device-Independent Random Numbers (DI-QRNG)
 If your hardware measures `S > 2.0`, physics itself certifies that the random bits cannot be predicted even by the manufacturer (`Q931`)!
 
-## [19. Famous Quantum Algorithms Made Easy › Hybrid NISQ & Optimization] VQE: Rolling Down an Energy Valley to Simulate Molecules
+## [19. Quantum Algorithms Explained › Hybrid NISQ & Optimization] VQE: Rolling Down an Energy Valley to Simulate Molecules
 > Analogy: Imagine wearing a blindfold on a foggy mountain trying to find the lowest valley—your quantum chip measures your altitude, and your classical laptop tells you which direction slopes downhill!
 
 ## Why VQE Was Invented for Today's Noisy Quantum Chips
@@ -3870,7 +3870,7 @@ Deep fault-tolerant algorithms like QPE need thousands of perfect gates. **Varia
 ## Real Molecules You Can Run Right Now
 Inside **Chemistry (`#/chemistry`)** and **Flow Canvas (`molecule`, `bond_scan`, `vqe`)**, you can scan `H2`, `HeH+`, and `LiH` across stretched bond lengths and watch **Hartree-Fock fail** while **VQE matches Exact FCI**!
 
-## [19. Famous Quantum Algorithms Made Easy › Hybrid NISQ & Optimization] QAOA: Solving Giant Puzzle Maps with Alternating Quantum Pulses
+## [19. Quantum Algorithms Explained › Hybrid NISQ & Optimization] QAOA: Solving Giant Puzzle Maps with Alternating Quantum Pulses
 > Analogy: Imagine shaking a box of puzzle magnets gently between two rhythms—one rhythm nudges connected pieces apart (cost), the other mixes combinations (mixer)—until low-cost answers rise to the top!
 
 ## Tackling Combinatorial Optimization (MaxCut, Routing & Scheduling)
@@ -3882,7 +3882,7 @@ The **Quantum Approximate Optimization Algorithm (QAOA)** encodes hard combinato
 ## Always Benchmark Honestly Against Classical Solvers!
 In Sansqrit Visual, **Optimisation Lab (`#/optimize`)** and every `optim` Flow example ALWAYS solve the problem classically first (`exact`, `2-opt`, `branch-and-bound`) so you see the true gap!
 
-## [19. Famous Quantum Algorithms Made Easy › Linear Algebra & Simulation] HHL Linear Solver: Solving Giant Equation Grids with Eigenvalues
+## [19. Quantum Algorithms Explained › Linear Algebra & Simulation] HHL Linear Solver: Solving Giant Equation Grids with Eigenvalues
 > Analogy: Solving `A · x = b` for a million equations is like untangling a giant spiderweb—HHL uses QPE to read the web’s vibration frequencies, flips them upside down (`1/λ`), and reads out properties of the solution!
 
 ## Exponential Speedup—With Honest Fine Print!
@@ -3898,7 +3898,7 @@ You do NOT get to print all `N` entries of `x` (that alone would take `O(N)` tim
 ## Try HHL Inside Sansqrit Visual
 Run the worked `2×2` HHL circuit in **Algorithms (`#/algorithms`)** or explore **`Q588` (MEG Brain Sensor Inversion)**, **`Q732` (Dark-Matter Lensing Mass Maps)**, and **`Q901` (Atmospheric Advection)**!
 
-## [19. Famous Quantum Algorithms Made Easy › Search & Counting] Quantum Walks: Exploring Mazes Faster Than a Wandering Robot
+## [19. Quantum Algorithms Explained › Search & Counting] Quantum Walks: Exploring Mazes Faster Than a Wandering Robot
 > Analogy: A clumsy classical robot flipping a coin at every corner wanders slowly near the start (√t steps)—a quantum wave walker uses interference to glide smoothly across the maze linearly (t steps)!
 
 ## Ballistic Quantum Spreading vs. Classical Diffusion
@@ -3910,7 +3910,7 @@ In a **discrete-time quantum walk**, a "coin qubit" rotates with `H` and a condi
 - **`Q526`**: FMO Photosynthetic Complex Exciton Coherence
 - **`Q735`**: Dark-Energy Equation-of-State Posterior Walk
 
-## [19. Famous Quantum Algorithms Made Easy › Linear Algebra & Simulation] Swap Test & Hadamard Test: Comparing Two Secret States Without Peeking
+## [19. Quantum Algorithms Explained › Linear Algebra & Simulation] Swap Test & Hadamard Test: Comparing Two Secret States Without Peeking
 > Analogy: Want to check if two sealed gift boxes hold the exact same toy without tearing off the wrapping paper? The Swap Test balances them on a quantum scale and tells you their exact match score!
 
 ## Two Tiny Circuits With Massive Power
@@ -3924,7 +3924,7 @@ In a **discrete-time quantum walk**, a "coin qubit" rotates with `H` and a condi
 - **`Q654`**: Eccentric Black-Hole Waveform Template Overlap
 - **`Q717`**: Exoplanet Cloud-Deck JWST Transmission Kernel Overlap
 
-## [19. Famous Quantum Algorithms Made Easy › Hybrid NISQ & Optimization] Quantum Machine Learning (QML): Teaching Qubits to Spot Hidden Patterns
+## [19. Quantum Algorithms Explained › Hybrid NISQ & Optimization] Quantum Machine Learning (QML): Teaching Qubits to Spot Hidden Patterns
 > Analogy: Imagine red and blue marbles tangled together on a flat table so no straight ruler can separate them—lifting them into a higher-dimensional quantum space lets a clean flat slice separate them effortlessly!
 
 ## How Variational QML & Quantum Kernels Work
@@ -3937,7 +3937,7 @@ In a **discrete-time quantum walk**, a "coin qubit" rotates with `H` and a condi
 - **`Q652`**: LISA Space-Based Gravitational-Wave QNN Real-Time Detector
 - **`Q701`**: JWST NIRSpec Exoplanet Atmospheric Biosignature Classifier
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 1: Build Your Own Unhackable Quantum Coin Flipper (QRNG)
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 1: Build Your Own Unhackable Quantum Coin Flipper (QRNG)
 > Analogy: Normal computer "random" numbers are actually secret math formulas—a real quantum coin flip uses pure quantum superposition!
 
 ## What You Will Build
@@ -3950,7 +3950,7 @@ A 4-qubit **Quantum Random Number Generator (QRNG)** that rolls uniform random n
 ## Science Fair Bonus
 Compare running with **Seed = 1** (deterministic reproducible simulator) vs changing seeds, and explain why real optical QRNG chips harness true quantum collapse!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 2: Play the Quantum Teleportation Post-Office Game
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 2: Play the Quantum Teleportation Post-Office Game
 > Analogy: Send a secret tilted qubit across the circuit without moving it—and watch Bob’s final Bloch sphere match Alice’s starting arrow to 100%!
 
 ## What You Will Build
@@ -3960,7 +3960,7 @@ Prepare a custom secret state `RY(pi/3)|0⟩` (75% `|0⟩`, 25% `|1⟩`) on Alic
 2. Inspect the starting gate on `q[0]` and change its angle to `RY(pi/3)`.
 3. Turn on **Inspect (Step-through)** and click Next column-by-column to watch the entanglement form and Bob's qubit recover the exact secret state!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 3: Catch a Spy on Your Secret Clubhouse Line (BB84 Lab)
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 3: Catch a Spy on Your Secret Clubhouse Line (BB84 Lab)
 > Analogy: Build an unhackable clubhouse walkie-talkie test where an eavesdropper leaves unmistakable quantum fingerprints!
 
 ## What You Will Build
@@ -3970,8 +3970,8 @@ Compare a clean **BB84** quantum key exchange against a noisy/intercepted channe
 2. Click **Open in Canvas** and press **Run**.
 3. Click **`Ideal Shot Counts`** vs **`Noisy`** to observe how channel disturbance raises bit errors (QBER) and alerts Alice & Bob!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 4: Find the Hidden Treasure Box with Grover’s Magnifying Glass
-> Analogy: Hide one secret 3-bit code out of 8 boxes and watch Grover’s amplitude wave find it in just 2 magical flips!
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 4: Find a Marked 3-Bit Target with Grover’s Search
+> Analogy: Mark one 3-bit code out of 8 states and watch Grover’s amplitude amplification isolate it in just 2 oracle-diffuser iterations.
 
 ## What You Will Build
 Use the **Functional Circuit Synthesizer (#/synthesize)** to automatically synthesize 1-iteration vs. 2-iteration Grover circuits—zero manual gate wiring!
@@ -3980,7 +3980,7 @@ Use the **Functional Circuit Synthesizer (#/synthesize)** to automatically synth
 2. Compare the **1-Iteration** vs **2-Iteration** Pareto dots (depth vs. amplification!).
 3. Click **Open in Circuit Composer** on the 2-iteration winner and inspect the tall winning bar!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 5: Simulate a Real Hydrogen Molecule (H2) Like a Nobel Chemist
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 5: Simulate a Real Hydrogen Molecule (H2) Like a Nobel Chemist
 > Analogy: Stretch two hydrogen atoms apart like a tiny invisible spring and find the exact equilibrium distance where nature feels happiest!
 
 ## What You Will Build
@@ -3990,7 +3990,7 @@ A complete molecular dissociation potential-energy curve comparing classical Har
 2. Run the bond scan across distances `0.6 Å` to `1.8 Å`.
 3. Look at the **Dissociation Curve**: notice how the lowest energy valley sits right at **`0.74 Å`** (the real experimental bond length of hydrogen gas!) and how VQE stays accurate when stretched!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 6: Fight Quantum Noise Using Zero-Noise Extrapolation (ZNE)
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 6: Fight Quantum Noise Using Zero-Noise Extrapolation (ZNE)
 > Analogy: Measure a blurry photo at 1× blur, 3× blur, and 5× blur—then trace the trend backward to 0× blur to sharpen the answer!
 
 ## What You Will Build
@@ -4000,14 +4000,14 @@ A 5-block Flow Canvas noise-fighting workbench!
 2. Wire `algo_bell.circuit` into both `expectation` and `zne` (set observable `ZZ`, scales `1, 3, 5`).
 3. Press **Run** and compare `strength 1`, `strength 3`, `strength 5`, `extended to zero`, and `exact`!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 7: Build a 5-Qubit Error-Correction Shield & Play Syndrome Detective
-> Analogy: Become a quantum superhero decoding flashing red stabilizer lights before noise corrupts your logical qubit!
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 7: Build a 5-Qubit Error-Correction Shield & Play Syndrome Detective
+> Analogy: Decode flashing red stabilizer indicators to locate and correct bit-flip errors before they cause a logical flip.
 
 ## What You Will Build & Play
 1. Open **Quantum Arcade (#/arcade)** → **Syndrome Detective (QEC)** and decode 5 rounds in a row without causing a logical flip!
 2. Then open **Flow Canvas → Examples → `Q801`** (*Below-Threshold Surface Code Distance-3*) and run it to see the real `Logical vs Physical Rate` threshold curve!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 8: Route a School Bus or Pizza Drone with QAOA + Classical Baselines
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 8: Route a School Bus or Pizza Drone with QAOA + Classical Baselines
 > Analogy: Plan the shortest trip visiting 8 stops without wasting battery—and check whether a classical solver or QAOA wins!
 
 ## What You Will Build
@@ -4015,7 +4015,7 @@ A 5-block Flow Canvas noise-fighting workbench!
 2. Pick **TSPLIB 8-City Euclidean Tour (`berlin8`)** and press **Parse, Solve Baseline & Build QAOA**.
 3. Inspect the verified 2-opt shortest tour AND click **Open QAOA Circuit in Composer** or **Compare Cloud Cost**!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 9: Hunt for Exoplanet Biosignatures & Black-Hole Ripples
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 9: Hunt for Exoplanet Biosignatures & Black-Hole Ripples
 > Analogy: Use the exact same quantum signal-processing blocks astronomers test for LIGO gravitational waves and James Webb exoplanet skies!
 
 ## Two Out-of-This-World Workflows
@@ -4023,7 +4023,7 @@ A 5-block Flow Canvas noise-fighting workbench!
 2. Run **`Q651`** (*LIGO/Virgo/KAGRA Grover Matched-Filtering Template Search*) — 25 blocks, runs live in ~2 seconds!
 3. Run **`Q701`** (*JWST NIRSpec Exoplanet Atmospheric Biosignature Classifier*) to watch `QML vs Classical` separate biotic vs. volcanic skies!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 10: Fold a 3D Protein & Model Photosynthesis
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 10: Fold a 3D Protein & Model Photosynthesis
 > Analogy: See how living plants use quantum waves to catch sunlight and how scientists fold 3D polypeptides with QAOA!
 
 ## Two Living-World Workflows
@@ -4031,14 +4031,14 @@ A 5-block Flow Canvas noise-fighting workbench!
 2. Open **`Q501`** (*3D Polypeptide Hydrophobic-Polar Lattice Folding*) — read its Problem & Block Answer, click **Compile & Rust** to inspect the standalone zero-crate Rust code, then click **Open in Canvas** and press **Run**!
 3. Open **`Q526`** (*FMO Photosynthetic Complex Exciton Coherence*) to simulate coherent energy transport across plant chromophores!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 11: Audit Your Own App’s Passwords with the PQC CBOM Scanner
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 11: Audit Your Own App’s Passwords with the PQC CBOM Scanner
 > Analogy: Play cybersecurity detective: scan sample server configs for old RSA locks, export a real CycloneDX CBOM, and try hacking ML-KEM!
 
 ## What You Will Do
 1. Open **PQC & CBOM Lab (#/pqc)** → run **Scan Pasted Text** (or **Scan Local Workspace**) and inspect your **Readiness Score** and **NIST FIPS 203/204/205** upgrades.
 2. Switch to **ML-KEM (FIPS 203) Lattice Lab**, run a clean key exchange (Alice == Bob!), then check **Inject Active 1-Bit Ciphertext Tamper** to watch **Fujisaki-Okamoto implicit rejection** stop the hacker cold!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 12: Design a Quantum Adder & Compare 7 Cloud Backends
+## [20. Hands-On Projects & A–Z Glossary › 12 Hands-On Projects] Project 12: Design a Quantum Adder & Compare 7 Cloud Backends
 > Analogy: Act like a real quantum systems architect: synthesize 3 quantum adders, pick the Pareto winner, and print a professional HTML/PDF lab report!
 
 ## What You Will Build
@@ -4046,7 +4046,7 @@ A 5-block Flow Canvas noise-fighting workbench!
 2. Click the green Pareto dots to compare width, depth, CX, and T-counts.
 3. Click **Compare Cloud Cost** → inspect all 7 backends (`$0.00` Local Exact vs. IBM, Quantinuum, IonQ, QuEra, Rigetti) → click **Export Shareable HTML Lab Report (Print to PDF)**!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › Science Fair & Reference] Science Fair Starter Kit: How to Present Honest Quantum Experiments
+## [20. Hands-On Projects & A–Z Glossary › Science Fair & Reference] Science Fair Starter Kit: How to Present Honest Quantum Experiments
 > Analogy: Judges love projects that tell the truth, show clear graphs, compare against a classical baseline, and explain every assumption in plain English!
 
 ## 5-Part Winning Science Fair Poster Formula
@@ -4056,53 +4056,53 @@ A 5-block Flow Canvas noise-fighting workbench!
 4. **Reproducible Evidence**: Record your exact OpenQASM circuit, **Seed**, **Shots**, **Truth Label**, and export an HTML/PDF Lab Report from `#/compare` or `#/optimize`.
 5. **Honest Conclusion**: Explain both what worked AND what real hardware limits remain!
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › A–Z Kids’ Quantum Dictionary] Kids’ A–G Quantum Dictionary (Amplitude to Gate Fidelity)
-> Analogy: Every fancy quantum word translated into everyday plain English you can explain to your friends at lunch!
+## [20. Hands-On Projects & A–Z Glossary › A–Z Quantum Glossary] Quantum Glossary: A–G (Amplitude to Fidelity)
+> Analogy: Core quantum terms translated into direct, plain English with everyday analogies.
 
-## Plain-English Dictionary: A through G
-| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+## Plain-English Glossary: A through G
+| Term | Plain-English Meaning | Everyday Analogy |
 |---|---|---|
 | **Amplitude (`α, β`)** | The wave height + direction of a quantum outcome; square it to get probability! | Height & angle of a water ripple |
 | **Ancilla Qubit** | A temporary scratchpad qubit used during math and cleaned back to `|0⟩`. | Scratch paper during a math quiz |
 | **Ansatz** | A customizable starter circuit with adjustable rotation dials (used in VQE/QAOA). | A clay sculpture you mold until it fits |
-| **Bell State** | Two maximally entangled twin qubits (`|00⟩ + |11⟩`). | Two magic dice that always match |
+| **Bell State** | Two maximally entangled twin qubits (`|00⟩ + |11⟩`). | Two correlated dice that always match |
 | **Bloch Sphere** | A 3D globe showing every possible single-qubit pure state. | Earth map: North=`|0⟩`, South=`|1⟩` |
-| **CBOM** | Cryptography Bill of Materials — inventory list of every encryption lock you use. | Checklist of every lock in a castle |
-| **Clifford Gate** | Fast gates (`H, S, CX`) simulatable up to 4,096 qubits via Stabilizer! | Easy Lego bricks (need `T` for full magic!) |
-| **CNOT / CX** | Two-qubit gate that flips Target if Control is `|1⟩` — creates entanglement! | Domino chain switch |
-| **Decoherence** | Unwanted room noise destroying superposition before a calculation finishes. | Earthquake shaking a card tower |
-| **Entanglement** | Deep quantum link where qubits share one combined fate across any distance. | Inseparable twin compasses |
+| **CBOM** | Cryptography Bill of Materials — inventory list of every encryption lock you use. | Checklist of every lock in a building |
+| **Clifford Gate** | Fast gates (`H, S, CX`) simulatable up to 4,096 qubits via Stabilizer! | Basic gates (add `T` for universality) |
+| **CNOT / CX** | Two-qubit gate that flips Target if Control is `|1⟩` — creates entanglement! | Conditional domino switch |
+| **Decoherence** | Unwanted environmental noise destroying superposition before a calculation finishes. | Vibrations toppling a balanced tower |
+| **Entanglement** | Deep quantum link where qubits share one combined state across any distance. | Linked twin compasses |
 | **Fidelity** | Score from 0% to 100% measuring how close your actual state is to the ideal target. | Bullseye accuracy score |
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › A–Z Kids’ Quantum Dictionary] Kids’ H–P Quantum Dictionary (Hadamard to Post-Quantum Cryptography)
-> Analogy: More big quantum vocabulary unlocked in plain, friendly English!
+## [20. Hands-On Projects & A–Z Glossary › A–Z Quantum Glossary] Quantum Glossary: H–P (Hadamard to Post-Quantum Cryptography)
+> Analogy: Key quantum terminology from Hadamard gates to Post-Quantum Cryptography in plain English.
 
-## Plain-English Dictionary: H through P
-| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+## Plain-English Glossary: H through P
+| Term | Plain-English Meaning | Everyday Analogy |
 |---|---|---|
 | **Hadamard (`H`)** | Turns `|0⟩` into an equal 50/50 spinning blend `|+⟩`. | Tossing a coin straight into the air |
 | **Hamiltonian (`H`)** | Energy rulebook of a molecule, magnet, or optimization puzzle. | Rulebook telling you the cost of every state |
 | **Interference** | Waves adding up (bright/winner) or canceling out (dark/wrong answer erased). | Noise-canceling headphones |
-| **Logical Qubit** | One super-reliable protected qubit built from a team of noisy physical qubits. | A superhero team guarding one treasure |
+| **Logical Qubit** | One protected error-corrected qubit built from a group of noisy physical qubits. | A team guarding a single vault |
 | **Matrix** | A neat grid of numbers representing how a quantum gate transforms qubits. | Number transformer machine |
-| **ML-KEM (FIPS 203)** | NIST's new quantum-safe lattice key-exchange lock replacing RSA/ECDH. | Unpickable multi-dimensional maze lock |
-| **NISQ** | Noisy Intermediate-Scale Quantum — today's bridge era before full fault tolerance. | Early airplanes before modern jumbo jets |
+| **ML-KEM (FIPS 203)** | NIST's new quantum-safe lattice key-exchange lock replacing RSA/ECDH. | Multi-dimensional lattice lock |
+| **NISQ** | Noisy Intermediate-Scale Quantum — today's bridge era before full fault tolerance. | Early airplanes before modern jets |
 | **OpenQASM** | Standard text language for writing and sharing quantum circuits anywhere. | Sheet music for quantum computers |
-| **Oracle** | A black-box circuit that recognizes winning answers and flips their phase. | Secret referee nodding yes/no |
+| **Oracle** | A black-box circuit that recognizes winning answers and flips their phase. | Referee marking matching inputs |
 | **Phase** | Hidden rotation direction of a quantum wave that controls interference. | Direction a clock hand points |
-| **PQC** | Post-Quantum Cryptography — classical math locks safe from quantum computers! | Upgraded steel locks installed TODAY |
+| **PQC** | Post-Quantum Cryptography — classical math locks safe from quantum computers! | Upgraded steel locks installed today |
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › A–Z Kids’ Quantum Dictionary] Kids’ Q–Z Quantum Dictionary (QAOA to Zero-Noise Extrapolation)
-> Analogy: The final third of your pocket quantum encyclopedia — from QAOA all the way to ZNE!
+## [20. Hands-On Projects & A–Z Glossary › A–Z Quantum Glossary] Quantum Glossary: Q–Z (QAOA to Zero-Noise Extrapolation)
+> Analogy: The final section of the plain-English quantum glossary — from QAOA to ZNE.
 
-## Plain-English Dictionary: Q through Z
-| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+## Plain-English Glossary: Q through Z
+| Term | Plain-English Meaning | Everyday Analogy |
 |---|---|---|
 | **QAOA** | Hybrid quantum-classical pulse algorithm for graph & routing optimization. | Alternating shake-and-settle puzzle solver |
 | **QEC** | Quantum Error Correction — fixing bumped qubits using stabilizer parity checks. | Outvoting a misheard whisper without peeking |
 | **QFT** | Quantum Fourier Transform — finds hidden repeating rhythms in waves. | Musical prism separating chords into notes |
 | **QKD (BB84)** | Sharing secret keys with single photons so any spy leaves detectable errors. | Disappearing-ink postcards |
-| **Qubit** | Basic unit of quantum info: `α|0⟩ + β|1⟩`. | Spinning magic coin |
+| **Qubit** | Basic unit of quantum info: `α|0⟩ + β|1⟩`. | Spinning coin in mid-air |
 | **Shot** | One single run + measurement of a quantum circuit (typically 1,024+ shots). | One roll of the dice |
 | **Superposition** | Being in a weighted wave blend of multiple basis states before measurement. | Playing a musical chord |
 | **Syndrome** | Flashing parity clue telling a QEC decoder WHERE an error occurred. | Smoke detector pointing to the right room |
@@ -4111,10 +4111,10 @@ A 5-block Flow Canvas noise-fighting workbench!
 | **VQE** | Hybrid quantum-classical loop searching for a molecule's lowest energy. | Rolling downhill into an energy valley |
 | **ZNE** | Zero-Noise Extrapolation — stretch noise (1×, 3×, 5×) and extrapolate back to 0! | Tracing blur backward to sharpen a photo |
 
-## [20. Kid Projects, Science Fair & A–Z Glossary › Science Fair & Reference] Your 30-Day Quantum Explorer Roadmap (Beginner to Builder)
+## [20. Hands-On Projects & A–Z Glossary › Science Fair & Reference] Your 30-Day Quantum Explorer Roadmap (Beginner to Builder)
 > Analogy: Follow this fun 4-week adventure map—just 15 minutes a day turns you from a total beginner into someone who builds real quantum circuits, workflows, and Rust apps!
 
-## Week 1 — Quantum Superpowers (Days 1–7)
+## Week 1 — Quantum Fundamentals (Days 1–7)
 - Read **Part 18** (*Why Tiny Things Act Differently*, *Superposition*, *Phase*, *Interference*, *Entanglement*).
 - Complete **Interactive Lessons 1–5** in **Part 2** and earn 15 stars in **Quantum Arcade (#/arcade)**!
 
@@ -4129,7 +4129,7 @@ A 5-block Flow Canvas noise-fighting workbench!
 - Run **PQC & CBOM Lab (#/pqc)**, compare 7 backends in **Cloud Comparator (#/compare)**, import a **DIMACS/TSPLIB** benchmark in **Optimisation Lab (#/optimize)**, and compile your first zero-crate **Rust** quantum workflow!
 
 ## [9. Every Flow Block Guide › Sources] Read file (`read_file`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Read file** Do?
 Read CSV, TSV, JSON, NDJSON, XML, Excel or Parquet from your workspace.
@@ -4153,7 +4153,7 @@ Read CSV, TSV, JSON, NDJSON, XML, Excel or Parquet from your workspace.
 3. Press **Run** (or **Preview**) and click **Read file** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] Sample data (`sample_data`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Sample data** Do?
 A built-in table to try things with. All of it is made up.
@@ -4173,7 +4173,7 @@ A built-in table to try things with. All of it is made up.
 3. Press **Run** (or **Preview**) and click **Sample data** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] Type a table (`inline_data`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Type a table** Do?
 Type or paste a small table as CSV or JSON.
@@ -4195,7 +4195,7 @@ Ben,28`)
 3. Press **Run** (or **Preview**) and click **Type a table** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] Number sequence (`sequence`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Number sequence** Do?
 Rows counting from one number to another.
@@ -4218,7 +4218,7 @@ Rows counting from one number to another.
 3. Press **Run** (or **Preview**) and click **Number sequence** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] Random table (`random_table`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Random table** Do?
 Test data with the columns you describe. The same seed gives the same table.
@@ -4240,7 +4240,7 @@ Test data with the columns you describe. The same seed gives the same table.
 3. Press **Run** (or **Preview**) and click **Random table** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] Read database (`read_sqlite`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Read database** Do?
 Run one SELECT on a SQLite database file in your workspace.
@@ -4261,7 +4261,7 @@ Run one SELECT on a SQLite database file in your workspace.
 3. Press **Run** (or **Preview**) and click **Read database** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] Web request (`http_request`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **Web request** Do?
 Fetch JSON, CSV or text from a web address. Runs only when you press Run.
@@ -4286,7 +4286,7 @@ Fetch JSON, CSV or text from a web address. Runs only when you press Run.
 3. Press **Run** (or **Preview**) and click **Web request** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Sources] List files (`list_files`)
-> Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!
+> Analogy: Think of this block like opening a supply pantry to pull raw data into your pipeline.
 
 ## 1. What Does **List files** Do?
 One row for each file in a workspace folder.
@@ -4307,7 +4307,7 @@ One row for each file in a workspace folder.
 3. Press **Run** (or **Preview**) and click **List files** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Filter rows (`filter`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Filter rows** Do?
 Send rows that match to one output and the rest to the other.
@@ -4329,7 +4329,7 @@ Send rows that match to one output and the rest to the other.
 3. Press **Run** (or **Preview**) and click **Filter rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Filter by formula (`filter_formula`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Filter by formula** Do?
 Keep rows where a formula is true.
@@ -4350,7 +4350,7 @@ Keep rows where a formula is true.
 3. Press **Run** (or **Preview**) and click **Filter by formula** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Sort (`sort`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Sort** Do?
 Order rows by one or more columns. Empty cells go last.
@@ -4370,7 +4370,7 @@ Order rows by one or more columns. Empty cells go last.
 3. Press **Run** (or **Preview**) and click **Sort** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Limit rows (`limit`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Limit rows** Do?
 Keep the first or last rows, or skip some.
@@ -4391,7 +4391,7 @@ Keep the first or last rows, or skip some.
 3. Press **Run** (or **Preview**) and click **Limit rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Top rows per group (`top_per_group`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Top rows per group** Do?
 The highest or lowest rows inside each group.
@@ -4414,7 +4414,7 @@ The highest or lowest rows inside each group.
 3. Press **Run** (or **Preview**) and click **Top rows per group** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Random sample (`sample_rows`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Random sample** Do?
 Pick rows at random. The same seed picks the same rows.
@@ -4436,7 +4436,7 @@ Pick rows at random. The same seed picks the same rows.
 3. Press **Run** (or **Preview**) and click **Random sample** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Remove duplicates (`dedupe`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Remove duplicates** Do?
 Keep one row for each combination of the chosen columns.
@@ -4458,7 +4458,7 @@ Keep one row for each combination of the chosen columns.
 3. Press **Run** (or **Preview**) and click **Remove duplicates** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Split into rows (`explode`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Split into rows** Do?
 Make one row for each item in a list or a separated text.
@@ -4479,7 +4479,7 @@ Make one row for each item in a list or a separated text.
 3. Press **Run** (or **Preview**) and click **Split into rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Rows] Number rows (`row_number`)
-> Analogy: Like sorting LEGO pieces or baseball cards to keep just the ones you need!
+> Analogy: Like sorting and filtering index cards to keep only the records you need.
 
 ## 1. What Does **Number rows** Do?
 Add a counting column.
@@ -4501,7 +4501,7 @@ Add a counting column.
 3. Press **Run** (or **Preview**) and click **Number rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Choose columns (`select`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Choose columns** Do?
 Keep some columns, in the order you list them, or drop them.
@@ -4522,7 +4522,7 @@ Keep some columns, in the order you list them, or drop them.
 3. Press **Run** (or **Preview**) and click **Choose columns** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Rename columns (`rename`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Rename columns** Do?
 Give columns new names.
@@ -4542,7 +4542,7 @@ Give columns new names.
 3. Press **Run** (or **Preview**) and click **Rename columns** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Formula column (`formula`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Formula column** Do?
 Add or replace a column with a formula over the other columns.
@@ -4563,7 +4563,7 @@ Add or replace a column with a formula over the other columns.
 3. Press **Run** (or **Preview**) and click **Formula column** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Change type (`cast`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Change type** Do?
 Turn text into numbers, dates or yes/no, or the other way round.
@@ -4584,7 +4584,7 @@ Turn text into numbers, dates or yes/no, or the other way round.
 3. Press **Run** (or **Preview**) and click **Change type** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Split column (`split_column`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Split column** Do?
 Cut a text into several columns.
@@ -4606,7 +4606,7 @@ Cut a text into several columns.
 3. Press **Run** (or **Preview**) and click **Split column** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Join columns (`merge_columns`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Join columns** Do?
 Put several columns together as one text.
@@ -4628,7 +4628,7 @@ Put several columns together as one text.
 3. Press **Run** (or **Preview**) and click **Join columns** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Clean text (`clean_text`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Clean text** Do?
 Trim, change case, remove accents or repeated spaces.
@@ -4651,7 +4651,7 @@ Trim, change case, remove accents or repeated spaces.
 3. Press **Run** (or **Preview**) and click **Clean text** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Find and replace (`replace_values`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Find and replace** Do?
 Replace values or parts of a text.
@@ -4674,7 +4674,7 @@ Replace values or parts of a text.
 3. Press **Run** (or **Preview**) and click **Find and replace** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Extract by pattern (`extract`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Extract by pattern** Do?
 Take the part of a text that fits a pattern.
@@ -4696,7 +4696,7 @@ Take the part of a text that fits a pattern.
 3. Press **Run** (or **Preview**) and click **Extract by pattern** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Date parts (`date_parts`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Date parts** Do?
 Add year, month, weekday and other parts of a date.
@@ -4717,7 +4717,7 @@ Add year, month, weekday and other parts of a date.
 3. Press **Run** (or **Preview**) and click **Date parts** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Time between dates (`date_difference`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Time between dates** Do?
 Days or hours from one date column to another.
@@ -4740,7 +4740,7 @@ Days or hours from one date column to another.
 3. Press **Run** (or **Preview**) and click **Time between dates** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Group into ranges (`bins`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Group into ranges** Do?
 Put numbers into ranges of equal width or equal count.
@@ -4764,7 +4764,7 @@ Put numbers into ranges of equal width or equal count.
 3. Press **Run** (or **Preview**) and click **Group into ranges** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Fill empty cells (`fill_missing`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Fill empty cells** Do?
 Fill gaps with a value, the average, or the row before.
@@ -4786,7 +4786,7 @@ Fill gaps with a value, the average, or the row before.
 3. Press **Run** (or **Preview**) and click **Fill empty cells** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Drop rows with gaps (`drop_missing`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Drop rows with gaps** Do?
 Remove rows that have empty cells.
@@ -4808,7 +4808,7 @@ Remove rows that have empty cells.
 3. Press **Run** (or **Preview**) and click **Drop rows with gaps** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Hide personal data (`mask`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Hide personal data** Do?
 Replace values with a code, or show only the last characters.
@@ -4830,7 +4830,7 @@ Replace values with a code, or show only the last characters.
 3. Press **Run** (or **Preview**) and click **Hide personal data** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Unpack JSON (`parse_json`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Unpack JSON** Do?
 Turn a JSON text column into columns.
@@ -4851,7 +4851,7 @@ Turn a JSON text column into columns.
 3. Press **Run** (or **Preview**) and click **Unpack JSON** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Columns] Round numbers (`round`)
-> Analogy: Like trimming, renaming, or adding brand-new columns to your notebook table!
+> Analogy: Like trimming, renaming, or adding computed columns to a spreadsheet table.
 
 ## 1. What Does **Round numbers** Do?
 Round number columns to a number of decimals.
@@ -4872,7 +4872,7 @@ Round number columns to a number of decimals.
 3. Press **Run** (or **Preview**) and click **Round numbers** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Combine] Join (`join`)
-> Analogy: Like snapping two halves of a puzzle together using a matching clue!
+> Analogy: Like matching two tables side by side on a shared key column.
 
 ## 1. What Does **Join** Do?
 Match rows of two tables by one or more columns.
@@ -4895,7 +4895,7 @@ Match rows of two tables by one or more columns.
 3. Press **Run** (or **Preview**) and click **Join** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Combine] Stack tables (`union`)
-> Analogy: Like snapping two halves of a puzzle together using a matching clue!
+> Analogy: Like matching two tables side by side on a shared key column.
 
 ## 1. What Does **Stack tables** Do?
 Put the rows of several tables under each other, matching columns by name.
@@ -4916,7 +4916,7 @@ Put the rows of several tables under each other, matching columns by name.
 3. Press **Run** (or **Preview**) and click **Stack tables** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Combine] All combinations (`cross_join`)
-> Analogy: Like snapping two halves of a puzzle together using a matching clue!
+> Analogy: Like matching two tables side by side on a shared key column.
 
 ## 1. What Does **All combinations** Do?
 Pair every row of one table with every row of the other.
@@ -4937,7 +4937,7 @@ Pair every row of one table with every row of the other.
 3. Press **Run** (or **Preview**) and click **All combinations** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Combine] Compare tables (`compare_tables`)
-> Analogy: Like snapping two halves of a puzzle together using a matching clue!
+> Analogy: Like matching two tables side by side on a shared key column.
 
 ## 1. What Does **Compare tables** Do?
 Find rows that were added, removed or changed between two versions of a table.
@@ -4958,7 +4958,7 @@ Find rows that were added, removed or changed between two versions of a table.
 3. Press **Run** (or **Preview**) and click **Compare tables** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Combine] SQL query (`sql`)
-> Analogy: Like snapping two halves of a puzzle together using a matching clue!
+> Analogy: Like matching two tables side by side on a shared key column.
 
 ## 1. What Does **SQL query** Do?
 Query the connected tables with SQL. They are called a, b and c.
@@ -4981,7 +4981,7 @@ F`)
 3. Press **Run** (or **Preview**) and click **SQL query** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Group and summarise (`group_by`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Group and summarise** Do?
 One row per group, with totals, averages and counts.
@@ -5002,7 +5002,7 @@ One row per group, with totals, averages and counts.
 3. Press **Run** (or **Preview**) and click **Group and summarise** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Pivot table (`pivot`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Pivot table** Do?
 Turn the values of one column into columns.
@@ -5025,7 +5025,7 @@ Turn the values of one column into columns.
 3. Press **Run** (or **Preview**) and click **Pivot table** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Columns to rows (`unpivot`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Columns to rows** Do?
 Turn several columns into name and value pairs.
@@ -5047,7 +5047,7 @@ Turn several columns into name and value pairs.
 3. Press **Run** (or **Preview**) and click **Columns to rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Running and ranking (`window`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Running and ranking** Do?
 Rank, running total, moving average, or the value of the row before.
@@ -5072,7 +5072,7 @@ Rank, running total, moving average, or the value of the row before.
 3. Press **Run** (or **Preview**) and click **Running and ranking** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Summarise by time (`time_groups`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Summarise by time** Do?
 Totals per hour, day, week, month, quarter or year.
@@ -5095,7 +5095,7 @@ Totals per hour, day, week, month, quarter or year.
 3. Press **Run** (or **Preview**) and click **Summarise by time** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Statistics (`describe`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Statistics** Do?
 Count, average, spread and quartiles of every number column.
@@ -5115,7 +5115,7 @@ Count, average, spread and quartiles of every number column.
 3. Press **Run** (or **Preview**) and click **Statistics** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Summarise] Correlation (`correlation`)
-> Analogy: Like pouring a giant bowl of marbles into neat piles so you can count them fast!
+> Analogy: Like grouping records into buckets to compute totals, counts, and averages.
 
 ## 1. What Does **Correlation** Do?
 How strongly number columns move together (Pearson).
@@ -5135,7 +5135,7 @@ How strongly number columns move together (Pearson).
 3. Press **Run** (or **Preview**) and click **Correlation** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quality] Profile (`profile`)
-> Analogy: Like a detective’s magnifying glass hunting for missing or weird values!
+> Analogy: Like an inspection checklist scanning a dataset for missing or out-of-range values.
 
 ## 1. What Does **Profile** Do?
 Type, gaps, distinct values and range of every column.
@@ -5155,7 +5155,7 @@ Type, gaps, distinct values and range of every column.
 3. Press **Run** (or **Preview**) and click **Profile** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quality] Check rules (`quality_rules`)
-> Analogy: Like a detective’s magnifying glass hunting for missing or weird values!
+> Analogy: Like an inspection checklist scanning a dataset for missing or out-of-range values.
 
 ## 1. What Does **Check rules** Do?
 Test every row against rules. Rows that break one go to the second output, with the reason.
@@ -5176,7 +5176,7 @@ Test every row against rules. Rows that break one go to the second output, with 
 3. Press **Run** (or **Preview**) and click **Check rules** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quality] Expect columns (`schema`)
-> Analogy: Like a detective’s magnifying glass hunting for missing or weird values!
+> Analogy: Like an inspection checklist scanning a dataset for missing or out-of-range values.
 
 ## 1. What Does **Expect columns** Do?
 Stop the flow if a column is missing or has the wrong type.
@@ -5197,7 +5197,7 @@ Stop the flow if a column is missing or has the wrong type.
 3. Press **Run** (or **Preview**) and click **Expect columns** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quality] Find outliers (`outliers`)
-> Analogy: Like a detective’s magnifying glass hunting for missing or weird values!
+> Analogy: Like an inspection checklist scanning a dataset for missing or out-of-range values.
 
 ## 1. What Does **Find outliers** Do?
 Mark numbers far from the rest.
@@ -5221,7 +5221,7 @@ Mark numbers far from the rest.
 3. Press **Run** (or **Preview**) and click **Find outliers** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quality] Stop if (`assert`)
-> Analogy: Like a detective’s magnifying glass hunting for missing or weird values!
+> Analogy: Like an inspection checklist scanning a dataset for missing or out-of-range values.
 
 ## 1. What Does **Stop if** Do?
 Fail on purpose when the number of rows is not what you expect.
@@ -5243,7 +5243,7 @@ Fail on purpose when the number of rows is not what you expect.
 3. Press **Run** (or **Preview**) and click **Stop if** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Training and test rows (`split`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Training and test rows** Do?
 Set some rows aside, so that a model is tested on rows it has not seen.
@@ -5267,7 +5267,7 @@ Set some rows aside, so that a model is tested on rows it has not seen.
 3. Press **Run** (or **Preview**) and click **Training and test rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Scale numbers (`scale`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Scale numbers** Do?
 Bring number columns to a common size.
@@ -5288,7 +5288,7 @@ Bring number columns to a common size.
 3. Press **Run** (or **Preview**) and click **Scale numbers** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Text to numbers (`encode`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Text to numbers** Do?
 Turn categories into number columns that a model can use.
@@ -5309,7 +5309,7 @@ Turn categories into number columns that a model can use.
 3. Press **Run** (or **Preview**) and click **Text to numbers** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Linear regression (`linear_regression`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Linear regression** Do?
 Predict a number as a weighted sum of columns.
@@ -5332,7 +5332,7 @@ Predict a number as a weighted sum of columns.
 3. Press **Run** (or **Preview**) and click **Linear regression** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Logistic regression (`logistic_regression`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Logistic regression** Do?
 Predict a class from a weighted sum of columns.
@@ -5354,7 +5354,7 @@ Predict a class from a weighted sum of columns.
 3. Press **Run** (or **Preview**) and click **Logistic regression** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Decision tree (`decision_tree`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Decision tree** Do?
 Predict with a list of yes/no questions that you can read.
@@ -5379,7 +5379,7 @@ Predict with a list of yes/no questions that you can read.
 3. Press **Run** (or **Preview**) and click **Decision tree** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Random forest (`random_forest`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Random forest** Do?
 Predict with the combined answer of many trees.
@@ -5404,7 +5404,7 @@ Predict with the combined answer of many trees.
 3. Press **Run** (or **Preview**) and click **Random forest** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Nearest rows (`nearest`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Nearest rows** Do?
 Predict from the most similar rows.
@@ -5427,7 +5427,7 @@ Predict from the most similar rows.
 3. Press **Run** (or **Preview**) and click **Nearest rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Quantum classifier (`quantum_classifier`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Quantum classifier** Do?
 A classifier that compares rows through a simulated quantum circuit (kernel method).
@@ -5451,7 +5451,7 @@ A classifier that compares rows through a simulated quantum circuit (kernel meth
 3. Press **Run** (or **Preview**) and click **Quantum classifier** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Quantum or classical? (`quantum_or_classical`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Quantum or classical?** Do?
 Train two quantum and three classical classifiers on the same rows and compare them.
@@ -5474,7 +5474,7 @@ Train two quantum and three classical classifiers on the same rows and compare t
 3. Press **Run** (or **Preview**) and click **Quantum or classical?** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Apply model (`apply_model`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Apply model** Do?
 Add a column with the prediction for each row.
@@ -5495,7 +5495,7 @@ Add a column with the prediction for each row.
 3. Press **Run** (or **Preview**) and click **Apply model** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Score predictions (`evaluate`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Score predictions** Do?
 Compare predictions with the true values.
@@ -5518,7 +5518,7 @@ Compare predictions with the true values.
 3. Press **Run** (or **Preview**) and click **Score predictions** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Find groups (`clusters`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Find groups** Do?
 Group similar rows (k-means).
@@ -5541,7 +5541,7 @@ Group similar rows (k-means).
 3. Press **Run** (or **Preview**) and click **Find groups** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Fewer columns (PCA) (`components`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Fewer columns (PCA)** Do?
 Combine many number columns into a few that keep most of the variation.
@@ -5563,7 +5563,7 @@ Combine many number columns into a few that keep most of the variation.
 3. Press **Run** (or **Preview**) and click **Fewer columns (PCA)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Forecast (`forecast`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Forecast** Do?
 Continue a series, with the usual error measured on the last part of your own data.
@@ -5588,7 +5588,7 @@ Continue a series, with the usual error measured on the last part of your own da
 3. Press **Run** (or **Preview**) and click **Forecast** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Are two groups different? (`compare_groups`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Are two groups different?** Do?
 Compare the average of a number between two groups (Welch’s t-test).
@@ -5609,7 +5609,7 @@ Compare the average of a number between two groups (Welch’s t-test).
 3. Press **Run** (or **Preview**) and click **Are two groups different?** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Learn] Are two categories related? (`related`)
-> Analogy: Like training a tiny robot helper to spot patterns and guess what comes next!
+> Analogy: Like fitting a model on labeled examples so it can predict unseen cases.
 
 ## 1. What Does **Are two categories related?** Do?
 Chi-square test on two category columns.
@@ -5630,7 +5630,7 @@ Chi-square test on two category columns.
 3. Press **Run** (or **Preview**) and click **Are two categories related?** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Plan] Choose items (`choose_items`)
-> Analogy: Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!
+> Analogy: Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.
 
 ## 1. What Does **Choose items** Do?
 Pick the items worth most within a limit, such as a budget or weight.
@@ -5654,7 +5654,7 @@ Pick the items worth most within a limit, such as a budget or weight.
 3. Press **Run** (or **Preview**) and click **Choose items** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Plan] Plan routes (`routes`)
-> Analogy: Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!
+> Analogy: Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.
 
 ## 1. What Does **Plan routes** Do?
 Shortest tours for vehicles that start and end at the first row.
@@ -5680,7 +5680,7 @@ Shortest tours for vehicles that start and end at the first row.
 3. Press **Run** (or **Preview**) and click **Plan routes** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Plan] Choose a mix (`portfolio`)
-> Analogy: Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!
+> Analogy: Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.
 
 ## 1. What Does **Choose a mix** Do?
 Pick a number of assets with a good balance of average change and ups and downs. A calculation on your numbers, not investment advice.
@@ -5703,7 +5703,7 @@ Pick a number of assets with a good balance of average change and ups and downs.
 3. Press **Run** (or **Preview**) and click **Choose a mix** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Plan] Schedule machines (`job_shop`)
-> Analogy: Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!
+> Analogy: Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.
 
 ## 1. What Does **Schedule machines** Do?
 Order the steps of several jobs on shared machines to finish as early as possible.
@@ -5726,7 +5726,7 @@ Order the steps of several jobs on shared machines to finish as early as possibl
 3. Press **Run** (or **Preview**) and click **Schedule machines** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Plan] Assign tasks (`assign`)
-> Analogy: Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!
+> Analogy: Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.
 
 ## 1. What Does **Assign tasks** Do?
 Give each task to one person or machine at the lowest total cost. The first column names the task; the other columns hold the costs.
@@ -5747,7 +5747,7 @@ Give each task to one person or machine at the lowest total cost. The first colu
 3. Press **Run** (or **Preview**) and click **Assign tasks** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Plan] Linear programme (`linear_program`)
-> Analogy: Like a super-smart trip planner finding the cheapest, fastest, or fairest choice!
+> Analogy: Like an operations planner finding the lowest-cost, shortest, or best-balanced schedule.
 
 ## 1. What Does **Linear programme** Do?
 Best values under limits, written as formulas.
@@ -5770,7 +5770,7 @@ Best values under limits, written as formulas.
 3. Press **Run** (or **Preview**) and click **Linear programme** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] IBM Quantum hardware (`ibm_quantum_step`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **IBM Quantum hardware** Do?
 Check the job, send it to IBM Quantum over the Runtime REST API with the key saved in Settings, wait for it, clean the result and pass it on. If it cannot be trusted, the fallback branch runs instead. IBM charges your account for the time.
@@ -5803,7 +5803,7 @@ Check the job, send it to IBM Quantum over the Runtime REST API with the key sav
 3. Press **Run** (or **Preview**) and click **IBM Quantum hardware** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] IBM Quantum emulator (`ibm_emulator_step`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **IBM Quantum emulator** Do?
 The hardware block’s twin: the same settings, checks, cleaning and fallback, run by a simulator on this computer. Every result says it is emulated. Nothing leaves this computer.
@@ -5836,7 +5836,7 @@ The hardware block’s twin: the same settings, checks, cleaning and fallback, r
 3. Press **Run** (or **Preview**) and click **IBM Quantum emulator** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Bell states (`algo_bell`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Bell states** Do?
 Prepare one of the four maximally entangled two-qubit Bell states.
@@ -5856,7 +5856,7 @@ Prepare one of the four maximally entangled two-qubit Bell states.
 3. Press **Run** (or **Preview**) and click **Bell states** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Uniform superposition (`algo_superposition`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Uniform superposition** Do?
 Hadamard on every qubit: all 2^n basis states with equal amplitude.
@@ -5876,7 +5876,7 @@ Hadamard on every qubit: all 2^n basis states with equal amplitude.
 3. Press **Run** (or **Preview**) and click **Uniform superposition** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum random number generator (`algo_qrng`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum random number generator** Do?
 Measure qubits in superposition to draw uniformly random bits.
@@ -5896,7 +5896,7 @@ Measure qubits in superposition to draw uniformly random bits.
 3. Press **Run** (or **Preview**) and click **Quantum random number generator** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] GHZ state (`algo_ghz`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **GHZ state** Do?
 n-qubit Greenberger–Horne–Zeilinger state (|0…0⟩ + |1…1⟩)/√2.
@@ -5916,7 +5916,7 @@ n-qubit Greenberger–Horne–Zeilinger state (|0…0⟩ + |1…1⟩)/√2.
 3. Press **Run** (or **Preview**) and click **GHZ state** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] W state (`algo_w_state`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **W state** Do?
 Exact n-qubit W state: an equal superposition of all single-excitation strings.
@@ -5936,7 +5936,7 @@ Exact n-qubit W state: an equal superposition of all single-excitation strings.
 3. Press **Run** (or **Preview**) and click **W state** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] CHSH Bell test (`algo_chsh`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **CHSH Bell test** Do?
 Measure a Bell pair in the four CHSH settings; quantum mechanics gives S = 2√2 > 2.
@@ -5956,7 +5956,7 @@ Measure a Bell pair in the four CHSH settings; quantum mechanics gives S = 2√2
 3. Press **Run** (or **Preview**) and click **CHSH Bell test** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Deutsch–Jozsa (`algo_deutsch_jozsa`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Deutsch–Jozsa** Do?
 Decide with one query whether a Boolean function is constant or balanced.
@@ -5978,7 +5978,7 @@ Decide with one query whether a Boolean function is constant or balanced.
 3. Press **Run** (or **Preview**) and click **Deutsch–Jozsa** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Bernstein–Vazirani (`algo_bernstein_vazirani`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Bernstein–Vazirani** Do?
 Recover a hidden bit string s from f(x) = s·x with a single query.
@@ -5998,7 +5998,7 @@ Recover a hidden bit string s from f(x) = s·x with a single query.
 3. Press **Run** (or **Preview**) and click **Bernstein–Vazirani** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Simon's algorithm (`algo_simon`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Simon's algorithm** Do?
 Find the hidden period s of a two-to-one function with f(x) = f(x ⊕ s).
@@ -6018,7 +6018,7 @@ Find the hidden period s of a two-to-one function with f(x) = f(x ⊕ s).
 3. Press **Run** (or **Preview**) and click **Simon's algorithm** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Grover's search (`algo_grover`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Grover's search** Do?
 Amplify the marked states of an unstructured search in about √(N/M) iterations.
@@ -6040,7 +6040,7 @@ Amplify the marked states of an unstructured search in about √(N/M) iterations
 3. Press **Run** (or **Preview**) and click **Grover's search** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Amplitude amplification (`algo_amplitude_amplification`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Amplitude amplification** Do?
 Grover generalised: boost the success probability of any state-preparation circuit.
@@ -6063,7 +6063,7 @@ Grover generalised: boost the success probability of any state-preparation circu
 3. Press **Run** (or **Preview**) and click **Amplitude amplification** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum counting (`algo_quantum_counting`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum counting** Do?
 Estimate how many solutions a search problem has, by phase estimation on the Grover operator.
@@ -6085,7 +6085,7 @@ Estimate how many solutions a search problem has, by phase estimation on the Gro
 3. Press **Run** (or **Preview**) and click **Quantum counting** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Hidden shift (bent function) (`algo_hidden_shift`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Hidden shift (bent function)** Do?
 Find the shift s hidden in g(x) = f(x ⊕ s) for a bent function f, with one query to each.
@@ -6105,7 +6105,7 @@ Find the shift s hidden in g(x) = f(x ⊕ s) for a bent function f, with one que
 3. Press **Run** (or **Preview**) and click **Hidden shift (bent function)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum Fourier transform (`algo_qft`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum Fourier transform** Do?
 QFT applied to a computational basis state.
@@ -6128,7 +6128,7 @@ QFT applied to a computational basis state.
 3. Press **Run** (or **Preview**) and click **Quantum Fourier transform** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Inverse quantum Fourier transform (`algo_iqft`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Inverse quantum Fourier transform** Do?
 Inverse QFT applied to a computational basis state.
@@ -6151,7 +6151,7 @@ Inverse QFT applied to a computational basis state.
 3. Press **Run** (or **Preview**) and click **Inverse quantum Fourier transform** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum phase estimation (`algo_qpe`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum phase estimation** Do?
 Estimate the eigenphase φ of the gate P(2πφ) to t bits.
@@ -6172,7 +6172,7 @@ Estimate the eigenphase φ of the gate P(2πφ) to t bits.
 3. Press **Run** (or **Preview**) and click **Quantum phase estimation** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Ripple-carry adder (Cuccaro) (`algo_cuccaro_adder`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Ripple-carry adder (Cuccaro)** Do?
 Add two n-bit numbers in place with MAJ/UMA blocks and a single ancilla.
@@ -6195,7 +6195,7 @@ Add two n-bit numbers in place with MAJ/UMA blocks and a single ancilla.
 3. Press **Run** (or **Preview**) and click **Ripple-carry adder (Cuccaro)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] QFT adder (Draper) (`algo_draper_adder`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **QFT adder (Draper)** Do?
 Add a into b in Fourier space using only controlled phase rotations.
@@ -6217,7 +6217,7 @@ Add a into b in Fourier space using only controlled phase rotations.
 3. Press **Run** (or **Preview**) and click **QFT adder (Draper)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Modular multiplication mod 15 (`algo_modmul_15`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Modular multiplication mod 15** Do?
 Reversible circuit for x → a·x mod 15, the building block of Shor’s demo.
@@ -6238,7 +6238,7 @@ Reversible circuit for x → a·x mod 15, the building block of Shor’s demo.
 3. Press **Run** (or **Preview**) and click **Modular multiplication mod 15** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Shor's period finding (N = 15) (`algo_shor_15`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Shor's period finding (N = 15)** Do?
 Find the order r of a modulo 15 by phase estimation, then factor 15 = 3 × 5.
@@ -6259,7 +6259,7 @@ Find the order r of a modulo 15 by phase estimation, then factor 15 = 3 × 5.
 3. Press **Run** (or **Preview**) and click **Shor's period finding (N = 15)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum teleportation (`algo_teleportation`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum teleportation** Do?
 Move an unknown qubit state to another qubit with a Bell pair and two classical bits.
@@ -6281,7 +6281,7 @@ Move an unknown qubit state to another qubit with a Bell pair and two classical 
 3. Press **Run** (or **Preview**) and click **Quantum teleportation** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Superdense coding (`algo_superdense_coding`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Superdense coding** Do?
 Send two classical bits by transmitting a single qubit of a shared Bell pair.
@@ -6301,7 +6301,7 @@ Send two classical bits by transmitting a single qubit of a shared Bell pair.
 3. Press **Run** (or **Preview**) and click **Superdense coding** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Entanglement swapping (`algo_entanglement_swapping`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Entanglement swapping** Do?
 Entangle two qubits that never interacted by a Bell measurement on their partners.
@@ -6321,7 +6321,7 @@ Entangle two qubits that never interacted by a Bell measurement on their partner
 3. Press **Run** (or **Preview**) and click **Entanglement swapping** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] BB84 key distribution (sketch) (`algo_bb84`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **BB84 key distribution (sketch)** Do?
 One qubit per round: Alice encodes a random bit in a random basis, Bob measures in a random basis.
@@ -6343,7 +6343,7 @@ One qubit per round: Alice encodes a random bit in a random basis, Bob measures 
 3. Press **Run** (or **Preview**) and click **BB84 key distribution (sketch)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Swap test (`algo_swap_test`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Swap test** Do?
 Estimate the overlap |⟨ψ|φ⟩|² of two states with one ancilla and a controlled-SWAP.
@@ -6366,7 +6366,7 @@ Estimate the overlap |⟨ψ|φ⟩|² of two states with one ancilla and a contro
 3. Press **Run** (or **Preview**) and click **Swap test** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Hadamard test (`algo_hadamard_test`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Hadamard test** Do?
 Read the real or imaginary part of ⟨ψ|U|ψ⟩ from one ancilla qubit.
@@ -6388,7 +6388,7 @@ Read the real or imaginary part of ⟨ψ|U|ψ⟩ from one ancilla qubit.
 3. Press **Run** (or **Preview**) and click **Hadamard test** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Hardware-efficient ansatz (`algo_hardware_efficient_ansatz`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Hardware-efficient ansatz** Do?
 Layers of single-qubit rotations and entangling gates with symbolic angles θ[i].
@@ -6414,7 +6414,7 @@ Layers of single-qubit rotations and entangling gates with symbolic angles θ[i]
 3. Press **Run** (or **Preview**) and click **Hardware-efficient ansatz** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Real-amplitudes ansatz (`algo_real_amplitudes`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Real-amplitudes ansatz** Do?
 RY rotations and CNOTs only: a trial state whose amplitudes are all real.
@@ -6438,7 +6438,7 @@ RY rotations and CNOTs only: a trial state whose amplitudes are all real.
 3. Press **Run** (or **Preview**) and click **Real-amplitudes ansatz** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] QAOA for MaxCut (`algo_qaoa_maxcut`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **QAOA for MaxCut** Do?
 Alternating cost and mixer layers with symbolic γ[i], β[i] for a graph’s maximum cut.
@@ -6462,7 +6462,7 @@ Alternating cost and mixer layers with symbolic γ[i], β[i] for a graph’s max
 3. Press **Run** (or **Preview**) and click **QAOA for MaxCut** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] UCC ansatz for H₂ (2 qubits) (`algo_ucc_h2`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **UCC ansatz for H₂ (2 qubits)** Do?
 One-parameter unitary-coupled-cluster circuit for the two-qubit H₂ Hamiltonian.
@@ -6482,7 +6482,7 @@ One-parameter unitary-coupled-cluster circuit for the two-qubit H₂ Hamiltonian
 3. Press **Run** (or **Preview**) and click **UCC ansatz for H₂ (2 qubits)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Trotterised transverse-field Ising model (`algo_ising_trotter`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Trotterised transverse-field Ising model** Do?
 Time evolution under H = −J ΣZZ − h ΣX by first- or second-order Trotter steps.
@@ -6508,7 +6508,7 @@ Time evolution under H = −J ΣZZ − h ΣX by first- or second-order Trotter s
 3. Press **Run** (or **Preview**) and click **Trotterised transverse-field Ising model** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Heisenberg XXZ Trotter evolution (`algo_heisenberg_xxz`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Heisenberg XXZ Trotter evolution** Do?
 Spin-chain dynamics under H = J Σ(XX + YY + ΔZZ) with even/odd bond Trotter steps.
@@ -6534,7 +6534,7 @@ Spin-chain dynamics under H = J Σ(XX + YY + ΔZZ) with even/odd bond Trotter st
 3. Press **Run** (or **Preview**) and click **Heisenberg XXZ Trotter evolution** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Three-qubit bit-flip code (`algo_repetition_code`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Three-qubit bit-flip code** Do?
 Encode, inject an X error, extract the syndrome with ancillas and correct by feed-forward.
@@ -6556,7 +6556,7 @@ Encode, inject an X error, extract the syndrome with ancillas and correct by fee
 3. Press **Run** (or **Preview**) and click **Three-qubit bit-flip code** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Steane [[7,1,3]] encoder (`algo_steane_encoder`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Steane [[7,1,3]] encoder** Do?
 Encode one logical qubit in seven with the CSS code built from the Hamming code.
@@ -6578,7 +6578,7 @@ Encode one logical qubit in seven with the CSS code built from the Hamming code.
 3. Press **Run** (or **Preview**) and click **Steane [[7,1,3]] encoder** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum volume model circuit (`algo_quantum_volume`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum volume model circuit** Do?
 Square random circuit: layers of Haar-random SU(4) gates on randomly paired qubits.
@@ -6600,7 +6600,7 @@ Square random circuit: layers of Haar-random SU(4) gates on randomly paired qubi
 3. Press **Run** (or **Preview**) and click **Quantum volume model circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Random Clifford circuit (`algo_random_clifford`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Random Clifford circuit** Do?
 Seeded random layers of Clifford gates: classically easy, yet highly entangling.
@@ -6622,7 +6622,7 @@ Seeded random layers of Clifford gates: classically easy, yet highly entangling.
 3. Press **Run** (or **Preview**) and click **Random Clifford circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Mirror circuit (`algo_mirror_circuit`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Mirror circuit** Do?
 A random circuit followed by its exact inverse: the ideal output is |0…0⟩.
@@ -6644,7 +6644,7 @@ A random circuit followed by its exact inverse: the ideal output is |0…0⟩.
 3. Press **Run** (or **Preview**) and click **Mirror circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] HHL linear solver (2×2) (`algo_hhl_2x2`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **HHL linear solver (2×2)** Do?
 Solve A·x = b for A = [[1.5, 0.5], [0.5, 1.5]] and b = |0⟩ by phase estimation and a controlled rotation.
@@ -6664,7 +6664,7 @@ Solve A·x = b for A = [[1.5, 0.5], [0.5, 1.5]] and b = |0⟩ by phase estimatio
 3. Press **Run** (or **Preview**) and click **HHL linear solver (2×2)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Iterative phase estimation (`algo_iterative_qpe`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Iterative phase estimation** Do?
 Phase estimation with one ancilla, mid-circuit measurement and feed-forward.
@@ -6685,7 +6685,7 @@ Phase estimation with one ancilla, mid-circuit measurement and feed-forward.
 3. Press **Run** (or **Preview**) and click **Iterative phase estimation** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Amplitude estimation (`algo_amplitude_estimation`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Amplitude estimation** Do?
 Estimate an unknown probability a with phase estimation on the Grover operator.
@@ -6706,7 +6706,7 @@ Estimate an unknown probability a with phase estimation on the Grover operator.
 3. Press **Run** (or **Preview**) and click **Amplitude estimation** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Coined quantum walk on a cycle (`algo_quantum_walk`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Coined quantum walk on a cycle** Do?
 A discrete-time walk on 2^n nodes, driven by a coin qubit.
@@ -6727,7 +6727,7 @@ A discrete-time walk on 2^n nodes, driven by a coin qubit.
 3. Press **Run** (or **Preview**) and click **Coined quantum walk on a cycle** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Quantum signal processing (Chebyshev) (`algo_qsp`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Quantum signal processing (Chebyshev)** Do?
 With all processing phases zero, d signal rotations realise the Chebyshev polynomial T_d(x).
@@ -6748,7 +6748,7 @@ With all processing phases zero, d signal rotations realise the Chebyshev polyno
 3. Press **Run** (or **Preview**) and click **Quantum signal processing (Chebyshev)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Algorithms] Block encoding by linear combination of unitaries (`algo_block_encoding`)
-> Analogy: Like a famous magic trick ready to drop onto your quantum wire!
+> Analogy: A packaged quantum subroutine ready to drop directly onto your circuit wires.
 
 ## 1. What Does **Block encoding by linear combination of unitaries** Do?
 Apply the non-unitary matrix w·X + (1−w)·Z using one ancilla and post-selection.
@@ -6769,7 +6769,7 @@ Apply the non-unitary matrix w·X + (1−w)·Z using one ancilla and post-select
 3. Press **Run** (or **Preview**) and click **Block encoding by linear combination of unitaries** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] New circuit (`new_circuit`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **New circuit** Do?
 An empty circuit with the number of qubits you choose.
@@ -6791,7 +6791,7 @@ An empty circuit with the number of qubits you choose.
 3. Press **Run** (or **Preview**) and click **New circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Circuit from text (`circuit_text`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Circuit from text** Do?
 Write or paste OpenQASM 2 or 3, Quirk, Stim, IonQ or circuit JSON.
@@ -6813,7 +6813,7 @@ qu`)
 3. Press **Run** (or **Preview**) and click **Circuit from text** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Circuit from file (`circuit_file`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Circuit from file** Do?
 Open a circuit from your workspace (.sqc, .qasm, .stim or .json).
@@ -6833,7 +6833,7 @@ Open a circuit from your workspace (.sqc, .qasm, .stim or .json).
 3. Press **Run** (or **Preview**) and click **Circuit from file** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Add gate (`gate`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Add gate** Do?
 Put one gate on one or more qubits.
@@ -6855,7 +6855,7 @@ Put one gate on one or more qubits.
 3. Press **Run** (or **Preview**) and click **Add gate** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Add several gates (`gates`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Add several gates** Do?
 One gate per line: name, qubits, then angles after a colon.
@@ -6877,7 +6877,7 @@ ry 1 : theta`)
 3. Press **Run** (or **Preview**) and click **Add several gates** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Measure (`measure`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Measure** Do?
 Measure all qubits, or the ones you name.
@@ -6897,7 +6897,7 @@ Measure all qubits, or the ones you name.
 3. Press **Run** (or **Preview**) and click **Measure** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Join circuits (`join_circuits`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Join circuits** Do?
 Run one circuit after the other on the same qubits.
@@ -6918,7 +6918,7 @@ Run one circuit after the other on the same qubits.
 3. Press **Run** (or **Preview**) and click **Join circuits** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Reverse circuit (`inverse`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Reverse circuit** Do?
 The circuit that undoes this one. Measurements are left out.
@@ -6938,7 +6938,7 @@ The circuit that undoes this one. Measurements are left out.
 3. Press **Run** (or **Preview**) and click **Reverse circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Set parameters (`set_parameters`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Set parameters** Do?
 Give numbers to the open parameters of a circuit.
@@ -6958,7 +6958,7 @@ Give numbers to the open parameters of a circuit.
 3. Press **Run** (or **Preview**) and click **Set parameters** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Fit to device (`transpile`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Fit to device** Do?
 Rewrite a circuit for the gates and links of a device model.
@@ -6981,7 +6981,7 @@ Rewrite a circuit for the gates and links of a device model.
 3. Press **Run** (or **Preview**) and click **Fit to device** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Circuit facts (`circuit_facts`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Circuit facts** Do?
 Depth, gate counts and whether the circuit is Clifford.
@@ -7001,7 +7001,7 @@ Depth, gate counts and whether the circuit is Clifford.
 3. Press **Run** (or **Preview**) and click **Circuit facts** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Same circuit? (`same_circuit`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Same circuit?** Do?
 Test whether two circuits do the same thing, up to a global phase.
@@ -7022,7 +7022,7 @@ Test whether two circuits do the same thing, up to a global phase.
 3. Press **Run** (or **Preview**) and click **Same circuit?** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Circuit to code (`export_circuit`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Circuit to code** Do?
 The circuit as OpenQASM, Qiskit, Cirq and other formats.
@@ -7043,7 +7043,7 @@ The circuit as OpenQASM, Qiskit, Cirq and other formats.
 3. Press **Run** (or **Preview**) and click **Circuit to code** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Run circuit (`simulate`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Run circuit** Do?
 Run on an exact simulator on this computer and count the results. The fitting method is chosen for you.
@@ -7066,7 +7066,7 @@ Run on an exact simulator on this computer and count the results. The fitting me
 3. Press **Run** (or **Preview**) and click **Run circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Run with noise (`noisy_run`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Run with noise** Do?
 Simulate a noise model. The models are examples, not a copy of a real machine.
@@ -7088,7 +7088,7 @@ Simulate a noise model. The models are examples, not a copy of a real machine.
 3. Press **Run** (or **Preview**) and click **Run with noise** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] State (`state`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **State** Do?
 Every amplitude of the state before measurement.
@@ -7108,7 +7108,7 @@ Every amplitude of the state before measurement.
 3. Press **Run** (or **Preview**) and click **State** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Single qubits (`bloch`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Single qubits** Do?
 Direction and purity of each qubit on its own.
@@ -7128,7 +7128,7 @@ Direction and purity of each qubit on its own.
 3. Press **Run** (or **Preview**) and click **Single qubits** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Expected value (`expectation`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Expected value** Do?
 The average of an observable, exact and term by term.
@@ -7150,7 +7150,7 @@ The average of an observable, exact and term by term.
 3. Press **Run** (or **Preview**) and click **Expected value** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Run for each row (`run_per_row`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Run for each row** Do?
 Set the circuit parameters from the columns of a table, one run per row.
@@ -7172,7 +7172,7 @@ Set the circuit parameters from the columns of a table, one run per row.
 3. Press **Run** (or **Preview**) and click **Run for each row** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Sweep a parameter (`sweep`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Sweep a parameter** Do?
 Change one parameter step by step and follow an observable.
@@ -7196,7 +7196,7 @@ Change one parameter step by step and follow an observable.
 3. Press **Run** (or **Preview**) and click **Sweep a parameter** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Entanglement (`entanglement`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Entanglement** Do?
 Entropy, and how much pairs of qubits share.
@@ -7216,7 +7216,7 @@ Entropy, and how much pairs of qubits share.
 3. Press **Run** (or **Preview**) and click **Entanglement** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Reduce noise by scaling (`zne`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Reduce noise by scaling** Do?
 Run at several noise strengths and extend the line back to zero noise.
@@ -7238,7 +7238,7 @@ Run at several noise strengths and extend the line back to zero noise.
 3. Press **Run** (or **Preview**) and click **Reduce noise by scaling** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Correct readout errors (`readout_fix`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Correct readout errors** Do?
 Measure the readout error with calibration circuits, then remove it from the counts.
@@ -7260,7 +7260,7 @@ Measure the readout error with calibration circuits, then remove it from the cou
 3. Press **Run** (or **Preview**) and click **Correct readout errors** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Compile for an IBM machine (`ibm_compile`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Compile for an IBM machine** Do?
 Take the circuit down to one IBM machine’s own gates and wiring, and show the OpenQASM 3 that would be sent. Nothing is sent.
@@ -7281,7 +7281,7 @@ Take the circuit down to one IBM machine’s own gates and wiring, and show the 
 3. Press **Run** (or **Preview**) and click **Compile for an IBM machine** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Run on IBM hardware (`ibm_run`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Run on IBM hardware** Do?
 Compile the circuit for one of your own IBM machines, send it, and wait for the measured counts. IBM charges your account for the time.
@@ -7304,7 +7304,7 @@ Compile the circuit for one of your own IBM machines, send it, and wait for the 
 3. Press **Run** (or **Preview**) and click **Run on IBM hardware** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Run] Random bits (`random_bits`)
-> Analogy: Like pressing LAUNCH to watch your quantum circuit run with or without noise!
+> Analogy: The execution stage that runs your quantum circuit ideally or under realistic hardware noise.
 
 ## 1. What Does **Random bits** Do?
 Coin flips from a simulated circuit. This is a seeded simulation, not a source of true randomness.
@@ -7326,7 +7326,7 @@ Coin flips from a simulated circuit. This is a seeded simulation, not a source o
 3. Press **Run** (or **Preview**) and click **Random bits** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Spin model (`spin_model`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Spin model** Do?
 Pauli terms of an Ising or Heisenberg chain.
@@ -7350,7 +7350,7 @@ Pauli terms of an Ising or Heisenberg chain.
 3. Press **Run** (or **Preview**) and click **Spin model** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Lowest energy (`lowest_energy`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Lowest energy** Do?
 The exact lowest energy of a table of Pauli terms (up to 10 qubits).
@@ -7370,7 +7370,7 @@ The exact lowest energy of a table of Pauli terms (up to 10 qubits).
 3. Press **Run** (or **Preview**) and click **Lowest energy** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Find lowest energy (VQE) (`vqe`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Find lowest energy (VQE)** Do?
 Train a circuit with parameters until its energy is as low as possible, next to the exact value.
@@ -7396,7 +7396,7 @@ Train a circuit with parameters until its energy is as low as possible, next to 
 3. Press **Run** (or **Preview**) and click **Find lowest energy (VQE)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Split a network (QAOA) (`qaoa_graph`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Split a network (QAOA)** Do?
 Divide the points of a network into two groups that cut the most links, next to the best possible answer.
@@ -7421,7 +7421,7 @@ Divide the points of a network into two groups that cut the most links, next to 
 3. Press **Run** (or **Preview**) and click **Split a network (QAOA)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Molecule energy (`molecule`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Molecule energy** Do?
 Hartree–Fock, UCCSD and exact energies in a small teaching basis (STO-3G).
@@ -7443,7 +7443,7 @@ H 0 0 0.74`)
 3. Press **Run** (or **Preview**) and click **Molecule energy** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Stretch a bond (`bond_scan`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Stretch a bond** Do?
 Energy of a molecule as its size changes.
@@ -7464,7 +7464,7 @@ Energy of a molecule as its size changes.
 3. Press **Run** (or **Preview**) and click **Stretch a bond** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Cost on an error-corrected machine (`resources`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Cost on an error-corrected machine** Do?
 Estimated qubits and time under a stated model. It is an estimate, not a quote.
@@ -7484,7 +7484,7 @@ Estimated qubits and time under a stated model. It is an estimate, not a quote.
 3. Press **Run** (or **Preview**) and click **Cost on an error-corrected machine** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Error-correcting code (`code_error`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Error-correcting code** Do?
 Simulate a code and count how often the corrected answer is wrong.
@@ -7508,7 +7508,7 @@ Simulate a code and count how often the corrected answer is wrong.
 3. Press **Run** (or **Preview**) and click **Error-correcting code** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Quantum features (`quantum_features`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Quantum features** Do?
 Load number columns into a simulated circuit and add its averages as new columns.
@@ -7530,7 +7530,7 @@ Load number columns into a simulated circuit and add its averages as new columns
 3. Press **Run** (or **Preview**) and click **Quantum features** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Sansqrit program (`sansqrit_code`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Sansqrit program** Do?
 Run a Sansqrit program in the native engine and collect what it prints.
@@ -7551,7 +7551,7 @@ Run a Sansqrit program in the native engine and collect what it prints.
 3. Press **Run** (or **Preview**) and click **Sansqrit program** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Bar chart (`bar_chart`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Bar chart** Do?
 Compare amounts.
@@ -7576,7 +7576,7 @@ Compare amounts.
 3. Press **Run** (or **Preview**) and click **Bar chart** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Line chart (`line_chart`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Line chart** Do?
 Follow a value over time or along a scale.
@@ -7601,7 +7601,7 @@ Follow a value over time or along a scale.
 3. Press **Run** (or **Preview**) and click **Line chart** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Scatter chart (`scatter_chart`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Scatter chart** Do?
 Show how two numbers go together.
@@ -7624,7 +7624,7 @@ Show how two numbers go together.
 3. Press **Run** (or **Preview**) and click **Scatter chart** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Histogram (`histogram`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Histogram** Do?
 Show how a number is spread.
@@ -7646,7 +7646,7 @@ Show how a number is spread.
 3. Press **Run** (or **Preview**) and click **Histogram** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Box chart (`box_chart`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Box chart** Do?
 Compare the spread of a number between groups.
@@ -7668,7 +7668,7 @@ Compare the spread of a number between groups.
 3. Press **Run** (or **Preview**) and click **Box chart** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Share chart (`share_chart`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Share chart** Do?
 Show the parts of a whole.
@@ -7690,7 +7690,7 @@ Show the parts of a whole.
 3. Press **Run** (or **Preview**) and click **Share chart** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Heat map (`heat_chart`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Heat map** Do?
 Show a grid of numbers as colours. The first column names the rows.
@@ -7711,7 +7711,7 @@ Show a grid of numbers as colours. The first column names the rows.
 3. Press **Run** (or **Preview**) and click **Heat map** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Number (`number_tile`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Number** Do?
 One important number, with an optional goal.
@@ -7735,7 +7735,7 @@ One important number, with an optional goal.
 3. Press **Run** (or **Preview**) and click **Number** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Charts] Circuit picture (`circuit_picture`)
-> Analogy: Like a box of bright crayons turning numbers into pictures you can read at a glance!
+> Analogy: A plotting stage that turns result tables into readable offline SVG charts.
 
 ## 1. What Does **Circuit picture** Do?
 Draw a circuit.
@@ -7755,7 +7755,7 @@ Draw a circuit.
 3. Press **Run** (or **Preview**) and click **Circuit picture** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Outputs] Show table (`show_table`)
-> Analogy: Like putting your finished project in a shiny frame or saving it to disk!
+> Analogy: The final step that displays a table, writes a file, or exports a report.
 
 ## 1. What Does **Show table** Do?
 Mark a table as a result of the flow.
@@ -7775,7 +7775,7 @@ Mark a table as a result of the flow.
 3. Press **Run** (or **Preview**) and click **Show table** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Outputs] Write file (`write_file`)
-> Analogy: Like putting your finished project in a shiny frame or saving it to disk!
+> Analogy: The final step that displays a table, writes a file, or exports a report.
 
 ## 1. What Does **Write file** Do?
 Save a table in your workspace. Runs only when you press Run.
@@ -7797,7 +7797,7 @@ Save a table in your workspace. Runs only when you press Run.
 3. Press **Run** (or **Preview**) and click **Write file** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Outputs] Write database (`write_database`)
-> Analogy: Like putting your finished project in a shiny frame or saving it to disk!
+> Analogy: The final step that displays a table, writes a file, or exports a report.
 
 ## 1. What Does **Write database** Do?
 Save a table into a SQLite database in your workspace. Runs only when you press Run.
@@ -7819,7 +7819,7 @@ Save a table into a SQLite database in your workspace. Runs only when you press 
 3. Press **Run** (or **Preview**) and click **Write database** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Outputs] Save circuit (`save_circuit`)
-> Analogy: Like putting your finished project in a shiny frame or saving it to disk!
+> Analogy: The final step that displays a table, writes a file, or exports a report.
 
 ## 1. What Does **Save circuit** Do?
 Save a circuit in your workspace, ready for the Circuit Composer. Runs only when you press Run.
@@ -7840,7 +7840,7 @@ Save a circuit in your workspace, ready for the Circuit Composer. Runs only when
 3. Press **Run** (or **Preview**) and click **Save circuit** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Outputs] Write report (`report`)
-> Analogy: Like putting your finished project in a shiny frame or saving it to disk!
+> Analogy: The final step that displays a table, writes a file, or exports a report.
 
 ## 1. What Does **Write report** Do?
 Put charts and tables into one web page file. Runs only when you press Run.
@@ -7862,7 +7862,7 @@ Put charts and tables into one web page file. Runs only when you press Run.
 3. Press **Run** (or **Preview**) and click **Write report** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Start (`start`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Start** Do?
 The beginning of a flow. Gives one row with the flow’s variables.
@@ -7882,7 +7882,7 @@ The beginning of a flow. Gives one row with the flow’s variables.
 3. Press **Run** (or **Preview**) and click **Start** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] End (`end`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **End** Do?
 The end of a flow or of one branch.
@@ -7902,7 +7902,7 @@ The end of a flow or of one branch.
 3. Press **Run** (or **Preview**) and click **End** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Decision (`decision`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Decision** Do?
 Send the whole table one way or the other. The other branch does not run.
@@ -7925,7 +7925,7 @@ Send the whole table one way or the other. The other branch does not run.
 3. Press **Run** (or **Preview**) and click **Decision** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Route rows (`route`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Route rows** Do?
 Send each row to the first output whose value it matches.
@@ -7951,7 +7951,7 @@ Send each row to the first output whose value it matches.
 3. Press **Run** (or **Preview**) and click **Route rows** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Join branches (`merge`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Join branches** Do?
 Continue with whichever branch ran. If several ran, the first connected one is used.
@@ -7971,7 +7971,7 @@ Continue with whichever branch ran. If several ran, the first connected one is u
 3. Press **Run** (or **Preview**) and click **Join branches** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Wait (`wait`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Wait** Do?
 Pause before the next block, for example between web requests.
@@ -7991,7 +7991,7 @@ Pause before the next block, for example between web requests.
 3. Press **Run** (or **Preview**) and click **Wait** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Flow input (`flow_input`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Flow input** Do?
 Where another flow hands in its table. When this flow runs alone, the example table is used.
@@ -8013,7 +8013,7 @@ b,2`)
 3. Press **Run** (or **Preview**) and click **Flow input** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Flow output (`flow_output`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Flow output** Do?
 The table that this flow hands back when another flow runs it.
@@ -8033,7 +8033,7 @@ The table that this flow hands back when another flow runs it.
 3. Press **Run** (or **Preview**) and click **Flow output** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Run another flow (`run_flow`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Run another flow** Do?
 Run a saved flow as one step: once, or once for each row with the row’s columns as variables.
@@ -8054,7 +8054,7 @@ Run a saved flow as one step: once, or once for each row with the row’s column
 3. Press **Run** (or **Preview**) and click **Run another flow** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Python code (`python`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Python code** Do?
 Run your own Python on this computer. "rows" and "data" hold the table; put a list of dictionaries (or a data frame) into "result". Runs only when you press Run.
@@ -8076,7 +8076,7 @@ Run your own Python on this computer. "rows" and "data" hold the table; put a li
 3. Press **Run** (or **Preview**) and click **Python code** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Settings (JSON) (`make_value`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Settings (JSON)** Do?
 A piece of JSON to hand to an engine block.
@@ -8098,7 +8098,7 @@ A piece of JSON to hand to an engine block.
 3. Press **Run** (or **Preview**) and click **Settings (JSON)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Flow] Value to table (`value_to_table`)
-> Analogy: Like traffic lights, pause buttons, and helper code steering your flow!
+> Analogy: Control-flow blocks, checkpoints, and script nodes that coordinate pipeline execution.
 
 ## 1. What Does **Value to table** Do?
 Turn a part of a result into a table.
@@ -8118,7 +8118,7 @@ Turn a part of a result into a table.
 3. Press **Run** (or **Preview**) and click **Value to table** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] Run BPMN Process (`bpmn_run_process`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **Run BPMN Process** Do?
 Execute a full BPMN 2.0 workflow (built-in real-time sample, workspace file, or inline JSON) inside this flow.
@@ -8145,7 +8145,7 @@ Execute a full BPMN 2.0 workflow (built-in real-time sample, workspace file, or 
 3. Press **Run** (or **Preview**) and click **Run BPMN Process** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] BPMN Service Task (`bpmn_service_task`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **BPMN Service Task** Do?
 Run a BPMN Service Task (native sqv-engine operation or HTTP request) with optional table row variables.
@@ -8174,7 +8174,7 @@ Run a BPMN Service Task (native sqv-engine operation or HTTP request) with optio
 3. Press **Run** (or **Preview**) and click **BPMN Service Task** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] BPMN Business Rules (`bpmn_business_rules`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **BPMN Business Rules** Do?
 Evaluate a BPMN DMN-style rule table against every row of the input table and add matching outputs.
@@ -8199,7 +8199,7 @@ Evaluate a BPMN DMN-style rule table against every row of the input table and ad
 3. Press **Run** (or **Preview**) and click **BPMN Business Rules** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] BPMN Script Task (`bpmn_script_task`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **BPMN Script Task** Do?
 Run a BPMN expression or Python scriptTask with each row (or row 1) as process variables `vars`.
@@ -8223,7 +8223,7 @@ Run a BPMN expression or Python scriptTask with each row (or row 1) as process v
 3. Press **Run** (or **Preview**) and click **BPMN Script Task** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] BPMN Gateway (`bpmn_gateway_route`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **BPMN Gateway** Do?
 Route rows into Yes and No branches using a BPMN sequence-flow condition expression.
@@ -8244,7 +8244,7 @@ Route rows into Yes and No branches using a BPMN sequence-flow condition express
 3. Press **Run** (or **Preview**) and click **BPMN Gateway** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] BPMN -> Rust (Flowable) (`bpmn_export_rust`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **BPMN -> Rust (Flowable)** Do?
 Compile a BPMN workflow into standalone Flowable-style Rust + Cargo.toml stitched to sqv-engine.
@@ -8268,7 +8268,7 @@ Compile a BPMN workflow into standalone Flowable-style Rust + Cargo.toml stitche
 3. Press **Run** (or **Preview**) and click **BPMN -> Rust (Flowable)** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › BPMN] BPMN 2.0 XML Export (`bpmn_export_xml`)
-> Analogy: Like a team-playbook block bringing BPMN rules, gateways, and Rust export into Flows!
+> Analogy: Process-engine blocks that bring BPMN rules, gateways, and Rust export into Flows.
 
 ## 1. What Does **BPMN 2.0 XML Export** Do?
 Export a BPMN workflow (with embedded Pool/Lane laneSet) to standard BPMN 2.0 XML.
@@ -8292,7 +8292,7 @@ Export a BPMN workflow (with embedded Pool/Lane laneSet) to standard BPMN 2.0 XM
 3. Press **Run** (or **Preview**) and click **BPMN 2.0 XML Export** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] PQC CBOM scanner (`pqc_cbom_scan`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **PQC CBOM scanner** Do?
 Scans configuration or code text for quantum-vulnerable cryptography (RSA/ECDSA/ECDH/SHA-1) and maps NIST FIPS 203/204/205 replacements.
@@ -8312,7 +8312,7 @@ Scans configuration or code text for quantum-vulnerable cryptography (RSA/ECDSA/
 3. Press **Run** (or **Preview**) and click **PQC CBOM scanner** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] ML-KEM (FIPS 203) test (`ml_kem_roundtrip`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **ML-KEM (FIPS 203) test** Do?
 Runs Module-LWE ML-KEM KeyGen → Encapsulate → Decapsulate over Z_3329[X]/(X^N+1) with optional ciphertext tamper check.
@@ -8334,7 +8334,7 @@ Runs Module-LWE ML-KEM KeyGen → Encapsulate → Decapsulate over Z_3329[X]/(X^
 3. Press **Run** (or **Preview**) and click **ML-KEM (FIPS 203) test** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Circuits] Functional synthesizer (`functional_synthesize`)
-> Analogy: Like a workbench for building, twisting, measuring, and translating circuits!
+> Analogy: A workbench for building, compiling, measuring, and translating quantum circuits.
 
 ## 1. What Does **Functional synthesizer** Do?
 Synthesizes Pareto-optimal quantum circuits from high-level intent (mcx, adder, state_prep, grover_oracle, trotter_ising, qaoa_graph, qft_approx).
@@ -8357,7 +8357,7 @@ Synthesizes Pareto-optimal quantum circuits from high-level intent (mcx, adder, 
 3. Press **Run** (or **Preview**) and click **Functional synthesizer** → **Data** tab to inspect results!
 
 ## [9. Every Flow Block Guide › Quantum studies] Cloud cost comparator (`cloud_hardware_compare`)
-> Analogy: Like a real science kit for molecules, magnets, error correction, and QML!
+> Analogy: A dedicated physics toolkit for chemistry, spin models, error correction, and QML.
 
 ## 1. What Does **Cloud cost comparator** Do?
 Estimates routing SWAP overhead, fidelity, queue time, and USD cost across 7 local and multi-cloud hardware profiles.
