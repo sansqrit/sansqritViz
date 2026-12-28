@@ -416,12 +416,24 @@ export function nucleusParticles(Z, mass) {
 export const BOND_PRESETS = [
   { id: 'h2_sigma', name: 'H₂ Covalent (σ s–s)', atoms: ['H', 'H'], mode: 'sigma_ss', rEq: 0.74, dE: 4.52, a: 1.94, omegaCm: 4401, dipole: 0.00, desc: 'Constructive 1s + 1s overlap builds electron density between protons, lowering energy to −4.52 eV at 0.74 Å.' },
   { id: 'h2_anti', name: 'H₂* Antibonding (σ*)', atoms: ['H', 'H'], mode: 'sigma_anti', rEq: 0.74, dE: 4.52, a: 1.94, omegaCm: 0, dipole: 0.00, desc: 'Destructive 1s − 1s interference opens a nodal plane between the nuclei; repulsive at every distance.' },
-  { id: 'pp_sigma', name: 'F₂ / O₂ Axial (σ p–p)', atoms: ['F', 'F'], mode: 'sigma_pp', rEq: 1.41, dE: 1.66, a: 2.85, omegaCm: 917, dipole: 0.00, desc: 'Head-on 2p_x + 2p_x lobe overlap concentrates charge along the internuclear axis.' },
-  { id: 'pp_pi', name: 'N₂ / C=C Lateral (π p–p)', atoms: ['N', 'N'], mode: 'pi_pp', rEq: 1.10, dE: 9.79, a: 2.68, omegaCm: 2359, dipole: 0.00, desc: 'Parallel 2p_z + 2p_z lobes overlap above and below the bond axis, locking rotation.' },
+  { id: 'h2_plus', name: 'H₂⁺ One-Electron Bond (σ½)', atoms: ['H', 'H'], mode: 'sigma_ss', rEq: 1.06, dE: 2.65, a: 1.44, omegaCm: 2322, dipole: 0.00, desc: 'Simplest molecular ion — a single delocalized electron binds two protons at 1.06 Å (Pauling benchmark).' },
+  { id: 'heh_polar', name: 'HeH⁺ Polar Covalent (Primordial)', atoms: ['He', 'H'], mode: 'polar', rEq: 0.77, dE: 2.04, a: 2.30, omegaCm: 3228, dipole: 1.66, desc: 'The universe’s first molecule — asymmetric electron sharing pulled toward Helium’s Z=2 nucleus.' },
+  { id: 'lih_polar', name: 'LiH Polar Hydride (VQE Benchmark)', atoms: ['Li', 'H'], mode: 'polar', rEq: 1.60, dE: 2.43, a: 1.13, omegaCm: 1406, dipole: 5.88, desc: 'Canonical quantum-chemistry VQE molecule with strong charge polarization toward Hydrogen (μ = 5.88 D).' },
+  { id: 'hf_polar', name: 'HF Polar Covalent (Hydrogen Fluoride)', atoms: ['H', 'F'], mode: 'polar', rEq: 0.92, dE: 5.87, a: 2.22, omegaCm: 4138, dipole: 1.83, desc: 'Strong polar 1s–2p_σ covalent bond with high electronegativity contrast and 5.87 eV dissociation energy.' },
+  { id: 'hcl_polar', name: 'HCl Polar Covalent (Hydrogen Chloride)', atoms: ['H', 'Cl'], mode: 'polar', rEq: 1.27, dE: 4.43, a: 1.87, omegaCm: 2991, dipole: 1.08, desc: 'Classic IR-active heteronuclear rotor benchmark with 2991 cm⁻¹ fundamental stretch.' },
+  { id: 'pp_sigma', name: 'F₂ Axial Single Bond (σ p–p)', atoms: ['F', 'F'], mode: 'sigma_pp', rEq: 1.41, dE: 1.66, a: 2.85, omegaCm: 917, dipole: 0.00, desc: 'Head-on 2p_x + 2p_x lobe overlap concentrates charge along the internuclear axis; lone-pair repulsion weakens D_e.' },
+  { id: 'o2_double', name: 'O₂ Paramagnetic Double Bond (σ + π)', atoms: ['O', 'O'], mode: 'pi_pp', rEq: 1.21, dE: 5.12, a: 2.66, omegaCm: 1580, dipole: 0.00, desc: 'Triplet ground state (³Σ_g⁻) with two unpaired π* electrons giving molecular oxygen strong paramagnetism.' },
+  { id: 'pp_pi', name: 'N₂ Triple Bond (σ + 2π p–p)', atoms: ['N', 'N'], mode: 'pi_pp', rEq: 1.10, dE: 9.79, a: 2.68, omegaCm: 2359, dipole: 0.00, desc: 'One σ and two orthogonal π bonds lock dinitrogen into a 9.79 eV triple bond (major multi-reference VQE challenge).' },
+  { id: 'co_triple', name: 'CO Carbon Monoxide (Triple Bond)', atoms: ['C', 'O'], mode: 'pi_pp', rEq: 1.13, dE: 11.09, a: 2.30, omegaCm: 2170, dipole: 0.11, desc: 'Strongest neutral diatomic chemical bond (11.09 eV) with near-zero dipole pointing slightly toward Carbon.' },
+  { id: 'no_radical', name: 'NO Nitric Oxide Radical (Order 2.5)', atoms: ['N', 'O'], mode: 'pi_pp', rEq: 1.15, dE: 6.50, a: 2.75, omegaCm: 1904, dipole: 0.16, desc: 'Open-shell doublet radical with a single unpaired electron in the π* antibonding orbital.' },
   { id: 'nacl_ionic', name: 'NaCl Ionic Transfer (Na⁺Cl⁻)', atoms: ['Na', 'Cl'], mode: 'ionic', rEq: 2.36, dE: 4.26, a: 1.32, omegaCm: 366, dipole: 9.00, desc: 'Sodium transfers its outer 3s electron toward Chlorine below the harpoon radius, creating a strong ionic dipole.' },
-  { id: 'heh_polar', name: 'HeH⁺ Polar Covalent', atoms: ['He', 'H'], mode: 'polar', rEq: 0.77, dE: 2.04, a: 2.30, omegaCm: 3228, dipole: 1.66, desc: 'The universe’s first molecule — asymmetric electron sharing pulled toward Helium’s Z=2 nucleus.' },
+  { id: 'lif_ionic', name: 'LiF Extreme Ionic Bond (Li⁺F⁻)', atoms: ['Li', 'F'], mode: 'ionic', rEq: 1.56, dE: 5.98, a: 1.55, omegaCm: 910, dipole: 6.33, desc: 'Prototype avoided-crossing ionic/covalent curve benchmark with ~85% ionic character at equilibrium.' },
+  { id: 'beh2_linear', name: 'BeH₂ Linear sp Hybrid (180°)', atoms: ['Be', 'H', 'H'], mode: 'vsepr_linear3', rEq: 1.33, dE: 6.92, a: 1.75, omegaCm: 2178, dipole: 0.00, desc: 'Symmetric linear triatomic VQE benchmark (Kandala et al., Nature 2017) with two sp-hybridized Be–H bonds.' },
+  { id: 'co2_linear', name: 'CO₂ Linear Double Bonds (180°)', atoms: ['C', 'O', 'O'], mode: 'vsepr_linear3', rEq: 1.16, dE: 16.56, a: 2.25, omegaCm: 2349, dipole: 0.00, desc: 'Centrosymmetric linear O=C=O with zero permanent dipole and strong IR-active asymmetric stretch.' },
   { id: 'h2o_vsepr', name: 'H₂O Bent VSEPR (104.5°)', atoms: ['O', 'H', 'H'], mode: 'vsepr_h2o', rEq: 0.96, dE: 9.51, a: 2.28, omegaCm: 3657, dipole: 1.85, desc: 'Two lone pairs on Oxygen compress the H–O–H bond angle from 109.5° down to 104.5°.' },
-  { id: 'ch4_vsepr', name: 'CH₄ Tetrahedral (109.5°)', atoms: ['C', 'H', 'H', 'H', 'H'], mode: 'vsepr_ch4', rEq: 1.09, dE: 17.2, a: 1.86, omegaCm: 2917, dipole: 0.00, desc: 'Four equivalent sp³ hybrid lobes arrange symmetrically at 109.5° tetrahedral vertices.' },
+  { id: 'bh3_trigonal', name: 'BH₃ Trigonal Planar sp² (120°)', atoms: ['B', 'H', 'H', 'H'], mode: 'vsepr_trigonal', rEq: 1.19, dE: 11.4, a: 1.88, omegaCm: 2508, dipole: 0.00, desc: 'Electron-deficient sp² planar geometry with an empty perpendicular 2p_z orbital.' },
+  { id: 'nh3_vsepr', name: 'NH₃ Trigonal Pyramidal (107.8°)', atoms: ['N', 'H', 'H', 'H'], mode: 'vsepr_nh3', rEq: 1.01, dE: 12.0, a: 2.15, omegaCm: 3337, dipole: 1.47, desc: 'Single lone pair drives umbrella double-well quantum tunneling inversion at 23.87 GHz (ammonia maser!).' },
+  { id: 'ch4_vsepr', name: 'CH₄ Tetrahedral sp³ (109.5°)', atoms: ['C', 'H', 'H', 'H', 'H'], mode: 'vsepr_ch4', rEq: 1.09, dE: 17.2, a: 1.86, omegaCm: 2917, dipole: 0.00, desc: 'Four equivalent sp³ hybrid lobes arrange symmetrically at 109.5° tetrahedral vertices.' },
 ];
 
 export function evalBondPhysics(presetId, R, tempK = 300) {
@@ -474,6 +486,16 @@ export function sampleBondCloud(presetId, R, count = 12000, dark = true, tempK =
     const d = Math.min(2.4, R * 1.65);
     const a = (104.5 * Math.PI) / 360;
     centers = [[0, 0.3, 0], [-d * Math.sin(a), 0.3 - d * Math.cos(a), 0], [d * Math.sin(a), 0.3 - d * Math.cos(a), 0]];
+  } else if (pr.mode === 'vsepr_linear3') {
+    const d = Math.min(2.4, R * 1.35);
+    centers = [[0, 0, 0], [-d, 0, 0], [d, 0, 0]];
+  } else if (pr.mode === 'vsepr_trigonal') {
+    const d = Math.min(2.2, R * 1.45);
+    centers = [[0, 0, 0], [d, 0, 0], [-0.5 * d, 0, 0.866 * d], [-0.5 * d, 0, -0.866 * d]];
+  } else if (pr.mode === 'vsepr_nh3') {
+    const d = Math.min(2.2, R * 1.55);
+    const r = d * 0.92, dy = -d * 0.38;
+    centers = [[0, 0.35, 0], [r, 0.35 + dy, 0], [-0.5 * r, 0.35 + dy, 0.866 * r], [-0.5 * r, 0.35 + dy, -0.866 * r]];
   } else if (pr.mode === 'vsepr_ch4') {
     const d = Math.min(2.3, R * 1.45) / Math.sqrt(3);
     centers = [[0, 0, 0], [d, d, d], [d, -d, -d], [-d, d, -d], [-d, -d, d]];
@@ -556,10 +578,21 @@ export function wavelengthToColor(nm) {
 // ── Two-Orbital Quantum Superposition & GPU Morph Buffer Builder ─────────────
 export const SUPERPOSITION_PRESETS = [
   { id: 'none', name: 'Single Eigenstate ψ(n,ℓ,m)', a: null, b: null, omega: 0 },
-  { id: 'dipole', name: '1s + 2pz Oscillating Electric Dipole', a: [1, 0, 0], b: [2, 1, 0], omega: 2.2 },
-  { id: 'quad', name: '2s + 3dz² Breathing Quadrupole', a: [2, 0, 0], b: [3, 2, 0], omega: 1.8 },
-  { id: 'current', name: '2px + i·2py Rotating Ring Current', a: [2, 1, 1], b: [2, 1, -1], omega: 2.8 },
-  { id: 'd_beat', name: '3dz² + 3dxy Quantum Beat', a: [3, 2, 0], b: [3, 2, -2], omega: 2.4 },
+  { id: 'dipole', name: '1s + 2pz · Lyman-α Oscillating Electric Dipole', a: [1, 0, 0], b: [2, 1, 0], omega: 2.2 },
+  { id: 'dipole_x', name: '1s + 2px · Transverse Lyman-α Dipole', a: [1, 0, 0], b: [2, 1, 1], omega: 2.2 },
+  { id: 'stark_2sp', name: '2s + 2pz · Degenerate Hydrogen Stark Dipole', a: [2, 0, 0], b: [2, 1, 0], omega: 1.5 },
+  { id: 'stark_2spx', name: '2s + 2px · Planar sp Hybrid Oscillation', a: [2, 0, 0], b: [2, 1, 1], omega: 1.6 },
+  { id: 'current', name: '2px + i·2py · Rotating Ring Current (Lz = +ℏ)', a: [2, 1, 1], b: [2, 1, -1], omega: 2.8 },
+  { id: 'radial_13s', name: '1s + 3s · Spherical Breathing Monopole', a: [1, 0, 0], b: [3, 0, 0], omega: 2.0 },
+  { id: 'quad', name: '2s + 3dz² · Breathing Electric Quadrupole', a: [2, 0, 0], b: [3, 2, 0], omega: 1.8 },
+  { id: 'balmer_a', name: '2pz + 3dz² · Balmer-α Axial Transition Beat', a: [2, 1, 0], b: [3, 2, 0], omega: 2.5 },
+  { id: 'balmer_pd', name: '2px + 3dxy · Balmer-α Planar Transition', a: [2, 1, 1], b: [3, 2, -2], omega: 2.5 },
+  { id: 's3_p3', name: '3s + 3pz · n=3 Shell Stark Polarization', a: [3, 0, 0], b: [3, 1, 0], omega: 1.7 },
+  { id: 'd_beat', name: '3dz² + 3dxy · d-Shell Quantum Beat', a: [3, 2, 0], b: [3, 2, -2], omega: 2.4 },
+  { id: 'd_current', name: '3dxz + i·3dyz · d-Orbital Magnetic Current', a: [3, 2, 1], b: [3, 2, -1], omega: 2.7 },
+  { id: 'pf_oct', name: '3pz + 4fz³ · Octupole Transition Wavepacket', a: [3, 1, 0], b: [4, 3, 0], omega: 2.1 },
+  { id: 'ryd_4sp', name: '4s + 4pz · Rydberg n=4 Dipole Oscillation', a: [4, 0, 0], b: [4, 1, 0], omega: 1.4 },
+  { id: 'ryd_4df', name: '4dz² + 4fxyz · Rydberg d–f Quantum Beat', a: [4, 2, 0], b: [4, 3, -2], omega: 1.9 },
 ];
 
 /**
@@ -619,4 +652,9 @@ export const CHEMICAL_REACTIONS = [
   { id: 'h2_form', name: 'H + H → H₂ (Covalent Synthesis)', bondId: 'h2_sigma', rStart: 3.1, rEnd: 0.74, barrierEv: 0.15, deltaHEv: -4.52, desc: 'Two isolated 1s hydrogen atoms approach, overlap constructively, release a 4.52 eV photon, and lock into a bound σ covalent molecule.' },
   { id: 'nacl_harpoon', name: 'Na + Cl → Na⁺Cl⁻ (Ionic Harpoon)', bondId: 'nacl_ionic', rStart: 3.3, rEnd: 2.36, barrierEv: 0.08, deltaHEv: -4.26, desc: 'Below the harpoon crossing radius (~2.9 Å), Sodium’s 3s electron jumps to Chlorine, turning neutral atoms into strongly attracting Na⁺Cl⁻ ions.' },
   { id: 'h2o_combust', name: '2H + O → H₂O (Bent VSEPR Formation)', bondId: 'h2o_vsepr', rStart: 2.6, rEnd: 0.96, barrierEv: 0.65, deltaHEv: -9.51, desc: 'Hydrogen atoms bond to Oxygen’s 2p orbitals while two lone pairs compress the geometry into the 104.5° bent water molecule.' },
+  { id: 'lih_form', name: 'Li + H → LiH (Polar Hydride)', bondId: 'lih_polar', rStart: 3.2, rEnd: 1.60, barrierEv: 0.12, deltaHEv: -2.43, desc: 'Lithium’s 2s valence electron polarizes strongly toward Hydrogen, forming a classic quantum-chemistry VQE benchmark bond.' },
+  { id: 'hf_form', name: 'H + F → HF (Fluorination Synthesis)', bondId: 'hf_polar', rStart: 2.9, rEnd: 0.92, barrierEv: 0.18, deltaHEv: -5.87, desc: 'Highly exothermic formation of a tightly bound polar 1s–2p_σ hydrogen fluoride molecule.' },
+  { id: 'n2_triple', name: 'N + N → N₂ (Triple-Bond Fixation)', bondId: 'pp_pi', rStart: 2.9, rEnd: 1.10, barrierEv: 0.40, deltaHEv: -9.79, desc: 'Six valence electrons pair across one σ and two orthogonal π orbitals, releasing 9.79 eV.' },
+  { id: 'co_form', name: 'C + O → CO (Triple-Bond Carbonyl)', bondId: 'co_triple', rStart: 2.9, rEnd: 1.13, barrierEv: 0.30, deltaHEv: -11.09, desc: 'Forms the strongest neutral diatomic bond in chemistry with dative oxygen π back-donation.' },
+  { id: 'nh3_haber', name: '3H + N → NH₃ (Pyramidal Ammonia)', bondId: 'nh3_vsepr', rStart: 2.7, rEnd: 1.01, barrierEv: 0.55, deltaHEv: -12.0, desc: 'Three hydrogens bind to Nitrogen sp³ lobes leaving one lone pair that drives ammonia’s 24 GHz inversion tunneling.' },
 ];

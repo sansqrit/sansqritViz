@@ -668,8 +668,8 @@ export default {
               btn(S.mdRunning ? '❚❚ Stop MD' : '▶ Run Verlet MD', { sm: true, kind: 'primary', onClick: () => { S.reactionPlaying = false; S.mdRunning = !S.mdRunning; if (S.mdRunning) { mdSim.load(BOND_PRESETS.find((b) => b.id === S.bondId) || BOND_PRESETS[0]); mdSim.R = S.bondR; } renderLeftDock(); } }),
               btn('Fire Photon (σ→σ*)', { sm: true, onClick: () => { S.reactionPlaying = false; S.photonPulse = { t0: performance.now() / 1000, nm: 486, color: '#22d3ee' }; if (S.bondId === 'h2_sigma') { S.bondId = 'h2_anti'; mdSim.load(BOND_PRESETS[1]); rebuildBondCloud(); renderChrome(); toast('Photon absorbed! Excited H₂ → repulsive σ*.', 'ok'); } } })),
             sR.el, sT.el),
-          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, 'Live 3D Chemical Reactions'), h('div', { class: 'col', style: 'gap:4px' }, ...rxBtns)),
-          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, 'Molecular Bonding & VSEPR'), h('div', { class: 'col', style: 'gap:4px' }, ...bondBtns)));
+          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, `Live 3D Chemical Reactions (${CHEMICAL_REACTIONS.length})`), h('div', { class: 'col', style: 'gap:4px' }, ...rxBtns)),
+          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, `Molecular Bonding & VSEPR (${BOND_PRESETS.length})`), h('div', { class: 'col', style: 'gap:4px' }, ...bondBtns)));
       } else if (S.mode === 'gates') {
         const viewPills = [['bench', '3D Bench'], ['qsphere', 'Q-Sphere'], ['city', 'State City (Re/Im)'], ['wigner', 'Wigner 3D']].map(([id, lbl]) => h('button', {
           type: 'button', class: `q3d-pill${S.benchView === id ? ' active' : ''}`,
@@ -702,9 +702,9 @@ export default {
 
         mount(leftDock,
           h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, '3D Representation'), h('div', { class: 'q3d-pills' }, ...viewPills)),
-          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, 'Hardware Calibration Profile'), hwSel),
+          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, `Hardware Calibration Profile (${HARDWARE_PROFILES.length})`), hwSel),
           h('div', { class: 'q3d-sec' },
-            h('div', { class: 'q3d-sec-h' }, '10 Flagship 3D Circuits'),
+            h('div', { class: 'q3d-sec-h' }, `${CIRCUIT_EXPERIMENTS.length} Flagship 3D Circuits`),
             expSelect,
             h('div', { class: 'row gap4', style: 'margin-top:6px;flex-wrap:wrap' },
               btn('Blank Bench', { sm: true, onClick: () => { S.circuit = { name: 'Custom 3D Circuit', qubits: Math.max(2, S.circuit.qubits), clbits: Math.max(2, S.circuit.qubits), ops: [] }; S.zones = []; S.selectedOpIdx = -1; S.circuitSource = 'Custom Blank Bench'; S.benchPlaying = false; recomputeCircuit(true); renderChrome(); toast('Started blank 3D bench!', 'ok'); } }),
@@ -735,14 +735,17 @@ export default {
         }, p.name));
         const ctrlBox = h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, 'Solver & Apparatus Parameters'));
         if (S.physId === 'hahn_echo') {
-          const seqPills = [['hahn_echo', 'Hahn Echo'], ['ramsey', 'Ramsey T2*'], ['rabi', 'Rabi + DRAG'], ['t1_decay', 'T1 Decay']].map(([id, lbl]) => h('button', {
+          const seqPills = [
+            ['hahn_echo', 'Hahn Echo'], ['ramsey', 'Ramsey T2*'], ['rabi', 'Rabi + DRAG'], ['t1_decay', 'T1 Decay'],
+            ['cpmg4', 'CPMG-4 DD'], ['cpmg8', 'CPMG-8 DD'], ['xy4', 'XY-4 DD'], ['spin_lock', 'Spin-Lock T1ρ'],
+          ].map(([id, lbl]) => h('button', {
             type: 'button', class: `q3d-pill${S.calSeq === id ? ' active' : ''}`, onclick: () => { S.calSeq = id; rebuildCalibration(); S.calFrameIdx = 0; renderChrome(); },
           }, lbl));
           const pPills = [['drag', 'DRAG'], ['gaussian', 'Gaussian'], ['square', 'Square']].map(([id, lbl]) => h('button', {
             type: 'button', class: `q3d-pill${S.calPulse === id ? ' active' : ''}`, onclick: () => { S.calPulse = id; rebuildCalibration(); renderChrome(); },
           }, lbl));
           ctrlBox.append(h('div', { class: 'q3d-pills', style: 'margin-bottom:5px' }, ...seqPills));
-          if (S.calSeq === 'rabi' || S.calSeq === 'hahn_echo') {
+          if (['rabi', 'hahn_echo', 'cpmg4', 'cpmg8', 'xy4'].includes(S.calSeq)) {
             ctrlBox.append(h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Microwave Pulse Shaping:'));
             ctrlBox.append(h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...pPills));
           }

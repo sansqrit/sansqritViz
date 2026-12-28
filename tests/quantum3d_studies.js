@@ -22,6 +22,7 @@ try {
     const defaults = defaultsFor(study);
     if (study.operation === 'calibration') {
       const synthetic = await runEngine('calibration', { action: 'fake', shape: 'line', qubits: 3, seed: 2 });
+      defaults.action = 'ingest';
       defaults.document = JSON.stringify(synthetic.as_properties);
     }
     const run = await executeStudy(api, study, defaults, BELL, 'test');
@@ -52,7 +53,20 @@ try {
   assert.equal(all.get('capability_check').accepted, false);
   assert.equal(all.get('cross_validate').passed, true);
   assert.ok(all.get('bosonic').fock_output.every(output => output.pattern[0] !== 1));
-  assert.equal(STUDIES.length, 49);
+  assert.equal(STUDIES.length, 112);
+  assert.ok(all.get('vqe') && Number.isFinite(all.get('vqe').energy));
+  assert.ok(all.get('qaoa_hamiltonian') && Number.isFinite(all.get('qaoa_hamiltonian').approximation_ratio));
+  assert.ok(all.get('anyons') && all.get('anyons').unitary === true);
+  assert.ok(all.get('bosonic_code') && Number.isFinite(all.get('bosonic_code').infidelity));
+  assert.ok(all.get('industry_benchmark') && all.get('industry_benchmark').use_case === 'unit_commitment');
+  assert.ok(all.get('risk_benchmark') && all.get('risk_benchmark').use_case === 'derivative_pricing');
+  assert.ok(all.get('backend_choice') && Array.isArray(all.get('backend_choice').considered));
+  // Verify multi-molecule chemistry presets (LiH, HeH+, H2O) execute cleanly natively
+  const molStudy = studyOf('molecule');
+  for (const m of ['heh', 'lih', 'h2o']) {
+    const r = await executeStudy(api, molStudy, { ...defaultsFor(molStudy), molecule: m }, null, 'test');
+    assert.ok(Number.isFinite(r.result.data.hartree_fock.energy), `Molecule ${m} HF energy`);
+  }
   assert.ok(Number.isFinite(all.get('qfi').qfi) && all.get('qfi').qfi > 0);
   assert.ok(all.get('zx_simplify') && typeof all.get('zx_simplify') === 'object');
   assert.ok(all.get('phase_estimation') && typeof all.get('phase_estimation') === 'object');

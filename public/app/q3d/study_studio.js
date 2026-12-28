@@ -1,5 +1,5 @@
 import { h, btn, css, mount, download } from '../ui.js';
-import { callNative } from './research_runs.js';
+import { CIRCUIT_TEMPLATES, callNative } from './research_runs.js';
 import { BELL, GROUPS, STUDIES, STUDY_KIND, defaultsFor, executeStudy, reportRows, verifyStudy } from './studies.js';
 import { matrixInspector, numberText } from './matrix_views.js';
 
@@ -41,7 +41,10 @@ const svgText = (x, y, text, anchor = 'middle') => {
 
 function choose(label, values, selected, onChange, disabled) {
   return field(label, h('select', { class: 'select', disabled, onchange: e => onChange(e.target.value) },
-    values.map(([value, title]) => h('option', { value, selected: String(selected) === String(value) }, title))));
+    values.map(item => Array.isArray(item)
+      ? h('option', { value: item[0], selected: String(selected) === String(item[0]) }, item[1])
+      : h('optgroup', { label: item.group }, item.items.map(([value, title]) =>
+        h('option', { value, selected: String(selected) === String(value) }, title))))));
 }
 
 function resultTable(title, columns, records) {
@@ -145,6 +148,7 @@ function drawPlot([title, xLabel, yLabel, input], exportId = 'study') {
 export function createStudyStudio(host, ctx, getBenchCircuit) {
   let group = GROUPS[0], study = group.studies[0], values = defaultsFor(study);
   let source = 'bell', current = null, comparison = null, history = [], active = null, disposed = false, reporting = false;
+  let studyQuery = '';
   let historySeq = 0, openSeq = 0, compareSeq = 0;
   const settings = h('aside', { class: 'q3d-study-input', 'aria-label': 'Study inputs' });
   const status = h('p', { class: 'q3d-study-status', role: 'status', 'aria-live': 'polite' });
@@ -157,13 +161,32 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
     status.classList.toggle('q3d-work-error', error);
   }
   function selectStudy(operation) {
+    const foundGroup = GROUPS.find(g => g.studies.some(item => item.operation === operation));
+    if (foundGroup) group = foundGroup;
     study = group.studies.find(item => item.operation === operation) ?? group.studies[0];
     values = defaultsFor(study);
     drawInputs();
   }
   function getCircuit() {
     if (source === 'research') return ctx.store.get('q3d.research.draft.v1', null)?.circuit ?? BELL;
-    return source === 'bench' ? getBenchCircuit() : BELL;
+    if (source === 'bench') return getBenchCircuit();
+    if (source.startsWith('tpl:')) {
+      const tpl = CIRCUIT_TEMPLATES[source.slice(4)];
+      if (tpl) return { name: tpl.name, qubits: tpl.qubits, clbits: tpl.qubits, ops: tpl.ops.map(o => ({ ...o })) };
+    }
+    return BELL;
+  }
+  function circuitSourceOptions() {
+    const groups = new Map();
+    for (const [key, item] of Object.entries(CIRCUIT_TEMPLATES)) {
+      const g = item.group || 'Templates';
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(['tpl:' + key, item.name]);
+    }
+    return [
+      { group: 'Active Drafts', items: [['bell', 'Bell reference'], ['research', 'Saved Research Studio draft'], ['bench', 'Gate Bench circuit']] },
+      ...[...groups.entries()].map(([g, items]) => ({ group: g, items })),
+    ];
   }
   function drawField(spec) {
     const { key, label, options, min, max, step, maxLength, multiline } = spec;
@@ -175,13 +198,39 @@ export function createStudyStudio(host, ctx, getBenchCircuit) {
     return field(label, multiline ? h('textarea', attrs) : h('input', { ...attrs, type: maxLength ? 'text' : 'number' }));
   }
   function drawInputs() {
-    mount(settings, h('h2', 'Study controls'),
-      choose('Research area', GROUPS.map(g => [g.id, g.label]), group.id, id => {
+    const q = studyQuery.trim().toLowerCase();
+    const matchesStudy = (s, g) =>
+      s.name.toLowerCase().includes(q) || s.operation.toLowerCase().includes(q) ||
+      s.description.toLowerCase().includes(q) || g.label.toLowerCase().includes(q) ||
+      s.fields.some(f => f.label.toLowerCase().includes(q) || f.options?.some(([id, lbl]) => String(id).toLowerCase().includes(q) || String(lbl).toLowerCase().includes(q)));
+    const filteredStudies = q
+      ? GROUPS.map(g => ({
+          group: g.label,
+          items: g.studies.filter(s => matchesStudy(s, g)).map(s => [s.operation, s.name]),
+        })).filter(g => g.items.length)
+      : group.studies.map(s => [s.operation, s.name]);
+    const matchCount = q ? filteredStudies.reduce((acc, g) => acc + g.items.length, 0) : group.studies.length;
+    mount(settings, h('h2', `Study controls (${STUDIES.length} native)`),
+      h('search', field('Search all studies', h('input', {
+        class: 'input', type: 'search', value: studyQuery, disabled: Boolean(active),
+        placeholder: `Filter ${STUDIES.length} studies (QEC, VQE, LiH, qLDPC, QAOA…)`,
+        autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
+        oninput: e => {
+          const pos = e.target.selectionStart;
+          studyQuery = e.target.value;
+          drawInputs();
+          const inp = settings.querySelector('search input');
+          if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
+        },
+      }))),
+      !q && choose(`Research area (${GROUPS.length})`, GROUPS.map(g => [g.id, `${g.label} (${g.studies.length})`]), group.id, id => {
         group = GROUPS.find(g => g.id === id); selectStudy(group.studies[0].operation);
       }, Boolean(active)),
-      choose('Study', group.studies.map(s => [s.operation, s.name]), study.operation, selectStudy, Boolean(active)),
+      choose(q ? `Matching studies (${matchCount})` : `Study (${matchCount})`,
+        filteredStudies.length ? filteredStudies : [['', 'No matching studies']], study.operation,
+        op => { if (op) selectStudy(op); }, Boolean(active)),
       h('p', study.description),
-      study.hasCircuit && choose('Circuit source', [['bell', 'Bell reference'], ['research', 'Saved Research Studio draft'], ['bench', 'Gate Bench circuit']], source,
+      study.hasCircuit && choose('Circuit source', circuitSourceOptions(), source,
         value => { source = value; drawInputs(); }, Boolean(active)),
       study.hasCircuit && h('p', `${getCircuit().name || 'Current circuit'} · ${getCircuit().qubits} qubits · ${getCircuit().ops.length} operations`),
       study.fields.map(drawField),

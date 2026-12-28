@@ -54,7 +54,11 @@ const nucNa = nucleusParticles(11, 23);
 assert.equal(nucNa.length, 23);
 
 // 4. Atom-to-Atom Bonding & Morse curves
-assert.equal(BOND_PRESETS.length, 8);
+assert.equal(BOND_PRESETS.length, 20);
+for (const b of BOND_PRESETS) {
+  const res = evalBondPhysics(b.id, b.rEq, 300);
+  assert.ok(Number.isFinite(res.energyEv), `Bond ${b.id} energy must be finite`);
+}
 const h2Eq = evalBondPhysics('h2_sigma', 0.74, 300);
 const h2Far = evalBondPhysics('h2_sigma', 3.0, 300);
 const h2Anti = evalBondPhysics('h2_anti', 0.74, 300);
@@ -66,8 +70,8 @@ assert.ok(h2Hot.dissociated, 'Extreme thermal energy must dissociate H2 bond');
 const bCloud = sampleBondCloud('h2_sigma', 0.74, 1500);
 assert.ok(bCloud.count > 800, 'Bond cloud must populate samples');
 
-// 5. All 10 3D Gate Optical Bench experiments + exact statevector parity + thermal decoherence
-assert.equal(CIRCUIT_EXPERIMENTS.length, 10);
+// 5. All 24 3D Gate Optical Bench experiments + exact statevector parity + thermal decoherence
+assert.equal(CIRCUIT_EXPERIMENTS.length, 24);
 for (const ex of CIRCUIT_EXPERIMENTS) {
   const sim = evaluateCircuitSteps(sv, { qubits: ex.qubits, clbits: ex.qubits, ops: ex.ops }, 0.015, 0);
   assert.equal(sim.steps.length, ex.ops.length + 1);
@@ -88,7 +92,7 @@ assert.ok(bellHot.steps[2].damp.vis < bellCold.steps[2].damp.vis, '300 K thermal
 assert.ok(thermalDamping(300, 0, 5).nTh > thermalDamping(0.015, 0, 5).nTh, 'Bose-Einstein n_th increases with T');
 
 // 6. Superposition morph, Fresnel harmonic mesh, Grotrian Zeeman levels, Chemical Reactions, & Planck Scale
-assert.equal(SUPERPOSITION_PRESETS.length, 5);
+assert.equal(SUPERPOSITION_PRESETS.length, 16);
 const c1s = sampleOrbitalCloud({ n: 1, l: 0, m: 0, count: 500 });
 const c2p = sampleOrbitalCloud({ n: 2, l: 1, m: 0, count: 500 });
 const morph = packMorphClouds(c1s, c2p);
@@ -97,13 +101,17 @@ const fMesh = buildSphericalHarmonicMesh((th) => Math.cos(th), 2.5, true, false)
 assert.ok(fMesh.count > 1000, 'Fresnel harmonic mesh must generate triangles');
 const grot = grotrianLevels(na, 10);
 assert.ok(grot.length === 8 && grot[2].sublevels.length === 3, '2p level must have 3 Zeeman sublevels');
-assert.equal(CHEMICAL_REACTIONS.length, 3);
+assert.equal(CHEMICAL_REACTIONS.length, 8);
 assert.equal(PHYSICS_EXPERIMENTS.length, 8);
 assert.equal(SCALE_STOPS.length, 8);
 assert.equal(SCALE_STOPS[0].exp, -35, 'Scale Explorer must reach 10^-35 m Planck foam');
 
 // 7. Physicist-Grade Numerical Solvers (Lindblad Calibration, FFT TDSE, 3D Wigner, Noisy Rho Metrics, Verlet MD)
-assert.equal(HARDWARE_PROFILES.length, 6);
+assert.equal(HARDWARE_PROFILES.length, 19);
+for (const seq of ['hahn_echo', 'ramsey', 'rabi', 't1_decay', 'cpmg4', 'cpmg8', 'xy4', 'spin_lock']) {
+  const cal = solveLindbladCalibration(seq, { t1Us: 80, t2Us: 50, tempK: 0.015, disorderMhz: 0.35 });
+  assert.equal(cal.frames.length, 161, `Calibration ${seq} must produce 161 RK4 frames`);
+}
 const hahn = solveLindbladCalibration('hahn_echo', { t1Us: 80, t2Us: 50, tempK: 0.015, disorderMhz: 0.35 });
 assert.equal(hahn.frames.length, 161, 'Hahn Echo must produce 161 RK4 frames');
 assert.ok(hahn.echoGain > 1.2, `Hahn Echo pi-pulse must refocus coherence (got echoGain=${hahn.echoGain})`);
@@ -115,9 +123,15 @@ const rabiDrag = solveLindbladCalibration('rabi', { pulseShape: 'drag' });
 const rabiSq = solveLindbladCalibration('rabi', { pulseShape: 'square' });
 assert.ok(rabiDrag.leakagePct < rabiSq.leakagePct, 'DRAG pulse must suppress |2> leakage below Square pulse');
 
-assert.equal(TDSE_POTENTIALS.length, 5);
-assert.equal(TDSE_PRESETS.length, 5);
+assert.equal(TDSE_POTENTIALS.length, 14);
+assert.equal(TDSE_PRESETS.length, 8);
 const tdse = new TDSE1DSolver(128);
+for (const pt of TDSE_POTENTIALS) {
+  tdse.reset(pt.id, { v0: 4.8, width: 0.8, k0: 3.0 });
+  tdse.step(0.03, 2);
+  assert.ok(Math.abs(tdse.observables().norm - 1) < 1e-3, `TDSE potential ${pt.id} must conserve norm`);
+}
+tdse.reset('single_barrier', { v0: 4.8, width: 0.7, k0: 3.1 });
 for (let i = 0; i < 20; i++) tdse.step(0.03, 2);
 const obs = tdse.observables();
 assert.ok(Math.abs(obs.norm - 1) < 1e-3, `SSFM FFT TDSE must conserve unitarity (norm=${obs.norm})`);
@@ -130,7 +144,11 @@ const collapsedX = tdse.measureCollapse(0.5);
 assert.ok(Number.isFinite(collapsedX), 'Born measurement collapse must yield finite x');
 assert.ok(Math.abs(tdse.observables().norm - 1) < 1e-3, 'Post-collapse wavefunction must be renormalized');
 
-assert.equal(WIGNER_STATES.length, 5);
+assert.equal(WIGNER_STATES.length, 12);
+for (const ws of WIGNER_STATES) {
+  const g = evalWignerGrid(ws.id, { alpha: 1.9, loss: 0 });
+  assert.ok(Number.isFinite(g.minW) && Number.isFinite(g.maxW), `Wigner state ${ws.id} must produce finite grid`);
+}
 const wigCat = evalWignerGrid('cat', { alpha: 1.9, loss: 0 });
 const wigCatLoss = evalWignerGrid('cat', { alpha: 1.9, loss: 0.9 });
 const wigCoh = evalWignerGrid('coherent', { alpha: 1.9, loss: 0 });
@@ -165,7 +183,7 @@ assert.ok(mdStep.kSpring > 0 && mdStep.homoLumo > 0, 'Verlet MD must compute spr
 const qasm = circuitToOpenQasm2(bellCircuit);
 assert.ok(qasm.startsWith('OPENQASM 2.0;') && qasm.includes('cx q[0],q[1];'), 'OpenQASM 2.0 export must match Bell circuit');
 
-console.log('ok   3D Quantum & Atomic Lab verified: 118 elements, GPU superposition & Fresnel mesh, Grotrian Zeeman, 3 reactions, 8 bonding models, 10 exact 3D circuits, 8 physics rigs (Lindblad Hahn Echo, FFT TDSE, 3D Wigner), 6 HW profiles, Verlet MD, OpenQASM, 8 scale stops');
+console.log(`ok   3D Quantum & Atomic Lab verified: 118 elements, ${SUPERPOSITION_PRESETS.length} superpositions, ${CHEMICAL_REACTIONS.length} reactions, ${BOND_PRESETS.length} bonding models, ${CIRCUIT_EXPERIMENTS.length} 3D circuits, 8 calibration sequences, ${TDSE_POTENTIALS.length} TDSE potentials, ${WIGNER_STATES.length} Wigner states, ${HARDWARE_PROFILES.length} HW profiles`);
 
 if (existsSync(ENGINE_PATH)) {
   await import('./quantum3d_research.js');

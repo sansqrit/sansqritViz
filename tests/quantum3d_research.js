@@ -60,6 +60,18 @@ try {
   near(positiveY.rho[0][1][1], -0.5);
   near(positiveY.purity, 1);
 
+  // Validate every single circuit template & dynamics template in the expanded research library
+  assert.ok(Object.keys(CIRCUIT_TEMPLATES).length >= 40, 'Expected >= 40 peer-reviewed circuit templates');
+  assert.ok(Object.keys(DYNAMICS_TEMPLATES).length >= 20, 'Expected >= 20 peer-reviewed dynamics templates');
+  for (const [key, tpl] of Object.entries(CIRCUIT_TEMPLATES)) {
+    const clean = validateCircuit(tpl);
+    assert.equal(clean.qubits, tpl.qubits, `Template ${key} qubit count mismatch`);
+  }
+  for (const [key, dyn] of Object.entries(DYNAMICS_TEMPLATES)) {
+    const args = dynamicsArgs(dyn);
+    assert.equal(args.method, 'lindblad', `Dynamics ${key} method mismatch`);
+  }
+
   // Verify new algorithm templates (Grover 2q, QFT 3q, Bernstein-Vazirani 101, Teleportation) + 2-qubit partial trace + HTML report
   const grover = await run({ ...draft, circuit: CIRCUIT_TEMPLATES.grover2, noise: 0, note: 'Grover <script>safe</script>' });
   near(amplitudeRows(grover.result.snapshots.at(-1).amplitudes, 2)[3].probability, 1);

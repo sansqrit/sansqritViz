@@ -3,47 +3,198 @@ export const RUN_KIND = 'quantum3d-research';
 export const BASIS = 'q0 is the least-significant bit. Basis labels read q[n−1] … q0.';
 export const LIMITS = Object.freeze({ qubits: 6, gates: 64, shots: 8192 });
 export const UNITARY_GATES = Object.freeze({
-  id: [1, 0], x: [1, 0], y: [1, 0], z: [1, 0], h: [1, 0], s: [1, 0], sdg: [1, 0], t: [1, 0], tdg: [1, 0],
+  id: [1, 0], x: [1, 0], y: [1, 0], z: [1, 0], h: [1, 0], sx: [1, 0], sxdg: [1, 0],
+  s: [1, 0], sdg: [1, 0], t: [1, 0], tdg: [1, 0],
   rx: [1, 1], ry: [1, 1], rz: [1, 1], p: [1, 1], u: [1, 3],
-  cry: [2, 1], cx: [2, 0], cy: [2, 0], cz: [2, 0], ch: [2, 0], swap: [2, 0], cp: [2, 1], ccx: [3, 0],
+  cx: [2, 0], cy: [2, 0], cz: [2, 0], ch: [2, 0], swap: [2, 0], iswap: [2, 0],
+  cp: [2, 1], crx: [2, 1], cry: [2, 1], crz: [2, 1],
+  rxx: [2, 1], ryy: [2, 1], rzz: [2, 1], rzx: [2, 1],
+  ccx: [3, 0], cswap: [3, 0],
 });
 
 const gate = (name, ...qubits) => ({ gate: name, qubits });
+const pgate = (name, qubits, ...params) => ({ gate: name, qubits, params });
+
 export const CIRCUIT_TEMPLATES = {
-  bell: { name: 'Bell pair', qubits: 2, ops: [gate('h', 0), gate('cx', 0, 1)] },
-  ghz: { name: 'GHZ state', qubits: 3, ops: [gate('h', 0), gate('cx', 0, 1), gate('cx', 1, 2)] },
-  phase: { name: 'Y-axis state', qubits: 1, ops: [gate('h', 0), gate('s', 0)] },
-  w: { name: 'W state', qubits: 3, ops: [gate('x', 0),
-    { ...gate('cry', 0, 1), params: [2 * Math.acos(1 / Math.sqrt(3))] }, gate('cx', 1, 0),
-    { ...gate('cry', 1, 2), params: [Math.PI / 2] }, gate('cx', 2, 1)] },
-  dense: { name: 'Superdense coding · message 11', qubits: 2, ops: [
-    gate('h', 0), gate('cx', 0, 1), gate('x', 0), gate('z', 0), gate('cx', 0, 1), gate('h', 0)] },
-  walk: { name: 'Coined walk · two steps', qubits: 3, ops: [
-    gate('h', 2), gate('ccx', 2, 0, 1), gate('x', 0), gate('x', 2), gate('ccx', 2, 0, 1), gate('x', 2),
-    gate('h', 2), gate('ccx', 2, 0, 1), gate('x', 0), gate('x', 2), gate('ccx', 2, 0, 1), gate('x', 2)] },
-  grover2: { name: 'Grover 2-qubit search · |11⟩', qubits: 2, ops: [
+  // ── Entanglement, Non-Locality & Graph States ─────────────────────────────
+  bell: { group: 'Entanglement & Non-Locality', name: 'Bell pair |Φ+⟩', qubits: 2, ops: [gate('h', 0), gate('cx', 0, 1)] },
+  bell_phi_m: { group: 'Entanglement & Non-Locality', name: 'Bell pair |Φ−⟩', qubits: 2, ops: [gate('x', 0), gate('h', 0), gate('cx', 0, 1)] },
+  bell_psi_p: { group: 'Entanglement & Non-Locality', name: 'Bell pair |Ψ+⟩', qubits: 2, ops: [gate('h', 0), gate('cx', 0, 1), gate('x', 1)] },
+  bell_psi_m: { group: 'Entanglement & Non-Locality', name: 'Bell singlet |Ψ−⟩ (EPR spin-0)', qubits: 2, ops: [gate('x', 0), gate('h', 0), gate('cx', 0, 1), gate('x', 1), gate('z', 1)] },
+  phase: { group: 'Entanglement & Non-Locality', name: 'Y-axis eigenstate |+i⟩', qubits: 1, ops: [gate('h', 0), gate('s', 0)] },
+  ghz: { group: 'Entanglement & Non-Locality', name: 'GHZ state · 3 qubits', qubits: 3, ops: [gate('h', 0), gate('cx', 0, 1), gate('cx', 1, 2)] },
+  ghz4: { group: 'Entanglement & Non-Locality', name: 'GHZ state · 4 qubits (SupermarQ)', qubits: 4, ops: [gate('h', 0), gate('cx', 0, 1), gate('cx', 1, 2), gate('cx', 2, 3)] },
+  ghz5: { group: 'Entanglement & Non-Locality', name: 'GHZ state · 5 qubits (Mermin-5)', qubits: 5, ops: [gate('h', 0), gate('cx', 0, 1), gate('cx', 1, 2), gate('cx', 2, 3), gate('cx', 3, 4)] },
+  w: { group: 'Entanglement & Non-Locality', name: 'W state · 3 qubits (Dür et al.)', qubits: 3, ops: [gate('x', 0),
+    pgate('cry', [0, 1], 2 * Math.acos(1 / Math.sqrt(3))), gate('cx', 1, 0),
+    pgate('cry', [1, 2], Math.PI / 2), gate('cx', 2, 1)] },
+  w4: { group: 'Entanglement & Non-Locality', name: 'W state · 4 qubits (symmetric)', qubits: 4, ops: [gate('x', 0),
+    pgate('cry', [0, 1], 2 * Math.acos(0.5)), gate('cx', 1, 0),
+    pgate('cry', [1, 2], 2 * Math.acos(1 / Math.sqrt(3))), gate('cx', 2, 1),
+    pgate('cry', [2, 3], Math.PI / 2), gate('cx', 3, 2)] },
+  dicke42: { group: 'Entanglement & Non-Locality', name: 'Dicke state |D⁴₂⟩ (2 excitations in 4q)', qubits: 4, ops: [
+    gate('x', 0), gate('x', 1),
+    pgate('ry', [2], Math.acos(1 / Math.sqrt(3))), gate('cx', 1, 2), pgate('ry', [2], -Math.acos(1 / Math.sqrt(3))), gate('cx', 2, 1),
+    gate('cx', 0, 2), pgate('ry', [3], Math.PI / 4), gate('cx', 2, 3), pgate('ry', [3], -Math.PI / 4), gate('cx', 3, 2)] },
+  cluster4_1d: { group: 'Entanglement & Non-Locality', name: '1D Linear Cluster State · 4q (MBQC)', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3), gate('cz', 0, 1), gate('cz', 1, 2), gate('cz', 2, 3)] },
+  graph4_box: { group: 'Entanglement & Non-Locality', name: '2D Box Graph State · 4q (Raussendorf)', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3), gate('cz', 0, 1), gate('cz', 1, 2), gate('cz', 2, 3), gate('cz', 3, 0)] },
+  mermin3: { group: 'Entanglement & Non-Locality', name: 'Mermin–Bell 3-qubit witness (SupermarQ)', qubits: 3, ops: [
+    gate('h', 0), gate('cx', 0, 1), gate('cx', 1, 2), gate('sdg', 0), gate('sdg', 1), gate('h', 0), gate('h', 1), gate('h', 2)] },
+  chsh_opt: { group: 'Entanglement & Non-Locality', name: 'CHSH optimal Bell test (S = 2√2)', qubits: 2, ops: [
+    gate('h', 0), gate('cx', 0, 1), pgate('ry', [1], -Math.PI / 4)] },
+  ame42: { group: 'Entanglement & Non-Locality', name: '4-Qubit Butterfly / Graph-Entangled State', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('cx', 0, 2), gate('cx', 1, 3), gate('cz', 1, 2), gate('cz', 0, 3), gate('h', 2), gate('h', 3)] },
+
+  // ── Canonical Quantum Algorithms (MQT Bench / QASMBench) ──────────────────
+  dj3: { group: 'Quantum Algorithms', name: 'Deutsch–Jozsa · 3q balanced oracle', qubits: 3, ops: [
+    gate('x', 2), gate('h', 0), gate('h', 1), gate('h', 2), gate('cx', 0, 2), gate('cx', 1, 2), gate('h', 0), gate('h', 1)] },
+  bv3: { group: 'Quantum Algorithms', name: 'Bernstein–Vazirani · 4q secret 101', qubits: 4, ops: [
+    gate('x', 3), gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
+    gate('cx', 0, 3), gate('cx', 2, 3), gate('h', 0), gate('h', 1), gate('h', 2)] },
+  bv4: { group: 'Quantum Algorithms', name: 'Bernstein–Vazirani · 5q secret 1011', qubits: 5, ops: [
+    gate('x', 4), gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3), gate('h', 4),
+    gate('cx', 0, 4), gate('cx', 1, 4), gate('cx', 3, 4), gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3)] },
+  simon4: { group: 'Quantum Algorithms', name: 'Simon period-finding · 4q (s = 11)', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('cx', 0, 2), gate('cx', 1, 2), gate('cx', 0, 3), gate('cx', 1, 3), gate('h', 0), gate('h', 1)] },
+  grover2: { group: 'Quantum Algorithms', name: 'Grover 2-qubit search · |11⟩ (1 round)', qubits: 2, ops: [
     gate('h', 0), gate('h', 1), gate('cz', 0, 1),
     gate('h', 0), gate('h', 1), gate('x', 0), gate('x', 1), gate('cz', 0, 1),
     gate('x', 0), gate('x', 1), gate('h', 0), gate('h', 1)] },
-  qft3: { name: 'Quantum Fourier Transform · 3 qubits', qubits: 3, ops: [
-    gate('h', 2), { ...gate('cp', 1, 2), params: [Math.PI / 2] }, { ...gate('cp', 0, 2), params: [Math.PI / 4] },
-    gate('h', 1), { ...gate('cp', 0, 1), params: [Math.PI / 2] }, gate('h', 0), gate('swap', 0, 2)] },
-  bv3: { name: 'Bernstein–Vazirani · secret 101', qubits: 4, ops: [
-    gate('x', 3), gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
-    gate('cx', 0, 3), gate('cx', 2, 3), gate('h', 0), gate('h', 1), gate('h', 2)] },
-  teleport: { name: 'Unitary teleportation · Ry(π/3)', qubits: 3, ops: [
-    { ...gate('ry', 0), params: [Math.PI / 3] }, gate('h', 1), gate('cx', 1, 2),
+  grover3: { group: 'Quantum Algorithms', name: 'Grover 3-qubit search · |111⟩ (2 rounds)', qubits: 3, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2),
+    gate('h', 2), gate('ccx', 0, 1, 2), gate('h', 2),
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('x', 0), gate('x', 1), gate('x', 2),
+    gate('h', 2), gate('ccx', 0, 1, 2), gate('h', 2),
+    gate('x', 0), gate('x', 1), gate('x', 2), gate('h', 0), gate('h', 1), gate('h', 2),
+    gate('h', 2), gate('ccx', 0, 1, 2), gate('h', 2),
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('x', 0), gate('x', 1), gate('x', 2),
+    gate('h', 2), gate('ccx', 0, 1, 2), gate('h', 2),
+    gate('x', 0), gate('x', 1), gate('x', 2), gate('h', 0), gate('h', 1), gate('h', 2)] },
+  qft3: { group: 'Quantum Algorithms', name: 'Quantum Fourier Transform · 3 qubits', qubits: 3, ops: [
+    gate('h', 2), pgate('cp', [1, 2], Math.PI / 2), pgate('cp', [0, 2], Math.PI / 4),
+    gate('h', 1), pgate('cp', [0, 1], Math.PI / 2), gate('h', 0), gate('swap', 0, 2)] },
+  qft4: { group: 'Quantum Algorithms', name: 'Quantum Fourier Transform · 4q on |1010⟩', qubits: 4, ops: [
+    gate('x', 1), gate('x', 3),
+    gate('h', 3), pgate('cp', [2, 3], Math.PI / 2), pgate('cp', [1, 3], Math.PI / 4), pgate('cp', [0, 3], Math.PI / 8),
+    gate('h', 2), pgate('cp', [1, 2], Math.PI / 2), pgate('cp', [0, 2], Math.PI / 4),
+    gate('h', 1), pgate('cp', [0, 1], Math.PI / 2), gate('h', 0), gate('swap', 0, 3), gate('swap', 1, 2)] },
+  iqft3: { group: 'Quantum Algorithms', name: 'Inverse QFT · 3q phase decode', qubits: 3, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2), pgate('p', [0], Math.PI / 4), pgate('p', [1], Math.PI / 2), pgate('p', [2], Math.PI),
+    gate('swap', 0, 2), gate('h', 0), pgate('cp', [0, 1], -Math.PI / 2), gate('h', 1),
+    pgate('cp', [0, 2], -Math.PI / 4), pgate('cp', [1, 2], -Math.PI / 2), gate('h', 2)] },
+  qpe3_t: { group: 'Quantum Algorithms', name: 'Quantum Phase Estimation · 3q (T eigenphase 1/8)', qubits: 4, ops: [
+    gate('x', 3), gate('h', 0), gate('h', 1), gate('h', 2),
+    pgate('cp', [0, 3], Math.PI / 4), pgate('cp', [1, 3], Math.PI / 2), pgate('cp', [2, 3], Math.PI),
+    gate('swap', 0, 2), gate('h', 0), pgate('cp', [0, 1], -Math.PI / 2), gate('h', 1),
+    pgate('cp', [0, 2], -Math.PI / 4), pgate('cp', [1, 2], -Math.PI / 2), gate('h', 2)] },
+  walk: { group: 'Quantum Algorithms', name: 'Coined quantum walk · two steps', qubits: 3, ops: [
+    gate('h', 2), gate('ccx', 2, 0, 1), gate('x', 0), gate('x', 2), gate('ccx', 2, 0, 1), gate('x', 2),
+    gate('h', 2), gate('ccx', 2, 0, 1), gate('x', 0), gate('x', 2), gate('ccx', 2, 0, 1), gate('x', 2)] },
+  swap_test: { group: 'Quantum Algorithms', name: 'SWAP Test · state overlap |⟨ψ|φ⟩|²', qubits: 3, ops: [
+    pgate('ry', [1], 0.9), pgate('ry', [2], 0.4), gate('h', 0), gate('cswap', 0, 1, 2), gate('h', 0)] },
+  hadamard_test: { group: 'Quantum Algorithms', name: 'Hadamard Test · Re⟨ψ|Rz(0.8)|ψ⟩', qubits: 2, ops: [
+    gate('h', 1), gate('h', 0), pgate('crz', [0, 1], 0.8), gate('h', 0)] },
+
+  // ── Communication, Arithmetic & QEC Encoders ──────────────────────────────
+  dense: { group: 'Communication, Arithmetic & QEC', name: 'Superdense coding · message 11', qubits: 2, ops: [
+    gate('h', 0), gate('cx', 0, 1), gate('x', 0), gate('z', 0), gate('cx', 0, 1), gate('h', 0)] },
+  teleport: { group: 'Communication, Arithmetic & QEC', name: 'Unitary teleportation · Ry(π/3)', qubits: 3, ops: [
+    pgate('ry', [0], Math.PI / 3), gate('h', 1), gate('cx', 1, 2),
     gate('cx', 0, 1), gate('h', 0), gate('cx', 1, 2), gate('cz', 0, 2)] },
+  ent_swap: { group: 'Communication, Arithmetic & QEC', name: 'Entanglement swapping · 4q repeater', qubits: 4, ops: [
+    gate('h', 0), gate('cx', 0, 1), gate('h', 2), gate('cx', 2, 3),
+    gate('cx', 1, 2), gate('h', 1), gate('cx', 2, 3), gate('cz', 1, 3)] },
+  adder4: { group: 'Communication, Arithmetic & QEC', name: 'Quantum Ripple-Carry Full Adder · 4q (1+1)', qubits: 4, ops: [
+    gate('x', 0), gate('x', 1), gate('ccx', 0, 1, 3), gate('cx', 0, 1), gate('ccx', 1, 2, 3), gate('cx', 1, 2), gate('cx', 0, 1)] },
+  qec_bit3: { group: 'Communication, Arithmetic & QEC', name: '3-Qubit Bit-Flip QEC Encoder + X0 Error', qubits: 3, ops: [
+    pgate('ry', [0], 0.85), gate('cx', 0, 1), gate('cx', 0, 2), gate('x', 0)] },
+  qec_phase3: { group: 'Communication, Arithmetic & QEC', name: '3-Qubit Phase-Flip QEC Encoder (Shor inner)', qubits: 3, ops: [
+    pgate('ry', [0], 0.85), gate('cx', 0, 1), gate('cx', 0, 2), gate('h', 0), gate('h', 1), gate('h', 2)] },
+  qec_422: { group: 'Communication, Arithmetic & QEC', name: '[[4,2,2]] Iceberg Error-Detecting Encoder', qubits: 4, ops: [
+    pgate('ry', [0], 0.7), pgate('rx', [1], 1.1), gate('h', 3), gate('cx', 3, 2), gate('cx', 3, 1), gate('cx', 3, 0), gate('cx', 0, 2), gate('cx', 1, 2)] },
+  qec_513: { group: 'Communication, Arithmetic & QEC', name: '[[5,1,3]] Perfect Laflamme Code Encoder', qubits: 5, ops: [
+    pgate('ry', [4], 0.9), gate('z', 4), gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
+    gate('cz', 0, 4), gate('cz', 1, 4), gate('cz', 2, 4), gate('cz', 3, 4),
+    gate('cz', 0, 1), gate('cz', 1, 2), gate('cz', 2, 3), gate('cz', 3, 0),
+    gate('h', 4), gate('cz', 0, 4), gate('cz', 2, 4), gate('h', 4)] },
+
+  // ── Variational, Chemistry & Many-Body Physics ────────────────────────────
+  vqe_h2: { group: 'Variational, Chemistry & Many-Body', name: 'VQE H₂ Minimal UCCSD Ansatz (2q)', qubits: 2, ops: [
+    gate('x', 0), pgate('ry', [0], Math.PI / 2), pgate('rx', [1], -Math.PI / 2),
+    gate('cx', 0, 1), pgate('rz', [1], -0.223), gate('cx', 0, 1),
+    pgate('ry', [0], -Math.PI / 2), pgate('rx', [1], Math.PI / 2)] },
+  vqe_hea4: { group: 'Variational, Chemistry & Many-Body', name: 'VQE Hardware-Efficient Ry–CZ · 4q (2 layers)', qubits: 4, ops: [
+    pgate('ry', [0], 0.6), pgate('ry', [1], 1.1), pgate('ry', [2], 0.4), pgate('ry', [3], 0.9),
+    gate('cz', 0, 1), gate('cz', 1, 2), gate('cz', 2, 3),
+    pgate('ry', [0], -0.5), pgate('ry', [1], 0.7), pgate('ry', [2], 1.2), pgate('ry', [3], -0.3),
+    gate('cz', 0, 1), gate('cz', 2, 3)] },
+  qaoa_ring4: { group: 'Variational, Chemistry & Many-Body', name: 'QAOA MaxCut · 4-node ring (p=1, Farhi)', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
+    pgate('rzz', [0, 1], 0.785), pgate('rzz', [1, 2], 0.785), pgate('rzz', [2, 3], 0.785), pgate('rzz', [3, 0], 0.785),
+    pgate('rx', [0], 0.785), pgate('rx', [1], 0.785), pgate('rx', [2], 0.785), pgate('rx', [3], 0.785)] },
+  qaoa_sk4: { group: 'Variational, Chemistry & Many-Body', name: 'QAOA Sherrington–Kirkpatrick · 4q K₄ (SupermarQ)', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
+    pgate('rzz', [0, 1], 0.55), pgate('rzz', [0, 2], -0.55), pgate('rzz', [0, 3], 0.55),
+    pgate('rzz', [1, 2], 0.55), pgate('rzz', [1, 3], -0.55), pgate('rzz', [2, 3], 0.55),
+    pgate('rx', [0], 0.65), pgate('rx', [1], 0.65), pgate('rx', [2], 0.65), pgate('rx', [3], 0.65)] },
+  tfim_trotter4: { group: 'Variational, Chemistry & Many-Body', name: 'Transverse-Field Ising (TFIM) · 4q Trotter', qubits: 4, ops: [
+    gate('h', 0), gate('h', 1), gate('h', 2), gate('h', 3),
+    pgate('rzz', [0, 1], 0.4), pgate('rzz', [1, 2], 0.4), pgate('rzz', [2, 3], 0.4),
+    pgate('rx', [0], 0.6), pgate('rx', [1], 0.6), pgate('rx', [2], 0.6), pgate('rx', [3], 0.6),
+    pgate('rzz', [0, 1], 0.4), pgate('rzz', [1, 2], 0.4), pgate('rzz', [2, 3], 0.4),
+    pgate('rx', [0], 0.6), pgate('rx', [1], 0.6), pgate('rx', [2], 0.6), pgate('rx', [3], 0.6)] },
+  heisenberg4: { group: 'Variational, Chemistry & Many-Body', name: 'Heisenberg XXX Spin Chain · 4q Trotter', qubits: 4, ops: [
+    gate('x', 0), gate('x', 2),
+    pgate('rxx', [0, 1], 0.5), pgate('ryy', [0, 1], 0.5), pgate('rzz', [0, 1], 0.5),
+    pgate('rxx', [2, 3], 0.5), pgate('ryy', [2, 3], 0.5), pgate('rzz', [2, 3], 0.5),
+    pgate('rxx', [1, 2], 0.5), pgate('ryy', [1, 2], 0.5), pgate('rzz', [1, 2], 0.5)] },
+  xy_exchange4: { group: 'Variational, Chemistry & Many-Body', name: 'XY Magnon Spin-Exchange · 4q (iSWAP/Rxx+Ryy)', qubits: 4, ops: [
+    gate('x', 0), gate('iswap', 0, 1), pgate('rxx', [1, 2], 0.6), pgate('ryy', [1, 2], 0.6), gate('iswap', 2, 3)] },
+  rcs4: { group: 'Variational, Chemistry & Many-Body', name: 'Random Circuit Sampling · 4q √X–CZ (Arute)', qubits: 4, ops: [
+    gate('sx', 0), gate('h', 1), gate('t', 2), gate('sx', 3), gate('cz', 0, 1), gate('cz', 2, 3),
+    gate('t', 0), gate('sx', 1), gate('sx', 2), gate('h', 3), gate('cz', 1, 2), gate('cz', 0, 3),
+    gate('h', 0), gate('t', 1), gate('h', 2), gate('t', 3)] },
+  qcnn4: { group: 'Variational, Chemistry & Many-Body', name: 'Quantum CNN (QCNN) · 4q Conv + Pool (Cong)', qubits: 4, ops: [
+    pgate('ry', [0], 0.8), pgate('ry', [1], 0.5), pgate('ry', [2], 0.8), pgate('ry', [3], 0.5),
+    gate('cx', 0, 1), pgate('rz', [1], 0.4), gate('cx', 2, 3), pgate('rz', [3], 0.4),
+    pgate('crz', [0, 1], 0.7), pgate('crz', [2, 3], 0.7), gate('cx', 1, 3), pgate('ry', [3], 0.9)] },
 };
+
 export const NOISE_CHANNELS = Object.freeze({
   depolarizing: 'Depolarizing', bit_flip: 'Bit flip', phase_flip: 'Phase flip',
   bit_phase_flip: 'Bit-phase flip', amplitude_damping: 'Amplitude damping', phase_damping: 'Phase damping',
 });
+
 export const DYNAMICS_TEMPLATES = {
-  rabi: { name: 'Rabi oscillation', omega: 1, detuning: 0, frequency: 0, time: 12.5663706144, steps: 200, t1: 0, t2: 0, initial: 0 },
-  relaxation: { name: 'Excited-state relaxation', omega: 0, detuning: 0, frequency: 0, time: 10, steps: 200, t1: 4, t2: 6, initial: 1 },
-  ramsey_detuned: { name: 'Detuned damped Rabi (Δ=1.5)', omega: 2, detuning: 1.5, frequency: 0, time: 12, steps: 300, t1: 12, t2: 8, initial: 0 },
-  dephasing: { name: 'Pure T2 dephasing (no T1)', omega: 1.2, detuning: 0.4, frequency: 0, time: 10, steps: 240, t1: 0, t2: 3, initial: 0 },
+  // ── Canonical Open-Quantum-System Regimes ─────────────────────────────────
+  rabi: { group: 'Canonical Open-System Regimes', name: 'Resonant Rabi oscillation (ideal)', omega: 1, detuning: 0, frequency: 0, time: 12.5663706144, steps: 200, t1: 0, t2: 0, initial: 0 },
+  ramsey_detuned: { group: 'Canonical Open-System Regimes', name: 'Detuned damped Rabi (Δ=1.5)', omega: 2, detuning: 1.5, frequency: 0, time: 12, steps: 300, t1: 12, t2: 8, initial: 0 },
+  rabi_strong: { group: 'Canonical Open-System Regimes', name: 'Strong-drive dressed Rabi (Ω=12)', omega: 12, detuning: 0, frequency: 0, time: 4, steps: 400, t1: 20, t2: 12, initial: 0 },
+  rabi_overdamped: { group: 'Canonical Open-System Regimes', name: 'Overdamped weak-drive Rabi (Ω < 1/T2)', omega: 0.5, detuning: 0, frequency: 0, time: 12, steps: 300, t1: 2, t2: 1, initial: 0 },
+  relaxation: { group: 'Canonical Open-System Regimes', name: 'Excited-state T1 relaxation (|1⟩→|0⟩)', omega: 0, detuning: 0, frequency: 0, time: 10, steps: 200, t1: 4, t2: 6, initial: 1 },
+  ramsey_fid: { group: 'Canonical Open-System Regimes', name: 'Ramsey detuned coherence decay (T2*=3.5µs)', omega: 2, detuning: 3, frequency: 0, time: 10, steps: 400, t1: 40, t2: 3.5, initial: 0 },
+  dephasing: { group: 'Canonical Open-System Regimes', name: 'Pure T2 dephasing (no T1)', omega: 1.2, detuning: 0.4, frequency: 0, time: 10, steps: 240, t1: 0, t2: 3, initial: 0 },
+  zeno_freeze: { group: 'Canonical Open-System Regimes', name: 'Quantum Zeno strong-dephasing freeze (T2=0.25µs)', omega: 2, detuning: 0, frequency: 0, time: 6, steps: 300, t1: 0, t2: 0.25, initial: 0 },
+
+  // ── Driven & Floquet Quantum Dynamics ─────────────────────────────────────
+  floquet_ac: { group: 'Driven & Floquet Dynamics', name: 'AC-modulated Floquet drive (ω=2.5)', omega: 3, detuning: 0.5, frequency: 2.5, time: 12, steps: 400, t1: 30, t2: 20, initial: 0 },
+  floquet_subharmonic: { group: 'Driven & Floquet Dynamics', name: 'Subharmonic parametric Floquet (ω=1.0)', omega: 4, detuning: 2, frequency: 1.0, time: 12, steps: 500, t1: 0, t2: 0, initial: 0 },
+  bloch_siegert: { group: 'Driven & Floquet Dynamics', name: 'Ultrastrong Bloch–Siegert modulated drive', omega: 6, detuning: 1, frequency: 3, time: 8, steps: 400, t1: 50, t2: 30, initial: 0 },
+  detuned_fast: { group: 'Driven & Floquet Dynamics', name: 'Fast off-resonant Rabi beating (Ω=5, Δ=3)', omega: 5, detuning: 3, frequency: 0, time: 8, steps: 450, t1: 40, t2: 25, initial: 0 },
+
+  // ── Calibrated Hardware Qubit Modalities (2024–2026) ──────────────────────
+  ibm_heron: { group: 'Calibrated Hardware Qubits', name: 'IBM Heron r2 Transmon (T1=250µs, T2=150µs)', omega: 1.5, detuning: 0.2, frequency: 0, time: 20, steps: 300, t1: 250, t2: 150, initial: 0 },
+  google_willow: { group: 'Calibrated Hardware Qubits', name: 'Google Willow Transmon (T1=70µs, T2=90µs)', omega: 2.0, detuning: 0.15, frequency: 0, time: 16, steps: 300, t1: 70, t2: 90, initial: 0 },
+  rigetti_ankaa: { group: 'Calibrated Hardware Qubits', name: 'Rigetti Ankaa-3 Coupler (T1=35µs, T2=25µs)', omega: 1.8, detuning: 0.3, frequency: 0, time: 16, steps: 300, t1: 35, t2: 25, initial: 0 },
+  fluxonium: { group: 'Calibrated Hardware Qubits', name: 'Heavy Fluxonium Qubit (T1=800µs, T2=400µs)', omega: 1.2, detuning: 0.1, frequency: 0, time: 25, steps: 300, t1: 800, t2: 400, initial: 0 },
+  purcell_cavity: { group: 'Calibrated Hardware Qubits', name: 'Purcell-limited lossy cQED cavity (T1=2.5µs)', omega: 1.5, detuning: 0.5, frequency: 0, time: 10, steps: 250, t1: 2.5, t2: 4, initial: 1 },
+  quantinuum_h2: { group: 'Calibrated Hardware Qubits', name: 'Quantinuum H2 Trapped-Ion (T1=5ms, T2=2ms)', omega: 1.0, detuning: 0.05, frequency: 0, time: 25, steps: 300, t1: 5000, t2: 2000, initial: 0 },
+  quera_rydberg: { group: 'Calibrated Hardware Qubits', name: 'QuEra Rydberg Tweezer Drive (Ω=8, T2=12µs)', omega: 8.0, detuning: 0.5, frequency: 0, time: 6, steps: 400, t1: 80, t2: 12, initial: 0 },
+  silicon_spin: { group: 'Calibrated Hardware Qubits', name: 'Si/SiGe Electron Spin Qubit (T1=1ms, T2=20µs)', omega: 2.5, detuning: 0.4, frequency: 0, time: 14, steps: 350, t1: 1000, t2: 20, initial: 0 },
+  diamond_nv: { group: 'Calibrated Hardware Qubits', name: 'Diamond NV⁻ Center 300 K (T1=5ms, T2=100µs)', omega: 1.5, detuning: 0.2, frequency: 0, time: 20, steps: 300, t1: 5000, t2: 100, initial: 0 },
+  thermal_300k: { group: 'Calibrated Hardware Qubits', name: 'Unshielded 300 K Thermal Collapse (T2=0.15µs)', omega: 1.0, detuning: 0.5, frequency: 0, time: 3, steps: 250, t1: 0.4, t2: 0.15, initial: 1 },
 };
 
 function numberIn(value, min, max, label, integer = false) {

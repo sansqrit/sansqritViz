@@ -11,14 +11,27 @@
  *   5. Velocity-Verlet + Langevin Thermostat Molecular Dynamics (MD) & Force/HOMO-LUMO Calculator
  */
 
-// ── 1. Real Calibrated Hardware Profiles (2025–2026 Industry Benchmarks) ─────
+// ── 1. Real Calibrated Hardware Profiles (2024–2026 Industry Benchmarks) ─────
 export const HARDWARE_PROFILES = [
   { id: 'ideal', name: 'Ideal Unitary (0 K · No Noise)', tempK: 0.001, t1Us: 1e9, t2Us: 1e9, p1q: 0, p2q: 0, gate1Ns: 20, gate2Ns: 40, readoutErr: 0, anharmMhz: -300, connectivity: 'All-to-All' },
-  { id: 'ibm_heron', name: 'IBM Heron r2 (15 mK · T1=250µs · p2q=0.3%)', tempK: 0.015, t1Us: 250, t2Us: 150, p1q: 0.0003, p2q: 0.003, gate1Ns: 32, gate2Ns: 68, readoutErr: 0.012, anharmMhz: -310, connectivity: 'Heavy-Hex' },
-  { id: 'google_willow', name: 'Google Willow (15 mK · T1=70µs · p2q=0.14%)', tempK: 0.015, t1Us: 70, t2Us: 90, p1q: 0.00035, p2q: 0.0014, gate1Ns: 25, gate2Ns: 34, readoutErr: 0.007, anharmMhz: -210, connectivity: '2D Grid' },
-  { id: 'quantinuum_h2', name: 'Quantinuum H2 Ion (All-to-All · T2=2s · p2q=0.1%)', tempK: 0.005, t1Us: 1e7, t2Us: 2e6, p1q: 0.00003, p2q: 0.001, gate1Ns: 10000, gate2Ns: 25000, readoutErr: 0.002, anharmMhz: -1e5, connectivity: 'All-to-All QCCD' },
-  { id: 'quera_atom', name: 'QuEra Neutral Atom (T2=1.5s · p2q=0.45%)', tempK: 0.001, t1Us: 5e6, t2Us: 1.5e6, p1q: 0.0005, p2q: 0.0045, gate1Ns: 500, gate2Ns: 1000, readoutErr: 0.01, anharmMhz: -5000, connectivity: 'Reconfigurable' },
-  { id: 'room_temp', name: 'Unshielded 300 K (Thermal Collapse)', tempK: 300, t1Us: 0.4, t2Us: 0.15, p1q: 0.04, p2q: 0.12, gate1Ns: 32, gate2Ns: 68, readoutErr: 0.18, anharmMhz: -300, connectivity: 'Thermal Bath' },
+  { id: 'ibm_heron', name: 'IBM Heron r2 (156q · 15 mK · T1=250µs · p2q=0.3%)', tempK: 0.015, t1Us: 250, t2Us: 150, p1q: 0.0003, p2q: 0.003, gate1Ns: 32, gate2Ns: 68, readoutErr: 0.012, anharmMhz: -310, connectivity: 'Heavy-Hex' },
+  { id: 'ibm_eagle', name: 'IBM Eagle r3 (127q · 15 mK · T1=200µs · p2q=0.75%)', tempK: 0.015, t1Us: 200, t2Us: 120, p1q: 0.0004, p2q: 0.0075, gate1Ns: 60, gate2Ns: 450, readoutErr: 0.018, anharmMhz: -340, connectivity: 'Heavy-Hex (ECR)' },
+  { id: 'google_willow', name: 'Google Willow (105q · 15 mK · T1=70µs · p2q=0.14%)', tempK: 0.015, t1Us: 70, t2Us: 90, p1q: 0.00035, p2q: 0.0014, gate1Ns: 25, gate2Ns: 34, readoutErr: 0.007, anharmMhz: -210, connectivity: '2D Grid (Below QEC Threshold)' },
+  { id: 'google_sycamore', name: 'Google Sycamore (70q · 15 mK · T1=22µs · p2q=0.55%)', tempK: 0.015, t1Us: 22, t2Us: 25, p1q: 0.0011, p2q: 0.0055, gate1Ns: 25, gate2Ns: 32, readoutErr: 0.025, anharmMhz: -210, connectivity: '2D Grid' },
+  { id: 'rigetti_ankaa', name: 'Rigetti Ankaa-3 (84q · 12 mK · T1=35µs · p2q=0.5%)', tempK: 0.012, t1Us: 35, t2Us: 28, p1q: 0.0008, p2q: 0.005, gate1Ns: 40, gate2Ns: 72, readoutErr: 0.02, anharmMhz: -240, connectivity: 'Square Tunable Coupler' },
+  { id: 'iqm_garnet', name: 'IQM Garnet (20q · 10 mK · T1=45µs · p2q=0.4%)', tempK: 0.010, t1Us: 45, t2Us: 38, p1q: 0.0006, p2q: 0.004, gate1Ns: 28, gate2Ns: 55, readoutErr: 0.015, anharmMhz: -230, connectivity: 'Square Lattice' },
+  { id: 'aws_ocelot_cat', name: 'AWS Ocelot Bosonic Cat (Biased Noise · T_bit=1s)', tempK: 0.015, t1Us: 1e6, t2Us: 20, p1q: 0.001, p2q: 0.003, gate1Ns: 80, gate2Ns: 220, readoutErr: 0.01, anharmMhz: -150, connectivity: 'Cat-Transmon Linear' },
+  { id: 'alice_bob_cat', name: 'Alice & Bob Bosonic Cat (Biased · T_bit=10s)', tempK: 0.015, t1Us: 1e7, t2Us: 15, p1q: 0.0012, p2q: 0.0035, gate1Ns: 100, gate2Ns: 250, readoutErr: 0.012, anharmMhz: -140, connectivity: '1D Rep-Code Cat' },
+  { id: 'fluxonium_lab', name: 'Heavy Fluxonium Research Qubit (T1=1ms · p2q=0.15%)', tempK: 0.010, t1Us: 1000, t2Us: 500, p1q: 0.00008, p2q: 0.0015, gate1Ns: 20, gate2Ns: 60, readoutErr: 0.006, anharmMhz: 2800, connectivity: 'High-Anharmonicity SC' },
+  { id: 'quantinuum_h2', name: 'Quantinuum H2-1 Ion (56q · All-to-All · p2q=0.1%)', tempK: 0.005, t1Us: 1e7, t2Us: 2e6, p1q: 0.00003, p2q: 0.001, gate1Ns: 10000, gate2Ns: 25000, readoutErr: 0.002, anharmMhz: -1e5, connectivity: 'All-to-All QCCD' },
+  { id: 'ionq_forte', name: 'IonQ Forte Enterprise (36q · All-to-All · p2q=0.4%)', tempK: 0.005, t1Us: 1e7, t2Us: 1e6, p1q: 0.0002, p2q: 0.004, gate1Ns: 15000, gate2Ns: 200000, readoutErr: 0.005, anharmMhz: -1e5, connectivity: 'All-to-All Chain' },
+  { id: 'oxford_ionics', name: 'Oxford Ionics Electronic Trap (p1q=0.0002% · p2q=0.03%)', tempK: 0.005, t1Us: 1e7, t2Us: 5e6, p1q: 0.000002, p2q: 0.0003, gate1Ns: 8000, gate2Ns: 40000, readoutErr: 0.001, anharmMhz: -1e5, connectivity: 'Electronic QCCD' },
+  { id: 'quera_atom', name: 'QuEra Aquila Neutral Atom (256q · T2=1.5s · p2q=0.45%)', tempK: 0.001, t1Us: 5e6, t2Us: 1.5e6, p1q: 0.0005, p2q: 0.0045, gate1Ns: 500, gate2Ns: 1000, readoutErr: 0.01, anharmMhz: -5000, connectivity: 'Reconfigurable Tweezers' },
+  { id: 'atom_computing', name: 'Atom Computing Yb-171 (1225q · T2=40s · p2q=0.4%)', tempK: 0.001, t1Us: 4e7, t2Us: 4e7, p1q: 0.0004, p2q: 0.004, gate1Ns: 600, gate2Ns: 1200, readoutErr: 0.008, anharmMhz: -5000, connectivity: 'Optical Tweezer 2D' },
+  { id: 'pasqal_fresnel', name: 'Pasqal Fresnel Neutral Atom (100q · Rydberg Analog/Digital)', tempK: 0.001, t1Us: 3e6, t2Us: 1e6, p1q: 0.0006, p2q: 0.006, gate1Ns: 500, gate2Ns: 1100, readoutErr: 0.015, anharmMhz: -5000, connectivity: '2D Arbitrary Register' },
+  { id: 'silicon_spin', name: 'Si/SiGe Semiconductor Spin Qubit (100 mK · p2q=0.4%)', tempK: 0.10, t1Us: 1e5, t2Us: 40, p1q: 0.0005, p2q: 0.004, gate1Ns: 80, gate2Ns: 120, readoutErr: 0.015, anharmMhz: -1e4, connectivity: 'CMOS 2D Dot Array' },
+  { id: 'delft_nv', name: 'Diamond NV⁻ Center Spin (4 K · Carbon-13 Memory T2=1s)', tempK: 4.0, t1Us: 1e7, t2Us: 1e6, p1q: 0.0008, p2q: 0.008, gate1Ns: 120, gate2Ns: 500, readoutErr: 0.02, anharmMhz: -2870, connectivity: 'Star Nuclear Register' },
+  { id: 'room_temp', name: 'Unshielded 300 K (Thermal Decoherence Collapse)', tempK: 300, t1Us: 0.4, t2Us: 0.15, p1q: 0.04, p2q: 0.12, gate1Ns: 32, gate2Ns: 68, readoutErr: 0.18, anharmMhz: -300, connectivity: 'Thermal Bath' },
 ];
 
 export function getHardwareProfile(id) {
@@ -77,8 +90,9 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
   let spins = spinOffsets.map(() => [0, 0, 1]);
 
   // Prepare initial state depending on calibration sequence
-  if (seq === 'ramsey' || seq === 'hahn_echo') {
-    // Initial pi/2 pulse rotates |0> -> |+y> on equator (0, 1, 0)
+  const isDD = seq === 'hahn_echo' || seq === 'cpmg4' || seq === 'cpmg8' || seq === 'xy4';
+  if (seq === 'ramsey' || isDD || seq === 'spin_lock') {
+    // Initial pi/2 pulse rotates |0> -> |+x> on equator (1, 0, 0)
     spins = spins.map(() => [1, 0, 0]);
   } else if (seq === 't1_decay') {
     // Initial pi pulse prepares |1> at South Pole (0, 0, -1)
@@ -88,8 +102,14 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
   const frames = [];
   const curve = [];
   const pulses = [];
-  let echoed = false;
   const midStep = Math.floor(steps / 2);
+  // Compute multi-pulse refocusing step indices for Hahn Echo, CPMG-4, CPMG-8, and XY-4
+  const ddSteps = seq === 'hahn_echo' ? [[midStep, 'x']]
+    : seq === 'cpmg4' ? [20, 60, 100, 140].map(i => [i, 'x'])
+    : seq === 'cpmg8' ? [10, 30, 50, 70, 90, 110, 130, 150].map(i => [i, 'x'])
+    : seq === 'xy4' ? [[20, 'x'], [60, 'y'], [100, 'x'], [140, 'y']]
+    : [];
+  const ddMap = new Map(ddSteps);
 
   for (let s = 0; s <= steps; s++) {
     const t = s * dt;
@@ -100,13 +120,19 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
       const env = pulseShape === 'square' ? 1.0 : Math.exp(-Math.pow((u - 0.5) / 0.32, 2));
       const dEnv = pulseShape === 'drag' ? -2 * ((u - 0.5) / (0.32 * 0.32)) * env * 0.14 : 0;
       pI = env; pQ = dEnv; pGlow = env;
-    } else if (seq === 'hahn_echo') {
-      const gStart = Math.exp(-Math.pow((u - 0.02) / 0.022, 2)) * 0.65;
-      const gMid = Math.exp(-Math.pow((u - 0.5) / 0.028, 2)) * 1.0;
-      const gEnd = Math.exp(-Math.pow((u - 0.98) / 0.022, 2)) * 0.65;
-      pI = gStart + gMid + gEnd;
-      pQ = pulseShape === 'drag' ? (-2 * ((u - 0.5) / 0.0008) * gMid * 0.009) : 0;
-      pGlow = Math.max(gStart, gMid, gEnd);
+    } else if (seq === 'spin_lock') {
+      pI = 0.72; pQ = 0; pGlow = 0.72;
+    } else if (isDD) {
+      const gStart = Math.exp(-Math.pow((u - 0.02) / 0.02, 2)) * 0.65;
+      const gEnd = Math.exp(-Math.pow((u - 0.98) / 0.02, 2)) * 0.65;
+      let ddI = gStart + gEnd, ddQ = 0, peak = Math.max(gStart, gEnd);
+      for (const [stepIdx, axis] of ddSteps) {
+        const c = stepIdx / steps;
+        const g = Math.exp(-Math.pow((u - c) / 0.02, 2));
+        if (axis === 'y') ddQ += g; else ddI += g;
+        if (g > peak) peak = g;
+      }
+      pI = ddI; pQ = ddQ || (pulseShape === 'drag' ? -0.1 * (u - 0.5) * peak : 0); pGlow = peak;
     } else if (seq === 'ramsey') {
       const gStart = Math.exp(-Math.pow((u - 0.02) / 0.022, 2)) * 0.65;
       const gEnd = Math.exp(-Math.pow((u - 0.98) / 0.022, 2)) * 0.65;
@@ -124,19 +150,20 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
     mx /= nSpins; my /= nSpins; mz /= nSpins;
     const p1 = Math.max(0, Math.min(1, (1 - mz) / 2));
     const coherence = Math.hypot(mx, my);
-    // Signal measured after final readout pi/2 projection for Ramsey/Echo, or P(|1>) for Rabi/T1
-    const signal = (seq === 'ramsey' || seq === 'hahn_echo') ? 0.5 * (1 + mx) : p1;
+    // Signal measured after final readout pi/2 projection for Ramsey/DD/SpinLock, or P(|1>) for Rabi/T1
+    const signal = (seq === 'ramsey' || isDD || seq === 'spin_lock') ? 0.5 * (1 + mx) : p1;
     const envT2 = Math.exp(-t / Math.max(1, effT2));
-    frames.push({ t, avg: [mx, my, mz], spins: spins.map((v) => [...v]), signal, coherence, p1, envT2, pulseGlow: pGlow, piPulseFired: seq === 'hahn_echo' && s >= midStep });
+    frames.push({ t, avg: [mx, my, mz], spins: spins.map((v) => [...v]), signal, coherence, p1, envT2, pulseGlow: pGlow, piPulseFired: isDD && s >= ddSteps[0][0] });
     curve.push({ t: +t.toFixed(2), signal: +signal.toFixed(4), coherence: +coherence.toFixed(4), envT2: +envT2.toFixed(4) });
 
     if (s === steps) break;
 
-    // Hahn Echo refocusing pi-pulse around X-axis right at midpoint tau/2!
-    if (seq === 'hahn_echo' && s === midStep && !echoed) {
-      echoed = true;
-      // 180 deg rotation around X flips (x, y, z) -> (x, -y, -z) — reversing every spin's dephasing angle!
-      spins = spins.map(([x, y, z]) => [x, -y, -z]);
+    // Apply instantaneous π-refocusing pulses for Hahn Echo, CPMG-4, CPMG-8, and XY-4
+    if (ddMap.has(s)) {
+      const axis = ddMap.get(s);
+      spins = axis === 'y'
+        ? spins.map(([x, y, z]) => [-x, y, -z]) // 180° around Y
+        : spins.map(([x, y, z]) => [x, -y, -z]); // 180° around X
     }
 
     // Advance every spin in ensemble via exact RK4 Lindblad integration
@@ -147,17 +174,21 @@ export function solveLindbladCalibration(seq = 'hahn_echo', opts = {}) {
         const dEnv = pulseShape === 'drag' ? -2 * ((uNow - 0.5) / (0.32 * 0.32)) * env * 0.08 : 0;
         return blochStepRK4(sp, dt, omDrive * env, omDrive * dEnv, delta, t1Us, effT2, zEq);
       }
+      if (seq === 'spin_lock') {
+        // Continuous spin-locking along X suppresses static disorder via dressed-state gap
+        return blochStepRK4(sp, dt, omDrive * 2.5, 0, (delta + spinOffsets[idx]) * 0.35, t1Us, effT2 * 1.4, zEq);
+      }
       if (seq === 't1_decay') {
         return blochStepRK4(sp, dt, 0, 0, 0, t1Us, effT2, zEq);
       }
-      // Ramsey or Hahn Echo free evolution under detuning + static disorder
+      // Ramsey or DD free evolution under detuning + static disorder
       return blochStepRK4(sp, dt, 0, 0, delta + spinOffsets[idx], t1Us, effT2, zEq);
     });
   }
 
   // Compute DRAG vs Square/Gaussian |2> leakage metric for anharmonic transmon (alpha = -300 MHz)
   const leakagePct = pulseShape === 'drag' ? 0.02 : pulseShape === 'gaussian' ? 0.45 : 2.85;
-  const echoGain = seq === 'hahn_echo' ? +(frames[steps].coherence / Math.max(0.01, frames[midStep].coherence)).toFixed(2) : 1.0;
+  const echoGain = isDD ? +(frames[steps].coherence / Math.max(0.01, frames[Math.floor(steps / 4)].coherence)).toFixed(2) : 1.0;
   const t2StarUs = +(1 / ((1 / Math.max(1, effT2)) + disorderMhz * 1.4)).toFixed(1);
 
   return {
@@ -202,19 +233,31 @@ function fft1D(re, im, invert = false) {
 }
 
 export const TDSE_POTENTIALS = [
-  { id: 'single_barrier', name: 'Single Tunneling Barrier', desc: 'Gaussian wavepacket strikes a finite barrier V₀; splits into real reflected and tunneled wavepackets.' },
-  { id: 'double_barrier', name: 'Double Barrier (Resonant Tunneling!)', desc: 'Two parallel barriers create Fabry-Pérot quasibound resonance states transmitting waves through both walls.' },
-  { id: 'double_well', name: 'Double-Well Quantum Tunneling', desc: 'Particle starts in the left well and coherently tunnels back and forth through the central barrier.' },
-  { id: 'harmonic', name: 'Quantum Harmonic Oscillator', desc: 'Displaced coherent state oscillating cleanly inside V(x) = ½kx² while conserving minimum uncertainty Δx·Δp = 0.5.' },
+  { id: 'single_barrier', name: 'Single Tunneling Barrier', desc: 'Gaussian wavepacket strikes a finite rectangular barrier V₀; splits into real reflected and tunneled wavepackets.' },
+  { id: 'double_barrier', name: 'Double Barrier (Fabry–Pérot Resonant Tunneling)', desc: 'Two parallel barriers create quasibound Fabry–Pérot resonance states transmitting waves through both walls.' },
+  { id: 'triple_barrier', name: 'Triple-Barrier Superlattice Miniband', desc: 'Three periodic barriers mimic a semiconductor quantum-well superlattice with resonant miniband transmission.' },
+  { id: 'double_well', name: 'Symmetric Double-Well (Ammonia Inversion)', desc: 'Particle starts in the left well and coherently tunnels back and forth through the central barrier.' },
+  { id: 'asym_double_well', name: 'Asymmetric Double-Well (False Vacuum Decay)', desc: 'Metastable higher-energy false vacuum tunnels into a deeper true-vacuum well (Coleman decay analog).' },
+  { id: 'harmonic', name: 'Quantum Harmonic Oscillator (½kx²)', desc: 'Displaced coherent state oscillating cleanly inside V(x) = ½kx² while conserving minimum uncertainty Δx·Δp = 0.5.' },
+  { id: 'anharmonic_duffing', name: 'Anharmonic Duffing Oscillator (x² + λx⁴)', desc: 'Quartic anharmonicity causes wavepacket dephasing and fractional quantum revivals (transmon/Kerr analog).' },
+  { id: 'morse', name: 'Morse Molecular Vibrational Potential', desc: 'Asymmetric molecular bonding well D_e(1 − e^{−a(x−x₀)})² showing anharmonic wavepacket stretching & dissociation.' },
+  { id: 'eckart', name: 'Eckart Smooth Barrier (V₀ sech² — Exact Analytical)', desc: 'Classic chemical reaction barrier with exact hypergeometric analytical transmission probability.' },
+  { id: 'poschl_teller', name: 'Pöschl–Teller Reflectionless Well (−V₀ sech²)', desc: 'Shape-invariant soliton potential where integer-depth wells become completely reflectionless (T = 1)!' },
+  { id: 'ramsauer_well', name: 'Ramsauer–Townsend Square Well (T=1 Transparency)', desc: 'Attractive finite square well exhibiting destructive reflection interference (100% noble-gas electron transparency).' },
+  { id: 'kronig_penney', name: 'Kronig–Penney Periodic Crystal Lattice', desc: 'Array of periodic barriers showing Bragg reflection, Bloch band-gap filtering and crystal dispersion.' },
   { id: 'step', name: 'Potential Step Scattering', desc: 'Wavepacket encounters a step increase in potential, producing real-time standing interference fringes.' },
+  { id: 'linear_stark', name: 'Linear Stark / Gravity Ramp (Quantum Bouncer)', desc: 'Uniform force V(x) = F·x creates bouncing Airy-function interference fringes against the hard turning point.' },
 ];
 
 export const TDSE_PRESETS = [
   { id: 'split50', label: '50/50 Tunnel Split', pot: 'single_barrier', v0: 4.8, width: 0.7, k0: 3.1 },
   { id: 'resonant', label: 'Resonant Double Barrier', pot: 'double_barrier', v0: 6.0, width: 1.0, k0: 3.0 },
   { id: 'double_well', label: 'Double-Well Tunneling', pot: 'double_well', v0: 3.6, width: 1.0, k0: 0.0 },
+  { id: 'eckart_chem', label: 'Eckart Barrier', pot: 'eckart', v0: 5.0, width: 0.9, k0: 3.2 },
+  { id: 'poschl', label: 'Pöschl–Teller Well', pot: 'poschl_teller', v0: 4.0, width: 1.0, k0: 2.8 },
+  { id: 'kronig', label: 'Kronig–Penney Crystal', pot: 'kronig_penney', v0: 4.5, width: 0.8, k0: 3.2 },
+  { id: 'morse_vib', label: 'Morse Oscillator', pot: 'morse', v0: 5.5, width: 1.0, k0: 0.0 },
   { id: 'harmonic', label: 'Harmonic Coherent', pot: 'harmonic', v0: 4.5, width: 1.0, k0: 0.0 },
-  { id: 'step_fringe', label: 'Step Interference', pot: 'step', v0: 4.2, width: 1.0, k0: 3.1 },
 ];
 
 export class TDSE1DSolver {
@@ -254,14 +297,28 @@ export class TDSE1DSolver {
 
   setPotential(id, { v0 = 4.5, width = 1.0 } = {}) {
     this.potentialId = id;
+    const w = Math.max(0.25, width);
     for (let i = 0; i < this.N; i++) {
       const xi = this.x[i];
       let v = 0;
-      if (id === 'single_barrier') v = Math.abs(xi) <= width / 2 ? v0 : 0;
-      else if (id === 'double_barrier') v = (Math.abs(xi + 1.2) <= width * 0.35 || Math.abs(xi - 1.2) <= width * 0.35) ? v0 : 0;
+      if (id === 'single_barrier') v = Math.abs(xi) <= w / 2 ? v0 : 0;
+      else if (id === 'double_barrier') v = (Math.abs(xi + 1.2) <= w * 0.35 || Math.abs(xi - 1.2) <= w * 0.35) ? v0 : 0;
+      else if (id === 'triple_barrier') v = (Math.abs(xi + 1.8) <= w * 0.25 || Math.abs(xi) <= w * 0.25 || Math.abs(xi - 1.8) <= w * 0.25) ? v0 : 0;
       else if (id === 'double_well') v = 0.16 * Math.pow(xi * xi - 4.0, 2) * (v0 / 4.5);
+      else if (id === 'asym_double_well') v = (0.16 * Math.pow(xi * xi - 4.0, 2) - 0.32 * xi) * (v0 / 4.5);
       else if (id === 'harmonic') v = 0.32 * xi * xi;
+      else if (id === 'anharmonic_duffing') v = 0.20 * xi * xi + 0.045 * Math.pow(xi, 4) * (v0 / 4.5);
+      else if (id === 'morse') { const u = Math.exp(-0.42 * (xi + 1.2)); v = Math.min(18, v0 * Math.pow(1 - u, 2)); }
+      else if (id === 'eckart') { const c = Math.cosh(xi / (w * 0.65)); v = v0 / (c * c); }
+      else if (id === 'poschl_teller') { const c = Math.cosh(xi / (w * 0.75)); v = -v0 / (c * c); }
+      else if (id === 'ramsauer_well') v = Math.abs(xi) <= w * 1.1 ? -v0 * 0.85 : 0;
+      else if (id === 'kronig_penney') {
+        const period = 1.6;
+        const local = ((xi + 8.0) % period) - period * 0.5;
+        v = (xi > -1.2 && xi < 5.2 && Math.abs(local) <= w * 0.22) ? v0 : 0;
+      }
       else if (id === 'step') v = xi > 0 ? v0 * 0.85 : 0;
+      else if (id === 'linear_stark') v = Math.max(0, (xi + 3.5) * v0 * 0.22);
       // Soft edge walls to prevent wrap-around aliasing
       if (Math.abs(xi) > 6.8) v += 14 * Math.pow(Math.abs(xi) - 6.8, 2);
       this.V[i] = v;
@@ -271,9 +328,13 @@ export class TDSE1DSolver {
   reset(id = this.potentialId, opts = {}) {
     const { v0 = 4.8, width = 0.7, k0 = 3.1 } = opts;
     this.setPotential(id, { v0, width });
-    const x0 = (id === 'double_well') ? -2.0 : (id === 'harmonic' ? -2.4 : -3.8);
-    const sig = (id === 'harmonic') ? 0.9 : 0.72;
-    const mom = (id === 'double_well' || id === 'harmonic') ? 0.0 : k0;
+    const bound = ['double_well', 'asym_double_well', 'harmonic', 'anharmonic_duffing', 'morse', 'linear_stark'].includes(id);
+    const x0 = id === 'double_well' || id === 'asym_double_well' ? -2.0
+      : id === 'morse' ? 1.4
+      : id === 'linear_stark' ? 1.6
+      : (id === 'harmonic' || id === 'anharmonic_duffing') ? -2.4 : -3.8;
+    const sig = bound ? 0.85 : 0.72;
+    const mom = bound ? 0.0 : k0;
     let norm2 = 0;
     for (let i = 0; i < this.N; i++) {
       const dx = this.x[i] - x0;
@@ -413,10 +474,17 @@ export class TDSE1DSolver {
 
 // ── 4. Exact 3D Wigner Quasi-Probability Phase-Space Surface W(x, p) ─────────
 export const WIGNER_STATES = [
-  { id: 'cat', name: 'Schrödinger Cat (|α⟩ + |−α⟩)/√2', desc: 'Two coherent lobes with glowing crimson NEGATIVE quantum interference fringes between them—raise Thermal Loss γ to watch non-classicality melt!' },
+  { id: 'cat', name: 'Even Schrödinger Cat (|α⟩ + |−α⟩)/√2', desc: 'Two coherent lobes with glowing crimson NEGATIVE quantum interference fringes between them—raise Thermal Loss γ to watch non-classicality melt!' },
+  { id: 'odd_cat', name: 'Odd Schrödinger Cat (|α⟩ − |−α⟩)/√2', desc: 'Odd-parity bosonic codeword with a deep negative central interference trough W(0,0) < 0.' },
+  { id: 'compass_4cat', name: '4-Component Zurek Quantum Compass (|±α⟩ + |±iα⟩)', desc: 'Four coherent peaks creating sub-Planck checkerboard interference fringes in phase space (Zurek, Nature 2001).' },
   { id: 'fock1', name: 'Single-Photon Fock State |n=1⟩', desc: 'Non-classical donut ring with a deep negative central well W(0,0) = −1/π.' },
-  { id: 'fock2', name: 'Two-Photon Fock State |n=2⟩', desc: 'Concentric positive/negative quantum interference rings in phase space.' },
-  { id: 'squeezed', name: 'Squeezed Vacuum State (r = 0.8)', desc: 'Compresses noise below the Heisenberg shot-noise limit along X (used in LIGO gravitational-wave detectors!).' },
+  { id: 'fock2', name: 'Two-Photon Fock State |n=2⟩', desc: 'Concentric positive/negative Laguerre quantum interference rings in phase space.' },
+  { id: 'fock3', name: 'Three-Photon Fock State |n=3⟩', desc: 'Higher-order Laguerre-polynomial interference ripples with negative central dip W(0,0) = −1/π.' },
+  { id: 'squeezed', name: 'X-Squeezed Vacuum State (r = 0.8)', desc: 'Compresses noise below the Heisenberg shot-noise limit along X (used in LIGO gravitational-wave detectors!).' },
+  { id: 'squeezed_p', name: 'P-Squeezed Vacuum State (r = 0.8)', desc: 'Compresses momentum quadrature fluctuations while anti-squeezing position quadrature.' },
+  { id: 'displaced_squeezed', name: 'Displaced Squeezed State D(α)S(r)|0⟩', desc: 'Phase-squeezed coherent laser pulse shifted to (+α, 0) in quadrature phase space.' },
+  { id: 'binomial_code', name: 'Binomial Bosonic QEC Kitten (|0⟩ + |4⟩)/√2', desc: 'Four-fold symmetric bosonic error-correcting codeword protecting against single-photon cavity loss.' },
+  { id: 'gkp_grid', name: 'GKP Grid Codeword (Gottesman–Kitaev–Preskill)', desc: 'Periodic phase-space lattice of squeezed peaks with alternating negative interference wells for continuous-variable QEC.' },
   { id: 'coherent', name: 'Coherent Laser State |α⟩', desc: 'Strictly positive classical-like minimum-uncertainty Gaussian hill (Negativity = 0.000).' },
 ];
 
@@ -444,11 +512,51 @@ export function evalWignerGrid(stateId = 'cat', opts = {}) {
         const w2 = invPi * (1 - 4 * r2 + 2 * r2 * r2) * Math.exp(-r2);
         const w0 = invPi * Math.exp(-r2);
         w = vis * w2 + (1 - vis) * w0;
+      } else if (stateId === 'fock3') {
+        const w3 = -invPi * (1 - 6 * r2 + 6 * r2 * r2 - (4 / 3) * r2 * r2 * r2) * Math.exp(-r2);
+        const w0 = invPi * Math.exp(-r2);
+        w = vis * w3 + (1 - vis) * w0;
       } else if (stateId === 'squeezed') {
         const sq = Math.exp(0.8 * (1 - loss * 0.8));
         w = invPi * Math.exp(-(x * x * sq * sq + (p * p) / (sq * sq)));
+      } else if (stateId === 'squeezed_p') {
+        const sq = Math.exp(0.8 * (1 - loss * 0.8));
+        w = invPi * Math.exp(-((x * x) / (sq * sq) + p * p * sq * sq));
+      } else if (stateId === 'displaced_squeezed') {
+        const sq = Math.exp(0.75 * (1 - loss * 0.8));
+        const dx = x - alpha * 0.65;
+        w = invPi * Math.exp(-(dx * dx * sq * sq + (p * p) / (sq * sq)));
+      } else if (stateId === 'odd_cat') {
+        const gPlus = Math.exp(-((x - alpha) ** 2 + p * p));
+        const gMinus = Math.exp(-((x + alpha) ** 2 + p * p));
+        const fringe = -2 * vis * Math.exp(-r2) * Math.cos(2 * alpha * p);
+        w = (invPi / Math.max(0.2, 2 * (1 - Math.exp(-2 * alpha * alpha)))) * (gPlus + gMinus + fringe);
+      } else if (stateId === 'compass_4cat') {
+        const a = Math.max(1.1, alpha);
+        const lobes = Math.exp(-((x - a) ** 2 + p * p)) + Math.exp(-((x + a) ** 2 + p * p))
+          + Math.exp(-(x * x + (p - a) ** 2)) + Math.exp(-(x * x + (p + a) ** 2));
+        const center = 2 * vis * Math.exp(-r2) * (Math.cos(2 * a * p) + Math.cos(2 * a * x) + 0.7 * Math.cos(2 * a * x) * Math.cos(2 * a * p));
+        w = (invPi / 4.2) * (lobes + center);
+      } else if (stateId === 'binomial_code') {
+        const theta = Math.atan2(p, x);
+        const w0 = invPi * Math.exp(-r2);
+        const w4 = invPi * (1 - 8 * r2 + 12 * r2 * r2 - (16 / 3) * r2 ** 3 + (2 / 3) * r2 ** 4) * Math.exp(-r2);
+        const cross = vis * invPi * (2 / Math.sqrt(24)) * (r2 * r2) * Math.cos(4 * theta) * Math.exp(-r2);
+        w = 0.5 * (w0 + vis * w4 + (1 - vis) * w0) + cross;
+      } else if (stateId === 'gkp_grid') {
+        const sp = Math.sqrt(Math.PI);
+        const env = Math.exp(-0.18 * r2);
+        let sum = 0;
+        for (let m = -2; m <= 2; m++) {
+          for (let n = -2; n <= 2; n++) {
+            const sgn = ((m * n) & 1) ? -vis : 1;
+            const dx = x - m * sp * 0.85, dp = p - n * sp * 0.85;
+            sum += sgn * Math.exp(-3.4 * (dx * dx + dp * dp));
+          }
+        }
+        w = invPi * 0.85 * env * sum;
       } else {
-        // Schrödinger Cat state (|alpha> + |-alpha>)/sqrt(2) with thermal decoherence visibility `vis`
+        // Even Schrödinger Cat state (|alpha> + |-alpha>)/sqrt(2) with thermal decoherence visibility `vis`
         const gPlus = Math.exp(-((x - alpha) ** 2 + p * p));
         const gMinus = Math.exp(-((x + alpha) ** 2 + p * p));
         const fringe = 2 * vis * Math.exp(-r2) * Math.cos(2 * alpha * p);

@@ -67,7 +67,22 @@ const field = (name, input) => h('label', { class: 'q3d-work-field' }, name, inp
 const option = (value, name, selected) => h('option', { value, selected: value === selected }, name);
 const choose = (label, items, value, onChange) => field(label, h('select', {
   class: 'select', onchange: e => onChange(e.target.value),
-}, items.map(([id, name]) => option(id, name, value))));
+}, items.map(item => Array.isArray(item)
+  ? option(item[0], item[1], value)
+  : h('optgroup', { label: item.group }, item.items.map(([id, name]) => option(id, name, value))))));
+function groupedTemplateOptions(registry, placeholder, filterText = '') {
+  const q = filterText.trim().toLowerCase();
+  const buckets = new Map();
+  for (const [key, item] of Object.entries(registry)) {
+    const g = item.group || 'General';
+    if (q && !item.name.toLowerCase().includes(q) && !g.toLowerCase().includes(q) && !key.toLowerCase().includes(q)) continue;
+    if (!buckets.has(g)) buckets.set(g, []);
+    buckets.get(g).push([key, item.name]);
+  }
+  const total = [...buckets.values()].reduce((s, a) => s + a.length, 0);
+  return [['', q ? `${placeholder} (${total} matching)` : `${placeholder} (${total})`],
+    ...[...buckets.entries()].map(([group, items]) => ({ group, items }))];
+}
 function number(label, value, onChange, { min, max, step = 'any' } = {}) {
   return field(label, h('input', { class: 'input', type: 'number', value, min, max, step,
     oninput: e => onChange(e.target.valueAsNumber) }));
@@ -137,7 +152,7 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
   let openRequest = 0, compareRequest = 0, historyRequest = 0, history = [], historyMessage = '';
   let gateName = 'h', wires = '0', params = '', editor = -1, oldDrafts = [], futureDrafts = [];
   let viewMode = 'scientist', resultView = 'state', playTimer = null, frame = 0, stage = null, vector = null;
-  let playbackSpeed = 350, qasmSource = '', showQasm = false;
+  let playbackSpeed = 350, qasmSource = '', showQasm = false, templateFilter = '', modelFilter = '';
 
   const dock = h('aside', { class: 'q3d-research-dock', 'aria-label': 'Experiment input' });
   const title = h('div', { class: 'q3d-work-toolbar' });
@@ -245,7 +260,18 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
       choose('Workspace mode', [['explore', 'Explore'], ['scientist', 'Scientist'], ['engineer', 'Engineer']], viewMode,
         mode => { viewMode = mode; renderDraft(); renderResult(); }),
       draft.kind === 'circuit' ? [
-        choose('Load template', [['', 'Select a template'], ...Object.entries(CIRCUIT_TEMPLATES).map(([key, item]) => [key, item.name])], '',
+        h('search', field('Filter templates', h('input', {
+          class: 'input', type: 'search', value: templateFilter, placeholder: 'Search 46 circuits (QAOA, QFT, QEC, Ising…)',
+          autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
+          oninput: e => {
+            const pos = e.target.selectionStart;
+            templateFilter = e.target.value;
+            renderDraft();
+            const inp = dock.querySelector('search input');
+            if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
+          },
+        }))),
+        choose('Load template', groupedTemplateOptions(CIRCUIT_TEMPLATES, 'Select a template', templateFilter), '',
           key => { if (key) loadCircuit(CIRCUIT_TEMPLATES[key]); }),
         field('Experiment name', h('input', { class: 'input', value: circuit.name, maxlength: 100,
           oninput: e => setDraft({ circuit: { ...draft.circuit, name: e.target.value } }, false) })),
@@ -277,7 +303,18 @@ export function createResearchStudio(host, ctx, getBenchCircuit) {
             oninput: e => { qasmSource = e.target.value; } })),
           btn('Import into draft', { sm: true, onClick: importQasm })),
       ] : [
-        choose('Load model', [['', 'Select a model'], ...Object.entries(DYNAMICS_TEMPLATES).map(([key, item]) => [key, item.name])], '',
+        h('search', field('Filter dynamics models', h('input', {
+          class: 'input', type: 'search', value: modelFilter, placeholder: 'Search 22 models (Heron, Willow, Floquet, Zeno…)',
+          autocorrect: 'off', autocapitalize: 'none', spellcheck: 'false',
+          oninput: e => {
+            const pos = e.target.selectionStart;
+            modelFilter = e.target.value;
+            renderDraft();
+            const inp = dock.querySelector('search input');
+            if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch {} }
+          },
+        }))),
+        choose('Load model', groupedTemplateOptions(DYNAMICS_TEMPLATES, 'Select a model', modelFilter), '',
           key => { if (key) setDraft({ dynamics: clone(DYNAMICS_TEMPLATES[key]) }); }),
         field('Experiment name', h('input', { class: 'input', value: dyn.name, maxlength: 100,
           oninput: e => setDraft({ dynamics: { ...draft.dynamics, name: e.target.value } }, false) })),
