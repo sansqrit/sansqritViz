@@ -552,3 +552,71 @@ export function wavelengthToColor(nm) {
   else { r = 0.65; g = 0.15; b = 0.18; }
   return `rgb(${Math.round(r * 255)},${Math.round(g * 255)},${Math.round(b * 255)})`;
 }
+
+// ── Two-Orbital Quantum Superposition & GPU Morph Buffer Builder ─────────────
+export const SUPERPOSITION_PRESETS = [
+  { id: 'none', name: 'Single Eigenstate ψ(n,ℓ,m)', a: null, b: null, omega: 0 },
+  { id: 'dipole', name: '1s + 2pz Oscillating Electric Dipole', a: [1, 0, 0], b: [2, 1, 0], omega: 2.2 },
+  { id: 'quad', name: '2s + 3dz² Breathing Quadrupole', a: [2, 0, 0], b: [3, 2, 0], omega: 1.8 },
+  { id: 'current', name: '2px + i·2py Rotating Ring Current', a: [2, 1, 1], b: [2, 1, -1], omega: 2.8 },
+  { id: 'd_beat', name: '3dz² + 3dxy Quantum Beat', a: [3, 2, 0], b: [3, 2, -2], omega: 2.4 },
+];
+
+/**
+ * Pack two 8-float point clouds into one 12-float GPU morph buffer [x1,y1,z1, x2,y2,z2, r,g,b,a, size, phase]
+ * so the WebGL vertex shader smoothly oscillates/morphs 20,000+ particles at 60 FPS with zero CPU stutter.
+ */
+export function packMorphClouds(cloudA, cloudB) {
+  const count = Math.min(cloudA.count, cloudB.count);
+  const out = new Float32Array(count * 12);
+  for (let i = 0; i < count; i++) {
+    const s = i * 8, d = i * 12;
+    out[d] = cloudA.packed[s];
+    out[d + 1] = cloudA.packed[s + 1];
+    out[d + 2] = cloudA.packed[s + 2];
+    out[d + 3] = cloudB.packed[s];
+    out[d + 4] = cloudB.packed[s + 1];
+    out[d + 5] = cloudB.packed[s + 2];
+    // Blend color cleanly from both orbitals
+    out[d + 6] = 0.55 * cloudA.packed[s + 3] + 0.45 * cloudB.packed[s + 3];
+    out[d + 7] = 0.55 * cloudA.packed[s + 4] + 0.45 * cloudB.packed[s + 4];
+    out[d + 8] = 0.55 * cloudA.packed[s + 5] + 0.45 * cloudB.packed[s + 5];
+    out[d + 9] = Math.max(cloudA.packed[s + 6], cloudB.packed[s + 6]);
+    out[d + 10] = 0.5 * (cloudA.packed[s + 7] + cloudB.packed[s + 7]);
+    out[d + 11] = (i * 0.6180339) % 1;
+  }
+  return { packed: out, count };
+}
+
+/**
+ * Grotrian energy-level diagram model with live Zeeman magnetic sub-level splitting (2l + 1 sublevels).
+ */
+export function grotrianLevels(el, bFieldT = 0) {
+  const muB = 5.78838e-5; // eV / T
+  const rungs = [
+    { n: 1, l: 0, label: '1s' },
+    { n: 2, l: 0, label: '2s' },
+    { n: 2, l: 1, label: '2p' },
+    { n: 3, l: 0, label: '3s' },
+    { n: 3, l: 1, label: '3p' },
+    { n: 3, l: 2, label: '3d' },
+    { n: 4, l: 0, label: '4s' },
+    { n: 4, l: 1, label: '4p' },
+  ];
+  return rungs.map((rg) => {
+    // Screened quantum-defect energy relative to ionization threshold
+    const baseEv = -(el.ieEv * Math.pow(el.config.valenceN / (rg.n + rg.l * 0.08), 2));
+    const sublevels = [];
+    for (let m = -rg.l; m <= rg.l; m++) {
+      sublevels.push({ m, energyEv: +(baseEv + muB * m * bFieldT).toFixed(4) });
+    }
+    return { ...rg, energyEv: +baseEv.toFixed(3), sublevels };
+  });
+}
+
+// ── Live Animated 3D Chemical Reactions (Quantum Atom Classic inspired) ──────
+export const CHEMICAL_REACTIONS = [
+  { id: 'h2_form', name: 'H + H → H₂ (Covalent Synthesis)', bondId: 'h2_sigma', rStart: 3.1, rEnd: 0.74, barrierEv: 0.15, deltaHEv: -4.52, desc: 'Two isolated 1s hydrogen atoms approach, overlap constructively, release a 4.52 eV photon, and lock into a bound σ covalent molecule.' },
+  { id: 'nacl_harpoon', name: 'Na + Cl → Na⁺Cl⁻ (Ionic Harpoon)', bondId: 'nacl_ionic', rStart: 3.3, rEnd: 2.36, barrierEv: 0.08, deltaHEv: -4.26, desc: 'Below the harpoon crossing radius (~2.9 Å), Sodium’s 3s electron jumps to Chlorine, turning neutral atoms into strongly attracting Na⁺Cl⁻ ions.' },
+  { id: 'h2o_combust', name: '2H + O → H₂O (Bent VSEPR Formation)', bondId: 'h2o_vsepr', rStart: 2.6, rEnd: 0.96, barrierEv: 0.65, deltaHEv: -9.51, desc: 'Hydrogen atoms bond to Oxygen’s 2p orbitals while two lone pairs compress the geometry into the 104.5° bent water molecule.' },
+];

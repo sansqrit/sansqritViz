@@ -337,119 +337,203 @@ export function sampleShotsFromProbs(probs, n, shots = 1024, seed = 7) {
 }
 
 /**
- * Draw Mode 3A: 3D Quantum Optical Bench (SimOli-inspired, native Sansqrit palette).
+ * Draw Mode 3A: Continuous Animated 3D Quantum Optical Bench (SimOli QVL-12 + QuTiP inspired).
+ * Supports fractional `stepPos` (0..ops.length) for smooth gliding Bloch spheres, geodesic
+ * rotation arcs, QuTiP trajectory trails, laser gate pulses, stage zone carpets, crackling
+ * 3D entanglement lightning, live thermal arrow jitter, and 3D probability pillars!
  */
-export function drawOpticalBench3D(stage, sim, stepIdx, animT, collapsedBits = null) {
-  const { pal } = stage.beginFrame();
+export function drawOpticalBench3D(stage, sim, stepPos, animT, collapsedBits = null, zones = []) {
+  const { pal } = stage.beginFrame({ time: animT });
   stage.clearParticles();
+  stage.clearMesh();
   const n = sim.n;
   const ops = sim.ops;
-  const cur = sim.steps[Math.min(stepIdx, sim.steps.length - 1)];
-  const cols = Math.max(4, Math.min(18, ops.length + 1));
-  const benchLen = Math.max(7.2, cols * 0.92);
-  const railSpan = (n - 1) * 1.45;
-  const xStart = -benchLen / 2 + 0.6;
-  const xStep = (benchLen - 1.4) / Math.max(1, ops.length);
+  const maxS = sim.steps.length - 1;
+  const clampedPos = Math.max(0, Math.min(maxS, stepPos));
+  const k0 = Math.floor(clampedPos);
+  const k1 = Math.min(maxS, k0 + 1);
+  const frac = clampedPos - k0;
+  // Smooth ease-in-out for geodesic rotation
+  const ease = frac * frac * (3 - 2 * frac);
+  const s0 = sim.steps[k0];
+  const s1 = sim.steps[k1];
+  const cur = frac > 0.5 ? s1 : s0;
 
-  // Subtle floor grid & sleek optical bench slab
-  stage.floorGrid(-1.6, 8, 1.5, pal);
-  const slabFill = pal.dark ? 'rgba(18,36,64,0.68)' : 'rgba(220,235,248,0.85)';
-  const slabStroke = pal.dark ? 'rgba(56,189,248,0.34)' : 'rgba(3,105,161,0.32)';
+  const cols = Math.max(4, Math.min(20, ops.length + 1));
+  const benchLen = Math.max(7.6, cols * 0.88);
+  const railSpan = (n - 1) * 1.48;
+  const xStart = -benchLen / 2 + 0.65;
+  const xStep = (benchLen - 1.6) / Math.max(1, ops.length);
+
+  // Subtle floor grid & sleek angled optical bench slab
+  stage.floorGrid(-1.62, 9, 1.5, pal);
+  const slabFill = pal.dark ? 'rgba(15,32,58,0.74)' : 'rgba(222,237,249,0.88)';
+  const slabStroke = pal.dark ? 'rgba(56,189,248,0.38)' : 'rgba(3,105,161,0.34)';
   stage.poly3D([
-    [-benchLen / 2 - 0.5, -0.82, -railSpan / 2 - 1.0],
-    [benchLen / 2 + 0.5, -0.82, -railSpan / 2 - 1.0],
-    [benchLen / 2 + 0.5, -0.82, railSpan / 2 + 1.0],
-    [-benchLen / 2 - 0.5, -0.82, railSpan / 2 + 1.0],
-  ], slabFill, slabStroke, 1.5);
+    [-benchLen / 2 - 0.6, -0.82, -railSpan / 2 - 1.05],
+    [benchLen / 2 + 1.1, -0.82, -railSpan / 2 - 1.05],
+    [benchLen / 2 + 1.1, -0.82, railSpan / 2 + 1.05],
+    [-benchLen / 2 - 0.6, -0.82, railSpan / 2 + 1.05],
+  ], slabFill, slabStroke, 1.6);
 
-  // Draw glowing qubit rails & animated pulse packets
-  const activeX = stepIdx === 0 ? xStart - 0.35 : xStart + (stepIdx - 0.5) * xStep;
+  // Color-coded shaded Stage Zone Carpets (Superposition / Oracle / Diffuser)
+  for (const z of (zones || [])) {
+    if (z.from >= ops.length) continue;
+    const zx1 = xStart + Math.max(0, z.from) * xStep + 0.04;
+    const zx2 = xStart + (Math.min(ops.length - 1, z.to) + 1) * xStep - 0.04;
+    stage.poly3D([
+      [zx1, -0.80, -railSpan / 2 - 0.72],
+      [zx2, -0.80, -railSpan / 2 - 0.72],
+      [zx2, -0.80, railSpan / 2 + 0.72],
+      [zx1, -0.80, railSpan / 2 + 0.72],
+    ], hexToRgba(z.color || pal.primary, pal.dark ? 0.16 : 0.12), hexToRgba(z.color || pal.primary, 0.45), 1.1);
+    stage.label3D([(zx1 + zx2) / 2, -0.78, -railSpan / 2 - 0.92], z.label, z.color || pal.primary, { bold: true, size: 10 });
+  }
+
+  // Smoothly gliding active X coordinate along the bench!
+  const activeX = clampedPos <= 0.001
+    ? xStart - 0.35
+    : xStart + (clampedPos - 0.5) * xStep;
+
+  // Draw glowing qubit rails & animated traveling wave pulses
   for (let q = 0; q < n; q++) {
-    const rz = -railSpan / 2 + q * 1.45;
-    stage.line3D([-benchLen / 2 - 0.2, -0.78, rz], [benchLen / 2 + 0.2, -0.78, rz], pal.axis, 2.2);
-    stage.line3D([-benchLen / 2 - 0.2, -0.78, rz], [activeX, -0.78, rz], pal.primary, 2.8);
-    stage.label3D([-benchLen / 2 - 0.72, -0.72, rz], `q[${q}]`, pal.text, { bold: true, size: 12 });
-    // Moving photon/microwave pulse bead traveling along active rail
-    const pulseX = -benchLen / 2 + ((animT * 2.4 + q * 0.4) % Math.max(0.5, activeX + benchLen / 2));
-    if (pulseX <= activeX) {
-      stage.sphere3D([pulseX, -0.78, rz], 0.08, pal.primary, { glow: true });
+    const rz = -railSpan / 2 + q * 1.48;
+    stage.line3D([-benchLen / 2 - 0.25, -0.78, rz], [benchLen / 2 + 0.25, -0.78, rz], pal.axis, 2.2);
+    stage.line3D([-benchLen / 2 - 0.25, -0.78, rz], [activeX, -0.78, rz], pal.primary, 3.0);
+    stage.label3D([-benchLen / 2 - 0.88, -0.72, rz], `q[${q}]`, pal.text, { bold: true, size: 12 });
+    // Multiple animated photon pulses streaming along the active wire
+    for (let k = 0; k < 2; k++) {
+      const span = Math.max(0.5, activeX + benchLen / 2 + 0.25);
+      const px = -benchLen / 2 - 0.25 + ((animT * 2.6 + q * 0.55 + k * span * 0.5) % span);
+      if (px <= activeX) stage.sphere3D([px, -0.78, rz], 0.075, pal.primary, { glow: true });
     }
   }
 
-  // Draw 3D Gate Blocks & Entanglement Bridges along the bench
+  // Draw 3D Gate Cubes, Entanglement Bridges, & Active Laser Pulse Beam
   for (let i = 0; i < ops.length; i++) {
     const op = ops[i];
     const gx = xStart + (i + 0.5) * xStep;
-    const isPast = i < stepIdx;
-    const isCurrent = i === stepIdx - 1;
+    const distToReg = Math.abs(activeX - gx);
+    const isFiring = distToReg < xStep * 0.55 && clampedPos > 0.05;
+    const isPast = i + 0.5 < clampedPos;
     const g = String(op.gate || '').toLowerCase();
     const col = GATE_COLORS[g] || pal.primary;
-    const alpha = isCurrent ? '0.92' : isPast ? '0.68' : '0.28';
-    const fillHex = hexToRgba(col, Number(alpha));
+    const alpha = isFiring ? 0.96 : isPast ? 0.72 : 0.30;
+    const fillHex = hexToRgba(col, alpha);
     const qs = op.qubits || [0];
+    const pulseLift = isFiring ? 0.07 * Math.sin(animT * 18) : 0;
 
     if (qs.length >= 2) {
-      const zMin = -railSpan / 2 + Math.min(...qs) * 1.45;
-      const zMax = -railSpan / 2 + Math.max(...qs) * 1.45;
-      // Glowing vertical + transverse entanglement bridge
-      stage.line3D([gx, -0.52, zMin], [gx, -0.52, zMax], col, isCurrent ? 4.2 : 2.6);
-      if (isCurrent) {
-        stage.line3D([gx, 0.35, zMin], [gx, 0.35, zMax], pal.pink, 3.0, [6, 4]);
+      const zMin = -railSpan / 2 + Math.min(...qs) * 1.48;
+      const zMax = -railSpan / 2 + Math.max(...qs) * 1.48;
+      stage.line3D([gx, -0.52 + pulseLift, zMin], [gx, -0.52 + pulseLift, zMax], col, isFiring ? 4.4 : 2.6);
+      if (isFiring) {
+        stage.lightning3D([gx, -0.35, zMin], [gx, -0.35, zMax], pal.pink, animT, 0.16, 10);
       }
       for (let qi = 0; qi < qs.length; qi++) {
-        const qz = -railSpan / 2 + qs[qi] * 1.45;
+        const qz = -railSpan / 2 + qs[qi] * 1.48;
         if (qi < qs.length - 1 && (g === 'cx' || g === 'cz' || g === 'ccx' || g === 'cp')) {
-          stage.sphere3D([gx, -0.52, qz], isCurrent ? 0.16 : 0.12, col, { glow: isCurrent });
+          stage.sphere3D([gx, -0.52 + pulseLift, qz], isFiring ? 0.17 : 0.12, col, { glow: isFiring });
         } else {
-          stage.box3D([gx, -0.52, qz], 0.44, 0.44, 0.44, fillHex, col, g.toUpperCase(), '#ffffff');
+          stage.box3D([gx, -0.52 + pulseLift, qz], 0.44, 0.44, 0.44, fillHex, col, g.toUpperCase(), '#ffffff');
+        }
+        // Vertical laser control beam firing up into the gliding Bloch sphere!
+        if (isFiring) {
+          stage.line3D([gx, -0.30, qz], [activeX, 0.88, qz], col, 2.4, [4, 4]);
         }
       }
     } else {
-      const qz = -railSpan / 2 + qs[0] * 1.45;
-      stage.box3D([gx, -0.52, qz], 0.46, 0.46, 0.46, fillHex, col, g.toUpperCase(), '#ffffff');
+      const qz = -railSpan / 2 + qs[0] * 1.48;
+      stage.box3D([gx, -0.52 + pulseLift, qz], 0.46, 0.46, 0.46, fillHex, col, g.toUpperCase(), '#ffffff');
+      if (isFiring) {
+        stage.line3D([gx, -0.28, qz], [activeX, 0.88, qz], col, 2.8, [4, 3]);
+      }
     }
   }
 
-  // Draw live 3D Translucent Bloch Spheres hovering above the current step position!
-  const blochX = Math.max(-benchLen / 2 + 0.5, Math.min(benchLen / 2 - 0.5, activeX));
+  // Draw live 3D Translucent Gliding Bloch Spheres with QuTiP Geodesic Trails + Thermal Jitter!
+  const blochX = Math.max(-benchLen / 2 + 0.45, Math.min(benchLen / 2 - 0.35, activeX));
+  const noiseAmp = Math.max(0, 1 - cur.damp.vis) * 0.22;
   for (let q = 0; q < n; q++) {
-    const rz = -railSpan / 2 + q * 1.45;
-    const center = [blochX, 0.88, rz];
-    const R = 0.58;
-    const b = cur.bloch[q];
-    // Support stem
-    stage.line3D([blochX, -0.78, rz], [blochX, 0.28, rz], pal.primary, 1.5, [3, 3]);
-    // Outer translucent Bloch sphere + equator & meridian rings
-    stage.sphere3D(center, R, pal.dark ? 'rgba(56,189,248,0.28)' : 'rgba(3,105,161,0.22)', {
+    const rz = -railSpan / 2 + q * 1.48;
+    const center = [blochX, 0.92, rz];
+    const R = 0.60;
+    const b0 = s0.bloch[q], b1 = s1.bloch[q];
+
+    // Glowing rail pad + vertical beam stem
+    stage.ring3D([blochX, -0.77, rz], 0.28, 'y', pal.primary, 1.8);
+    stage.line3D([blochX, -0.77, rz], [blochX, 0.30, rz], pal.primary, 1.5, [3, 3]);
+
+    // Outer translucent Bloch sphere + rainbow/teal equator & polar axis
+    stage.sphere3D(center, R, pal.dark ? 'rgba(56,189,248,0.28)' : 'rgba(3,105,161,0.20)', {
       translucent: true, stroke: pal.primary, lineWidth: 1.5,
     });
-    stage.ring3D(center, R, 'y', pal.teal, 1.3);
+    stage.ring3D(center, R, 'y', pal.teal, 1.4);
     stage.ring3D(center, R, 'z', pal.axis, 0.9, [3, 3]);
+    stage.line3D([center[0], center[1] - R, center[2]], [center[0], center[1] + R, center[2]], pal.axis, 1.0);
 
-    // State vector arrow (or collapsed classical pole if Read Once was pressed!)
-    let vx = b.x, vy = b.z, vz = b.y; // map quantum Z -> visual Y-up
+    // QuTiP-style glowing 3D historical geodesic trajectory trail across steps 0..k0!
+    if (k0 >= 1 && !collapsedBits) {
+      const trailPts = [];
+      for (let s = 0; s <= k0; s++) {
+        const bs = sim.steps[s].bloch[q];
+        trailPts.push([center[0] + bs.x * R, center[1] + bs.z * R, center[2] + bs.y * R]);
+      }
+      stage.curve3D(trailPts, pal.purple, 2.0);
+    }
+
+    // Smooth curved Bloch interpolation + live thermal noise jitter
+    let vx = b0.x + (b1.x - b0.x) * ease;
+    let vy = b0.z + (b1.z - b0.z) * ease; // quantum Z -> visual Y-up
+    let vz = b0.y + (b1.y - b0.y) * ease;
+    // Preserve unit-arc curvature when rotating between two pure states!
+    const rTarget = b0.r + (b1.r - b0.r) * ease;
+    const vLen = Math.hypot(vx, vy, vz);
+    if (vLen > 0.05 && rTarget > 0.15) {
+      const scaleFix = rTarget / vLen;
+      vx *= scaleFix; vy *= scaleFix; vz *= scaleFix;
+    }
+    if (noiseAmp > 0.008 && !collapsedBits) {
+      vx += Math.sin(animT * 17 + q * 3.1) * noiseAmp;
+      vy += Math.cos(animT * 14 + q * 2.3) * noiseAmp;
+      vz += Math.sin(animT * 19 + q * 1.7) * noiseAmp;
+    }
     if (collapsedBits) {
       vx = 0; vz = 0; vy = collapsedBits[n - 1 - q] === '1' ? -1 : 1;
     }
     const tip = [center[0] + vx * R, center[1] + vy * R, center[2] + vz * R];
-    stage.line3D(center, tip, pal.danger, 3.2);
-    stage.sphere3D(tip, 0.085, pal.danger, { glow: true });
-    stage.label3D([center[0], center[1] + R + 0.22, center[2]], `q[${q}] · |r|=${b.r.toFixed(2)}`, pal.text, { size: 10.5, bold: true });
-    if (b.r < 0.72 && !collapsedBits) {
-      stage.label3D([center[0], center[1] - R - 0.18, center[2]], b.idealR < 0.72 ? 'Entangled' : 'Thermal Mix', pal.pink, { size: 10, bold: true });
+    stage.line3D(center, tip, pal.danger, 3.4);
+    stage.sphere3D(tip, 0.09, pal.danger, { glow: true });
+    stage.label3D([center[0], center[1] + R + 0.24, center[2]], `q[${q}] · |r|=${rTarget.toFixed(2)}`, pal.text, { size: 10.5, bold: true });
+    if (rTarget < 0.72 && !collapsedBits) {
+      stage.label3D([center[0], center[1] - R - 0.18, center[2]], b1.idealR < 0.72 ? 'Entangled' : 'Thermal Mix', pal.pink, { size: 10, bold: true });
     }
   }
 
-  // Entanglement energy arc linking entangled qubits above the Bloch spheres
+  // Animated crackling 3D Entanglement Lightning linking entangled Bloch spheres!
   const entangledQs = cur.bloch.map((b, q) => (b.idealR < 0.85 ? q : -1)).filter((q) => q >= 0);
   if (entangledQs.length >= 2 && !collapsedBits) {
     for (let i = 0; i < entangledQs.length - 1; i++) {
-      const z1 = -railSpan / 2 + entangledQs[i] * 1.45;
-      const z2 = -railSpan / 2 + entangledQs[i + 1] * 1.45;
-      const midZ = (z1 + z2) / 2;
-      const arcY = 1.65 + 0.14 * Math.sin(animT * 4 + i);
-      stage.line3D([blochX, 0.88, z1], [blochX, arcY, midZ], pal.pink, 2.2, [5, 4]);
-      stage.line3D([blochX, arcY, midZ], [blochX, 0.88, z2], pal.pink, 2.2, [5, 4]);
+      const z1 = -railSpan / 2 + entangledQs[i] * 1.48;
+      const z2 = -railSpan / 2 + entangledQs[i + 1] * 1.48;
+      stage.lightning3D([blochX, 1.05, z1], [blochX, 1.05, z2], pal.pink, animT + i, 0.24, 14);
+    }
+  }
+
+  // Live 3D Rising Probability / Amplitude Pillars at the far end of the Optical Bench!
+  const numBars = Math.min(8, 1 << n);
+  const barX = benchLen / 2 + 0.65;
+  const barStepZ = (railSpan + 1.4) / Math.max(1, numBars - 1);
+  for (let i = 0; i < numBars; i++) {
+    const pInterp = s0.probs[i] + (s1.probs[i] - s0.probs[i]) * ease;
+    const bh = Math.max(0.06, pInterp * 2.2);
+    const bz = -(railSpan + 1.4) / 2 + i * barStepZ;
+    const isPeak = pInterp > 0.45;
+    const col = isPeak ? pal.success : pal.primary;
+    stage.box3D([barX, -0.80 + bh / 2, bz], 0.34, bh, 0.34, hexToRgba(col, isPeak ? 0.86 : 0.62), col);
+    if (pInterp > 0.12) {
+      const bs = i.toString(2).padStart(n, '0');
+      stage.label3D([barX, -0.72 + bh + 0.18, bz], `|${bs}⟩ ${(pInterp * 100).toFixed(0)}%`, col, { bold: isPeak, size: 9.5 });
     }
   }
 }

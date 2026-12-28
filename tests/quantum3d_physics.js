@@ -8,7 +8,9 @@ import * as sv from '../src/core/statevector.js';
 import {
   ELEMENTS, getElement, evalOrbital, sampleOrbitalCloud, computeThermalEnvironment,
   BOND_PRESETS, evalBondPhysics, sampleBondCloud, nucleusParticles,
+  SUPERPOSITION_PRESETS, packMorphClouds, grotrianLevels, CHEMICAL_REACTIONS,
 } from '../public/app/q3d/atomic_physics.js';
+import { buildSphericalHarmonicMesh } from '../public/app/q3d/webgl_engine.js';
 import {
   CIRCUIT_EXPERIMENTS, evaluateCircuitSteps, sampleShotsFromProbs, thermalDamping,
 } from '../public/app/q3d/gate_bench.js';
@@ -75,8 +77,19 @@ assert.ok(bellCold.steps[2].bloch[0].r < 0.05, 'Maximally entangled Bell qubit m
 assert.ok(bellHot.steps[2].damp.vis < bellCold.steps[2].damp.vis, '300 K thermal noise must reduce coherence visibility');
 assert.ok(thermalDamping(300, 0, 5).nTh > thermalDamping(0.015, 0, 5).nTh, 'Bose-Einstein n_th increases with T');
 
-// 6. Physics experiments & Scale Explorer definitions
+// 6. Superposition morph, Fresnel harmonic mesh, Grotrian Zeeman levels, Chemical Reactions, & Planck Scale
+assert.equal(SUPERPOSITION_PRESETS.length, 5);
+const c1s = sampleOrbitalCloud({ n: 1, l: 0, m: 0, count: 500 });
+const c2p = sampleOrbitalCloud({ n: 2, l: 1, m: 0, count: 500 });
+const morph = packMorphClouds(c1s, c2p);
+assert.ok(morph.count >= 400 && morph.packed.length === morph.count * 12, 'Morph buffer must use 12 floats/particle');
+const fMesh = buildSphericalHarmonicMesh((th) => Math.cos(th), 2.5, true, false);
+assert.ok(fMesh.count > 1000, 'Fresnel harmonic mesh must generate triangles');
+const grot = grotrianLevels(na, 10);
+assert.ok(grot.length === 8 && grot[2].sublevels.length === 3, '2p level must have 3 Zeeman sublevels');
+assert.equal(CHEMICAL_REACTIONS.length, 3);
 assert.equal(PHYSICS_EXPERIMENTS.length, 7);
-assert.equal(SCALE_STOPS.length, 6);
+assert.equal(SCALE_STOPS.length, 8);
+assert.equal(SCALE_STOPS[0].exp, -35, 'Scale Explorer must reach 10^-35 m Planck foam');
 
-console.log('ok   3D Quantum & Atomic Lab verified: 118 elements, analytic orbitals, 8 bonding models, 10 exact 3D circuits, 7 physics experiments, 6 scale stops');
+console.log('ok   3D Quantum & Atomic Lab verified: 118 elements, GPU superposition & Fresnel mesh, Grotrian Zeeman, 3 reactions, 8 bonding models, 10 exact 3D circuits, 7 physics experiments, 8 scale stops (10^-35m to 10^0m)');
