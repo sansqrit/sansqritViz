@@ -29,6 +29,15 @@ npm start                         # http://localhost:3000   (npm run open also o
 node scripts/validate.mjs         # everything that must pass before a push
 ```
 
+### One-Click Run on macOS (Apple Silicon & Intel)
+
+- **Finder one-click**: Double-click [`START-Mac.command`](START-Mac.command) — it checks Node.js & Python, compiles the native macOS Rust engine (`rust/bin/sqv-engine`) offline if needed, starts the server, and opens Sansqrit Visual in your browser automatically.
+- **Single-command Terminal install & launch**:
+
+```bash
+git clone https://github.com/sansqrit/sansqritViz.git && cd sansqritViz && ./START-Mac.command
+```
+
 ## Architecture
 
 ```mermaid

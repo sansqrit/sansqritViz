@@ -15,7 +15,7 @@ export const RELEASED = [
   'bin', 'docs', 'examples', 'notebooks', 'precomputed', 'public', 'python', 'scripts', 'src', 'tests',
   'rust/src', 'rust/Cargo.toml', 'rust/Cargo.lock', 'rust/bin',
   'package.json', 'package-lock.json', 'README.md', 'LICENSE', 'CONTRIBUTING.md', 'INSTALL.txt', 'settings.json',
-  'START.bat', 'START.sh', 'START-heap.bat', 'expand_heap.bat', 'expand_heap.sh',
+  'START.bat', 'START.sh', 'START-Mac.command', 'START-heap.bat', 'expand_heap.bat', 'expand_heap.sh',
   'check-requirements.ps1', 'check-requirements.sh', 'Check Requirements README.md', 'precompute.py',
   'BLOCK_AUDIT.md', 'BLOCK_CATALOG.json', 'HANDOFF.md',
 ];

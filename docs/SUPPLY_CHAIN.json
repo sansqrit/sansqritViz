@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T08:31:37.925Z",
+ "at": "2026-12-28T09:01:52.502Z",
  "totals": {
-  "files": 3572,
-  "bytes": 42723190
+  "files": 3573,
+  "bytes": 42727171
  },
- "digest": "e21f8db5de0766a835deb1a32a1a0c6d78e979a3fe57ff841fb97fc93d610cda",
+ "digest": "d8c97da0772df2393a65b530963b80b6a51382bf0e54af518282032674a89d5c",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -138,8 +138,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 73,
-   "bytes": 270332
+   "files": 75,
+   "bytes": 275966
   },
   {
    "path": "workspace",
@@ -426,13 +426,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 657424,
-   "sha256": "6fb85d0b31e91086b153169b3c40524e83031aabc820a71fe3eb48953dd4a51c"
+   "bytes": 657644,
+   "sha256": "fe0f730d91c308cf81104487491d5c33082ca8e68c35bed6a139a97e05d2d6f5"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
-   "bytes": 2772,
-   "sha256": "f56b5cb1f287f5fd6083339cc676f62b6512424a71c9e6df55d3a6ebc4b86e38"
+   "bytes": 2898,
+   "sha256": "d287762c9e17fd64e92c9e7a42a8ceae3977d29ab1bad40aa4b2adbb4c0fa55e"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -16496,8 +16496,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 9074,
-   "sha256": "4286073bad4182e756612d3f017b9f3845687cd81ebbbbdc84dc13838a1df883"
+   "bytes": 9550,
+   "sha256": "9dda037b0184851d380268704b803cb1b2b55d19033e76b7aca40422375a7172"
   },
   {
    "path": "rust/bin/sqv-engine.exe",
@@ -16856,8 +16856,8 @@
   },
   {
    "path": "scripts/supply_chain.mjs",
-   "bytes": 10171,
-   "sha256": "5747e86be7e305602ae0396aca04703e6e40dc56110a3e33b41c0a787659ecf2"
+   "bytes": 10192,
+   "sha256": "8104643c7b6693783d08e709f6848119e987642c7e55dc3eee08d27d94d10b79"
   },
   {
    "path": "scripts/validate.mjs",
@@ -17610,14 +17610,19 @@
    "sha256": "b48256fe5f4bed7b4cdc637a57df6626a549a387cd3147434b6320a0d154e9a1"
   },
   {
+   "path": "START-Mac.command",
+   "bytes": 6029,
+   "sha256": "6a7c2e1c85c752ecf7ee6a9b75482cbbacdccf41b5a702e25026abc6197bd016"
+  },
+  {
    "path": "START.bat",
    "bytes": 5620,
    "sha256": "669aebcf32d123e2f7112530347508c28ae7b5082782049f36db4ff31f325370"
   },
   {
    "path": "START.sh",
-   "bytes": 3127,
-   "sha256": "0583bd9028514812e68cc300667f07489da1aa047abc951dfd70a543a73396d8"
+   "bytes": 236,
+   "sha256": "25e45aa338d5934538c5a8a19d2efd1d1d3f3035970ce2dcff173b33de265875"
   },
   {
    "path": "tests/agent.js",
