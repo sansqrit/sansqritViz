@@ -14,11 +14,16 @@ const wrap = (title, body, h = 230) => `
 
 const box = (x, y, w, h, fill, stroke, t1, t2 = '', tc = '#0f172a') => {
   const lines = t2 ? String(t2).split('\n') : [];
-  const t1y = lines.length > 1 ? y + h * 0.30 : (lines.length === 1 ? y + h * 0.43 : y + h * 0.56);
-  const sub = lines.map((ln, idx) => `<text x="${x + w / 2}" y="${y + (lines.length > 1 ? h * (0.56 + idx * 0.22) : h * 0.72)}" text-anchor="middle" font-size="10.2" fill="${tc}" opacity="0.86">${ln}</text>`).join('');
+  const totalLines = (t1 ? 1 : 0) + lines.length;
+  const step = Math.min(16, (h - 16) / Math.max(1, totalLines));
+  const blockH = (totalLines - 1) * step;
+  const startY = y + h / 2 - blockH / 2 + 4;
+  const t1y = startY;
+  const subStart = t1 ? startY + step + (lines.length === 1 ? 2 : 0) : startY;
+  const sub = lines.map((ln, idx) => `<text x="${x + w / 2}" y="${(subStart + idx * step).toFixed(1)}" text-anchor="middle" font-size="10.2" fill="${tc}" opacity="0.86">${ln}</text>`).join('');
   return `
   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-  ${t1 ? `<text x="${x + w / 2}" y="${t1y}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${tc}">${t1}</text>` : ''}
+  ${t1 ? `<text x="${x + w / 2}" y="${t1y.toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${tc}">${t1}</text>` : ''}
   ${sub}`;
 };
 
@@ -295,4 +300,189 @@ export const DIAGRAMS = {
     ${arrow(630, 98, 480, 132, '#d97706')}
     ${box(90, 134, 580, 68, '#dcfce7', '#16a34a', 'Verified Outputs: Shot Histograms · Entanglement Metrics · Classical Baselines · FTQC Cost', 'Hardware-routed via transpile (line-5 / grid-9 / ring-12 / grid-25) + standalone sqv-engine Rust', '#14532d')}
   `, 220),
+
+  double_slit: wrap('Wave-Particle Magic: The Double-Slit Ripple Experiment', `
+    ${defs}
+    ${box(16, 70, 128, 72, '#dbeafe', '#2563eb', 'Quantum Source', 'Fires 1 photon\nat a time', '#1e3a8a')}
+    ${arrow(144, 106, 198, 106, '#2563eb')}
+    <rect x="204" y="24" width="18" height="52" fill="#475569" rx="3"/>
+    <rect x="204" y="92" width="18" height="28" fill="#475569" rx="3"/>
+    <rect x="204" y="136" width="18" height="54" fill="#475569" rx="3"/>
+    <text x="213" y="206" text-anchor="middle" font-size="11" fill="#475569">Two Slits</text>
+    <path d="M226 84 Q300 40 374 62 M226 84 Q300 84 374 106 M226 128 Q300 128 374 106 M226 128 Q300 170 374 150" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="5 3"/>
+    ${box(382, 26, 174, 162, '#ede9fe', '#7c3aed', 'Interference Stripes!', 'Waves add (bright)\nWaves cancel (dark)\nEven 1 particle at a time!', '#4c1d95')}
+    ${arrow(556, 106, 586, 106, '#16a34a')}
+    ${box(590, 56, 152, 100, '#dcfce7', '#16a34a', 'Big Secret', 'Quantum computers\nuse wave canceling\nto erase wrong answers!', '#14532d')}
+  `, 222),
+
+  interference_waves: wrap('Constructive vs. Destructive Interference: How Quantum Answers Win', `
+    ${defs}
+    ${box(18, 22, 344, 82, '#dcfce7', '#16a34a', 'Constructive Interference (Wave + Wave = GIANT Wave)', 'Right Answer: peaks line up (+0.5 + 0.5 = +1.0)\nProbability jumps up so you measure the RIGHT answer!', '#14532d')}
+    ${box(396, 22, 346, 82, '#fee2e2', '#dc2626', 'Destructive Interference (Wave - Wave = FLAT Zero)', 'Wrong Answer: peak meets valley (+0.5 - 0.5 = 0.0)\nProbability vanishes so wrong answers disappear!', '#7f1d1d')}
+    <path d="M36 168 Q76 118 116 168 T196 168 T276 168 T344 168" fill="none" stroke="#16a34a" stroke-width="4"/>
+    <text x="190" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Tall Peak = 100% Winning Answer!</text>
+    <line x1="414" y1="168" x2="724" y2="168" stroke="#dc2626" stroke-width="3.5" stroke-dasharray="8 4"/>
+    <text x="569" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#7f1d1d">Flat Line = 0% Canceled Wrong Answer!</text>
+  `, 218),
+
+  gates_gallery: wrap('Meet the Quantum Gate Toolkit: Single & Two-Qubit Transformers', `
+    ${defs}
+    ${box(16, 22, 134, 78, '#fee2e2', '#dc2626', 'X Gate (NOT)', 'Flips |0> <-> |1>\nLight switch flip!', '#7f1d1d')}
+    ${box(164, 22, 134, 78, '#dbeafe', '#2563eb', 'H Gate (Hadamard)', 'Spins coin 50/50\n|0> -> |+>', '#1e3a8a')}
+    ${box(312, 22, 134, 78, '#ede9fe', '#7c3aed', 'Z Gate (Phase)', 'Flips + to - sign\n|+> -> |->', '#4c1d95')}
+    ${box(460, 22, 134, 78, '#fef3c7', '#d97706', 'S & T Gates', '90 deg & 45 deg\nphase quarter-turns', '#78350f')}
+    ${box(608, 22, 136, 78, '#dcfce7', '#16a34a', 'RX / RY / RZ', 'Smooth dial turns\nby any angle theta', '#14532d')}
+    ${box(16, 120, 354, 78, '#e0e7ff', '#4f46e5', 'CX / CNOT (Two-Qubit Entangler)', 'If Control is |1>, flip Target!\nTurns two separate qubits into magic entangled twins!', '#312e81')}
+    ${box(388, 120, 356, 78, '#f1f5f9', '#475569', 'Measure (Peek at the Spinning Coin)', 'Stops the spin and drops out a classical 0 or 1 bit.\nRun 1,024 shots to see the true probability bars!', '#0f172a')}
+  `, 214),
+
+  quantum_tunneling: wrap('Quantum Tunneling: Walking Straight Through an Energy Mountain', `
+    ${defs}
+    ${box(16, 74, 152, 76, '#dbeafe', '#2563eb', 'Incoming Particle', 'Proton or electron\napproaches wall', '#1e3a8a')}
+    ${arrow(168, 112, 232, 112, '#2563eb')}
+    <polygon points="240,176 346,34 452,176" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+    <text x="346" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#78350f">Energy Barrier</text>
+    <text x="346" y="122" text-anchor="middle" font-size="11" fill="#92400e">Classical ball bounces!</text>
+    <line x1="210" y1="140" x2="490" y2="140" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6 4"/>
+    ${arrow(458, 112, 536, 112, '#16a34a')}
+    ${box(542, 66, 200, 92, '#dcfce7', '#16a34a', 'Tunneled Through!', 'Wave leaks across thin wall!\nPowers the Sun & living\nenzymes inside your body!', '#14532d')}
+  `, 206),
+
+  quantum_fridge: wrap('Inside a Quantum Computer: The Golden Dilution Refrigerator & 4 Hardware Types', `
+    ${defs}
+    ${box(18, 22, 172, 166, '#fef3c7', '#d97706', 'Golden Chandelier', '300 K Room Top\n4 K Cryo-CMOS Stage\n0.015 K QPU Bottom!\nColder than deep space!', '#78350f')}
+    ${arrow(190, 105, 220, 105)}
+    ${box(224, 22, 248, 76, '#dbeafe', '#2563eb', 'Superconducting Transmons', 'Nanosecond microwave pulses\nIBM Heron/Nighthawk · Google Willow', '#1e3a8a')}
+    ${box(488, 22, 254, 76, '#ede9fe', '#7c3aed', 'Trapped Ions (QCCD)', 'Atoms held by laser & electric traps\nQuantinuum · IonQ (all-to-all links)', '#4c1d95')}
+    ${box(224, 112, 248, 76, '#dcfce7', '#16a34a', 'Neutral Atoms (Tweezers)', 'Hundreds of rubidium/strontium atoms\nQuEra · movable optical arrays', '#14532d')}
+    ${box(488, 112, 254, 76, '#f1f5f9', '#475569', 'Photonic & Silicon Spin', 'Light pulses on chips or CMOS dots\nRoom-temp optics & tiny silicon', '#0f172a')}
+  `, 208),
+
+  grover_haystack: wrap('Grover Search: Finding 1 Golden Needle in N Boxes in Only √N Steps!', `
+    ${defs}
+    ${box(16, 56, 146, 90, '#dbeafe', '#2563eb', '1. Equal Spread', 'Hadamard on all qubits\nEvery box gets equal\nstarting wave height', '#1e3a8a')}
+    ${arrow(162, 101, 194, 101)}
+    ${box(198, 56, 158, 90, '#fef3c7', '#d97706', '2. Oracle Flip (-)', 'Secret checker flips ONLY\nthe winning box upside\ndown (negative phase!)', '#78350f')}
+    ${arrow(356, 101, 388, 101)}
+    ${box(392, 56, 162, 90, '#ede9fe', '#7c3aed', '3. Diffuser Mirror', 'Reflects all bars around\nthe average — winning\nbar shoots WAY up!', '#4c1d95')}
+    ${arrow(554, 101, 586, 101)}
+    ${box(590, 56, 152, 90, '#dcfce7', '#16a34a', '4. Measure Winner', '1,000,000 boxes ->\nonly ~785 steps!\n(vs 500,000 classical)', '#14532d')}
+  `, 190),
+
+  teleport_comic: wrap('Quantum Teleportation: Sending a Secret Qubit Without Moving the Atom!', `
+    ${defs}
+    ${box(16, 26, 164, 150, '#dbeafe', '#2563eb', 'Step 1: Share Twins', 'Alice & Bob share an\nentangled Bell pair.\nAlice holds secret |psi>\nshe wants to send.', '#1e3a8a')}
+    ${arrow(180, 101, 206, 101)}
+    ${box(210, 26, 174, 150, '#ede9fe', '#7c3aed', 'Step 2: Bell Measure', 'Alice runs CX + H on\n|psi> & her Bell half,\nthen measures 2 classic\nbits (00, 01, 10, or 11).', '#4c1d95')}
+    ${arrow(384, 101, 410, 101)}
+    ${box(414, 26, 148, 150, '#fef3c7', '#d97706', 'Step 3: Phone Call', 'Alice texts the 2 classic\nbits to Bob (never faster\nthan light!).', '#78350f')}
+    ${arrow(562, 101, 588, 101)}
+    ${box(592, 26, 150, 150, '#dcfce7', '#16a34a', 'Step 4: Bob Fixes!', 'Bob applies X and/or Z\nif told. Poof! Bob now\nholds exact |psi>!', '#14532d')}
+  `, 196),
+
+  shor_clock: wrap('Shor Period-Finding: Cracking Giant Locks with a Quantum Musical Rhythm', `
+    ${defs}
+    ${box(16, 56, 152, 92, '#fee2e2', '#dc2626', 'Giant Number N', 'Multiplying p x q is easy\nSplitting N back into\np and q takes ages!', '#7f1d1d')}
+    ${arrow(168, 102, 198, 102)}
+    ${box(202, 56, 162, 92, '#dbeafe', '#2563eb', 'Modular Clock', 'Compute a^x mod N\nin superposition — it\nrepeats every r steps!', '#1e3a8a')}
+    ${arrow(364, 102, 394, 102)}
+    ${box(398, 56, 158, 92, '#ede9fe', '#7c3aed', 'QFT Rhythm Finder', 'Quantum Fourier Transform\nspots the hidden period r\nlike hearing a musical beat!', '#4c1d95')}
+    ${arrow(556, 102, 586, 102)}
+    ${box(590, 56, 152, 92, '#dcfce7', '#16a34a', 'Classic GCD Math', 'gcd(a^(r/2) +/- 1, N)\npops out secret factors!\n(Why we upgrade to PQC!)', '#14532d')}
+  `, 190),
+
+  vqe_valley: wrap('VQE Valley Explorer: Hybrid Quantum-Classical Energy Finder', `
+    ${defs}
+    ${box(16, 30, 192, 86, '#dbeafe', '#2563eb', 'Quantum Chip (Ansatz)', 'Prepares trial molecule state\nusing adjustable gate dials\n(theta_1, theta_2, ...)', '#1e3a8a')}
+    ${arrow(208, 73, 260, 73, '#2563eb')}
+    ${box(264, 30, 206, 86, '#ede9fe', '#7c3aed', 'Measure Energy <H>', 'Measures Pauli terms (ZZ, XX)\nto compute trial energy score', '#4c1d95')}
+    ${arrow(470, 73, 522, 73, '#7c3aed')}
+    ${box(526, 30, 214, 86, '#dcfce7', '#16a34a', 'Classical Optimizer', 'L-BFGS / COBYLA turns dials\ndownhill toward lowest energy!', '#14532d')}
+    <path d="M633 116 L633 158 L112 158 L112 116" fill="none" stroke="#d97706" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="372" y="178" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">Loop Repeats Until Energy Stops Dropping = Ground-State Answer!</text>
+  `, 196),
+
+  qec_surface_patch: wrap('Quantum Error Correction: How a Team of Physical Qubits Protects 1 Logical Qubit', `
+    ${defs}
+    ${box(18, 24, 232, 154, '#dbeafe', '#2563eb', 'Data Qubits (The Vault)', 'Hold the secret quantum info\nspread across many qubits\nso 1 bump never ruins it!', '#1e3a8a')}
+    ${arrow(250, 101, 286, 101)}
+    ${box(290, 24, 212, 154, '#fef3c7', '#d97706', 'Stabilizer Guards', 'Check neighbor parity ONLY\n(never peek at the secret!)\nRed flash = error nearby!', '#78350f')}
+    ${arrow(502, 101, 538, 101)}
+    ${box(542, 24, 200, 154, '#dcfce7', '#16a34a', 'Fast Decoder Fix', 'MWPM / Relay-BP points to\nthe bumped qubit & flips it\nback -> Logical Qubit safe!', '#14532d')}
+  `, 198),
+
+  transpiler_routing: wrap('Transpiler & Chip Routing: Fitting Logical Circuits onto Real Hardware Wiring', `
+    ${defs}
+    ${box(16, 48, 158, 96, '#dbeafe', '#2563eb', '1. Your Circuit', 'Any gate on any qubit\n(ideal textbook layout)', '#1e3a8a')}
+    ${arrow(174, 96, 202, 96)}
+    ${box(206, 48, 162, 96, '#fef3c7', '#d97706', '2. Coupling Map', 'Real chips only link\nneighbors (line-5, grid-9,\nheavy-hex) -> inserts SWAPs', '#78350f')}
+    ${arrow(368, 96, 396, 96)}
+    ${box(400, 48, 162, 96, '#ede9fe', '#7c3aed', '3. ZX & Gate Fuse', 'Cancels redundant gates\n& translates into chip\nnative basis (rz, sx, cx)', '#4c1d95')}
+    ${arrow(562, 96, 590, 96)}
+    ${box(594, 48, 148, 96, '#dcfce7', '#16a34a', '4. Equivalence', 'same_circuit verifies\n0 logical drift before\nyou ever run!', '#14532d')}
+  `, 188),
+
+  noise_zne: wrap('Fighting Noise: Readout Mitigation & Zero-Noise Extrapolation (ZNE)', `
+    ${defs}
+    ${box(16, 30, 212, 134, '#fee2e2', '#dc2626', 'Real Hardware Noise', 'Bit flips, dephasing & T1\nshrink Bloch arrows inward\nand blur answer peaks.', '#7f1d1d')}
+    ${arrow(228, 97, 260, 97)}
+    ${box(264, 30, 224, 134, '#fef3c7', '#d97706', 'ZNE Trick (1x, 3x, 5x)', 'Intentionally stretch noise\nby folding gates U·U†·U,\nthen draw a line back to 0!', '#78350f')}
+    ${arrow(488, 97, 520, 97)}
+    ${box(524, 30, 218, 134, '#dcfce7', '#16a34a', 'Cleaner Estimate', 'ZNE + readout_fix recover\nanswers much closer to the\nexact noiseless value!', '#14532d')}
+  `, 186),
+
+  qml_feature_map: wrap('Quantum Machine Learning (QML): Lifting Messy Data into Quantum Feature Space', `
+    ${defs}
+    ${box(16, 48, 162, 94, '#f1f5f9', '#475569', '1. Classical Table', 'Features like temperature,\nsignal, or biomarker rows', '#0f172a')}
+    ${arrow(178, 95, 206, 95)}
+    ${box(210, 48, 168, 94, '#dbeafe', '#2563eb', '2. ZZ Feature Map', 'Encodes data into qubit\nangles & entanglement\n(quantum_features block)', '#1e3a8a')}
+    ${arrow(378, 95, 406, 95)}
+    ${box(410, 48, 158, 94, '#ede9fe', '#7c3aed', '3. Variational Layer', 'Trainable Ry/Rz ansatz\nseparates tangled classes', '#4c1d95')}
+    ${arrow(568, 95, 596, 95)}
+    ${box(600, 48, 142, 94, '#dcfce7', '#16a34a', '4. Honest Check', 'quantum_or_classical\nbenchmarks QML vs\nclassical baseline!', '#14532d')}
+  `, 186),
+
+  protein_folding: wrap('Quantum Biology: Protein Folding Energy Funnel & Enzyme Active Sites', `
+    ${defs}
+    ${box(16, 30, 214, 136, '#dcfce7', '#16a34a', 'Unfolded Amino Chain', 'Billions of possible 3D folds\nClassical search gets stuck\nin wrong local valleys!', '#14532d')}
+    ${arrow(230, 98, 266, 98)}
+    ${box(270, 30, 214, 136, '#dbeafe', '#2563eb', 'QAOA & VQE Blocks', 'HP contact graph -> QAOA\nActive-site H-bonds & FeMo-co\n-> molecule + bond_scan + vqe', '#1e3a8a')}
+    ${arrow(484, 98, 520, 98)}
+    ${box(524, 30, 218, 136, '#ede9fe', '#7c3aed', 'Native 3D Structure', 'Lowest free-energy fold +\nexact tunneling barrier curves\n(Q501–Q650 in Flow Canvas)', '#4c1d95')}
+  `, 188),
+
+  gw_spacetime: wrap('Quantum Astronomy: Catching Gravitational-Wave Ripples & Black-Hole Signals', `
+    ${defs}
+    ${box(16, 30, 206, 136, '#ede9fe', '#7c3aed', 'Colliding Black Holes', 'Ripples travel a billion\nlight-years to LIGO & LISA\nburied inside loud noise', '#4c1d95')}
+    ${arrow(222, 98, 256, 98)}
+    ${box(260, 30, 224, 136, '#dbeafe', '#2563eb', 'Quantum Signal Blocks', 'Grover matched filtering\nLISA QNN classifier\nIQFT EHT black-hole imaging', '#1e3a8a')}
+    ${arrow(484, 98, 518, 98)}
+    ${box(522, 30, 220, 136, '#dcfce7', '#16a34a', 'Cosmic Discovery!', 'Alerts optical telescopes in\nseconds & models SYK/neutrinos\n(Q651–Q800 in Flow Canvas)', '#14532d')}
+  `, 188),
+
+  synth_pareto: wrap('Functional Synthesizer (#/synthesize): Declare Intent, Pick Your Pareto Winner', `
+    ${defs}
+    ${box(16, 46, 174, 96, '#dbeafe', '#2563eb', '1. High-Level Intent', 'Pick MCX, Adder, Grover,\nTrotter, QAOA, or AQFT +\nmax qubits & max depth', '#1e3a8a')}
+    ${arrow(190, 94, 220, 94)}
+    ${box(224, 46, 232, 96, '#ede9fe', '#7c3aed', '2. Auto-Synthesize Trade-Offs', 'Ancilla-Free (smallest width)\nMargolus V-Chain (lowest CX)\nApproximate (shallowest depth)', '#4c1d95')}
+    ${arrow(456, 94, 486, 94)}
+    ${box(490, 46, 252, 96, '#dcfce7', '#16a34a', '3. Pareto Frontier & Handoff', 'Click any green Pareto dot ->\nSend to Composer, Transpiler,\nor Cloud Cost Comparator!', '#14532d')}
+  `, 186),
+
+  cloud_compare_map: wrap('Multi-Cloud Comparator (#/compare): Honest Cost, SWAPs & Fidelity Across 7 Backends', `
+    ${defs}
+    ${box(16, 28, 214, 140, '#dcfce7', '#16a34a', 'Local Simulators ($0.00)', 'Exact Statevector (<=26q)\nStabilizer / MPS (structured)\nAlways test here FIRST!', '#14532d')}
+    ${arrow(230, 98, 264, 98)}
+    ${box(268, 28, 230, 140, '#dbeafe', '#2563eb', '5 Cloud Hardware Profiles', 'Superconducting (Heavy-Hex/Grid)\nTrapped-Ion (All-to-All QCCD)\nNeutral-Atom (Reconfigurable)', '#1e3a8a')}
+    ${arrow(498, 98, 532, 98)}
+    ${box(536, 28, 206, 140, '#fef3c7', '#d97706', 'Shareable Lab Report', 'Routed CX + SWAPs, Est. $\nFidelity scatter chart +\nHTML/PDF Evidence Digest!', '#78350f')}
+  `, 190),
+
+  arcade_games: wrap('Quantum Arcade (#/arcade): Learn Real Quantum Physics by Playing 4 Live Games!', `
+    ${defs}
+    ${box(16, 24, 170, 148, '#dbeafe', '#2563eb', '1. Bloch Target Rush', 'Rotate a live qubit on\nthe Bloch sphere to hit\ntarget poles within par!', '#1e3a8a')}
+    ${box(200, 24, 170, 148, '#fee2e2', '#dc2626', '2. Syndrome Detective', 'Spot flashing red QEC\nstabilizers & fix bumped\ndata qubits fast!', '#7f1d1d')}
+    ${box(384, 24, 170, 148, '#fef3c7', '#d97706', '3. Gate Golf', 'Compress bloated gate\nsequences into 1-gate\nexact unitary matches!', '#78350f')}
+    ${box(568, 24, 174, 148, '#dcfce7', '#16a34a', '4. Entanglement Maze', 'Wire H & CX gates to\nbuild exact Bell & 3q\nGHZ twin states!', '#14532d')}
+  `, 194),
 };

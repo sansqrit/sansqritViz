@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T03:37:03.355Z",
+ "at": "2026-12-28T04:15:58.601Z",
  "totals": {
-  "files": 3558,
-  "bytes": 42037451
+  "files": 3563,
+  "bytes": 42297871
  },
- "digest": "47fd8347e582ff62ded318f8ec8d72fd40a35f5cbaaddfce151781bec4a12821",
+ "digest": "b3194198110c619fc7d791cc312fd2916c594bc847c4335f348689bd73c7d858",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 35,
-   "bytes": 122349
+   "files": 39,
+   "bytes": 141803
   },
   {
    "path": "workspace",
@@ -224,7 +224,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "79a345788bc54e7e89420ecfb22f252291e9ecb930c318a45bec92dcb3483888"
+   "sha256": "c4b1cdad4fbc1d4b406b54f46905baf557b8ebe6d44d9ae68362395fcd4fc33c"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -264,7 +264,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "a58a8c8446705be96f8fc9baaf96fb9ef32673d51e1400ca9b9170c8e44f29b6"
+   "sha256": "7221293798dacb6a7abd4ee2bfc1a6d942b8b8609dcac68d34c24f79c476d2f4"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -279,7 +279,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153782,
-   "sha256": "b617e3d7bfbbf693a17c962c8bd0ecda2d9ace56bb871ece05793cf9abdc3748"
+   "sha256": "998b88fe068a481161146dbc56e67378e91a136ea2e0e5c4861e0f9309483f91"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -338,8 +338,8 @@
   },
   {
    "path": "docs/KNOWLEDGE_INDEX.md",
-   "bytes": 1647,
-   "sha256": "6260992b3cf29a2eb122963636350176ef9ce79382440d699d4e7dd6e10b9e90"
+   "bytes": 1687,
+   "sha256": "8c93c245a679c0e505c536d09e7ce10bf62e8f049c1b4fd0bb24f082fd57e0ec"
   },
   {
    "path": "docs/LEGACY_README.md",
@@ -363,13 +363,13 @@
   },
   {
    "path": "docs/MODEL_CARDS.json",
-   "bytes": 8995,
-   "sha256": "737ebc883b07879b936fdef4358d87e803fb395c31ae45997b4e1dcbff237f66"
+   "bytes": 8997,
+   "sha256": "abc85775364617009c6159a30da163edb28c37076ca2928d5e5e0fb0bff90d2e"
   },
   {
    "path": "docs/MODEL_CARDS.md",
-   "bytes": 8673,
-   "sha256": "85b995917508a31847272855da9c1521cf0962d85af27d3543bc6667b9fd866c"
+   "bytes": 8675,
+   "sha256": "f10c1a73e3363354546e745278cd2761bb306377da9876852c41d66a6a4f3641"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -418,13 +418,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 655232,
-   "sha256": "7e5f078c2b4e5ea6754664942428cec2e3cde2e0706ae4b91ed315fbb632030e"
+   "bytes": 656026,
+   "sha256": "191b98c286e243d4f8e721dac38abf21990f004645315c81524f95f02d78cec0"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2762,
-   "sha256": "a5b9426837b65ccee8c809e17b4ad048a8c8dfe6b9bfeed4b3017da318529b79"
+   "sha256": "b5b3ab73bd703daf7b5167907f9cb5118f1d976c2d47b6527b7e14a6826f584c"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -15033,8 +15033,8 @@
   },
   {
    "path": "public/app/docs/articles.js",
-   "bytes": 106960,
-   "sha256": "a1786e8fbef3da12c73415de77f60bc3d042bd305a9d5cda8bcb9ae2323c7e3f"
+   "bytes": 107242,
+   "sha256": "9d5c60663ff4d893a575f0e122902a845366aeb8409a9b6ba42828f90324e8de"
   },
   {
    "path": "public/app/docs/block_guides.js",
@@ -15043,13 +15043,33 @@
   },
   {
    "path": "public/app/docs/diagrams.js",
-   "bytes": 24082,
-   "sha256": "7019862745b8526234bc27839835a4cebd2044617cacfdb17b60235f0815ee22"
+   "bytes": 39616,
+   "sha256": "0bbf708bca49b6a9db4844f86fffd65c01e47859ed56326aa72c4ea11bd96064"
+  },
+  {
+   "path": "public/app/docs/enrich_articles.js",
+   "bytes": 99853,
+   "sha256": "17a6f881f4d340165b8242da89fc8b9875de598f2907654340a54aac16c8bb03"
   },
   {
    "path": "public/app/docs/frontiers_articles.js",
    "bytes": 71660,
    "sha256": "693eb478a786c2df9cf522b13b41f996ee992b4acb55340f3c2aced1ee6401d2"
+  },
+  {
+   "path": "public/app/docs/kids_algo_articles.js",
+   "bytes": 25237,
+   "sha256": "19526cb95af07e08290cf31dad7a313d543cf659f8395f6a0efd70a65c3ecbcc"
+  },
+  {
+   "path": "public/app/docs/kids_physics_articles.js",
+   "bytes": 28822,
+   "sha256": "f6f98a86e10aed2c3a12dd0c333cd418209a8fba70ee93d1cbc93ac0af6c749c"
+  },
+  {
+   "path": "public/app/docs/kids_projects_articles.js",
+   "bytes": 19570,
+   "sha256": "1cdedebf51e86e370800f50cbef81f0f3d00aef1e95cb9222bb1e5e58edfad14"
   },
   {
    "path": "public/app/editor.js",
@@ -15203,8 +15223,8 @@
   },
   {
    "path": "public/app/pages/learn.js",
-   "bytes": 11472,
-   "sha256": "03a9ab45b37345ad140878083702e581c3cb2916865ef99b6695920a10ca71f2"
+   "bytes": 15822,
+   "sha256": "dd17d0160c88ef8e7f9642c29af7f19276acaafeea8e093d5f7df2236bb01ec6"
   },
   {
    "path": "public/app/pages/matrix.js",
@@ -15328,8 +15348,8 @@
   },
   {
    "path": "public/app/ui.js",
-   "bytes": 25739,
-   "sha256": "4e9945df54fe25b2f1bebec25441423b2c7e03ede03d7309c1789c379309b4f1"
+   "bytes": 26273,
+   "sha256": "d1762f46cbc621c818a68c268a0b7730add7cea4f3fc8bc17e8dd66592c6fb00"
   },
   {
    "path": "public/app/webgpu.js",
@@ -16368,13 +16388,13 @@
   },
   {
    "path": "public/llms-full.txt",
-   "bytes": 924649,
-   "sha256": "ea95ae32b52944c6626db7427f93224c56d4896f43f41568da892aadd2ba5518"
+   "bytes": 987566,
+   "sha256": "9c4338c41a40adf2ec4891c57f6ff99ec651c5b9c1e28e0d7480db2a92f0f465"
   },
   {
    "path": "public/llms.txt",
-   "bytes": 3041,
-   "sha256": "17aa5b5cb02addba8feba1f03197674ea496d9c4a076b4f4cd26fb7b80758f5f"
+   "bytes": 3083,
+   "sha256": "4be80ed5d767bf72ee4d9f5f9b10ffd42e4582d395754ce604b6a9b6170b22c1"
   },
   {
    "path": "public/robots.txt",
@@ -16409,7 +16429,7 @@
   {
    "path": "python/__pycache__/sqv_functions.cpython-314.pyc",
    "bytes": 160720,
-   "sha256": "de3c7996158677ab22dd8cb17b06e9189f3b0eeed3dac02fe4c9782b2107bb87"
+   "sha256": "282af888148b6e6899f1eb0534482a2e01cad651b182d272ff9d14f7e20e0038"
   },
   {
    "path": "python/sqv_circuit.py",
@@ -16723,8 +16743,8 @@
   },
   {
    "path": "scripts/export_examples_and_datasets.mjs",
-   "bytes": 28829,
-   "sha256": "fcf168262dfce78a9cf6486318bfc937366bc82d0bcf8cd2e4b744308308f270"
+   "bytes": 28911,
+   "sha256": "c917ec614a220f7bbf7c5158ecf946a3502c087bb459e2d5e9109109030ed3cb"
   },
   {
    "path": "scripts/flow_examples.mjs",
@@ -17935,6 +17955,11 @@
    "path": "tests/timeseries.js",
    "bytes": 8463,
    "sha256": "8b5e2c8519860a006148aa2ee54029ae5918c603d413c156a9bd3c2d33f3d103"
+  },
+  {
+   "path": "tests/tutorials_richness.js",
+   "bytes": 2359,
+   "sha256": "0715b6c7e8a5ad65227f4b3e143123ca4d5c5d9dd02b131c44aa76c9a830e382"
   },
   {
    "path": "tests/versions.js",

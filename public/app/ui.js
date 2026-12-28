@@ -283,8 +283,21 @@ export function markdown(src) {
     if (/^\s*[-*]\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) buf.push('<li>' + inline(lines[i++].replace(/^\s*[-*]\s+/, '')) + '</li>'); out.push('<ul>' + buf.join('') + '</ul>'); continue; }
     if (/^\s*\d+\.\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) buf.push('<li>' + inline(lines[i++].replace(/^\s*\d+\.\s+/, '')) + '</li>'); out.push('<ol>' + buf.join('') + '</ol>'); continue; }
     if (/^&gt;\s?/.test(l)) { const buf = []; while (i < lines.length && /^&gt;\s?/.test(lines[i])) buf.push(inline(lines[i++].replace(/^&gt;\s?/, ''))); out.push('<blockquote>' + buf.join('<br>') + '</blockquote>'); continue; }
+    if (/^---+\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
     if (/^\|.*\|\s*$/.test(l) && i + 1 < lines.length && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
-      const row = (s) => s.trim().replace(/^\||\|$/g, '').split('|').map(c => inline(c.trim()));
+      const row = (s) => {
+        const inner = s.trim().replace(/^\||\|$/g, '');
+        const cells = []; let cur = '', inCode = false;
+        for (let k = 0; k < inner.length; k++) {
+          const ch = inner[k];
+          if (ch === '\\' && inner[k + 1] === '|') { cur += '|'; k++; continue; }
+          if (ch === '`') { inCode = !inCode; cur += ch; continue; }
+          if (ch === '|' && !inCode) { cells.push(inline(cur.trim())); cur = ''; continue; }
+          cur += ch;
+        }
+        cells.push(inline(cur.trim()));
+        return cells;
+      };
       const head = row(l); i += 2; const body = [];
       while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) body.push(row(lines[i++]));
       out.push('<table><thead><tr>' + head.map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' + body.map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody></table>'); continue;

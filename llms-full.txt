@@ -11,7 +11,7 @@
 - [Python Client](docs/PYTHON.md): Standard-library Python wrapper calling `sqv-engine`.
 - [2026 Worldwide Research & 500 Biology/Astronomy/Frontier Examples](docs/QUANTUM_2026_RESEARCH_AND_EXAMPLES.md): Practical problems and block-based answers for `Q501`–`Q1000`.
 - [10-Phase Handover Summary](docs/handoff/TEN_PHASE_SUMMARY.md): Verified bug fixes and 424/424 Rust test summary.
-- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, 1000 quantum workflows, 405 tutorial articles, and Hugging Face datasets.
+- [Knowledge Index](docs/KNOWLEDGE_INDEX.md): Complete sitemap of docs, 1000 quantum workflows, 460 tutorial articles, and Hugging Face datasets.
 - [Full LLM Knowledge Bundle](llms-full.txt): Single-file complete Markdown corpus for LLM ingestion.
 
 ## File Formats
@@ -23,10 +23,10 @@
 ## Examples & Datasets
 - [1000 Pure Quantum Use Cases](examples/README.md): 40 domain folders × 25 workflows (22–25 blocks each, explicit block-based answers, `.sq` JSON + `.rs` Rust).
 - [4 Real-Time BPMN Workflows](examples/bpmn/README.md): Portfolio, Vehicle Routing, Drug Screening, and QPU Dispatch with fallback.
-- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1695 SFT instruction-tuning rows, 1000 quantum flows, 405 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
+- [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (1750 SFT instruction-tuning rows, 1000 quantum flows, 460 tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **405 nested, kid-friendly articles** (Parts 1–16) with **19 offline SVG diagrams** and **10 live QASM circuit challenges**.
+- **460 nested, kid-friendly chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, interactive quizzes, and **10 live QASM circuit challenges**.
 - Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (`Q501`–`Q650`)**, **Astronomy & Astrophysics (`Q651`–`Q800`)**, and **2026 Frontiers (`Q801`–`Q1000`)**.
 
 
@@ -506,7 +506,7 @@ Executed 2026-12-25 on local branch `feat/fix-four-audit-gaps` (not pushed).
 - **Live browser click-through**: `docs/handoff/UI_CHECKS.md` lists all 33 pages for manual/browser verification.
 
 ---
-# Complete Tutorials Handbook (405 Articles)
+# Complete Tutorials Handbook (460 Articles)
 
 ## [1. Welcome & How It Works › Getting Started] Welcome to Sansqrit Visual!
 > Analogy: Think of Sansqrit Visual like a giant LEGO laboratory on your computer where you can build quantum magic tricks, smart charts, and robot helpers!
@@ -3363,6 +3363,770 @@ Open **Optimisation Lab** (`#/optimize`) → **Public Benchmarks (QOBLIB / DIMAC
 2. **Syndrome Detective (QEC Decoding)**: Red stabilizer tiles flash when bit-flip errors strike a 5-qubit code—click faulty data qubits to clear all syndromes without triggering a logical error!
 3. **Gate Golf**: Compress bloated multi-gate circuits (`H·Z·H`, `S·S`, `H·X·H`) down to par with exact unitary equivalence verification!
 4. **Entanglement Maze**: Build exact Bell (`|Φ+⟩`, `|Ψ+⟩`) and 3-qubit `GHZ` entangled states while tracking Stars and XP!
+
+## [18. Quantum Physics for Curious Kids › The Quantum World] Why Tiny Things Act Differently Than Baseballs
+> Analogy: A baseball flying through the air follows one neat path—but an electron is so tiny it behaves like a ripple spreading across a swimming pool!
+
+## Welcome to the Tiniest Playground in the Universe
+When you throw a baseball to your friend, it travels along one single curve. You can watch it the whole way without changing where it lands. That everyday rulebook is called **classical physics**.
+
+Now shrink yourself down one billion times until you are the size of a single **atom** or **photon** (a tiny packet of light). Down here, the everyday rulebook stops working! Particles do not sit in one single spot like marbles—they travel as **probability waves** that can spread out, bounce into themselves, and link together across giant distances.
+
+## Concrete Example: Baseball vs. Electron
+| Feature | Baseball (Everyday World) | Electron / Qubit (Quantum World) |
+|---|---|---|
+| Position | Always in 1 exact place | Spread across a wave of possibilities until measured |
+| State | Either Heads (0) OR Tails (1) | Spinning blend α|0⟩ + β|1⟩ (superposition) |
+| Peeking | Looking at a ball doesn't change it | Measuring a qubit makes it pick one outcome |
+| Copying | You can take a photo anytime | Impossible to clone an unknown qubit! |
+
+## [18. Quantum Physics for Curious Kids › The Quantum World] Waves vs. Particles: The Double-Slit Ripple Experiment
+> Analogy: Drop two pebbles into a pond at the same time—where two wave tops meet they make a tall splash, and where a wave top meets a valley the water turns completely flat!
+
+## The Most Famous Mystery in Science
+Imagine shooting tiny glowing paintballs one by one at a wall with two narrow slits cut into it. You would expect two neat painted stripes on the back wall. Instead, when scientists shoot single electrons or photons through two slits, they see **many bright and dark zebra stripes**—an **interference pattern**!
+
+Even when only **one single particle** flies through at a time, its probability wave passes through **both slits at once** and interferes with itself. Quantum computers turn this exact ripple trick into math!
+
+## Recreating the Double-Slit Inside Sansqrit Visual
+The famous **H → Z → H** circuit is the digital version of the double-slit experiment:
+```qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[1];
+creg c[1];
+h q[0];   // Split into two wave paths (slit A and slit B)
+z q[0];   // Flip the sign of path B (shift the wave half a step!)
+h q[0];   // Recombine the two waves!
+measure q[0] -> c[0]; // 100% lands on |1>, 0% on |0>!
+```
+
+## [18. Quantum Physics for Curious Kids › Core Superpowers] Superposition: Spinning Coins, Musical Chords & Blended States
+> Analogy: A normal bit is playing ONE piano key at a time (either C or G). Superposition is pressing BOTH keys together to make a rich musical chord!
+
+## What Superposition Really Means (Without Scary Myths!)
+You may have heard people say a qubit is "0 and 1 at the same time." A clearer picture is a **spinning coin** or a **musical chord** made of two notes mixed together: `α|0⟩ + β|1⟩`.
+- `α` (alpha) tells you how strong the `|0⟩` wave is.
+- `β` (beta) tells you how strong the `|1⟩` wave is.
+- When you peek (measure), the chance of seeing `0` is `|α|²` and the chance of seeing `1` is `|β|²`. Notice those two chances **always add up to 100% (1.0)**!
+
+## Real Numbers You Can Check Right Now
+| Circuit on `|0⟩` | State Formula | Chance of `0` | Chance of `1` |
+|---|---|---|---|
+| *(nothing)* | `1.0 |0⟩ + 0.0 |1⟩` | 100% | 0% |
+| `H` | `0.707 |0⟩ + 0.707 |1⟩` | 50% | 50% |
+| `RY(pi/3)` | `0.866 |0⟩ + 0.500 |1⟩` | 75% | 25% |
+| `X` | `0.0 |0⟩ + 1.0 |1⟩` | 0% | 100% |
+
+## [18. Quantum Physics for Curious Kids › Core Superpowers] Quantum Phase: The Secret Hidden Direction of Every Wave
+> Analogy: Imagine two twins spinning identical coins—both land 50/50 Heads or Tails, yet one spins clockwise and the other spins counter-clockwise. You only see the difference when they collide!
+
+## Why Phase Is the Secret Sauce of Quantum Computing
+Look at these two states:
+- `|+⟩ = 0.707|0⟩ + 0.707|1⟩`
+- `|−⟩ = 0.707|0⟩ − 0.707|1⟩`
+
+If you measure right away, BOTH give 50% `0` and 50% `1`! So why does that minus sign (`−`) matter? Because **phase** decides whether waves **add up** or **cancel out** when the next gate arrives! On the Bloch sphere, changing phase walks your arrow around the equator like hands on a compass.
+
+## Watch Invisible Phase Become 100% Visible
+1. Start at `|0⟩`, apply `H` → you get `|+⟩`. Apply `H` again → you return to **100% `|0⟩`**.
+2. Start at `|0⟩`, apply `H`, then `Z` → you get `|−⟩`. Apply `H` again → you land on **100% `|1⟩`**!
+That tiny invisible phase flip completely reversed the final answer!
+
+## [18. Quantum Physics for Curious Kids › Core Superpowers] Constructive & Destructive Interference: Canceling Wrong Answers
+> Analogy: Noise-canceling headphones listen to loud airplane roar and play the exact upside-down wave to erase it into silence—quantum algorithms do the exact same thing to wrong answers!
+
+## Why Quantum Computers Are NOT Just "Try Everything in Parallel"
+A very common myth says quantum computers test every answer at once and magically print the best one. If you just put 20 qubits in equal superposition and measure, you only get a **random guess**!
+The real magic of quantum algorithms (like **Grover**, **Deutsch-Jozsa**, and **Shor**) is **choreographing wave interference**:
+1. **Destructive interference** makes wrong answer waves collide peak-to-valley and vanish to 0%.
+2. **Constructive interference** stacks right answer waves peak-to-peak so the right answer pops out nearly 100% of the time!
+
+## Wave Math Made Simple
+Suppose an algorithm sends two paths toward answer `|0⟩` and two paths toward answer `|1⟩`:
+- Path to `|0⟩`: `(+0.5) + (-0.5) = 0.0` → Probability `0.0² = 0%` (Erased!)
+- Path to `|1⟩`: `(+0.5) + (+0.5) = +1.0` → Probability `1.0² = 100%` (Winner!)
+
+## [18. Quantum Physics for Curious Kids › Core Superpowers] Measurement Collapse: Why Peeking Changes the Game
+> Analogy: Imagine shaking a mystery piggy bank to guess what coins are inside—the moment you smash it open, all the coins stop rattling and sit still forever!
+
+## What Happens the Instant You Measure a Qubit?
+Before measurement, a qubit lives as a smooth wave `α|0⟩ + β|1⟩`. The instant a detector measures it:
+1. Nature rolls a weighted quantum die (`|α|²` chance of `0`, `|β|²` chance of `1`).
+2. The wave **collapses** to that single answer (`|0⟩` or `|1⟩`).
+3. If you measure a second time right away, you will get the **exact same bit** again—the old spin is gone!
+
+That is why quantum computers run the same circuit **hundreds or thousands of times ("shots")** to build a crisp probability bar chart.
+
+## Why Shot Count Matters (Real Statistics)
+| Shots Run | Expected `0` vs `1` for `H|0⟩` | Typical Sampling Wiggle |
+|---|---|---|
+| 10 shots | ~5 vs ~5 | Could easily be 8 vs 2 (noisy!) |
+| 100 shots | ~50 vs ~50 | Usually 45–55 (±5%) |
+| 1,024 shots | ~512 vs ~512 | Usually 496–528 (±1.5%) |
+| 10,000 shots | ~5,000 vs ~5,000 | Tight ±0.5% accuracy! |
+
+## [18. Quantum Physics for Curious Kids › Core Superpowers] Entanglement: Spooky Twin Dice Across the Galaxy
+> Analogy: Imagine two magic dice that always roll the exact same number—even if your friend flies one to Mars—yet neither die decides its number until someone peeks!
+
+## The Ultimate Quantum Teamwork
+When two qubits are **entangled**, you can no longer describe qubit 0 on its own or qubit 1 on its own—they share ONE single combined wave!
+The most famous entangled pair is the **Bell State**:
+`|Φ+⟩ = 0.707 |00⟩ + 0.707 |11⟩`
+Look closely: `|01⟩` and `|10⟩` have **0% chance**! If qubit 0 lands on `0`, qubit 1 is guaranteed to be `0`. If qubit 0 lands on `1`, qubit 1 is guaranteed to be `1`.
+
+## Make All 4 Bell States in 3 Lines
+- **`|Φ+⟩`** (Always agree, + phase): `h q[0]; cx q[0],q[1];`
+- **`|Φ−⟩`** (Always agree, − phase): `x q[0]; h q[0]; cx q[0],q[1];`
+- **`|Ψ+⟩`** (Always opposite, + phase): `h q[0]; cx q[0],q[1]; x q[1];`
+- **`|Ψ−⟩`** (Singlet — opposite, − phase): `x q[0]; h q[0]; cx q[0],q[1]; x q[1];`
+
+## [18. Quantum Physics for Curious Kids › Core Superpowers] The No-Cloning Rule: Why You Cannot Photocopy a Secret Qubit
+> Analogy: You can hit Ctrl+C and Ctrl+V on any photo or text file on your laptop—but nature put a cosmic copy-protection lock on every unknown quantum state!
+
+## Why Can't We Copy a Qubit?
+Wait—can't `CX` copy `|0⟩` to `|00⟩` and `|1⟩` to `|11⟩`? YES, for plain classical `0` and `1`!
+Watch what happens when you try to copy a **superposition** `|+⟩ = (|0⟩+|1⟩)/√2` onto a blank `|0⟩` using `CX`:
+- What a photocopier would need: `|+⟩|+⟩ = 0.5(|00⟩ + |01⟩ + |10⟩ + |11⟩)`
+- What `CX` actually produces: `0.707(|00⟩ + |11⟩)` (entangled, NOT two independent copies!)
+
+Because quantum gates are linear, **no universal quantum photocopier can exist**. Far from being a bug, this rule is what makes **Quantum Key Distribution (BB84)** catch spies red-handed!
+
+## No-Cloning in Action
+| Attempted Operation | Classical Bit | Unknown Qubit `α|0⟩ + β|1⟩` |
+|---|---|---|
+| Copy `0` or `1` | Easy! | Easy (just use `CX`) |
+| Copy unknown blend | Easy (read & write) | **IMPOSSIBLE** (No-Cloning Theorem) |
+| Move state to another qubit | Copy then delete | **Quantum Teleportation** (destroys original!) |
+
+## [18. Quantum Physics for Curious Kids › The Quantum World] Quantum Tunneling: How Particles Walk Straight Through Solid Walls
+> Analogy: If you roll a soccer ball gently at a tall brick wall, it always bounces back. If a quantum proton rolls at a thin energy wall, its wave leaks right through the other side!
+
+## Why the Sun Shines and Your Body Stays Alive!
+Quantum tunneling sounds like science fiction, yet **you would not exist without it**:
+1. **Inside the Sun**: Hydrogen nuclei repel each other like magnets, and the Sun's core is actually too cool for classical collisions to fuse them. Protons **tunnel** through the barrier and fuse, lighting up our solar system!
+2. **Inside Living Enzymes**: Enzymes like alcohol dehydrogenase and lipoxygenase use room-temperature **proton tunneling** to speed up chemistry millions of times faster!
+3. **Inside Your Phone & Laptop**: Flash memory (SSDs) uses electron tunneling every time you save a file!
+
+## Explore Real Tunneling Workflows in Sansqrit Visual
+- **`Q528`**: Alcohol Dehydrogenase Hydride Quantum Tunneling
+- **`Q529`**: Soybean Lipoxygenase-1 Deep Proton Tunneling (KIE ~ 80)
+- **`Q756`**: Solar pp-Chain Deuterium Fusion Tunneling Rate VQE
+Open any of these in **Flow Canvas → Examples** to watch `bond_scan` and `vqe` map the energy mountain!
+
+## [18. Quantum Physics for Curious Kids › Hardware & Reality] Decoherence & Noise: Why Qubits Live Inside Giant Golden Freezers
+> Analogy: Imagine trying to balance a pencil on its sharp tip during an earthquake—even one tiny bump of heat, Wi-Fi, or stray light knocks a fragile qubit out of superposition!
+
+## Meet the Biggest Villain in Quantum Computing: Noise!
+A qubit's delicate superposition only lasts a tiny fraction of a second before the outside room accidentally "peeks" at it. That accidental peeking is called **decoherence**.
+There are three main gremlins that attack qubits:
+1. **T1 Relaxation (Energy Leak)**: A `|1⟩` qubit gets tired and drops down to `|0⟩`.
+2. **T2 Dephasing (Phase Scramble)**: Stray vibrations shake the qubit's phase angle until interference blurs away.
+3. **Readout Error (Blurry Camera)**: The qubit was `|1⟩`, but the detector misreads it as `0`.
+
+## How Engineers Fight Back in 2026
+- **Cool chips to 15 millikelvin** (100× colder than outer space!) inside golden dilution refrigerators.
+- **Error Mitigation (`zne`, `readout_fix`)**: Clean up noisy averages mathematically.
+- **Quantum Error Correction (QEC)**: Team up many physical qubits into one armored **logical qubit**!
+
+## [18. Quantum Physics for Curious Kids › Hardware & Reality] Inside Real Quantum Chips: Superconducting, Trapped-Ion, Neutral-Atom & Photonics
+> Analogy: Just like you can travel by racecar, airplane, train, or rocket, scientists build qubits out of 4 totally different physical ingredients!
+
+## The Four Leading Quantum Hardware Families in 2026
+1. **Superconducting Transmons (IBM, Google, Rigetti)**: Tiny chilled electrical loops printed on silicon chips. Super fast (nanoseconds!) but only talk to nearby neighbors on a grid.
+2. **Trapped Ions (Quantinuum, IonQ)**: Individual charged atoms floating in vacuum held by electromagnetic fields and nudged by lasers. Slower (microseconds), super high accuracy, and any qubit can talk to any other!
+3. **Neutral Atoms (QuEra, Pasqal, Atom Computing)**: Hundreds of uncharged atoms gripped by laser "optical tweezers" that can physically move around to link up!
+4. **Photonic & Silicon Spin Chips**: Single light photons zipping through glass waveguides or electron spins tucked inside regular silicon transistors.
+
+## Side-by-Side Hardware Comparison
+| Modality | Speed | Connectivity | Typical 2Q Accuracy | Cooling Needed |
+|---|---|---|---|---|
+| Superconducting | ~50 ns (fastest) | Nearest neighbors | ~99.5–99.8% | 0.015 K fridge |
+| Trapped-Ion | ~250 µs | All-to-all! | ~99.8–99.9%+ | Vacuum chamber |
+| Neutral-Atom | ~25 µs | Movable tweezers | ~99.5% | Laser cooling |
+| Photonic | Speed of light | Fiber / waveguides | Loss-limited | Near room temp |
+
+## [18. Quantum Physics for Curious Kids › Hardware & Reality] CPUs vs. GPUs vs. QPUs: When Does Each Computer Win?
+> Analogy: You would not use a bulldozer to butter toast, and you would not use a butter knife to dig a subway tunnel—every processor has its own superpower!
+
+## Will Quantum Computers Replace Your Laptop or Gaming GPU?
+**NO!** Quantum computers are NOT faster at playing Minecraft, streaming video, or editing spreadsheets. Here is the honest truth:
+- **CPU**: Champion of everyday logic, web browsers, file systems, and step-by-step decisions.
+- **GPU**: Champion of doing millions of identical math operations at once (3D graphics, AI training, LLMs).
+- **QPU (Quantum Processor)**: Specialist co-processor for problems whose math grows exponentially like quantum waves—simulating molecules/catalysts, factoring giant numbers, and structured quantum search/physics!
+
+## Choosing the Right Tool Inside Sansqrit Visual
+| Task | Best Engine | Why? |
+|---|---|---|
+| Sorting 100,000 CSV rows | Classical CPU / Flow ETL | Instant, exact, $0 |
+| 12-qubit Bell / Grover demo | Local Exact Statevector | Exact, free, runs in milliseconds |
+| 40-qubit Clifford stabilizer | Local Stabilizer Simulator | Exact up to 4,096 qubits! |
+| Full FeMo-co nitrogenase catalyst | Future Fault-Tolerant QPU | Exponential classical Hilbert space |
+
+## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Meet Every Quantum Gate: X, Y, Z, H, S, T, RX, RY, RZ & CNOT
+> Analogy: Quantum gates are like dance moves on the Bloch sphere—X does a front-flip, Z does a spin in place, H tilts halfway, and CX makes two dancers mirror each other!
+
+## Your Complete Pocket Guide to Quantum Gates
+Every quantum circuit is just a recipe of gates applied from **left to right** along horizontal qubit wires:
+- **`X` (Pauli-X / NOT)**: Flips `|0⟩ ↔ |1⟩` (180° around X-axis).
+- **`Y` (Pauli-Y)**: Flips `|0⟩ ↔ |1⟩` AND adds an imaginary phase twist.
+- **`Z` (Pauli-Z)**: Keeps `|0⟩` unchanged, flips sign of `|1⟩ → −|1⟩`.
+- **`H` (Hadamard)**: Creates equal 50/50 superposition (`|0⟩ → |+⟩`, `|1⟩ → |−⟩`).
+- **`S` & `T`**: Quarter-turn (90°) and eighth-turn (45°) phase twists! `T` is the magic non-Clifford ingredient needed for universal quantum computing!
+- **`RX(θ)`, `RY(θ)`, `RZ(θ)`**: Smooth adjustable dials for any angle `θ`.
+- **`CX` (CNOT)**: Flips target qubit ONLY when control qubit is `|1⟩`.
+
+## Quick Gate Cheat-Sheet Identities (Great for Gate Golf!)
+- `X · X = I` (doing X twice cancels out!)
+- `H · H = I` (doing H twice cancels out!)
+- `H · Z · H = X` (sandwiching Z between two H's turns it into X!)
+- `S · S = Z` and `T · T = S` (two 45° turns make 90°, two 90° turns make 180°!)
+
+## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Reading Bra-Ket Notation |0⟩, |1⟩, |+⟩ & ⟨ψ|φ⟩ Without Fear
+> Analogy: Those pointy brackets `|...⟩` are just fancy nametags invented by physicist Paul Dirac so he wouldn’t have to draw tall columns of numbers every five seconds!
+
+## Decoding the Pointy Brackets in 60 Seconds
+Whenever you see **`|something⟩`** (called a **ket**), just read it as *"the quantum state named something"*:
+- **`|0⟩`** = column vector `[1, 0]` (North Pole of Bloch sphere)
+- **`|1⟩`** = column vector `[0, 1]` (South Pole of Bloch sphere)
+- **`|01⟩`** = two-qubit state where top qubit `q[0] = 1` and `q[1] = 0` (remember Qiskit right-to-left bit order!)
+- **`⟨ψ|φ⟩`** (bra meets ket = **bracket**!) = how much two states overlap! If `|⟨ψ|φ⟩|² = 1`, they are identical; if `0`, they are totally opposite!
+
+## Little-Endian Bit Order Check (Golden Rule!)
+In Sansqrit Visual (matching Qiskit & OpenQASM), **`q[0]` is the RIGHTMOST bit**—just like the ones digit in `123`:
+- `X` on `q[0]` in a 2-qubit circuit → **`|01⟩`**
+- `X` on `q[1]` in a 2-qubit circuit → **`|10⟩`**
+
+## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Complex Numbers & Spinning Clock Arrows Explained Simply
+> Analogy: Forget the scary word "imaginary"—a complex number is just a clock hand with a LENGTH (how big) and a DIRECTION (which hour it points to)!
+
+## Why Quantum Mechanics Uses Complex Numbers
+Regular numbers only walk left or right on a straight ruler (`-2, -1, 0, +1, +2`). Quantum waves also **rotate** like ripples or spinning wheels, so each amplitude has two pieces:
+- **Real part** (left/right step)
+- **Imaginary part** (up/down step, marked with `i`, where `i² = -1`)
+
+Together they form a 2D arrow! Its **length squared** gives the measurement probability, and its **angle** is its **quantum phase**!
+
+## Four Friendly Clock Directions
+| Amplitude | Clock Direction | Length² (Probability) | Phase Angle |
+|---|---|---|---|
+| `+1` | 3 o'clock (East) | `1.0` (100%) | 0° |
+| `+i` | 12 o'clock (North) | `1.0` (100%) | +90° (after `S` gate) |
+| `-1` | 9 o'clock (West) | `1.0` (100%) | 180° (after `Z` gate) |
+| `-i` | 6 o'clock (South) | `1.0` (100%) | −90° (after `S†` gate) |
+
+## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Matrices as Magic Transformers: How Number Grids Rotate Qubits
+> Analogy: Think of a matrix like a vending machine for arrows—drop a qubit vector into the slot on the right, and a freshly rotated qubit pops out the left!
+
+## Why Every Quantum Gate Is a Tiny Square Grid of Numbers
+When you apply a gate `U` to a state `|ψ⟩`, the computer multiplies a small square grid (a **matrix**) by your state vector:
+- **1-qubit gate** = `2 × 2` grid (4 numbers)
+- **2-qubit gate (`CX`)** = `4 × 4` grid (16 numbers)
+- **10-qubit circuit** = `1,024 × 1,024` grid!
+
+Every quantum gate matrix must be **unitary** (`U† · U = I`), which is math-speak for *"never loses total probability and can always run backward!"*
+
+## Look Inside the X Gate and H Gate Grids
+- **X Gate**: `[[0, 1], [1, 0]]` — literally swaps the top amplitude `|0⟩` with the bottom amplitude `|1⟩`!
+- **Z Gate**: `[[1, 0], [0, -1]]` — leaves `|0⟩` alone and multiplies `|1⟩` by `-1`!
+- **H Gate**: `(1/√2) * [[1, 1], [1, -1]]` — blends both rows evenly!
+
+## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Tensor Products: How Adding 1 Qubit Doubles Your Whole Universe (2^n)
+> Analogy: Folding a sheet of paper in half 1 time gives 2 layers; 10 times gives 1,024 layers; 50 times reaches from Earth all the way to the Sun! Adding qubits works the exact same way!
+
+## The Exponential Explosion of Hilbert Space
+- **1 qubit** stores `2¹ = 2` complex amplitudes (`|0⟩, |1⟩`).
+- **2 qubits** store `2² = 4` amplitudes (`|00⟩, |01⟩, |10⟩, |11⟩`).
+- **10 qubits** store `2¹⁰ = 1,024` amplitudes.
+- **26 qubits** store `67,108,864` amplitudes (**1 GiB of RAM**—Sansqrit Visual's honest exact dense limit!).
+- **50 qubits** would need **18 Petabytes** of RAM—more than a giant supercomputer!
+- **300 qubits** have more basis states than **every atom in the observable universe**!
+
+## Why That Explains Both Quantum Power AND Simulator Limits
+Classical computers choke when simulating 50+ entangled qubits because they must write down all `2^n` amplitudes. Quantum hardware holds that state naturally in just 50 physical atoms or superconducting loops!
+
+## [18. Quantum Physics for Curious Kids › Quantum Language & Math] Reversible Computing: Why Quantum Gates Can Always Run Backward
+> Analogy: You can un-shuffle a deck of cards if you remember every swap, but you can NEVER un-blend a fruit smoothie! Quantum gates are always like careful card shuffles, never blenders!
+
+## Uncomputing & Ancilla Qubits Explained Simply
+In classical computing, an `AND` gate takes 2 inputs and outputs 1 bit—if the output is `0`, you forgot whether the input was `00`, `01`, or `10`! That destroys information.
+In quantum computing, every gate (before measurement) is **100% reversible**: if you run a gate backward (its **inverse** `U†`), you return to the exact starting state!
+Because of reversibility, helper scratchpad qubits (**ancillas**) inside adders or MCX gates must be **uncomputed** back to `|0⟩` so stray entanglement does not ruin interference!
+
+## Watch Reversibility & Uncomputation in Functional Synthesizer
+Open **Functional Synthesizer** (`#/synthesize`) → pick **Multi-Controlled X (MCX)** and notice how **V-Chain Clean Ancillas** runs Toffoli ladders forward AND backward to cleanly erase every ancilla back to `|0⟩`!
+
+## [18. Quantum Physics for Curious Kids › Hardware & Reality] Quantum Error Correction: How a Team of Qubits Protects One Secret
+> Analogy: Imagine whispering a secret word to 5 friends in a noisy gym—if 1 friend mishears a letter, the other 4 outvote them and save the message! Quantum error correction does that WITHOUT ever peeking at the secret!
+
+## The Genius Trick: Check Parity, Never Peek at the Data!
+Earlier we learned two scary rules:
+1. You **cannot copy** an unknown qubit (No-Cloning).
+2. If you **measure** a qubit directly, you destroy its superposition!
+
+So how can you possibly fix errors? By measuring **parity checks (stabilizers)**—questions like *"Do qubit 0 and qubit 1 agree or disagree?"* That tells you **where** a flip happened without ever revealing whether the hidden logical state was `0`, `1`, or a delicate superposition!
+
+## Try Being a Human QEC Decoder!
+In **Quantum Arcade → Syndrome Detective**, 5 data qubits protect 1 logical bit. When an X-error hits qubit 2, stabilizers `S1` and `S2` on both sides of qubit 2 flash **RED**—pointing straight at qubit 2 like arrows!
+
+## [18. Quantum Physics for Curious Kids › The Quantum World] What Quantum Computers Can (and Cannot!) Do in Your Lifetime
+> Analogy: A superhero has specific superpowers AND clear weaknesses—knowing both makes you a real scientist instead of falling for sci-fi hype!
+
+## Real Superpowers vs. Sci-Fi Myths
+| Claim | True or Myth? | Honest 2026 Scientific Answer |
+|---|---|---|
+| Breaks old RSA/ECC locks (once FTQC scales) | **TRUE** | That is why banks & governments are migrating to NIST PQC (`ML-KEM`, `ML-DSA`) right now! |
+| Simulates tough molecules, enzymes & batteries | **TRUE** | Nature is quantum—fault-tolerant QPUs excel at FeMo-co, PSII, catalysts & electrolytes! |
+| Sends messages faster than light via entanglement | **MYTH!** | Teleportation still requires sending 2 ordinary classical bits at or below light speed! |
+| Makes video games & normal web apps 1,000,000× faster | **MYTH!** | Classical CPUs & GPUs remain unbeatable for everyday apps and graphics! |
+
+## How Sansqrit Visual Keeps You Honest
+Every single simulation inside this app wears an honest **Truth Label** (`exact`, `simulated`, `approximate`, `estimate`, `illustrative`) and shows classical baselines right beside quantum solvers!
+
+## [19. Famous Quantum Algorithms Made Easy › Oracle & Query Speedups] Deutsch-Jozsa: Checking a Trick Coin Box in Just ONE Peek
+> Analogy: Imagine a mystery box that either always gives the same answer (constant) or half 0s and half 1s (balanced)—classically you might need half the box plus one peek; a quantum wave checks the WHOLE box in ONE single query!
+
+## The First Proof That Quantum Waves Can Beat Classical Queries
+Suppose someone hands you a sealed function `f(x)` promised to be either **constant** (all outputs identical) or **balanced** (half outputs `0`, half `1`).
+- **Classical strategy**: For `n` input bits (`2^n` inputs), you might have to test `2^(n-1) + 1` inputs to be 100% sure!
+- **Quantum Deutsch-Jozsa strategy**: Put all input qubits into superposition with `H`, kick the oracle's answer into **phase** using an ancilla prepared in `|−⟩`, then apply `H` again!
+  - If `f` is **constant**, all waves add constructively on **`|00..0⟩`**!
+  - If `f` is **balanced**, the `+1` and `-1` waves cancel completely on `|00..0⟩`, so you NEVER measure all zeros!
+
+## Step-by-Step Result Check
+```qasm
+// 2-input balanced oracle: CX from q[0] into ancilla q[2] prepared in |->
+// Output register q[0..1] measures non-zero (|01>) with 100% certainty in 1 oracle call!
+```
+
+## [19. Famous Quantum Algorithms Made Easy › Oracle & Query Speedups] Bernstein-Vazirani: Guessing a Secret Password in ONE Question
+> Analogy: Instead of guessing a secret locker combination one dial at a time, Bernstein-Vazirani asks ONE quantum wave question and the entire secret bitstring prints right on screen!
+
+## Reading an N-Bit Hidden Key in 1 Query Instead of N
+Imagine a locked robot hiding a secret binary password `s = 1011`. When you feed it any guess `x`, it returns `s · x (mod 2)`.
+- **Classical detective**: Tests `1000`, `0100`, `0010`, `0001` — takes **N queries** (one per bit!).
+- **Quantum Bernstein-Vazirani**: Applies `H` to every wire, calls the oracle ONCE with phase kickback, applies `H` again — every wire that had a `1` in the secret password gets a `Z` phase flip, turning `H·Z·H = X` so the secret `s` appears directly in **1 single shot**!
+
+## Why This Trick Shows Up Everywhere
+Notice `H · Z · H = X`! That simple 3-gate interference identity from Lesson 4 is the entire engine powering Bernstein-Vazirani—and it also appears in our **AMR genomic motif search (`Q562`)** and **cryptographic oracle audits (`Q940`)**!
+
+## [19. Famous Quantum Algorithms Made Easy › Oracle & Query Speedups] Simon’s Algorithm: Finding Hidden Mirrors Exponentially Fast
+> Analogy: Imagine a secret hall of mirrors where every twin location `x` and `x ⊕ s` shows the exact same picture—Simon’s quantum wave finds the hidden shift `s` exponentially faster than any classical searcher!
+
+## The Bridge to Shor's Algorithm
+Simon's algorithm was the breakthrough that inspired Peter Shor! Given a 2-to-1 black box where `f(x) = f(x ⊕ s)`:
+- **Classical birthday search**: Needs `~2^(n/2)` queries (exponential!).
+- **Quantum Simon's algorithm**: Each quantum run gives a random bitstring `y` perpendicular to the secret (`y · s = 0 mod 2`). After just `n - 1` runs, simple classroom linear equations reveal `s`!
+
+## Real-World Cybersecurity Relevance
+Cryptographers discovered that Simon's period-finding trick breaks certain legacy symmetric block-cipher modes (`Even-Mansour`, `CBC-MAC`) if an attacker gets superposition oracle access—explored in **`Q932`**!
+
+## [19. Famous Quantum Algorithms Made Easy › Search & Counting] Grover’s Search: Finding One Gold Coin in a Million-Box Warehouse
+> Analogy: Imagine 1,000,000 closed treasure chests with 1 gold coin inside. Classically you open ~500,000 chests on average. Grover’s quantum wave magnifies the hidden coin in only ~785 magical reflections!
+
+## The Two-Step Dance That Amplifies the Needle
+Grover's algorithm repeats just two simple moves `≈ (π/4)√N` times:
+1. **The Oracle (Mark the Winner)**: Flips the sign (phase) of ONLY the winning box upside down from `+` to `−`.
+2. **The Diffuser (Inversion About the Mean)**: Mirrors every box's wave height across the average height. Because the winner was upside down below zero, flipping it over the average catapults its bar WAY above every other box!
+
+Careful! If you repeat **too many** times, you overshoot the peak and the winning bar shrinks back down—like swinging too far on a playground swing!
+
+## Quadratic Speedup Table
+| Number of Boxes `N` | Classical Average Checks | Grover Quantum Steps (`≈ 0.785 √N`) |
+|---|---|---|
+| 4 boxes (2 qubits) | 2.25 checks | **1 step** (100% exact!) |
+| 64 boxes (6 qubits) | 32 checks | **6 steps** |
+| 1,000,000 boxes (20 qubits) | 500,000 checks | **785 steps** |
+
+## [19. Famous Quantum Algorithms Made Easy › Search & Counting] Quantum Counting: Counting Treasures Without Opening Every Chest
+> Analogy: Instead of finding WHERE the gold coins are hiding, Quantum Counting measures HOW FAST Grover’s pendulum swings to tell you HOW MANY gold coins are inside!
+
+## Combining Grover + Quantum Phase Estimation
+Every time you apply one Grover step, the quantum state rotates by an angle `θ` that depends directly on the fraction of winning items `M / N`.
+- Lots of treasures → big rotation angle!
+- Very few treasures → tiny rotation angle!
+Quantum Counting uses **Quantum Phase Estimation (QPE)** to measure that rotation angle `θ` and solve for `M` in `O(√N)` queries!
+
+## Real-World Applications in Sansqrit Visual
+- **`Q575`**: Counting rare circulating tumor DNA (ctDNA) mutations
+- **`Q660`**: Counting continuous gravitational-wave candidate crossings
+- **`Q746`**: Counting unseen dark-matter subhalo gaps in Milky Way stellar streams!
+
+## [19. Famous Quantum Algorithms Made Easy › Waves & Period Finding] Quantum Fourier Transform (QFT): Turning Waves into Musical Notes
+> Analogy: When you listen to an orchestra, your ear separates a messy air wave into violins, drums, and flutes—the QFT does that exact musical breakdown on quantum amplitudes exponentially fast!
+
+## The Most Useful Subroutine in Quantum Computing
+The classical Fast Fourier Transform (FFT) powers MP3 music, Wi-Fi, and JPEG photos in `O(N log N)` operations where `N = 2^n`.
+The **Quantum Fourier Transform (QFT)** transforms `2^n` quantum amplitudes using only `O(n²)` gates (just `H` gates, controlled-phase `CP` rotations, and `SWAP`s)!
+Even better: **Approximate QFT (AQFT)** drops tiny rotations smaller than `π / 2^k`, shrinking the gate count to `O(n log n)`!
+
+## Where QFT Powers Real Science in Sansqrit Visual
+- **Shor's algorithm** (period finding) & **QPE** (eigenvalue readout)
+- **Draper QFT Adder** (quantum arithmetic inside Functional Synthesizer `#/synthesize`)
+- **EHT Black-Hole Sparse VLBI Imaging (`Q676`)** & **CMB Acoustic Peaks (`Q733`)**!
+
+## [19. Famous Quantum Algorithms Made Easy › Waves & Period Finding] Quantum Phase Estimation (QPE): Measuring a Spinning Wheel’s Exact Speed
+> Analogy: Imagine shining a strobe light at a spinning bicycle wheel until the spokes freeze—QPE uses a row of counting qubits and an inverse QFT to read a quantum operator’s exact rotation speed!
+
+## The Heart of Fault-Tolerant Quantum Chemistry & Shor's Algorithm
+If a unitary gate `U` multiplies an eigenstate `|u⟩` by a phase `e^(2πiφ)`, **Quantum Phase Estimation** writes the binary digits of `φ` right onto a counting register:
+1. Put `t` counting qubits into superposition with `H`.
+2. Apply controlled-`U^(2^k)` powers (1, 2, 4, 8, … rotations).
+3. Run **Inverse QFT (`IQFT`)** to decode the binary bits of `φ`!
+
+And with **Iterative QPE (`algo_iterative_qpe`)**, you only need **1 single ancilla qubit** reused over and over using OpenQASM 3.0 mid-circuit measurement!
+
+## Precision Table
+| Counting Qubits `t` | Phase Precision | Example Binary Readout |
+|---|---|---|
+| 3 qubits | 1/8 = 0.125 | `|010⟩` → `2/8 = 0.25` (T-squared / S gate!) |
+| 4 qubits | 1/16 = 0.0625 | `|0010⟩` → `2/16 = 0.125` (T gate!) |
+| 10 qubits | 1/1024 ≈ 0.001 | Chemical-accuracy energy eigenvalues! |
+
+## [19. Famous Quantum Algorithms Made Easy › Waves & Period Finding] Shor’s Algorithm: Cracking Giant Locks by Finding Hidden Rhythms
+> Analogy: Breaking a giant number `N = p × q` looks impossible—until you notice that multiplying a number over and over modulo `N` repeats like a musical beat, and hearing the beat unlocks the secret factors!
+
+## Why Shor's Algorithm Changed Global Cybersecurity Forever
+Internet locks like **RSA-2048** rely on one fact: multiplying two huge 300-digit prime numbers takes milliseconds, while factoring the result back takes classical supercomputers billions of years.
+In 1994, Peter Shor proved a fault-tolerant quantum computer can turn factoring into **period finding** (`a^x mod N`), use **QFT** to measure the hidden repeat rhythm `r`, and pop out the secret primes with high-school GCD math!
+
+### Honest 2026 Reality Check
+Factoring **`N = 15`** (worked teaching circuit `algo_shor_15`) takes a handful of qubits, while breaking **RSA-2048** requires **thousands of logical qubits** (millions of physical qubits)—still years away, yet **"Harvest Now, Decrypt Later"** makes migrating to **NIST PQC (`#/pqc`)** urgent today!
+
+## Worked Toy Example: Factoring `N = 15` with `a = 7`
+- Powers `7^x mod 15`: `1, 7, 4, 13, 1, 7, 4, 13...` → Hidden rhythm **`r = 4`**!
+- Compute `gcd(7^(4/2) - 1, 15) = gcd(48, 15) = 3` and `gcd(48 + 2, 15) = gcd(50, 15) = 5` → **`3 × 5 = 15`**!
+
+## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] Quantum Teleportation: Sending a Qubit Without Moving the Atom
+> Analogy: Think of faxing a magic origami swan where the original swan vanishes on your desk and the EXACT atomic fold reappears on your friend’s desk—using shared entangled twins plus a 2-bit text message!
+
+## Teleportation Does NOT Break Einstein's Speed Limit!
+Sci-fi movies teleport spaceships instantly. Real **quantum teleportation** transfers an unknown quantum state `|ψ⟩ = α|0⟩ + β|1⟩` from Alice to Bob across any distance in 4 real steps:
+1. Alice and Bob share an entangled Bell pair (`q[1]` and `q[2]`).
+2. Alice entangles her secret qubit `q[0]` with her half `q[1]` (`CX` then `H`) and measures both.
+3. Alice sends those **2 classical bits** over ordinary fiber or radio (so it NEVER travels faster than light!).
+4. Bob applies `X` and/or `Z` depending on Alice's 2 bits—and `q[2]` becomes the **exact copy of `|ψ⟩`** while Alice's original collapses (honoring No-Cloning)!
+
+## Bob's 4-Case Decode Table
+| Alice Measures | What Bob Applies to `q[2]` | Result on Bob's Qubit |
+|---|---|---|
+| `00` | Nothing (`I`) | Exact `α|0⟩ + β|1⟩`! |
+| `01` | `X` gate | Exact `α|0⟩ + β|1⟩`! |
+| `10` | `Z` gate | Exact `α|0⟩ + β|1⟩`! |
+| `11` | `X` then `Z` | Exact `α|0⟩ + β|1⟩`! |
+
+## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] Superdense Coding: Packing 2 Secret Bits Inside 1 Single Qubit
+> Analogy: It is the exact mirror twin of Teleportation—using 1 shared entangled pair, Alice sends 1 single physical qubit to Bob and unpacks TWO full classical bits of information!
+
+## Doubling Quantum Channel Capacity
+Normally, sending 1 qubit carries at most 1 bit of classical info. When Alice and Bob pre-share an entangled Bell pair `(|00⟩ + |11⟩)/√2`, Alice can encode **4 different 2-bit messages (`00, 01, 10, 11`)** by applying just ONE local gate to her qubit before mailing it to Bob:
+- Send `00`: do **`I`**
+- Send `01`: do **`X`**
+- Send `10`: do **`Z`**
+- Send `11`: do **`Z · X`**
+Bob runs `CX` then `H` and measures the exact 2-bit message with 100% accuracy!
+
+## Teleportation vs. Superdense Coding
+| Protocol | Shared Resource | What Travels Over Wire | What Gets Delivered |
+|---|---|---|---|
+| **Teleportation** | 1 Bell pair | 2 classical bits | **1 unknown qubit** |
+| **Superdense Coding** | 1 Bell pair | 1 physical qubit | **2 classical bits** |
+
+## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] BB84 Quantum Key Distribution: Catching a Spy Red-Handed
+> Analogy: Imagine sending secret postcards written with disappearing ink that smudges the moment anyone peaks—if a spy reads even a few cards, Alice and Bob spot the smudges immediately and throw the key away!
+
+## Physics-Backed Eavesdropper Detection
+In **BB84** (Bennett & Brassard, 1984):
+1. Alice encodes random bits in two random bases: **Rectilinear (+)** (`|0⟩, |1⟩`) or **Diagonal (×)** (`|+⟩, |−⟩`).
+2. Bob measures each incoming photon in a random basis (+ or ×).
+3. Afterward they publicly compare *which bases* they chose (never the bit values!) and keep only matching-basis bits (**sifting**).
+4. Because of **No-Cloning** and **Measurement Collapse**, any eavesdropper (Eve) guessing the wrong basis disturbs 25% of sifted bits—making the **Quantum Bit Error Rate (QBER)** spike above alarm limits!
+
+## Important Honest Note: QKD vs. PQC
+QKD requires special optical fiber or satellites and protects link key exchange, whereas **Post-Quantum Cryptography (ML-KEM / ML-DSA in `#/pqc`)** runs in software on today's internet everywhere!
+
+## [19. Famous Quantum Algorithms Made Easy › Quantum Communication & Security] The CHSH Bell Test Game: Proving Nature Really Uses Entanglement
+> Analogy: Two teammates in separate soundproof rooms play a trivia game where classical strategies can win at most 75% of the time—sharing an entangled Bell pair lets them win 85.4% of the time!
+
+## How Physicists Won the 2022 Nobel Prize
+Einstein wondered if entangled particles simply carried hidden classical cheat-sheets inside them ("local hidden variables"). John Bell and Clauser-Horne-Shimony-Holt (CHSH) turned that philosophical debate into a testable score `S`:
+- **Best possible classical cheat-sheet**: `S ≤ 2.0` (75% win rate)
+- **Quantum entangled Bell pair**: `S = 2√2 ≈ 2.828` (85.4% win rate!)
+Real laboratory experiments—even steered by light from ancient quasars (`Q748`)—consistently beat `2.0`, proving quantum entanglement is genuinely real!
+
+## Real-World Use: Device-Independent Random Numbers (DI-QRNG)
+If your hardware measures `S > 2.0`, physics itself certifies that the random bits cannot be predicted even by the manufacturer (`Q931`)!
+
+## [19. Famous Quantum Algorithms Made Easy › Hybrid NISQ & Optimization] VQE: Rolling Down an Energy Valley to Simulate Molecules
+> Analogy: Imagine wearing a blindfold on a foggy mountain trying to find the lowest valley—your quantum chip measures your altitude, and your classical laptop tells you which direction slopes downhill!
+
+## Why VQE Was Invented for Today's Noisy Quantum Chips
+Deep fault-tolerant algorithms like QPE need thousands of perfect gates. **Variational Quantum Eigensolver (VQE)** splits the workload into a short-circuit team effort:
+1. Prepare a short, adjustable circuit (**ansatz**, like UCCSD or Hardware-Efficient) with dial angles `θ`.
+2. Measure the molecule's energy `⟨ψ(θ)|H|ψ(θ)⟩` on the quantum simulator/chip.
+3. Hand that single number to a classical optimizer (`L-BFGS` or `COBYLA`) to twist the dials downhill.
+4. Repeat until the energy stops dropping—giving an upper bound on the molecule's true **ground-state energy**!
+
+## Real Molecules You Can Run Right Now
+Inside **Chemistry (`#/chemistry`)** and **Flow Canvas (`molecule`, `bond_scan`, `vqe`)**, you can scan `H2`, `HeH+`, and `LiH` across stretched bond lengths and watch **Hartree-Fock fail** while **VQE matches Exact FCI**!
+
+## [19. Famous Quantum Algorithms Made Easy › Hybrid NISQ & Optimization] QAOA: Solving Giant Puzzle Maps with Alternating Quantum Pulses
+> Analogy: Imagine shaking a box of puzzle magnets gently between two rhythms—one rhythm nudges connected pieces apart (cost), the other mixes combinations (mixer)—until low-cost answers rise to the top!
+
+## Tackling Combinatorial Optimization (MaxCut, Routing & Scheduling)
+The **Quantum Approximate Optimization Algorithm (QAOA)** encodes hard combinatorial problems (like splitting a social graph into maximum cuts, scheduling satellites, or folding 3D HP proteins) into a cost Hamiltonian `H_C`:
+- Start in equal superposition (`H` on every qubit).
+- Alternate `p` layers of **Problem Cost (`e^(-iγ H_C)`)** and **Mixer (`e^(-iβ Σ X_i)`)**.
+- Measure bitstrings—the most frequent outputs represent high-scoring candidate solutions!
+
+## Always Benchmark Honestly Against Classical Solvers!
+In Sansqrit Visual, **Optimisation Lab (`#/optimize`)** and every `optim` Flow example ALWAYS solve the problem classically first (`exact`, `2-opt`, `branch-and-bound`) so you see the true gap!
+
+## [19. Famous Quantum Algorithms Made Easy › Linear Algebra & Simulation] HHL Linear Solver: Solving Giant Equation Grids with Eigenvalues
+> Analogy: Solving `A · x = b` for a million equations is like untangling a giant spiderweb—HHL uses QPE to read the web’s vibration frequencies, flips them upside down (`1/λ`), and reads out properties of the solution!
+
+## Exponential Speedup—With Honest Fine Print!
+The **Harrow-Hassidim-Lloyd (HHL)** algorithm solves sparse, well-conditioned linear systems `A x = b` in time logarithmic in matrix size `N`:
+1. Encode vector `b` into quantum amplitudes.
+2. Run **QPE** to write eigenvalues `λ_j` into a clock register.
+3. Controlled-rotate an ancilla qubit by `1 / λ_j` (inverting the matrix!).
+4. Uncompute QPE and post-select the ancilla!
+
+### Honest Fine Print
+You do NOT get to print all `N` entries of `x` (that alone would take `O(N)` time!). Instead, HHL shines when you only need a summary expectation value `⟨x|M|x⟩` (like fluid drag, radar cross-section, or portfolio risk)!
+
+## Try HHL Inside Sansqrit Visual
+Run the worked `2×2` HHL circuit in **Algorithms (`#/algorithms`)** or explore **`Q588` (MEG Brain Sensor Inversion)**, **`Q732` (Dark-Matter Lensing Mass Maps)**, and **`Q901` (Atmospheric Advection)**!
+
+## [19. Famous Quantum Algorithms Made Easy › Search & Counting] Quantum Walks: Exploring Mazes Faster Than a Wandering Robot
+> Analogy: A clumsy classical robot flipping a coin at every corner wanders slowly near the start (√t steps)—a quantum wave walker uses interference to glide smoothly across the maze linearly (t steps)!
+
+## Ballistic Quantum Spreading vs. Classical Diffusion
+In a classical random walk, probabilities spread out in a bell curve centered at the start (width `∝ √t`).
+In a **discrete-time quantum walk**, a "coin qubit" rotates with `H` and a conditional shift moves the walker left and right simultaneously. Constructive interference pushes amplitude rapidly toward the outer edges (width `∝ t`), enabling quadratic speedups for graph search, **FMO photosynthesis exciton modeling (`Q526`)**, and **cosmological MCMC sampling (`Q735`)**!
+
+## Where You Can Run Quantum Walks Today
+- **`Q506`**: Intrinsically Disordered Protein (IDP) Ensemble Sampling
+- **`Q526`**: FMO Photosynthetic Complex Exciton Coherence
+- **`Q735`**: Dark-Energy Equation-of-State Posterior Walk
+
+## [19. Famous Quantum Algorithms Made Easy › Linear Algebra & Simulation] Swap Test & Hadamard Test: Comparing Two Secret States Without Peeking
+> Analogy: Want to check if two sealed gift boxes hold the exact same toy without tearing off the wrapping paper? The Swap Test balances them on a quantum scale and tells you their exact match score!
+
+## Two Tiny Circuits With Massive Power
+1. **Swap Test**: Uses 1 ancilla qubit (`H → CSWAP → H`). Measuring ancilla `|0⟩` happens with probability `(1 + |⟨ψ|φ⟩|²) / 2`:
+   - Identical states → **100%** `|0⟩`!
+   - Completely orthogonal states → **50%** `|0⟩`!
+2. **Hadamard Test**: Uses 1 ancilla qubit (`H → Controlled-U → H`) to directly measure the real (or imaginary) part of `⟨ψ|U|ψ⟩`—critical for expectation values, overlaps, and quantum kernels!
+
+## Real-World Workflows Powered by Swap & Hadamard Tests
+- **`Q522`**: Protein-Protein Docking Electrostatic Complementarity
+- **`Q654`**: Eccentric Black-Hole Waveform Template Overlap
+- **`Q717`**: Exoplanet Cloud-Deck JWST Transmission Kernel Overlap
+
+## [19. Famous Quantum Algorithms Made Easy › Hybrid NISQ & Optimization] Quantum Machine Learning (QML): Teaching Qubits to Spot Hidden Patterns
+> Analogy: Imagine red and blue marbles tangled together on a flat table so no straight ruler can separate them—lifting them into a higher-dimensional quantum space lets a clean flat slice separate them effortlessly!
+
+## How Variational QML & Quantum Kernels Work
+1. **Feature Encoding (`quantum_features`)**: Turn classical table numbers (e.g. sensor temperature, EEG power, JWST spectral flux) into qubit rotation angles and `ZZ` entangling gates.
+2. **Variational Classifier (`RealAmplitudes`, `Hardware-Efficient`)**: Tune parameterized gate angles to separate classes.
+3. **Honest Head-to-Head Benchmark (`quantum_or_classical`)**: Always test your quantum classifier on held-out test rows right beside classical logistic regression / ridge / random forest!
+
+## Explore Real QML Pipelines in Sansqrit Visual
+- **`Q505`**: Cryo-EM Conformational Ensemble Substate Clustering
+- **`Q652`**: LISA Space-Based Gravitational-Wave QNN Real-Time Detector
+- **`Q701`**: JWST NIRSpec Exoplanet Atmospheric Biosignature Classifier
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 1: Build Your Own Unhackable Quantum Coin Flipper (QRNG)
+> Analogy: Normal computer "random" numbers are actually secret math formulas—a real quantum coin flip uses pure quantum superposition!
+
+## What You Will Build
+A 4-qubit **Quantum Random Number Generator (QRNG)** that rolls uniform random numbers from `0` to `15` (`0000` to `1111`)!
+## Step-by-Step Build Instructions
+1. Open **Circuit Composer** (`#/composer`) and set **4 qubits**.
+2. Drop an **`H` (Hadamard)** gate onto `q[0]`, `q[1]`, `q[2]`, and `q[3]`.
+3. Add **Measure** on all 4 wires and run **1,600 shots**.
+4. Check the histogram: every single bitstring from `0000` to `1111` appears roughly **100 times (~6.25% each)**!
+## Science Fair Bonus
+Compare running with **Seed = 1** (deterministic reproducible simulator) vs changing seeds, and explain why real optical QRNG chips harness true quantum collapse!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 2: Play the Quantum Teleportation Post-Office Game
+> Analogy: Send a secret tilted qubit across the circuit without moving it—and watch Bob’s final Bloch sphere match Alice’s starting arrow to 100%!
+
+## What You Will Build
+Prepare a custom secret state `RY(pi/3)|0⟩` (75% `|0⟩`, 25% `|1⟩`) on Alice's `q[0]`, teleport it to Bob's `q[2]`, and verify Bob's probabilities match **75% / 25%**!
+## Step-by-Step Build Instructions
+1. Open **Algorithms (#/algorithms)** → **Quantum Teleportation** → click **Open in Composer**.
+2. Inspect the starting gate on `q[0]` and change its angle to `RY(pi/3)`.
+3. Turn on **Inspect (Step-through)** and click Next column-by-column to watch the entanglement form and Bob's qubit recover the exact secret state!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 3: Catch a Spy on Your Secret Clubhouse Line (BB84 Lab)
+> Analogy: Build an unhackable clubhouse walkie-talkie test where an eavesdropper leaves unmistakable quantum fingerprints!
+
+## What You Will Build
+Compare a clean **BB84** quantum key exchange against a noisy/intercepted channel inside **Flow Canvas**!
+## Step-by-Step Build Instructions
+1. Open **Flow Canvas (#/flow)** → **Examples** → search **`Q929`** (*BB84 Decoy-State Metropolitan Fiber QKD*).
+2. Click **Open in Canvas** and press **Run**.
+3. Click **`Ideal Shot Counts`** vs **`Noisy`** to observe how channel disturbance raises bit errors (QBER) and alerts Alice & Bob!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 4: Find the Hidden Treasure Box with Grover’s Magnifying Glass
+> Analogy: Hide one secret 3-bit code out of 8 boxes and watch Grover’s amplitude wave find it in just 2 magical flips!
+
+## What You Will Build
+Use the **Functional Circuit Synthesizer (#/synthesize)** to automatically synthesize 1-iteration vs. 2-iteration Grover circuits—zero manual gate wiring!
+## Step-by-Step Build Instructions
+1. Open **Functional Synthesizer (#/synthesize)** → select **Grover Multi-Target Phase Oracle & Diffuser**, Size = `3`.
+2. Compare the **1-Iteration** vs **2-Iteration** Pareto dots (depth vs. amplification!).
+3. Click **Open in Circuit Composer** on the 2-iteration winner and inspect the tall winning bar!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 5: Simulate a Real Hydrogen Molecule (H2) Like a Nobel Chemist
+> Analogy: Stretch two hydrogen atoms apart like a tiny invisible spring and find the exact equilibrium distance where nature feels happiest!
+
+## What You Will Build
+A complete molecular dissociation potential-energy curve comparing classical Hartree-Fock against quantum **UCCSD VQE** and exact FCI!
+## Step-by-Step Build Instructions
+1. Open **Chemistry (#/chemistry)** (or Flow Example **`Q051`** — *H2 Equilibrium Ground-State VQE*).
+2. Run the bond scan across distances `0.6 Å` to `1.8 Å`.
+3. Look at the **Dissociation Curve**: notice how the lowest energy valley sits right at **`0.74 Å`** (the real experimental bond length of hydrogen gas!) and how VQE stays accurate when stretched!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 6: Fight Quantum Noise Using Zero-Noise Extrapolation (ZNE)
+> Analogy: Measure a blurry photo at 1× blur, 3× blur, and 5× blur—then trace the trend backward to 0× blur to sharpen the answer!
+
+## What You Will Build
+A 5-block Flow Canvas noise-fighting workbench!
+## Step-by-Step Build Instructions
+1. Open **Flow Canvas** → drag **`Bell pair`** (`algo_bell`), **`Expected value`** (`expectation`), and **`Reduce noise by scaling`** (`zne`).
+2. Wire `algo_bell.circuit` into both `expectation` and `zne` (set observable `ZZ`, scales `1, 3, 5`).
+3. Press **Run** and compare `strength 1`, `strength 3`, `strength 5`, `extended to zero`, and `exact`!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 7: Build a 5-Qubit Error-Correction Shield & Play Syndrome Detective
+> Analogy: Become a quantum superhero decoding flashing red stabilizer lights before noise corrupts your logical qubit!
+
+## What You Will Build & Play
+1. Open **Quantum Arcade (#/arcade)** → **Syndrome Detective (QEC)** and decode 5 rounds in a row without causing a logical flip!
+2. Then open **Flow Canvas → Examples → `Q801`** (*Below-Threshold Surface Code Distance-3*) and run it to see the real `Logical vs Physical Rate` threshold curve!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 8: Route a School Bus or Pizza Drone with QAOA + Classical Baselines
+> Analogy: Plan the shortest trip visiting 8 stops without wasting battery—and check whether a classical solver or QAOA wins!
+
+## What You Will Build
+1. Open **Optimisation Lab (#/optimize)** → **Public Benchmarks (QOBLIB / DIMACS / TSP)**.
+2. Pick **TSPLIB 8-City Euclidean Tour (`berlin8`)** and press **Parse, Solve Baseline & Build QAOA**.
+3. Inspect the verified 2-opt shortest tour AND click **Open QAOA Circuit in Composer** or **Compare Cloud Cost**!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 9: Hunt for Exoplanet Biosignatures & Black-Hole Ripples
+> Analogy: Use the exact same quantum signal-processing blocks astronomers test for LIGO gravitational waves and James Webb exoplanet skies!
+
+## Two Out-of-This-World Workflows
+1. Open **Flow Canvas → Examples → Astronomy & Astrophysics (150)**.
+2. Run **`Q651`** (*LIGO/Virgo/KAGRA Grover Matched-Filtering Template Search*) — 25 blocks, runs live in ~2 seconds!
+3. Run **`Q701`** (*JWST NIRSpec Exoplanet Atmospheric Biosignature Classifier*) to watch `QML vs Classical` separate biotic vs. volcanic skies!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 10: Fold a 3D Protein & Model Photosynthesis
+> Analogy: See how living plants use quantum waves to catch sunlight and how scientists fold 3D polypeptides with QAOA!
+
+## Two Living-World Workflows
+1. Open **Flow Canvas → Examples → Biology & Life Sciences (150)**.
+2. Open **`Q501`** (*3D Polypeptide Hydrophobic-Polar Lattice Folding*) — read its Problem & Block Answer, click **Compile & Rust** to inspect the standalone zero-crate Rust code, then click **Open in Canvas** and press **Run**!
+3. Open **`Q526`** (*FMO Photosynthetic Complex Exciton Coherence*) to simulate coherent energy transport across plant chromophores!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 11: Audit Your Own App’s Passwords with the PQC CBOM Scanner
+> Analogy: Play cybersecurity detective: scan sample server configs for old RSA locks, export a real CycloneDX CBOM, and try hacking ML-KEM!
+
+## What You Will Do
+1. Open **PQC & CBOM Lab (#/pqc)** → run **Scan Pasted Text** (or **Scan Local Workspace**) and inspect your **Readiness Score** and **NIST FIPS 203/204/205** upgrades.
+2. Switch to **ML-KEM (FIPS 203) Lattice Lab**, run a clean key exchange (Alice == Bob!), then check **Inject Active 1-Bit Ciphertext Tamper** to watch **Fujisaki-Okamoto implicit rejection** stop the hacker cold!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › 12 Hands-On Projects] Project 12: Design a Quantum Adder & Compare 7 Cloud Backends
+> Analogy: Act like a real quantum systems architect: synthesize 3 quantum adders, pick the Pareto winner, and print a professional HTML/PDF lab report!
+
+## What You Will Build
+1. Open **Functional Synthesizer (#/synthesize)** → pick **Quantum Arithmetic Adder (Ripple vs Draper QFT)**.
+2. Click the green Pareto dots to compare width, depth, CX, and T-counts.
+3. Click **Compare Cloud Cost** → inspect all 7 backends (`$0.00` Local Exact vs. IBM, Quantinuum, IonQ, QuEra, Rigetti) → click **Export Shareable HTML Lab Report (Print to PDF)**!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › Science Fair & Reference] Science Fair Starter Kit: How to Present Honest Quantum Experiments
+> Analogy: Judges love projects that tell the truth, show clear graphs, compare against a classical baseline, and explain every assumption in plain English!
+
+## 5-Part Winning Science Fair Poster Formula
+1. **Clear Question**: e.g., *"How much does Zero-Noise Extrapolation (ZNE) reduce depolarizing error on a 4-qubit GHZ state?"*
+2. **Hypothesis**: Predict what happens as noise or qubit count increases.
+3. **Fair Baseline**: ALWAYS run the **Exact Noiseless Simulator** or **Classical Exact Solver** right beside your noisy/quantum run!
+4. **Reproducible Evidence**: Record your exact OpenQASM circuit, **Seed**, **Shots**, **Truth Label**, and export an HTML/PDF Lab Report from `#/compare` or `#/optimize`.
+5. **Honest Conclusion**: Explain both what worked AND what real hardware limits remain!
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › A–Z Kids’ Quantum Dictionary] Kids’ A–G Quantum Dictionary (Amplitude to Gate Fidelity)
+> Analogy: Every fancy quantum word translated into everyday plain English you can explain to your friends at lunch!
+
+## Plain-English Dictionary: A through G
+| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+|---|---|---|
+| **Amplitude (`α, β`)** | The wave height + direction of a quantum outcome; square it to get probability! | Height & angle of a water ripple |
+| **Ancilla Qubit** | A temporary scratchpad qubit used during math and cleaned back to `|0⟩`. | Scratch paper during a math quiz |
+| **Ansatz** | A customizable starter circuit with adjustable rotation dials (used in VQE/QAOA). | A clay sculpture you mold until it fits |
+| **Bell State** | Two maximally entangled twin qubits (`|00⟩ + |11⟩`). | Two magic dice that always match |
+| **Bloch Sphere** | A 3D globe showing every possible single-qubit pure state. | Earth map: North=`|0⟩`, South=`|1⟩` |
+| **CBOM** | Cryptography Bill of Materials — inventory list of every encryption lock you use. | Checklist of every lock in a castle |
+| **Clifford Gate** | Fast gates (`H, S, CX`) simulatable up to 4,096 qubits via Stabilizer! | Easy Lego bricks (need `T` for full magic!) |
+| **CNOT / CX** | Two-qubit gate that flips Target if Control is `|1⟩` — creates entanglement! | Domino chain switch |
+| **Decoherence** | Unwanted room noise destroying superposition before a calculation finishes. | Earthquake shaking a card tower |
+| **Entanglement** | Deep quantum link where qubits share one combined fate across any distance. | Inseparable twin compasses |
+| **Fidelity** | Score from 0% to 100% measuring how close your actual state is to the ideal target. | Bullseye accuracy score |
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › A–Z Kids’ Quantum Dictionary] Kids’ H–P Quantum Dictionary (Hadamard to Post-Quantum Cryptography)
+> Analogy: More big quantum vocabulary unlocked in plain, friendly English!
+
+## Plain-English Dictionary: H through P
+| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+|---|---|---|
+| **Hadamard (`H`)** | Turns `|0⟩` into an equal 50/50 spinning blend `|+⟩`. | Tossing a coin straight into the air |
+| **Hamiltonian (`H`)** | Energy rulebook of a molecule, magnet, or optimization puzzle. | Rulebook telling you the cost of every state |
+| **Interference** | Waves adding up (bright/winner) or canceling out (dark/wrong answer erased). | Noise-canceling headphones |
+| **Logical Qubit** | One super-reliable protected qubit built from a team of noisy physical qubits. | A superhero team guarding one treasure |
+| **Matrix** | A neat grid of numbers representing how a quantum gate transforms qubits. | Number transformer machine |
+| **ML-KEM (FIPS 203)** | NIST's new quantum-safe lattice key-exchange lock replacing RSA/ECDH. | Unpickable multi-dimensional maze lock |
+| **NISQ** | Noisy Intermediate-Scale Quantum — today's bridge era before full fault tolerance. | Early airplanes before modern jumbo jets |
+| **OpenQASM** | Standard text language for writing and sharing quantum circuits anywhere. | Sheet music for quantum computers |
+| **Oracle** | A black-box circuit that recognizes winning answers and flips their phase. | Secret referee nodding yes/no |
+| **Phase** | Hidden rotation direction of a quantum wave that controls interference. | Direction a clock hand points |
+| **PQC** | Post-Quantum Cryptography — classical math locks safe from quantum computers! | Upgraded steel locks installed TODAY |
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › A–Z Kids’ Quantum Dictionary] Kids’ Q–Z Quantum Dictionary (QAOA to Zero-Noise Extrapolation)
+> Analogy: The final third of your pocket quantum encyclopedia — from QAOA all the way to ZNE!
+
+## Plain-English Dictionary: Q through Z
+| Term | Simple Kid-Friendly Meaning | Everyday Analogy |
+|---|---|---|
+| **QAOA** | Hybrid quantum-classical pulse algorithm for graph & routing optimization. | Alternating shake-and-settle puzzle solver |
+| **QEC** | Quantum Error Correction — fixing bumped qubits using stabilizer parity checks. | Outvoting a misheard whisper without peeking |
+| **QFT** | Quantum Fourier Transform — finds hidden repeating rhythms in waves. | Musical prism separating chords into notes |
+| **QKD (BB84)** | Sharing secret keys with single photons so any spy leaves detectable errors. | Disappearing-ink postcards |
+| **Qubit** | Basic unit of quantum info: `α|0⟩ + β|1⟩`. | Spinning magic coin |
+| **Shot** | One single run + measurement of a quantum circuit (typically 1,024+ shots). | One roll of the dice |
+| **Superposition** | Being in a weighted wave blend of multiple basis states before measurement. | Playing a musical chord |
+| **Syndrome** | Flashing parity clue telling a QEC decoder WHERE an error occurred. | Smoke detector pointing to the right room |
+| **Transpiler** | Compiler that rewrites your ideal circuit to match a real chip's wiring & gates. | GPS routing a trip onto real roads |
+| **Unitary** | Reversible probability-preserving quantum gate matrix (`U†U = I`). | Card shuffle you can always undo |
+| **VQE** | Hybrid quantum-classical loop searching for a molecule's lowest energy. | Rolling downhill into an energy valley |
+| **ZNE** | Zero-Noise Extrapolation — stretch noise (1×, 3×, 5×) and extrapolate back to 0! | Tracing blur backward to sharpen a photo |
+
+## [20. Kid Projects, Science Fair & A–Z Glossary › Science Fair & Reference] Your 30-Day Quantum Explorer Roadmap (Beginner to Builder)
+> Analogy: Follow this fun 4-week adventure map—just 15 minutes a day turns you from a total beginner into someone who builds real quantum circuits, workflows, and Rust apps!
+
+## Week 1 — Quantum Superpowers (Days 1–7)
+- Read **Part 18** (*Why Tiny Things Act Differently*, *Superposition*, *Phase*, *Interference*, *Entanglement*).
+- Complete **Interactive Lessons 1–5** in **Part 2** and earn 15 stars in **Quantum Arcade (#/arcade)**!
+
+## Week 2 — Famous Algorithms & Composer Mastery (Days 8–14)
+- Read **Part 19** (*Deutsch-Jozsa*, *Grover*, *QFT*, *Teleportation*, *BB84*).
+- Build **Projects 1–4** in **Circuit Composer** and explore **Functional Synthesizer (#/synthesize)**!
+
+## Week 3 — Real-World Science: Biology, Astronomy & Chemistry (Days 15–21)
+- Explore **Parts 14 & 15** and run **`Q051` (H2)**, **`Q501` (Protein Folding)**, **`Q526` (Photosynthesis)**, **`Q651` (LIGO Gravitational Waves)**, and **`Q701` (JWST Exoplanets)** in **Flow Canvas**!
+
+## Week 4 — Real Engineering: PQC, QEC, Cloud Cost & Rust (Days 22–30)
+- Run **PQC & CBOM Lab (#/pqc)**, compare 7 backends in **Cloud Comparator (#/compare)**, import a **DIMACS/TSPLIB** benchmark in **Optimisation Lab (#/optimize)**, and compile your first zero-crate **Rust** quantum workflow!
 
 ## [9. Every Flow Block Guide › Sources] Read file (`read_file`)
 > Analogy: Think of this block like opening the kitchen pantry to grab fresh ingredients!

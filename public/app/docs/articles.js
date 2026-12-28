@@ -5,6 +5,9 @@
  */
 
 import { FRONTIER_ARTICLES } from './frontiers_articles.js';
+import { KIDS_PHYSICS_ARTICLES } from './kids_physics_articles.js';
+import { KIDS_ALGO_ARTICLES } from './kids_algo_articles.js';
+import { KIDS_PROJECTS_ARTICLES } from './kids_projects_articles.js';
 
 const art = (id, section, sub, title, kidAnalogy, body, opts = {}) => ({
   id,
@@ -748,4 +751,7 @@ The emulator runs the exact same cleaner & quality gate as real hardware (\`docs
     },
   ),
   ...FRONTIER_ARTICLES,
+  ...KIDS_PHYSICS_ARTICLES,
+  ...KIDS_ALGO_ARTICLES,
+  ...KIDS_PROJECTS_ARTICLES,
 ];

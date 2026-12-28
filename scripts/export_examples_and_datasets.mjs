@@ -228,7 +228,7 @@ const llmsTxt = `# Sansqrit Visual 4.0.0
 - [Hugging Face Datasets](datasets/huggingface/README.md): Ready-to-upload JSONL datasets (${totalSftCount} SFT instruction-tuning rows, ${qRows.length} quantum flows, ${allArticles.length} tutorials, 276 engine ops, 10 live lessons, 4 BPMN workflows).
 
 ## Optional Topics Included in Tutorials (#/learn)
-- **${allArticles.length} nested, kid-friendly articles** (Parts 1–16) with **19 offline SVG diagrams** and **10 live QASM circuit challenges**.
+- **${allArticles.length} nested, kid-friendly chapters (2,000+ words each)** (Parts 1–20) with **37 offline SVG diagrams**, interactive quizzes, and **10 live QASM circuit challenges**.
 - Dedicated guides on **Post-Quantum Cryptography (PQC)**, the **Quantum Hardware Emulator Twin**, **2026 Worldwide Quantum Computing Landscape**, **Biology & Life Sciences (\`Q501\`–\`Q650\`)**, **Astronomy & Astrophysics (\`Q651\`–\`Q800\`)**, and **2026 Frontiers (\`Q801\`–\`Q1000\`)**.
 `;
 write('llms.txt', llmsTxt);
@@ -263,7 +263,7 @@ const knowledgeIndex = [
   `- **Examples Library**: [\`examples/README.md\`](../examples/README.md) (${qRows.length} pure quantum \`.sq\` + \`.rs\` workflows across ${QUANTUM_GROUP_META.length} groups, 4 BPMN workflows, 14 flagship guides)`,
   `- **2026 Research & Block-Answer Catalog**: [\`QUANTUM_2026_RESEARCH_AND_EXAMPLES.md\`](QUANTUM_2026_RESEARCH_AND_EXAMPLES.md) (500 Biology, Astronomy & 2026 Frontier examples \`Q501\`–\`Q1000\`)`,
   `- **Hugging Face Datasets**: [\`datasets/huggingface/README.md\`](../datasets/huggingface/README.md) (${totalSftCount} SFT rows)`,
-  `- **Tutorials Portal**: \`public/app/pages/learn.js\` (${allArticles.length} articles, 19 SVG diagrams, 10 interactive QASM labs)`,
+  `- **Tutorials Portal**: \`public/app/pages/learn.js\` (${allArticles.length} chapters × 2,000+ words, 37 SVG diagrams, 10 interactive QASM labs, 3-Q self-check quizzes)`,
   `- **Core Docs**: [ARCHITECTURE.md](ARCHITECTURE.md) · [MATRIX_ENGINE.md](MATRIX_ENGINE.md) · [CORE_CONTRACT.md](CORE_CONTRACT.md) · [COMPILER_SDK.md](COMPILER_SDK.md) · [IBM_QUANTUM_STEP.md](IBM_QUANTUM_STEP.md) · [PYTHON.md](PYTHON.md) · [ENGINE_API.md](ENGINE_API.md)`,
   '',
   '## Dataset & Corpus Counts',
