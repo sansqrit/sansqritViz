@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T07:36:40.909Z",
+ "at": "2026-12-28T07:52:28.712Z",
  "totals": {
   "files": 3572,
-  "bytes": 42722432
+  "bytes": 42722673
  },
- "digest": "ffcd76b353011563ac271708e71c44969f18f473f477d053fb6823b5be5771b9",
+ "digest": "358f9353889d290d5d4f6b3ad6cec66f771e579400ff6b6cea3ffbd5f0236f60",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -68,7 +68,7 @@
    "kind": "build output",
    "present": true,
    "files": 1,
-   "sha256": "2187042606982fa19d10f79e3fce154bf2da83a5b6512c2fe47ebba6084a61bb"
+   "sha256": "81c2d4094e4265d0e23a6cb4260568deedb1ae8da944a751e86e757a5e68a4f4"
   },
   {
    "path": "docs/COVERAGE.csv",
@@ -115,9 +115,9 @@
   {
    "path": "rust/target",
    "why": "Cargo build cache: thousands of files, rebuilt by `node scripts/build_engine.mjs`.",
-   "present": false,
-   "files": 0,
-   "bytes": 0
+   "present": true,
+   "files": 217,
+   "bytes": 517844318
   },
   {
    "path": "node_modules",
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 65,
-   "bytes": 235517
+   "files": 67,
+   "bytes": 241150
   },
   {
    "path": "workspace",
@@ -419,12 +419,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 657415,
-   "sha256": "31d77017e1ba6ea3c51396717fc0f1a55436a6c9e860c8833e7437f60ba09cf8"
+   "sha256": "e4355ab26953c789045498abb0465edc42c3e5ab42b81fa2264b8ae0bb32ffe6"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2762,
-   "sha256": "9f35317a189a36a3cf32028f3686001186b43f6079aef939f7ea1bde3008429d"
+   "sha256": "66b40f40c2fea893a7b7c44637cedc07166cc4ac77506b6817f08f034a12cba1"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -16494,7 +16494,7 @@
   {
    "path": "rust/bin/sqv-engine.exe",
    "bytes": 10949120,
-   "sha256": "2187042606982fa19d10f79e3fce154bf2da83a5b6512c2fe47ebba6084a61bb"
+   "sha256": "81c2d4094e4265d0e23a6cb4260568deedb1ae8da944a751e86e757a5e68a4f4"
   },
   {
    "path": "rust/Cargo.lock",
@@ -17478,8 +17478,8 @@
   },
   {
    "path": "src/flow/quantum_examples_500.js",
-   "bytes": 34268,
-   "sha256": "5cdb5f43e59542e6369b5f76e4b27d0cfb0f6bbf9d7a8b20e4346ed3e2e859a2"
+   "bytes": 34316,
+   "sha256": "547ccd5215f2627f48c94f026c8d9b70de0463a5156ee766ca977724072720a1"
   },
   {
    "path": "src/flow/services.js",
@@ -17938,8 +17938,8 @@
   },
   {
    "path": "tests/run_all.js",
-   "bytes": 2126,
-   "sha256": "f9d477aa34e8843a857596e0a2f5b75080f311eaa600289d02ddb5e95c1af9d0"
+   "bytes": 2319,
+   "sha256": "5311a306fe37ade2cd6c171aa95fdcb71b909605679bd3c5e5886fe70d2e0333"
   },
   {
    "path": "tests/runtime_enterprise.js",

@@ -594,12 +594,12 @@ export function compileQuantumExampleToRust(ex) {
 //! Group: ${ex.group}
 //! Blocks: ${ex.blocks} | Target: ${ex.target} | Noise: ${ex.noise} | SDK Export: ${ex.format}
 //! Build zero-crate: rustc --edition 2021 ${ex.id}.rs -o ${ex.id}
-//! Run: SQV_ENGINE=rust/bin/sqv-engine.exe ./${ex.id}
+//! Run: SQV_ENGINE=rust/bin/sqv-engine ./${ex.id}
 
 use std::process::Command;
 
 fn run_sqv(op: &str, args_json: &str) -> (bool, String) {
-    let bin = std::env::var("SQV_ENGINE").unwrap_or_else(|_| "rust/bin/sqv-engine.exe".into());
+    let bin = std::env::var("SQV_ENGINE").unwrap_or_else(|_| if cfg!(windows) { "rust/bin/sqv-engine.exe" } else { "rust/bin/sqv-engine" }.into());
     match Command::new(&bin).args(["run", op, args_json]).output() {
         Ok(o) if o.status.success() => (true, String::from_utf8_lossy(&o.stdout).trim().to_string()),
         Ok(o) => (false, String::from_utf8_lossy(&o.stderr).trim().to_string()),

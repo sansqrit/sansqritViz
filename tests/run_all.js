@@ -16,7 +16,14 @@ for (const [i, s] of chosen.entries()) {
   const out = `${r.stdout || ''}${r.stderr || ''}`.trim().split(/\r?\n/);
   const last = out.filter(l => /passed|failed|DEGRADED|NOT VERIFIED/i.test(l)).slice(-3).join(' | ') || out.slice(-1)[0] || '';
   const ok = r.status === 0;
-  if (!ok) { failed++; console.log(out.slice(-25).join('\n')); }
+  if (!ok) {
+    failed++;
+    console.log(out.slice(-25).join('\n'));
+    if (process.env.GITHUB_ACTIONS) {
+      const detail = out.slice(-5).join(' | ').replace(/[\r\n]+/g, ' ');
+      console.log(`::error title=Suite failed: ${s}::${detail}`);
+    }
+  }
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${s.padEnd(26)} ${String(r.ms).padStart(6)} ms  ${last}`);
 }
 console.log(failed ? `\n${failed} suite(s) failed` : '\nAll suites passed');
