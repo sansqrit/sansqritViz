@@ -718,4 +718,107 @@ Covers NEA deflection, LEO debris avoidance, DSN 70 m antennas, JWST/Roman queue
       tryIt: 'Open `Q976` (Warehouse Robot Swarm) or `Q977` (6G RIS Beamforming) in Flow Canvas!',
     },
   ),
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // PART 17 — 2026 PRODUCT SUITE: CBOM/ML-KEM, SYNTHESIZER, COMPARATOR & ARCADE
+  // ═══════════════════════════════════════════════════════════════════════════
+  art(
+    'mkt-pqc-cbom',
+    '17. New 2026 Product Suite',
+    'Security & Compliance',
+    'PQC & CBOM Security Lab (#/pqc): Scanning Code & Testing ML-KEM (FIPS 203)',
+    'Before upgrading all the locks in a castle, you first walk through every door with a flashlight counting old rusty locks—that checklist is a CBOM (Cryptography Bill of Materials)!',
+    `## 1. Why Every Organization Needs CBOM Scanning Today
+Harvest-Now-Decrypt-Later (HNDL) threats target encrypted secrets *right now*. The **PQC & CBOM Security Lab** (\`#/pqc\`) runs 100% offline with zero external packages:
+- **CBOM Inventory Scanner**: Scans your pasted TLS/SSH/JWT/code configs OR your local Workspace for \`RSA-1024/2048/4096\`, \`ECDSA\`, \`ECDH/X25519\`, \`Ed25519\`, \`DSA\`, \`SHA-1\`, \`MD5\`, \`3DES\`, \`AES-128\`, and \`ML-KEM/ML-DSA/SLH-DSA\`.
+- **Readiness Score & CycloneDX 1.6 Export**: Grades exposure from \`0–100\`, maps every finding to its exact **NIST FIPS 203/204/205** replacement, and exports standard **CycloneDX 1.6 CBOM JSON** or Markdown audit reports.
+- **Interactive ML-KEM (FIPS 203) Lattice Lab**: Runs genuine Module-LWE polynomial arithmetic over \`Z_3329[X]/(X^N + 1)\` (\`KeyGen → Encapsulate → Decapsulate\`) and lets you inject a **1-bit ciphertext tamper** to watch **Fujisaki-Okamoto implicit rejection** protect the shared secret!
+
+## 2. Also Available as Flow Canvas Blocks
+Drag **\`PQC CBOM scanner\`** (\`pqc_cbom_scan\`) or **\`ML-KEM (FIPS 203) test\`** (\`ml_kem_roundtrip\`) directly into any Flow Canvas pipeline.`,
+    {
+      diagram: 'pqc_shield',
+      route: 'pqc',
+      sourceDoc: 'docs/MARKET_AND_PLAN.md',
+      tryIt: 'Open PQC & CBOM Lab (#/pqc), switch to ML-KEM Lattice Lab, and toggle "Inject Active 1-Bit Ciphertext Tamper" to watch Fujisaki-Okamoto implicit rejection in action!',
+    },
+  ),
+
+  art(
+    'mkt-synth',
+    '17. New 2026 Product Suite',
+    'Functional Compilation',
+    'Functional Circuit Synthesizer (#/synthesize): Intent-Driven Pareto Exploration',
+    'Instead of placing 60 tiny LEGO bricks one by one, tell the Synthesizer "build me a 4-control switch or a 3-bit quantum adder"—it hands you a whole chart of smart blueprints so you can pick the smallest OR fastest one!',
+    `## 1. Closing the Classiq Functional-Modeling Gap
+Manual gate-by-gate wiring breaks down quickly past 4–5 qubits. **Functional Circuit Synthesizer** (\`#/synthesize\`) accepts high-level models (\`mcx\`, \`adder\`, \`state_prep\`, \`grover_oracle\`, \`trotter_ising\`, \`qaoa_graph\`, \`qft_approx\`) and hardware constraints (\`Max Qubits\`, \`Max Depth\`):
+- Generates competing implementations (e.g., **Ancilla-Free Gray-Code** vs **V-Chain Exact** vs **Margolus Relative-Phase CX-Optimal**; **Draper QFT Adder** vs **Approximate Draper** vs **Ripple-Carry Clifford+T**).
+- Plots an interactive **Width vs. Depth Pareto Frontier SVG** highlighting non-dominated winners in green.
+- One-click handoff to **Circuit Composer**, **Transpiler**, **Cloud Comparator**, or **OpenQASM 2.0 download**, plus the **\`Functional synthesizer\`** Flow block!`,
+    {
+      route: 'synthesize',
+      sourceDoc: 'docs/MARKET_AND_PLAN.md',
+      tryIt: 'Open Functional Synthesizer (#/synthesize), pick "Multi-Controlled X" or "Quantum Arithmetic Adder", click green Pareto dots, then click "Compare Cloud Cost"!',
+    },
+  ),
+
+  art(
+    'mkt-compare',
+    '17. New 2026 Product Suite',
+    'Cost & Multi-Cloud Governance',
+    'Multi-Cloud Hardware Cost & Fidelity Comparator (#/compare) + HTML/PDF Reports',
+    'Before booking a rocket ride, compare every airline’s ticket price, travel time, and safety score side-by-side—and see when riding your free bicycle at home is actually faster and 100% exact!',
+    `## 1. Vendor-Neutral Decision Intelligence
+To solve the #1 enterprise concern (**uncertain ROI & vendor lock-in**), **Cloud Comparator** (\`#/compare\`) evaluates any OpenQASM circuit across **7 modalities** simultaneously:
+1. **Sansqrit Local Exact Statevector** (\$0.00, 100% exact up to 26 qubits)
+2. **Sansqrit Local Stabilizer / MPS** (\$0.00)
+3. **Superconducting Heavy-Hex** (IBM Heron/Nighthawk-class — fast gates, planar SWAP overhead)
+4. **Trapped-Ion QCCD** (Quantinuum H-Series-class — all-to-all, highest fidelity, premium price)
+5. **Trapped-Ion Chain** (IonQ Forte-class)
+6. **Neutral-Atom Reconfigurable Array** (QuEra-class — 256q scale)
+7. **Superconducting Square-Grid** (Rigetti Ankaa-class)
+
+Every external figure carries an honest \`estimate\` truth label, and **Export Shareable HTML Lab Report** outputs a self-contained print-to-PDF evidence passport with a deterministic digest!`,
+    {
+      route: 'compare',
+      sourceDoc: 'docs/MARKET_AND_PLAN.md',
+      tryIt: 'Open Cloud Comparator (#/compare), try switching between "Bell Pair (2q)" and "30-Qubit Linear Entangler", and export an HTML Lab Report!',
+    },
+  ),
+
+  art(
+    'mkt-benchmarks',
+    '17. New 2026 Product Suite',
+    'Open Benchmarks',
+    'Public Optimization Benchmark Hub (QOBLIB, DIMACS, QUBO & TSPLIB)',
+    'Want to know if a quantum solver is really fast? Test it on the exact same standard race tracks scientists worldwide use—right beside a verified classical champion!',
+    `## 1. Zero-Lock-In Public Benchmarking Inside Optimisation Lab (#/optimize)
+Open **Optimisation Lab** (\`#/optimize\`) → **Public Benchmarks (QOBLIB / DIMACS / TSP)** tab:
+- Auto-detects and parses **DIMACS \`.col\`/\`.dimacs\`**, **QOBLIB / QUBO JSON**, **QUBO CSV matrices**, and **TSPLIB \`.tsp\`** files.
+- Ships with **6 canonical instances** (Karate Club MaxCut, Petersen Graph, QOBLIB 6-Asset Portfolio, QOBLIB 8-Node Sensor MIS, TSPLIB \`berlin8\`, Cloud VM QUBO).
+- Computes an exact classical baseline (or 2-opt TSP tour), displays the Ising Z/ZZ term counts, synthesizes a ready-to-run **QAOA Circuit**, and hands it off directly to **Circuit Composer** or **Cloud Comparator**!`,
+    {
+      route: 'optimize',
+      sourceDoc: 'docs/MARKET_AND_PLAN.md',
+      tryIt: 'Open Optimisation Lab (#/optimize) → Public Benchmarks → load "Petersen Graph (DIMACS)" and click "Open QAOA Circuit in Composer"!',
+    },
+  ),
+
+  art(
+    'mkt-arcade',
+    '17. New 2026 Product Suite',
+    'Interactive Learning & Onboarding',
+    'Quantum Arcade (#/arcade): 4 Engine-Backed Challenge Games',
+    'Learning quantum computing should feel like beating boss levels in a video game—except every move runs real quantum physics under the hood!',
+    `## 1. Four Live Quantum Simulator Games
+1. **Bloch Target Rush**: Rotate a qubit on the live Bloch sphere using minimal gates (\`H, X, Y, Z, S, T\`) to hit target states within par!
+2. **Syndrome Detective (QEC Decoding)**: Red stabilizer tiles flash when bit-flip errors strike a 5-qubit code—click faulty data qubits to clear all syndromes without triggering a logical error!
+3. **Gate Golf**: Compress bloated multi-gate circuits (\`H·Z·H\`, \`S·S\`, \`H·X·H\`) down to par with exact unitary equivalence verification!
+4. **Entanglement Maze**: Build exact Bell (\`|Φ+⟩\`, \`|Ψ+⟩\`) and 3-qubit \`GHZ\` entangled states while tracking Stars and XP!`,
+    {
+      route: 'arcade',
+      sourceDoc: 'docs/MARKET_AND_PLAN.md',
+      tryIt: 'Open Quantum Arcade (#/arcade) and try beating all 5 levels of Bloch Target Rush plus a round of Syndrome Detective!',
+    },
+  ),
 ];

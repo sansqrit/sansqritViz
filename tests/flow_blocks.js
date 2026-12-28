@@ -264,6 +264,23 @@ test('bpmn blocks', async () => {
   assert.ok(xmlExp.value.xml.includes('<bpmn:laneSet'));
 });
 
+// ── 2026 market suite blocks
+test('market blocks', async () => {
+  const cbom = await go('pqc_cbom_scan', {});
+  assert.ok(cbom.out.rows.length >= 6);
+
+  const kem = await go('ml_kem_roundtrip', { k: 3, n: 32, tamper: false });
+  assert.equal(colOf(kem.out, 'secrets_match')[0], true);
+  const kemTamper = await go('ml_kem_roundtrip', { k: 3, n: 32, tamper: true });
+  assert.equal(colOf(kemTamper.out, 'implicit_rejection')[0], true);
+
+  const synth = await go('functional_synthesize', { model: 'mcx', size: 4 });
+  assert.ok(synth.circuit?.gate_model && synth.out.rows.length >= 2);
+
+  const cmp = await go('cloud_hardware_compare', { shots: 1024, tasks: 1 }, { circuit: synth.circuit });
+  assert.equal(cmp.out.rows.length, 7);
+});
+
 const started = Date.now();
 for (const [name, f] of cases) { if (only && !only.test(name) && !(name === 'engine blocks' && /engine/.test(only.source))) continue; count++; try { await f(); } catch (e) { failed.push([name, e]); } }
 if (!only) { for (const id of blocks.keys()) if (!seen.has(id)) failed.push([id, new Error('has no test')]); for (const b of blocks.values()) { assert.ok(b.name && b.about && b.icon && b.shape && b.group, b.id); assert.ok(b.in.every((p) => p.label && p.type) && b.out.every((p) => p.label && p.type) && b.params.every((p) => p.label && p.type), b.id); const bad = check({ nodes: [{ id: 'a', type: b.id, params: {} }], links: [] }, blocks).filter((p) => /not one of|must be/.test(p.text)); if (bad.length) failed.push([b.id, new Error(`its own defaults are refused: ${bad[0].text}`)]); } }

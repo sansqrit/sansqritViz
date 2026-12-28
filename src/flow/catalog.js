@@ -5,6 +5,7 @@ import { LEARN } from './blocks/learn.js';
 import { QUANTUM } from './blocks/quantum.js';
 import { OUTPUT } from './blocks/output.js';
 import { BPMN } from './blocks/bpmn.js';
+import { MARKET } from './blocks/market.js';
 import { nativeBlock } from './blocks/native.js';
 import { engineCatalog } from '../server/engine.js';
 import { FlowError, isTable } from './table.js';
@@ -26,7 +27,7 @@ export const OLD_BLOCK = {
 export async function catalog() {
   if (cached) return cached;
   const m = new Map(), add = (b) => { if (m.has(b.id)) throw new Error(`Two blocks are called ${b.id}`); m.set(b.id, b); };
-  for (const b of [...DATA, ...LEARN, ...QUANTUM, ...OUTPUT, ...BPMN, OLD_BLOCK]) add(b);
+  for (const b of [...DATA, ...LEARN, ...QUANTUM, ...OUTPUT, ...BPMN, ...MARKET, OLD_BLOCK]) add(b);
   try { for (const op of await engineCatalog()) add(nativeBlock(op)); cached = m; } catch (e) { m.missing = e.message; }   // without the engine the other blocks still work
   return m;
 }

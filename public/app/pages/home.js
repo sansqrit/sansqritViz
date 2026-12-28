@@ -3,19 +3,23 @@ import { h, icon, btn, tag, table, timeAgo, fmtMs, empty } from '../ui.js';
 
 const QUICK = [
   { kind: 'circuit', icon: 'circuit', title: 'Circuit', text: 'Drag gates, watch the state update live.' },
-  { kind: 'notebook', icon: 'notebook', title: 'Notebook', text: 'Mix QASM, DSL, Python and Markdown cells.' },
-  { route: 'algorithms', icon: 'algo', title: 'From a template', text: 'Grover, QFT, QPE, teleportation, QAOA and more.' },
-  { route: 'functions', icon: 'bolt', title: 'Decision function', text: 'Routing, scheduling, portfolios: classical first, quantum compared.' },
+  { route: 'synthesize', icon: 'wand', title: 'Functional Synthesizer', text: 'Declare intent & constraints — explore width-vs-depth Pareto circuits.' },
+  { route: 'pqc', icon: 'lock', title: 'PQC & CBOM Scanner', text: 'Audit RSA/ECC exposure, export CycloneDX CBOM & test ML-KEM.' },
+  { route: 'compare', icon: 'cloud', title: 'Cloud Cost Comparator', text: 'Compare fidelity, SWAP overhead & cost across 7 backends.' },
 ];
 const AREAS = [
   ['composer', 'circuit', 'Circuit Composer', 'Visual editor with live probabilities, state vector, Q-sphere, Bloch spheres, step-through and two-way OpenQASM.'],
-  ['transpiler', 'transpile', 'Transpiler', 'Layout, routing and basis translation onto a coupling map, with a pass timeline and equivalence check.'],
+  ['synthesize', 'wand', 'Functional Synthesizer', 'Classiq-style high-level synthesis (MCX, adders, QAOA, Trotter, AQFT) with Width vs. Depth Pareto exploration.'],
+  ['pqc', 'lock', 'PQC & CBOM Security Lab', 'Offline Cryptography Bill of Materials scanner (CycloneDX 1.6) plus interactive NIST FIPS 203 ML-KEM lattice lab.'],
+  ['compare', 'cloud', 'Cloud Comparator', 'Vendor-neutral cost, routing SWAP overhead, fidelity & queue estimates across 7 backends with HTML/PDF lab reports.'],
+  ['arcade', 'star', 'Quantum Arcade', '4 engine-backed interactive games (Bloch Target Rush, QEC Syndrome Detective, Gate Golf, Entanglement Maze).'],
+  ['flow', 'flow', 'Flow Canvas (1,014 Examples)', 'Block-and-wire builder with 1,000 real-world quantum workflows (Biology, Astronomy & 2026 Frontiers) and block answers.'],
+  ['optimize', 'estimate', 'Optimisation & Benchmark Hub', 'Classical exact baselines vs QAOA plus QOBLIB, DIMACS, QUBO & TSPLIB public benchmark importer.'],
+  ['learn', 'text', 'Tutorials & Handbook (396+)', 'Kid-friendly, deeply detailed articles, 19 offline SVG diagrams, and 10 live interactive QASM circuit labs.'],
+  ['transpiler', 'transpile', 'Transpiler & ZX-Calculus', 'Layout, routing, ZX phase-gadget simplification, pass timeline and equivalence check.'],
   ['simulators', 'noise', 'Simulators & Noise', 'State vector, density matrix, stabilizer, MPS and sparse backends, a backend planner and noise models.'],
   ['matrix', 'matrix', 'Matrix Engine', 'Structural plans, coefficient palettes and block-level reuse, with measured cold and warm costs.'],
   ['qec', 'shield', 'Error Correction', 'Surface and repetition codes, a syndrome explorer, decoders and logical error rate scans.'],
-  ['estimator', 'estimate', 'Resource Estimator', 'Physical qubits and runtime for a fault-tolerant run, with every assumption shown.'],
-  ['experiments', 'flask', 'Experiments', 'VQE and QAOA runs with convergence charts against exact classical references.'],
-  ['flow', 'flow', 'Flow Canvas', 'The block-and-wire builder for ETL, data science and quantum workflows.'],
 ];
 
 export default {

@@ -4,7 +4,7 @@
   "license": "apache-2.0",
   "generated_from": "scripts/export_examples_and_datasets.mjs",
   "split_seed": 20261225,
-  "total_sft_rows": 1686,
+  "total_sft_rows": 1695,
   "files": [
     {
       "file": "quantum_use_cases.jsonl",
@@ -14,9 +14,9 @@
     },
     {
       "file": "tutorials_handbook.jsonl",
-      "rows": 396,
-      "bytes": 965125,
-      "sha256": "88e0bf87f8aca6d2105b00853ab73fffedc0d37dda8c0260bb49abe71398e054"
+      "rows": 405,
+      "bytes": 989090,
+      "sha256": "ff37115645f3a58bccae77248e99e871956cce20809c74a92996a156a978388d"
     },
     {
       "file": "engine_operations.jsonl",
@@ -38,21 +38,21 @@
     },
     {
       "file": "sft_instruction_all.jsonl",
-      "rows": 1686,
-      "bytes": 21002579,
-      "sha256": "2bb2be082f6f8e75949d692d6468c80be461156c41fe50a76b2eb183b24b7a3b"
+      "rows": 1695,
+      "bytes": 21033080,
+      "sha256": "85f413ec6475587c9f5c706f4c023a6f3c63ac9bb2dee12ad4cc16bd98ee2d72"
     },
     {
       "file": "sft_train.jsonl",
-      "rows": 1517,
-      "bytes": 18815446,
-      "sha256": "1a371b198bce78f75ec59ad929d8d52b1d6bb3c5442f3a991263df60fbb21402"
+      "rows": 1525,
+      "bytes": 18826990,
+      "sha256": "19c247bc3cbc50c59901390bbfe9d7d988f32c0bbcba62e6cab80e0d7db6ccb2"
     },
     {
       "file": "sft_val.jsonl",
-      "rows": 169,
-      "bytes": 2187133,
-      "sha256": "b527c4f8358a2a911a8eb96c91799e2778c3cbf14ddbb1c4df44c471d539b218"
+      "rows": 170,
+      "bytes": 2206090,
+      "sha256": "9de838cb382c624d8780362790813c293a662253dfdbfd9a4def0db4cd2b8a68"
     }
   ]
 }

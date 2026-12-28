@@ -2,6 +2,8 @@
 import { h, btn, field, select, table, tabs, mount, alertBox, toast, spinner, tag, fmtNum, fmtMs, download, esc, css } from '../ui.js';
 import { card, grid, page } from '../pickers.js';
 import { toParquet, typedRows } from '/core/parquet.js';
+import { CANONICAL_BENCHMARKS, parseBenchmark, solveAndBuildQaoa } from '/core/bench_import.js';
+import { circuitPreview } from '../circuit_canvas.js';
 
 css('opt', `.gantt{position:relative;height:26px;background:var(--bg-2,#8881);margin:3px 0;border-radius:4px}
 .gantt i{position:absolute;top:2px;bottom:2px;border-radius:3px;font:11px sans-serif;font-style:normal;color:#fff;overflow:hidden;padding:3px}`);
@@ -113,11 +115,60 @@ export default {
             } catch (e) { mount(out, alertBox('err', e.message)); }
           } })];
       },
+      benchmarks() {
+        const bSel = select(CANONICAL_BENCHMARKS.map((b) => [b.id, `${b.name} (${b.format})`]), CANONICAL_BENCHMARKS[0].id);
+        const layersIn = h('input', { class: 'input', type: 'number', min: '1', max: '4', value: '2' });
+        const ta = h('textarea', { class: 'input mono small', style: 'width:100%;min-height:175px' }, CANONICAL_BENCHMARKS[0].text);
+        const fileIn = h('input', { type: 'file', accept: '.col,.dimacs,.tsp,.json,.csv,.txt', onchange: async () => {
+          const f = fileIn.files[0]; if (f) { ta.value = await f.text(); runBench(); }
+        } });
+        const runBench = () => {
+          try {
+            const parsed = parseBenchmark(ta.value, 'auto');
+            const solved = solveAndBuildQaoa(parsed, { layers: Number(layersIn.value) || 2 });
+            mount(out,
+              h('div', { class: 'row gap4', style: 'flex-wrap:wrap;margin-bottom:8px' },
+                tag(parsed.name, 'blue'),
+                tag(`Format: ${parsed.format}`),
+                tag(`${parsed.n} variables / nodes`),
+                tag(`Ising: ${solved.isingTerms.zTerms} Z + ${solved.isingTerms.zzTerms} ZZ`),
+                tag(`${solved.sense === 'max' ? 'Best Value' : 'Best Cost'}: ${solved.objective}`, 'green'),
+                tag(solved.solver, solved.exact ? 'green' : 'orange'),
+                h('span', { class: 'small muted' }, fmtMs(solved.elapsedMs))),
+              h('div', { class: 'small', style: 'margin-bottom:8px' },
+                parsed.kind === 'tsp' ? h('span', {}, h('strong', 'Best Tour: '), solved.bitstring) : h('span', {}, h('strong', 'Optimal Bitstring: '), h('code', solved.bitstring))),
+              h('div', { class: 'row gap4', style: 'margin-bottom:10px;flex-wrap:wrap' },
+                btn('Open QAOA Circuit in Composer', { icon: 'circuit', kind: 'primary', sm: true, onClick: () => {
+                  ctx.store.set('handoff', { circuit: solved.qaoaCircuit, name: `${parsed.name} QAOA`, params: {}, from: 'optimize', at: Date.now() });
+                  ctx.nav('composer', { from: 'optimize' });
+                } }),
+                btn('Compare Cloud Cost & Fidelity', { icon: 'cloud', sm: true, onClick: () => {
+                  ctx.store.set('handoff', { circuit: solved.qaoaCircuit, name: `${parsed.name} QAOA`, params: {}, from: 'optimize', at: Date.now() });
+                  ctx.nav('compare', { from: 'optimize' });
+                } }),
+                btn('Download QAOA JSON', { icon: 'download', sm: true, onClick: () => download(`${parsed.format}-qaoa.json`, JSON.stringify({ parsed: { name: parsed.name, format: parsed.format, n: parsed.n }, baseline: { solver: solved.solver, objective: solved.objective, bitstring: solved.bitstring }, qaoaCircuit: solved.qaoaCircuit }, null, 2), 'application/json') })),
+              solved.qaoaCircuit.qubits <= 10 ? circuitPreview(solved.qaoaCircuit) : null);
+          } catch (e) { mount(out, alertBox('err', e.message)); }
+        };
+        bSel.onchange = () => {
+          const b = CANONICAL_BENCHMARKS.find((x) => x.id === bSel.value);
+          if (b) { ta.value = b.text; runBench(); }
+        };
+        setTimeout(runBench, 0);
+        return [
+          h('p', { class: 'small muted' }, 'Import public optimisation benchmarks (IBM QOBLIB QUBO JSON, DIMACS .col/.dimacs MaxCut, TSPLIB .tsp, or CSV QUBO matrices), compute a verified classical baseline first, and synthesize a ready-to-run QAOA circuit.'),
+          grid(field('Canonical Public Benchmark', bSel), field('QAOA Layers (p)', layersIn)),
+          field('Benchmark Source (auto-detects QOBLIB JSON, DIMACS, TSPLIB, or QUBO CSV)', ta),
+          h('div', { class: 'row gap8', style: 'align-items:center;flex-wrap:wrap' },
+            btn('Parse, Solve Baseline & Build QAOA', { icon: 'play', kind: 'primary', onClick: runBench }),
+            h('label', { class: 'small muted' }, 'Or load local file: ', fileIn)),
+        ];
+      },
     };
     const render = () => { mount(out); mount(body, panels[tab]()); };
     el.append(...page('Optimisation Lab',
       alertBox('', 'Every problem is solved classically first. Annealing and QAOA results are shown against that baseline; QAOA here runs on a simulator, not quantum hardware.'),
-      tabs([['solve', 'Solve'], ['import', 'Import data'], ['scenarios', 'Compare scenarios']], tab, (id) => { tab = id; render(); }),
+      tabs([['solve', 'Solve'], ['benchmarks', 'Public Benchmarks (QOBLIB / DIMACS / TSP)'], ['import', 'Import data'], ['scenarios', 'Compare scenarios']], tab, (id) => { tab = id; render(); }),
       card('Problem', body), card('Result', out)));
     render();
     return () => { disposed = true; };

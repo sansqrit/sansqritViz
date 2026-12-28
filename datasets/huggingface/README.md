@@ -45,13 +45,13 @@ Structured, verified, Apache-2.0 dataset generated directly from the **Sansqrit 
 | File | Rows | Description |
 |---|---:|---|
 | `quantum_use_cases.jsonl` | 1000 | 17838.1 KiB · sha256 `729567c5ff50…` |
-| `tutorials_handbook.jsonl` | 396 | 942.5 KiB · sha256 `88e0bf87f8ac…` |
+| `tutorials_handbook.jsonl` | 405 | 965.9 KiB · sha256 `ff37115645f3…` |
 | `engine_operations.jsonl` | 276 | 315.0 KiB · sha256 `2e2c9f7fe28c…` |
 | `bpmn_workflows.jsonl` | 4 | 188.1 KiB · sha256 `f32d717274c4…` |
 | `interactive_lessons.jsonl` | 10 | 9.2 KiB · sha256 `ff7337479eea…` |
-| `sft_instruction_all.jsonl` | 1686 | 20510.3 KiB · sha256 `2bb2be082f6f…` |
-| `sft_train.jsonl` | 1517 | 18374.5 KiB · sha256 `1a371b198bce…` |
-| `sft_val.jsonl` | 169 | 2135.9 KiB · sha256 `b527c4f8358a…` |
+| `sft_instruction_all.jsonl` | 1695 | 20540.1 KiB · sha256 `85f413ec6475…` |
+| `sft_train.jsonl` | 1525 | 18385.7 KiB · sha256 `19c247bc3cbc…` |
+| `sft_val.jsonl` | 170 | 2154.4 KiB · sha256 `9de838cb382c…` |
 
 ## Quick Load with Hugging Face `datasets`
 

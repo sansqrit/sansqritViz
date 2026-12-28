@@ -58,13 +58,15 @@ engine, moves circuits between formats, and refuses or labels what it cannot com
 
 | Order | Work | Why | State |
 |---|---|---|---|
-| 1 | Fair benchmarks, held-out comparisons, claim checks | Uncertain return is the top hurdle | In the engine: `industry_benchmark`, `ml_benchmark`, `claim_gate`, `evidence_passport` |
-| 2 | Error correction: detector models, relay decoding, lattice surgery, Pauli-based compilation, cost estimates | Competitors' main direction | In the engine: `detector_model`, `decoder_study`, `lattice_surgery`, `pauli_compile`, `ft_estimate` |
-| 3 | Cryptography inventory scanner and ML-KEM reference | Growing demand, useful without quantum hardware | Not built |
-| 4 | QPY files, QIR Adaptive Profile, more SQL and table checks | IT integration, no lock-in | Partly built |
-| 5 | Lessons and games based on engine results | Missing talent | `classroom` built; games not built |
-| 6 | Importers for public optimisation benchmarks | Lets others check the claims | Partly built |
-| 7 | Lattice models, DMRG, pulse calibration | Requested in the catalog, small audience | Not built |
+| 1 | Fair benchmarks, held-out comparisons, claim checks | Uncertain return is the top hurdle | Built in engine (`industry_benchmark`, `ml_benchmark`, `claim_gate`, `evidence_passport`) |
+| 2 | Error correction: detector models, relay decoding, lattice surgery, Pauli-based compilation, cost estimates | Competitors' main direction | Built in engine (`detector_model`, `decoder_study`, `lattice_surgery`, `pauli_compile`, `ft_estimate`) |
+| 3 | Cryptography inventory scanner (CBOM) and ML-KEM (FIPS 203) reference lab | Fastest-growing demand ($0.25–0.40B in 2026), immediate value without quantum hardware | **Built**: `src/core/pqc_cbom.js`, `#/pqc` (CycloneDX 1.6 CBOM export + Module-LWE ML-KEM lab with FO implicit rejection), Flow blocks `pqc_cbom_scan` & `ml_kem_roundtrip` |
+| 4 | Functional circuit synthesis & width-vs-depth Pareto frontier (Classiq-style) | Enterprises want intent-level synthesis rather than manual gate wiring | **Built**: `src/core/functional_synth.js`, `#/synthesize` (7 functional models + SVG Pareto explorer + Composer/Transpiler/Comparator handoff), Flow block `functional_synthesize` |
+| 5 | Multi-cloud hardware cost, routing SWAP & fidelity comparator + shareable HTML/PDF lab reports | Buyers cite 45% uncertain return & 37% vendor lock-in fear | **Built**: `src/core/cloud_compare.js`, `#/compare` (7 local & cloud modality estimates + honest truth labels + HTML report export), Flow block `cloud_hardware_compare` |
+| 6 | Lessons and interactive quantum games based on engine results | 42% cite missing talent; interactive play accelerates onboarding | **Built**: `classroom`, 400+ Tutorials (`#/learn`), and **Quantum Arcade** (`#/arcade`: Bloch Target Rush, QEC Syndrome Detective, Gate Golf, Entanglement Maze) |
+| 7 | Importers for public optimisation benchmarks (QOBLIB, DIMACS, QUBO, TSPLIB) | Lets users verify vendor claims on standard open benchmarks | **Built**: `src/core/bench_import.js` + **Public Benchmarks** tab in `#/optimize` (exact classical baselines + QAOA circuit handoff) |
+| 8 | QPY files, QIR Adaptive Profile, more SQL and table checks | IT integration, no lock-in | Partly built |
+| 9 | Lattice models, DMRG, pulse calibration | Requested in the catalog, small audience | Not built |
 
 [COVERAGE_SUMMARY.md](COVERAGE_SUMMARY.md) has the current counts, and `COVERAGE.csv` has the state of
 every catalog row.
