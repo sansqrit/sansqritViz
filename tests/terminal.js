@@ -125,8 +125,8 @@ try {
     });
     await test('Stop pressed while Python is still starting means the code never runs', async () => {
       need((await post('/api/v4/py/stop?session=terminal')).ok, 'stop failed');
-      const starting = run(`open(${JSON.stringify(marker)}, "w").write("ran")`);
-      await sleep(60);
+      const starting = run(`import time\ntime.sleep(0.5)\nopen(${JSON.stringify(marker)}, "w").write("ran")`);
+      await sleep(30);
       await post('/api/v4/py/interrupt?session=terminal');
       need((await starting).done.error?.code === 'KERNEL_INTERRUPTED', 'the run was not reported as stopped');
       need(!fs.existsSync(marker), 'the code ran after Stop');

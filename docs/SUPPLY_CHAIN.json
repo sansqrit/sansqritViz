@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T08:06:14.261Z",
+ "at": "2026-12-28T08:18:30.404Z",
  "totals": {
   "files": 3572,
-  "bytes": 42722976
+  "bytes": 42723006
  },
- "digest": "0e4492eb4aa8128c421cfe42c75975dc554b63c8fe08492df7227e060c15390d",
+ "digest": "e4c989414358979c6a980ce303ef31543dab16f678cb0fcc04f6a5b593a1f576",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -130,8 +130,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 69,
-   "bytes": 250870
+   "files": 71,
+   "bytes": 256503
   },
   {
    "path": "workspace",
@@ -419,12 +419,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 657424,
-   "sha256": "6bc9f06916c27e529b6b0917c3a020722556b4ca972be028ec8dab87483f1503"
+   "sha256": "06614beae8d5c5df962e76b675a04cd4ca96529af10c6b544d39cbc9bca84575"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2772,
-   "sha256": "34a0dca7517d83c74769900a4ed22e859e24ad041e49a2a362dfae3267210ec2"
+   "sha256": "7b7b6f49e6615a9474f10ffe27fd3458756b0d0503b7ec1b26ab0d3d10ad2069"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -17983,8 +17983,8 @@
   },
   {
    "path": "tests/terminal.js",
-   "bytes": 8232,
-   "sha256": "ada97fdd6eb25688d086cac4e817cbc5e1571a84599b1c44bb10d9e9304c2a08"
+   "bytes": 8262,
+   "sha256": "82bab2162f1831f8ca48d43b2bf52e245e4747de6e655710ba24fc39d3324bf1"
   },
   {
    "path": "tests/test_dsl_advanced.js",
