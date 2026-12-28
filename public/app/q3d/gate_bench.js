@@ -342,7 +342,10 @@ export function sampleShotsFromProbs(probs, n, shots = 1024, seed = 7) {
  * rotation arcs, QuTiP trajectory trails, laser gate pulses, stage zone carpets, crackling
  * 3D entanglement lightning, live thermal arrow jitter, and 3D probability pillars!
  */
-export function drawOpticalBench3D(stage, sim, stepPos, animT, collapsedBits = null, zones = []) {
+export function drawOpticalBench3D(stage, sim, stepPos, animT, collapsedBits = null, zones = [], uiState = {}) {
+  const { selectedOpIdx = -1, hoveredOpIdx = -1, targetQ = 0 } = uiState || {};
+  const gateHits = [];
+  const railHits = [];
   const { pal } = stage.beginFrame({ time: animT });
   stage.clearParticles();
   stage.clearMesh();
@@ -398,9 +401,13 @@ export function drawOpticalBench3D(stage, sim, stepPos, animT, collapsedBits = n
   // Draw glowing qubit rails & animated traveling wave pulses
   for (let q = 0; q < n; q++) {
     const rz = -railSpan / 2 + q * 1.48;
-    stage.line3D([-benchLen / 2 - 0.25, -0.78, rz], [benchLen / 2 + 0.25, -0.78, rz], pal.axis, 2.2);
+    const isTgt = q === targetQ;
+    stage.line3D([-benchLen / 2 - 0.25, -0.78, rz], [benchLen / 2 + 0.25, -0.78, rz], isTgt ? pal.warning : pal.axis, isTgt ? 3.2 : 2.2);
     stage.line3D([-benchLen / 2 - 0.25, -0.78, rz], [activeX, -0.78, rz], pal.primary, 3.0);
-    stage.label3D([-benchLen / 2 - 0.88, -0.72, rz], `q[${q}]`, pal.text, { bold: true, size: 12 });
+    stage.label3D([-benchLen / 2 - 0.88, -0.72, rz], isTgt ? `▶ q[${q}]` : `q[${q}]`, isTgt ? pal.warning : pal.text, { bold: true, size: 12 });
+    const pStart = stage.project(-benchLen / 2 - 0.25, -0.78, rz);
+    const pEnd = stage.project(benchLen / 2 + 0.25, -0.78, rz);
+    if (pStart && pEnd) railHits.push({ qubit: q, x1: pStart.x, y1: pStart.y, x2: pEnd.x, y2: pEnd.y });
     // Multiple animated photon pulses streaming along the active wire
     for (let k = 0; k < 2; k++) {
       const span = Math.max(0.5, activeX + benchLen / 2 + 0.25);
@@ -409,45 +416,55 @@ export function drawOpticalBench3D(stage, sim, stepPos, animT, collapsedBits = n
     }
   }
 
-  // Draw 3D Gate Cubes, Entanglement Bridges, & Active Laser Pulse Beam
+  // Draw 3D Gate Cubes, Entanglement Bridges, & Active Laser Pulse Beam (clickable & editable!)
   for (let i = 0; i < ops.length; i++) {
     const op = ops[i];
     const gx = xStart + (i + 0.5) * xStep;
     const distToReg = Math.abs(activeX - gx);
     const isFiring = distToReg < xStep * 0.55 && clampedPos > 0.05;
+    const isSel = i === selectedOpIdx;
+    const isHov = i === hoveredOpIdx;
     const isPast = i + 0.5 < clampedPos;
     const g = String(op.gate || '').toLowerCase();
     const col = GATE_COLORS[g] || pal.primary;
-    const alpha = isFiring ? 0.96 : isPast ? 0.72 : 0.30;
+    const alpha = isSel ? 0.98 : isHov ? 0.94 : isFiring ? 0.94 : isPast ? 0.72 : 0.34;
     const fillHex = hexToRgba(col, alpha);
+    const strokeCol = isSel ? '#facc15' : isHov ? '#ffffff' : col;
     const qs = op.qubits || [0];
-    const pulseLift = isFiring ? 0.07 * Math.sin(animT * 18) : 0;
+    const pulseLift = isSel ? 0.14 : isFiring ? 0.07 * Math.sin(animT * 18) : 0;
+    const lblText = op.params && op.params.length ? `${g.toUpperCase()}` : g.toUpperCase();
 
     if (qs.length >= 2) {
       const zMin = -railSpan / 2 + Math.min(...qs) * 1.48;
       const zMax = -railSpan / 2 + Math.max(...qs) * 1.48;
-      stage.line3D([gx, -0.52 + pulseLift, zMin], [gx, -0.52 + pulseLift, zMax], col, isFiring ? 4.4 : 2.6);
+      stage.line3D([gx, -0.52 + pulseLift, zMin], [gx, -0.52 + pulseLift, zMax], strokeCol, isSel || isFiring ? 4.4 : 2.6);
       if (isFiring) {
         stage.lightning3D([gx, -0.35, zMin], [gx, -0.35, zMax], pal.pink, animT, 0.16, 10);
       }
       for (let qi = 0; qi < qs.length; qi++) {
         const qz = -railSpan / 2 + qs[qi] * 1.48;
+        const proj = stage.project(gx, -0.52 + pulseLift, qz);
+        if (proj) gateHits.push({ opIndex: i, x: proj.x, y: proj.y, r: Math.max(16, Math.min(34, 0.34 * proj.scale)), z: proj.z });
         if (qi < qs.length - 1 && (g === 'cx' || g === 'cz' || g === 'ccx' || g === 'cp')) {
-          stage.sphere3D([gx, -0.52 + pulseLift, qz], isFiring ? 0.17 : 0.12, col, { glow: isFiring });
+          stage.sphere3D([gx, -0.52 + pulseLift, qz], isSel || isFiring ? 0.18 : 0.12, strokeCol, { glow: isSel || isFiring });
         } else {
-          stage.box3D([gx, -0.52 + pulseLift, qz], 0.44, 0.44, 0.44, fillHex, col, g.toUpperCase(), '#ffffff');
+          stage.box3D([gx, -0.52 + pulseLift, qz], 0.46, 0.46, 0.46, fillHex, strokeCol, lblText, '#ffffff');
         }
-        // Vertical laser control beam firing up into the gliding Bloch sphere!
-        if (isFiring) {
-          stage.line3D([gx, -0.30, qz], [activeX, 0.88, qz], col, 2.4, [4, 4]);
-        }
+        if (isSel) stage.ring3D([gx, -0.76, qz], 0.38, 'y', '#facc15', 2.4);
+        if (isFiring) stage.line3D([gx, -0.30, qz], [activeX, 0.88, qz], col, 2.4, [4, 4]);
       }
     } else {
       const qz = -railSpan / 2 + qs[0] * 1.48;
-      stage.box3D([gx, -0.52 + pulseLift, qz], 0.46, 0.46, 0.46, fillHex, col, g.toUpperCase(), '#ffffff');
-      if (isFiring) {
-        stage.line3D([gx, -0.28, qz], [activeX, 0.88, qz], col, 2.8, [4, 3]);
-      }
+      const proj = stage.project(gx, -0.52 + pulseLift, qz);
+      if (proj) gateHits.push({ opIndex: i, x: proj.x, y: proj.y, r: Math.max(16, Math.min(34, 0.36 * proj.scale)), z: proj.z });
+      stage.box3D([gx, -0.52 + pulseLift, qz], 0.48, 0.48, 0.48, fillHex, strokeCol, lblText, '#ffffff');
+      if (isSel) stage.ring3D([gx, -0.76, qz], 0.38, 'y', '#facc15', 2.4);
+      if (isFiring) stage.line3D([gx, -0.28, qz], [activeX, 0.88, qz], col, 2.8, [4, 3]);
+    }
+    if (isSel || isHov) {
+      const qzTop = -railSpan / 2 + qs[0] * 1.48;
+      const tagTxt = isSel ? `Selected #${i + 1}: ${g.toUpperCase()} (Right-click or Del to remove)` : `Click #${i + 1} ${g.toUpperCase()} to edit · Right-click to delete`;
+      stage.label3D([gx, -0.02 + pulseLift, qzTop], tagTxt, isSel ? '#facc15' : pal.text, { bold: true, size: 10, pill: pal.dark ? 'rgba(6,15,29,0.86)' : 'rgba(255,255,255,0.92)' });
     }
   }
 
@@ -536,6 +553,7 @@ export function drawOpticalBench3D(stage, sim, stepPos, animT, collapsedBits = n
       stage.label3D([barX, -0.72 + bh + 0.18, bz], `|${bs}⟩ ${(pInterp * 100).toFixed(0)}%`, col, { bold: isPeak, size: 9.5 });
     }
   }
+  return { gateHits, railHits };
 }
 
 /**

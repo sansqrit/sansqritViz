@@ -345,20 +345,34 @@ export class Stage3D {
   }
 
   _bindPointers() {
-    let dragging = false, mode = 'orbit', lx = 0, ly = 0;
+    let dragging = false, mode = 'orbit', downX = 0, downY = 0, lx = 0, ly = 0, moved = 0, downBtn = 0;
     const el = this.hudCanvas;
+    const relPos = (e) => {
+      const r = el.getBoundingClientRect();
+      return [e.clientX - r.left, e.clientY - r.top];
+    };
     const onDown = (e) => {
       dragging = true;
+      downBtn = e.button;
       mode = (e.shiftKey || e.button === 2) ? 'pan' : 'orbit';
-      lx = e.clientX; ly = e.clientY;
-      this.camera.goal = null;
-      el.style.cursor = 'grabbing';
+      downX = lx = e.clientX; downY = ly = e.clientY;
+      moved = 0;
       el.setPointerCapture?.(e.pointerId);
     };
     const onMove = (e) => {
-      if (!dragging) return;
+      if (!dragging) {
+        if (this.onHover) {
+          const [rx, ry] = relPos(e);
+          el.style.cursor = this.onHover(rx, ry) ? 'pointer' : 'grab';
+        }
+        return;
+      }
       const dx = e.clientX - lx, dy = e.clientY - ly;
       lx = e.clientX; ly = e.clientY;
+      moved += Math.hypot(dx, dy);
+      if (moved < 4) return;
+      this.camera.goal = null;
+      el.style.cursor = 'grabbing';
       if (mode === 'orbit') {
         this.camera.yaw -= dx * 0.008;
         this.camera.pitch = Math.max(-1.42, Math.min(1.42, this.camera.pitch + dy * 0.008));
@@ -368,7 +382,15 @@ export class Stage3D {
         for (let i = 0; i < 3; i++) this.camera.target[i] += (-dx * r[i] + dy * u[i]) * s;
       }
     };
-    const onUp = () => { dragging = false; el.style.cursor = 'grab'; };
+    const onUp = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      el.style.cursor = 'grab';
+      if (moved < 6 && this.onPick) {
+        const [rx, ry] = relPos(e);
+        this.onPick(rx, ry, downBtn, e.shiftKey);
+      }
+    };
     const onWheel = (e) => {
       e.preventDefault();
       this.camera.goal = null;

@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-28T06:01:42.559Z",
+ "at": "2026-12-28T06:18:56.998Z",
  "totals": {
   "files": 3570,
-  "bytes": 42602325
+  "bytes": 42614647
  },
- "digest": "aaded62ca6d30c4859c3ba2c53eb57d460c2ac850dcc70e38e6f2fb0ff773361",
+ "digest": "a82ff16867fd841edab017de204426c214ad52c6c6dee1850cf9f25c3f08afb4",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -419,12 +419,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 657098,
-   "sha256": "7125b1af43123d79c027167b7a20c9bd2ea21014c7bde410977090dea7c43a5c"
+   "sha256": "517b8a8adc8459edaa38b378f7a44385d7a2375737b9223ae5cc0767c7ee61fb"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2762,
-   "sha256": "1f38ddec04809f1740223f7fc9e64647d56a1ef8fdf100be91a30b18cfe41f17"
+   "sha256": "6db5634e687ffd2e7a86d560ff5a000bd0285b0a195787135efd20bdb92e2706"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -15288,8 +15288,8 @@
   },
   {
    "path": "public/app/pages/quantum3d.js",
-   "bytes": 69477,
-   "sha256": "d2cb14f8dd125bc35badb8aac66e25c90929d8da17c07b124c849b5fef1d8bc8"
+   "bytes": 79433,
+   "sha256": "9185c3941fdc2c570dffeaeb97ee343830416f3be1df9d8c1b650a674601dfae"
   },
   {
    "path": "public/app/pages/recents.js",
@@ -15368,13 +15368,13 @@
   },
   {
    "path": "public/app/q3d/gate_bench.js",
-   "bytes": 30839,
-   "sha256": "a0348601cb226eb222337efc48c5b9d5c403c0f425d73582b7d62730704b9e7c"
+   "bytes": 32560,
+   "sha256": "4a62a4cc04d2573f3c69420b87cfb736ee3b4ab5ad8a4debd114a4441d4e5712"
   },
   {
    "path": "public/app/q3d/webgl_engine.js",
-   "bytes": 29029,
-   "sha256": "95a938b82bf8c42f076cc881a24a542937e4d53c7752ba37118bcc8961768b7f"
+   "bytes": 29674,
+   "sha256": "4e073bd406268c8fc307ab78f27a9b280d247b78ecff6abeec7ece8a9f73e9dc"
   },
   {
    "path": "public/app/ui.js",

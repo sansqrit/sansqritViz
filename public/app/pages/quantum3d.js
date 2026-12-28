@@ -181,7 +181,11 @@ export default {
       gateTempK: 0.015,
       gateNoise: 0.0,
       targetQ: 0,
-      ctrlQ: 0,
+      ctrlQ: 1,
+      gateAngleDeg: 90,
+      selectedOpIdx: -1,
+      hoveredOpIdx: -1,
+      armedGate: null, // Optional: arm a gate to click-drop directly onto any 3D qubit rail!
       collapsedBits: null,
       shotsCounts: null,
       // Mode 4: 7 Quantum Physics Experiments 3D
@@ -392,27 +396,82 @@ export default {
       ctx.nav('composer', { from: 'quantum3d' });
     }
 
-    function appendGate3D(gateId) {
+    function buildGateOp(gateId, tqOverride = null) {
       const n = S.circuit.qubits;
-      const tq = Math.min(n - 1, Math.max(0, S.targetQ));
-      let op;
+      const tq = Math.min(n - 1, Math.max(0, tqOverride !== null ? tqOverride : S.targetQ));
+      const angRad = (S.gateAngleDeg * Math.PI) / 180;
       if (gateId === 'cx' || gateId === 'cz' || gateId === 'swap' || gateId === 'cp') {
         const cq = S.ctrlQ === tq ? (tq + 1) % n : Math.min(n - 1, S.ctrlQ);
-        if (n < 2) { toast('Need at least 2 qubits for a 2-qubit gate.', 'warn'); return; }
-        op = { gate: gateId, qubits: [cq, tq], ...(gateId === 'cp' ? { params: [Math.PI / 2] } : {}) };
-      } else if (gateId === 'ccx') {
-        if (n < 3) { toast('Need at least 3 qubits for Toffoli (CCX).', 'warn'); return; }
-        const others = [0, 1, 2].filter((x) => x !== tq);
-        op = { gate: 'ccx', qubits: [others[0], others[1], tq] };
-      } else if (gateId === 'rx' || gateId === 'ry' || gateId === 'rz') {
-        op = { gate: gateId, qubits: [tq], params: [Math.PI / 2] };
-      } else {
-        op = { gate: gateId, qubits: [tq] };
+        if (n < 2) { toast('Need at least 2 qubits for a 2-qubit gate.', 'warn'); return null; }
+        return { gate: gateId, qubits: [cq, tq], ...(gateId === 'cp' ? { params: [angRad] } : {}) };
       }
-      S.circuit.ops.push(op);
+      if (gateId === 'ccx') {
+        if (n < 3) { toast('Need at least 3 qubits for Toffoli (CCX).', 'warn'); return null; }
+        const others = [0, 1, 2].filter((x) => x !== tq);
+        return { gate: 'ccx', qubits: [others[0], others[1], tq] };
+      }
+      if (gateId === 'rx' || gateId === 'ry' || gateId === 'rz') {
+        return { gate: gateId, qubits: [tq], params: [angRad] };
+      }
+      return { gate: gateId, qubits: [tq] };
+    }
+
+    function appendGate3D(gateId, tqOverride = null) {
+      const op = buildGateOp(gateId, tqOverride);
+      if (!op) return;
+      let insertAt = S.circuit.ops.length;
+      if (S.selectedOpIdx >= 0 && S.selectedOpIdx < S.circuit.ops.length) {
+        insertAt = S.selectedOpIdx + 1;
+        S.circuit.ops.splice(insertAt, 0, op);
+      } else {
+        S.circuit.ops.push(op);
+      }
+      S.zones = [];
       S.circuitSource = 'Custom 3D Circuit';
       S.benchPlaying = false;
-      recomputeCircuit(true);
+      S.selectedOpIdx = insertAt;
+      recomputeCircuit(false);
+      S.stepIdx = insertAt + 1;
+      S.stepFloat = Math.max(0, insertAt);
+      S.shotsCounts = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1024, 42 + S.stepIdx);
+      renderChrome();
+    }
+
+    function deleteGateAt(idx) {
+      if (idx < 0 || idx >= S.circuit.ops.length) return;
+      const removed = S.circuit.ops.splice(idx, 1)[0];
+      S.zones = [];
+      S.circuitSource = 'Custom 3D Circuit';
+      S.benchPlaying = false;
+      if (S.selectedOpIdx === idx) S.selectedOpIdx = -1;
+      else if (S.selectedOpIdx > idx) S.selectedOpIdx -= 1;
+      recomputeCircuit(false);
+      S.stepIdx = Math.min(S.stepIdx, S.sim.steps.length - 1);
+      S.shotsCounts = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1024, 42 + S.stepIdx);
+      renderChrome();
+      toast(`Removed #${idx + 1} ${removed.gate.toUpperCase()} gate from 3D bench.`, 'ok');
+    }
+
+    function moveGateAt(idx, delta) {
+      const target = idx + delta;
+      if (idx < 0 || target < 0 || idx >= S.circuit.ops.length || target >= S.circuit.ops.length) return;
+      const [op] = S.circuit.ops.splice(idx, 1);
+      S.circuit.ops.splice(target, 0, op);
+      S.zones = [];
+      S.selectedOpIdx = target;
+      S.stepIdx = target + 1;
+      recomputeCircuit(false);
+      renderChrome();
+    }
+
+    function updateSelectedGate(mutator) {
+      if (S.selectedOpIdx < 0 || S.selectedOpIdx >= S.circuit.ops.length) return;
+      mutator(S.circuit.ops[S.selectedOpIdx]);
+      S.zones = [];
+      S.circuitSource = 'Custom 3D Circuit';
+      recomputeCircuit(false);
+      S.stepIdx = Math.min(S.selectedOpIdx + 1, S.sim.steps.length - 1);
+      S.shotsCounts = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1024, 42 + S.stepIdx);
       renderChrome();
     }
 
@@ -622,25 +681,35 @@ export default {
         }, `c=q[${i}]`));
         const gates = ['h', 'x', 'y', 'z', 's', 't', 'rx', 'ry', 'rz', 'cx', 'cz', 'cp', 'swap', 'ccx'];
 
+        const sAng = sliderRow('Rotation Angle θ', -180, 180, 5, S.gateAngleDeg, (v) => `${v}°`, (v) => { S.gateAngleDeg = v; });
+
         mount(leftDock,
           h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, '3D Representation'), h('div', { class: 'q3d-pills' }, ...viewPills)),
           h('div', { class: 'q3d-sec' },
             h('div', { class: 'q3d-sec-h' }, '10 Flagship 3D Experiments'),
             expSelect,
-            h('div', { class: 'row gap4', style: 'margin-top:6px' },
+            h('div', { class: 'row gap4', style: 'margin-top:6px;flex-wrap:wrap' },
+              btn('Blank Bench', { sm: true, onClick: () => { S.circuit = { name: 'Custom 3D Circuit', qubits: Math.max(2, S.circuit.qubits), clbits: Math.max(2, S.circuit.qubits), ops: [] }; S.zones = []; S.selectedOpIdx = -1; S.circuitSource = 'Custom Blank Bench'; S.benchPlaying = false; recomputeCircuit(true); renderChrome(); toast('Started blank 3D bench — click gates below or click any 3D rail!', 'ok'); } }),
               btn('Import Composer', { sm: true, onClick: importFromComposer }),
               btn('Edit in Composer', { sm: true, kind: 'primary', onClick: sendToComposer }))),
           h('div', { class: 'q3d-sec' },
-            h('div', { class: 'q3d-sec-h' }, `Apply Gate Live (${S.circuit.qubits} Qubits)`),
-            h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Target qubit:'),
+            h('div', { class: 'q3d-sec-h' }, `Add / Customize Gates (${S.circuit.qubits}q)`),
+            h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Target rail (or click rail in 3D):'),
             h('div', { class: 'q3d-pills', style: 'margin-bottom:5px' }, ...qSel),
-            h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Control qubit (for CX/CZ/CP):'),
+            h('div', { class: 'small muted', style: 'margin-bottom:3px' }, 'Control rail (CX/CZ/CP):'),
             h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...cSel),
-            h('div', { class: 'q3d-gate-grid' }, ...gates.map((g) => h('button', { type: 'button', class: 'q3d-gate-btn', onclick: () => appendGate3D(g) }, g.toUpperCase()))),
-            h('div', { class: 'row gap4', style: 'margin-top:6px' },
-              btn('+ Qubit', { sm: true, onClick: () => { if (S.circuit.qubits < 5) { S.circuit.qubits++; recomputeCircuit(true); renderChrome(); } } }),
-              btn('Undo Gate', { sm: true, onClick: () => { S.circuit.ops.pop(); recomputeCircuit(true); renderChrome(); } }),
-              btn('Clear', { sm: true, onClick: () => { S.circuit.ops = []; S.zones = []; recomputeCircuit(true); renderChrome(); } }))));
+            sAng.el,
+            h('div', { class: 'q3d-pills', style: 'margin:4px 0 6px' }, ...[45, 90, 180].map((deg) => h('button', { type: 'button', class: `q3d-pill${S.gateAngleDeg === deg ? ' active' : ''}`, onclick: () => { S.gateAngleDeg = deg; renderLeftDock(); } }, `${deg}°`))),
+            h('div', { class: 'q3d-gate-grid' }, ...gates.map((g) => h('button', {
+              type: 'button', class: 'q3d-gate-btn',
+              title: S.selectedOpIdx >= 0 ? `Insert ${g.toUpperCase()} after #${S.selectedOpIdx + 1}` : `Append ${g.toUpperCase()} onto q[${S.targetQ}]`,
+              onclick: () => appendGate3D(g),
+            }, g.toUpperCase()))),
+            h('div', { class: 'row gap4', style: 'margin-top:6px;flex-wrap:wrap' },
+              btn('+ Qubit', { sm: true, onClick: () => { if (S.circuit.qubits < 5) { S.circuit.qubits++; recomputeCircuit(false); renderChrome(); } } }),
+              btn('− Qubit', { sm: true, onClick: () => { if (S.circuit.qubits > 1) { S.circuit.qubits--; S.circuit.ops = S.circuit.ops.filter((o) => o.qubits.every((q) => q < S.circuit.qubits)); S.targetQ = Math.min(S.targetQ, S.circuit.qubits - 1); S.ctrlQ = Math.min(S.ctrlQ, S.circuit.qubits - 1); S.selectedOpIdx = -1; recomputeCircuit(false); renderChrome(); } } }),
+              btn('Undo', { sm: true, onClick: () => deleteGateAt(S.circuit.ops.length - 1) }),
+              btn('Clear All', { sm: true, onClick: () => { S.circuit.ops = []; S.zones = []; S.selectedOpIdx = -1; recomputeCircuit(true); renderChrome(); } }))));
       } else if (S.mode === 'experiments') {
         const expBtns = PHYSICS_EXPERIMENTS.map((p) => h('button', {
           type: 'button', class: `q3d-pill${S.physId === p.id ? ' active' : ''}`, style: 'width:100%;text-align:left',
@@ -773,18 +842,65 @@ export default {
               h('strong', `${pct.toFixed(1)}%`));
           }));
           const ribbon = h('div', { class: 'q3d-ribbon' },
-            h('button', { type: 'button', class: `q3d-step-chip${S.stepIdx === 0 ? ' active' : ''}`, onclick: () => { S.benchPlaying = false; S.stepIdx = 0; S.collapsedBits = null; S.shotsCounts = sampleShotsFromProbs(S.sim.steps[0].probs, S.sim.n, 1024, 42); renderRightDock(); renderBottomBar(); } }, '0: |0…0⟩'),
-            ...S.sim.ops.map((op, i) => h('button', {
-              type: 'button', class: `q3d-step-chip${S.stepIdx === i + 1 ? ' active' : ''}`,
-              onclick: () => { S.benchPlaying = false; S.stepIdx = i + 1; S.collapsedBits = null; S.shotsCounts = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1024, 42 + S.stepIdx); renderRightDock(); renderBottomBar(); },
-            }, `${i + 1}:${op.gate.toUpperCase()}(${op.qubits.join(',')})`)));
+            h('button', { type: 'button', class: `q3d-step-chip${S.stepIdx === 0 && S.selectedOpIdx < 0 ? ' active' : ''}`, onclick: () => { S.benchPlaying = false; S.selectedOpIdx = -1; S.stepIdx = 0; S.collapsedBits = null; S.shotsCounts = sampleShotsFromProbs(S.sim.steps[0].probs, S.sim.n, 1024, 42); renderRightDock(); renderBottomBar(); } }, '0: |0…0⟩'),
+            ...S.sim.ops.map((op, i) => h('span', { class: `q3d-step-chip${S.selectedOpIdx === i || (S.selectedOpIdx < 0 && S.stepIdx === i + 1) ? ' active' : ''}`, style: 'display:inline-flex;align-items:center;gap:4px' },
+              h('span', {
+                style: 'cursor:pointer',
+                onclick: () => { S.benchPlaying = false; S.selectedOpIdx = i; S.stepIdx = i + 1; S.collapsedBits = null; S.shotsCounts = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1024, 42 + S.stepIdx); renderChrome(); },
+              }, `${i + 1}:${op.gate.toUpperCase()}(${op.qubits.join(',')})`),
+              h('button', {
+                type: 'button',
+                title: `Remove #${i + 1} ${op.gate.toUpperCase()}`,
+                style: 'border:0;background:transparent;color:inherit;cursor:pointer;padding:0 2px;font-weight:800;line-height:1;opacity:0.8',
+                onclick: (ev) => { ev.stopPropagation(); deleteGateAt(i); },
+              }, '×'))));
 
+          // Direct Selected 3D Gate Customizer Card (when a 3D gate block or chip is clicked!)
+          let selCard = null;
+          if (S.selectedOpIdx >= 0 && S.selectedOpIdx < S.circuit.ops.length) {
+            const sop = S.circuit.ops[S.selectedOpIdx];
+            const sg = String(sop.gate || '').toLowerCase();
+            const isRot = sg === 'rx' || sg === 'ry' || sg === 'rz' || sg === 'cp';
+            const curDeg = isRot ? Math.round(((sop.params?.[0] ?? Math.PI / 2) * 180) / Math.PI) : 90;
+            const singleGates = ['h', 'x', 'y', 'z', 's', 't', 'rx', 'ry', 'rz'];
+            const twoGates = ['cx', 'cz', 'cp', 'swap'];
+            const typeChoices = sop.qubits.length >= 2 ? twoGates : singleGates;
+            const editBody = h('div', { class: 'col', style: 'gap:6px' },
+              h('div', { class: 'q3d-pills' }, ...typeChoices.map((g) => h('button', {
+                type: 'button', class: `q3d-pill${sg === g ? ' active' : ''}`,
+                onclick: () => updateSelectedGate((o) => {
+                  o.gate = g;
+                  if (g === 'rx' || g === 'ry' || g === 'rz' || g === 'cp') o.params = [((curDeg || 90) * Math.PI) / 180];
+                  else delete o.params;
+                }),
+              }, g.toUpperCase()))),
+              h('div', { class: 'row gap4 wrap' },
+                h('span', { class: 'small muted' }, 'Qubit:'),
+                ...Array.from({ length: S.circuit.qubits }, (_, q) => h('button', {
+                  type: 'button', class: `q3d-pill${sop.qubits[sop.qubits.length - 1] === q ? ' active' : ''}`,
+                  onclick: () => updateSelectedGate((o) => {
+                    if (o.qubits.length === 1) o.qubits = [q];
+                    else if (o.qubits[0] !== q) o.qubits[o.qubits.length - 1] = q;
+                    else { o.qubits[0] = o.qubits[o.qubits.length - 1]; o.qubits[o.qubits.length - 1] = q; }
+                  }),
+                }, `q[${q}]`))),
+              isRot ? sliderRow('Gate Angle θ', -180, 180, 5, curDeg, (v) => `${v}°`, (v) => updateSelectedGate((o) => { o.params = [(v * Math.PI) / 180]; })).el : null,
+              h('div', { class: 'row gap4 wrap' },
+                btn('◀ Move', { sm: true, onClick: () => moveGateAt(S.selectedOpIdx, -1) }),
+                btn('Move ▶', { sm: true, onClick: () => moveGateAt(S.selectedOpIdx, 1) }),
+                btn('Delete Gate', { sm: true, kind: 'primary', onClick: () => deleteGateAt(S.selectedOpIdx) })));
+            selCard = h('div', { class: 'q3d-sec', style: 'border-color:var(--primary)' },
+              h('div', { class: 'q3d-sec-h' }, `Edit Gate #${S.selectedOpIdx + 1} (${sg.toUpperCase()})`, btn('Done', { sm: true, onClick: () => { S.selectedOpIdx = -1; renderRightDock(); } })),
+              editBody);
+          }
+
+          if (selCard) panel.append(selCard);
           panel.append(
             h('div', { class: 'q3d-sec' },
               h('div', { class: 'q3d-sec-h' }, 'What This Gate Does', tag(S.gateTempK <= 0.05 && S.gateNoise === 0 ? 'exact' : 'simulated', 'green')),
               h('div', { class: 'q3d-narr' }, cur.narration)),
             h('div', { class: 'q3d-sec' },
-              h('div', { class: 'q3d-sec-h' }, 'Synced 2D Circuit Ribbon'),
+              h('div', { class: 'q3d-sec-h' }, 'Circuit Gates (Click to Edit · × Remove)'),
               ribbon),
             h('div', { class: 'q3d-sec' },
               h('div', { class: 'q3d-sec-h' }, 'Thermal Decoherence & 1,024 Shots'),
@@ -1054,9 +1170,15 @@ export default {
           const targetX = -benchLen / 2 + 0.65 + (S.stepFloat - 0.5) * ((benchLen - 1.6) / Math.max(1, S.sim.ops.length));
           stage.camera.target[0] += (targetX - stage.camera.target[0]) * Math.min(1, dt * 4);
         }
-        if (S.benchView === 'bench') drawOpticalBench3D(stage, S.sim, S.stepFloat, animT, S.collapsedBits, S.zones);
-        else if (S.benchView === 'qsphere') drawQSphere3D(stage, S.sim, S.stepIdx);
-        else drawStateCity3D(stage, S.sim, S.stepIdx);
+        if (S.benchView === 'bench') {
+          lastBenchHits = drawOpticalBench3D(stage, S.sim, S.stepFloat, animT, S.collapsedBits, S.zones, {
+            selectedOpIdx: S.selectedOpIdx, hoveredOpIdx: S.hoveredOpIdx, targetQ: S.targetQ,
+          });
+        } else if (S.benchView === 'qsphere') {
+          lastBenchHits = null; drawQSphere3D(stage, S.sim, S.stepIdx);
+        } else {
+          lastBenchHits = null; drawStateCity3D(stage, S.sim, S.stepIdx);
+        }
       } else if (S.mode === 'experiments') {
         const out = drawPhysicsExperiment3D(stage, S.physId, {
           detectorOn: S.physDetector, analyzerDeg: S.physAngle, phaseDeg: S.physPhase,
@@ -1080,6 +1202,62 @@ export default {
       rafId = requestAnimationFrame(drawFrame);
     }
 
+    // ── Direct 3D Gate Picking & Hover on the Optical Bench ─────────────────
+    let lastBenchHits = null;
+    function findHitGate(rx, ry) {
+      if (!lastBenchHits || !lastBenchHits.gateHits.length) return null;
+      let best = null, bestZ = Infinity;
+      for (const gh of lastBenchHits.gateHits) {
+        if (Math.hypot(rx - gh.x, ry - gh.y) <= gh.r && gh.z < bestZ) { best = gh; bestZ = gh.z; }
+      }
+      return best;
+    }
+    function findHitRail(rx, ry) {
+      if (!lastBenchHits || !lastBenchHits.railHits.length) return null;
+      let best = null, bestD = 16;
+      for (const rh of lastBenchHits.railHits) {
+        const vx = rh.x2 - rh.x1, vy = rh.y2 - rh.y1;
+        const l2 = vx * vx + vy * vy || 1;
+        const t = Math.max(0, Math.min(1, ((rx - rh.x1) * vx + (ry - rh.y1) * vy) / l2));
+        const d = Math.hypot(rx - (rh.x1 + t * vx), ry - (rh.y1 + t * vy));
+        if (d < bestD) { bestD = d; best = rh; }
+      }
+      return best;
+    }
+    stage.onHover = (rx, ry) => {
+      if (S.mode !== 'gates' || S.benchView !== 'bench') { S.hoveredOpIdx = -1; return false; }
+      const hit = findHitGate(rx, ry);
+      S.hoveredOpIdx = hit ? hit.opIndex : -1;
+      return Boolean(hit || findHitRail(rx, ry));
+    };
+    stage.onPick = (rx, ry, button, shift) => {
+      if (S.mode !== 'gates' || S.benchView !== 'bench') return;
+      const hit = findHitGate(rx, ry);
+      if (hit) {
+        if (button === 2 || shift) {
+          deleteGateAt(hit.opIndex);
+        } else {
+          S.benchPlaying = false;
+          S.selectedOpIdx = hit.opIndex;
+          S.stepIdx = hit.opIndex + 1;
+          S.collapsedBits = null;
+          S.shotsCounts = sampleShotsFromProbs(S.sim.steps[S.stepIdx].probs, S.sim.n, 1024, 42 + S.stepIdx);
+          renderChrome();
+        }
+        return;
+      }
+      const rail = findHitRail(rx, ry);
+      if (rail) {
+        S.targetQ = rail.qubit;
+        S.selectedOpIdx = -1;
+        renderChrome();
+        toast(`Selected Target Rail q[${rail.qubit}] — click any gate in the left palette to drop it on q[${rail.qubit}].`, 'ok');
+      } else if (S.selectedOpIdx >= 0) {
+        S.selectedOpIdx = -1;
+        renderRightDock();
+      }
+    };
+
     const onResize = () => stage.resize();
     const onTheme = () => {
       cloudCacheKey = ''; bondCacheKey = '';
@@ -1090,6 +1268,7 @@ export default {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
       if (e.key === ' ') { e.preventDefault(); S.playing = !S.playing; renderHead(); }
       else if (e.key.toLowerCase() === 'r') stage.camera.setPreset(0.62, 0.36, 8.5, [0, 0, 0]);
+      else if (S.mode === 'gates' && (e.key === 'Delete' || e.key === 'Backspace') && S.selectedOpIdx >= 0) { e.preventDefault(); deleteGateAt(S.selectedOpIdx); }
       else if (S.mode === 'atoms' && e.key === 'ArrowRight') { S.z = Math.min(118, S.z + 1); rebuildAtomCloud(); renderChrome(); }
       else if (S.mode === 'atoms' && e.key === 'ArrowLeft') { S.z = Math.max(1, S.z - 1); rebuildAtomCloud(); renderChrome(); }
     };
