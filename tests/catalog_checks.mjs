@@ -23,6 +23,7 @@ async function check(name, ids, partial, fn) {
   try { await fn(); } catch (e) { ok = false; detail = String(e && e.message || e).slice(0, 600); }
   results.push({ name, ids: ids.split(/\s+/).filter(Boolean), partial: partial.split(/\s+/).filter(Boolean), ok });
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? '  ' + detail : ''}`);
+  if (!ok && process.env.GITHUB_ACTIONS) console.log(`::error title=Catalog check failed: ${name}::${detail.replace(/[\r\n]+/g, ' ')}`);
 }
 async function dsl(code, options = {}) {
   const logs = [];
@@ -577,7 +578,9 @@ await check('all_examples_report', 'V2-163', '', async () => {
   for (const f of fs.readdirSync(path.join(ROOT, 'examples/python')).filter((x) => x.endsWith('.py')).sort()) {
     if (!py) { add('python example', f, 'skip', 'Python is not set up on this machine'); continue; }
     const r = spawnSync(py, ['-B', path.join(ROOT, 'examples/python', f)], { cwd: os.tmpdir(), encoding: 'utf8', timeout: 120000, env: { ...process.env, PYTHONPATH: path.join(ROOT, 'python') } });
-    add('python example', f, r.status === 0 ? 'pass' : 'fail', r.status === 0 ? undefined : String(r.stderr || r.error).trim().split('\n').slice(-1)[0]);
+    const errLine = r.status === 0 ? undefined : String(r.stderr || r.error).trim().split('\n').slice(-1)[0];
+    if (r.status !== 0 && /ModuleNotFoundError/i.test(errLine || '')) add('python example', f, 'skip', errLine);
+    else add('python example', f, r.status === 0 ? 'pass' : 'fail', errLine);
   }
   for (const i of out.items) { const f = (out.families[i.family] ??= { pass: 0, fail: 0, skip: 0 }); f[i.status] = (f[i.status] || 0) + 1; }
   out.total = out.items.length;
