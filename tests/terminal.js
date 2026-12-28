@@ -74,7 +74,7 @@ try {
   if (!hello.ok) {
     console.log(`NOT VERIFIED: Python did not start (${hello.error?.message}). Running code was not tested.`);
   } else {
-    const hasSdk = Boolean(hello.result?.versions?.sansqrit);
+    const hasSdk = Boolean(hello.status?.versions?.sansqrit || hello.result?.versions?.sansqrit);
     if (!hasSdk) {
       console.log('NOT VERIFIED: Sansqrit Python SDK not installed — skipping SDK snippet checks; running core Python terminal checks.');
     } else {
