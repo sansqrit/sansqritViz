@@ -40,6 +40,28 @@ css('composer', CANVAS_CSS + `
 `);
 
 const DEFAULT_PARAM = { theta: 'pi/2', phi: 0, lambda: 'pi/2', duration: 100 };
+const COMPOSER_PRESETS = {
+  bell: { label: 'Bell Pair |Φ+⟩', circuit: { name: 'Bell Pair', qubits: 2, clbits: 2, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }] } },
+  ghz3: { label: 'GHZ-3 State', circuit: { name: 'GHZ-3', qubits: 3, clbits: 3, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'cx', qubits: [1, 2] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }, { gate: 'measure', qubits: [2], clbits: [2] }] } },
+  teleport: { label: 'Dynamic Teleportation (QASM 3 if)', circuit: { name: 'Dynamic Teleportation', qubits: 3, clbits: 3, ops: [{ gate: 'ry', qubits: [0], params: ['pi/3'] }, { gate: 'h', qubits: [1] }, { gate: 'cx', qubits: [1, 2] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'h', qubits: [0] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }, { gate: 'x', qubits: [2], cond: { bits: [1], value: 1 } }, { gate: 'z', qubits: [2], cond: { bits: [0], value: 1 } }, { gate: 'measure', qubits: [2], clbits: [2] }] } },
+  grover2: { label: 'Grover 2-Qubit Search (|11⟩)', circuit: { name: 'Grover 2q', qubits: 2, clbits: 2, ops: [{ gate: 'h', qubits: [0] }, { gate: 'h', qubits: [1] }, { gate: 'cz', qubits: [0, 1] }, { gate: 'h', qubits: [0] }, { gate: 'h', qubits: [1] }, { gate: 'x', qubits: [0] }, { gate: 'x', qubits: [1] }, { gate: 'cz', qubits: [0, 1] }, { gate: 'x', qubits: [0] }, { gate: 'x', qubits: [1] }, { gate: 'h', qubits: [0] }, { gate: 'h', qubits: [1] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }] } },
+  qft3: { label: 'QFT 3-Qubit', circuit: { name: 'QFT 3q', qubits: 3, clbits: 3, ops: [{ gate: 'x', qubits: [0] }, { gate: 'h', qubits: [0] }, { gate: 'cp', qubits: [1, 0], params: ['pi/2'] }, { gate: 'cp', qubits: [2, 0], params: ['pi/4'] }, { gate: 'h', qubits: [1] }, { gate: 'cp', qubits: [2, 1], params: ['pi/2'] }, { gate: 'h', qubits: [2] }, { gate: 'swap', qubits: [0, 2] }] } },
+  vqe_param: { label: 'VQE H₂ Ansatz (Parametric θ)', circuit: { name: 'VQE H2 Parametric', qubits: 2, clbits: 2, ops: [{ gate: 'x', qubits: [0] }, { gate: 'ry', qubits: [1], params: ['theta'] }, { gate: 'cx', qubits: [1, 0] }], meta: { paramValues: { theta: -0.22 } } } },
+};
+function formatDiracKet(state, n, maxTerms = 6) {
+  if (!state || !state.length) return '';
+  const terms = [];
+  for (let i = 0; i < state.length / 2; i++) {
+    const re = state[2 * i], im = state[2 * i + 1], mag = Math.hypot(re, im);
+    if (mag < 1e-4) continue;
+    const bs = i.toString(2).padStart(n, '0');
+    const c = Math.abs(im) < 1e-3 ? re.toFixed(3) : Math.abs(re) < 1e-3 ? `${im.toFixed(3)}i` : `(${re.toFixed(2)}${im >= 0 ? '+' : ''}${im.toFixed(2)}i)`;
+    terms.push({ mag, text: `${c}|${bs}⟩` });
+  }
+  terms.sort((a, b) => b.mag - a.mag);
+  const shown = terms.slice(0, maxTerms).map((t) => t.text).join(' + ').replace(/\+ -/g, '− ');
+  return terms.length > maxTerms ? `|ψ⟩ = ${shown} + … (${terms.length} terms)` : `|ψ⟩ = ${shown || '0'}`;
+}
 /** Starting states as single preparation gates [gate, angle] applied to |0⟩. */
 const PREP = { '|0⟩': null, '|1⟩': ['x'], '|+⟩': ['h'], '|−⟩': ['ry', -Math.PI / 2], '|i⟩': ['rx', -Math.PI / 2], '|−i⟩': ['rx', Math.PI / 2] };
 const CONTROL_BASES = { zero: [['x', undefined, '○'], ['x', undefined, '○']], minus: [['h', undefined, 'H'], ['h', undefined, 'H']], minusI: [['rx', Math.PI / 2, 'Rx'], ['rx', -Math.PI / 2, 'Rx†']] };
@@ -47,7 +69,7 @@ const b64 = { enc: (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '
 
 export default {
   async mount(el, ctx, params) {
-    const S = { path: params.path || null, name: 'Untitled circuit', qubits: 3, clbits: 3, phase: 0, gates: {}, meta: {}, columns: [], selected: new Set(), undo: [], redo: [], inspect: false, marker: null, lastRun: null, viz: ctx.store.get('composer.viz', 'prob'), side: ctx.store.get('composer.side', 'qasm'), activeRow: 0, hint: null, live: null, liveError: null, qasmVersion: ctx.store.get('composer.qasm', '3'), codeFormat: ctx.store.get('composer.code', 'qiskit'), clipboard: [], fileKind: 'circuit' };
+    const S = { path: params.path || null, name: 'Untitled circuit', qubits: 3, clbits: 3, phase: 0, gates: {}, meta: {}, columns: [], selected: new Set(), undo: [], redo: [], inspect: false, marker: null, lastRun: null, viz: ctx.store.get('composer.viz', 'prob'), side: ctx.store.get('composer.side', 'qasm'), activeRow: 0, hint: null, live: null, liveError: null, liveNoise: ctx.store.get('composer.liveNoise', 'ideal'), wireChance: ctx.store.get('composer.wireChance', true), qasmVersion: ctx.store.get('composer.qasm', '3'), codeFormat: ctx.store.get('composer.code', 'qiskit'), clipboard: [], fileKind: 'circuit' };
     let qasmMod = null, expMod = null, disposed = false, liveSeq = 0, fromEditor = false;
     try { qasmMod = await ctx.core('qasm'); } catch { /* interop module absent */ }
     try { expMod = await ctx.core('exporters'); } catch { /* exporters absent */ }
@@ -124,11 +146,20 @@ export default {
     const palette = h('div', { class: 'cmp-palette', role: 'toolbar', 'aria-label': 'Gate palette' });
     const canvas = h('div', { class: 'cmp-canvas', tabindex: 0, 'aria-label': 'Circuit canvas' });
     const vizTabs = tabs([['prob', 'Probabilities'], ['state', 'State vector'], ['qsphere', 'Q-sphere'], ['bloch', 'Bloch spheres'], ['counts', 'Counts'], ['unitary', 'Unitary']], S.viz, (id) => { S.viz = id; ctx.store.set('composer.viz', id); renderViz(); }, true);
-    const vizNote = h('span', { class: 'small muted', style: 'margin-left:auto;padding-right:12px' });
+    const liveNoiseSel = select([
+      ['ideal', 'Live: Ideal'],
+      ['light-depolarizing', 'Live Noise: Light'],
+      ['superconducting-like', 'Live Noise: Superconducting'],
+      ['ion-trap-like', 'Live Noise: Trapped-Ion'],
+      ['heavy-depolarizing', 'Live Noise: Heavy'],
+    ], S.liveNoise, (v) => { S.liveNoise = v; ctx.store.set('composer.liveNoise', v); scheduleLive(); });
+    liveNoiseSel.style.height = '24px'; liveNoiseSel.style.fontSize = '11.5px';
+    const vizNote = h('span', { class: 'small muted', style: 'margin-left:auto;padding-right:10px' });
     const vizBody = h('div', { class: 'cmp-viz-body' });
-    const viz = h('div', { class: 'cmp-viz pane' }, h('div', { class: 'row', style: 'border-bottom:1px solid var(--border);padding-left:8px' }, vizTabs, vizNote), vizBody);
+    const viz = h('div', { class: 'cmp-viz pane' }, h('div', { class: 'row gap4', style: 'border-bottom:1px solid var(--border);padding:0 8px;flex-wrap:wrap' }, vizTabs, liveNoiseSel, vizNote), vizBody);
     const stats = h('div', { class: 'cmp-stats' });
-    const canvasPane = h('div', { class: 'pane', style: 'display:flex;flex-direction:column;min-height:0' }, canvas, stats);
+    const paramStrip = h('div', { class: 'row gap8', style: 'padding:4px 12px;border-top:1px solid var(--border);background:var(--bg);flex-wrap:wrap;display:none' });
+    const canvasPane = h('div', { class: 'pane', style: 'display:flex;flex-direction:column;min-height:0' }, canvas, paramStrip, stats);
     const center = h('div', { class: 'cmp-center' }, splitter(canvasPane, viz, { vertical: true, size: 300, fixed: 'b', min: 110, key: 'composer.viz' }));
     const sideTabs = tabs([['qasm', 'OpenQASM'], ['code', 'Code'], ['gate', 'Gate'], ['params', 'Parameters'], ['notes', 'Notes']], S.side, (id) => { S.side = id; ctx.store.set('composer.side', id); refreshSide(); }, true);
     const sideBody = h('div', { class: 'cmp-side-body' });
@@ -245,7 +276,7 @@ export default {
     function renderCanvas() {
       const svg = renderCircuit({ qubits: S.qubits, clbits: S.clbits, columns: S.columns, gates: S.gates, names: S.meta.qubitNames }, {
         dividers: ctx.store.get('composer.dividers', false), probes: probeValues(),
-        selected: S.selected, marker: S.marker, hint: S.hint, bloch: S.live && S.live.bloch,
+        selected: S.selected, marker: S.marker, hint: S.hint, bloch: S.live && S.live.bloch, chance: S.wireChance,
         onOp: (op, ci, e, kind) => {
           if (kind === 'down') { if (e.button !== 0) return; canvas.focus({ preventScroll: true }); const g = hasGate(op.gate) ? gateDef(op.gate) : null; startDrag(e, { kind: 'move', op, row0: opSpan(op, S.qubits)[0] + Math.floor(((e.clientY - e.currentTarget.ownerSVGElement.getBoundingClientRect().top) - 14) / 46) - opSpan(op, S.qubits)[0], label: g ? g.label : op.gate.slice(0, 4), color: `var(--g-${g ? g.group : 'custom'})`, shift: e.shiftKey || e.ctrlKey || e.metaKey }); }
           else if (kind === 'dbl') { S.selected = new Set([op]); S.side = 'gate'; sideTabs.setActive('gate'); renderCanvas(); refreshSide(); }
@@ -256,7 +287,34 @@ export default {
       });
       const addQ = btn('Qubit', { icon: 'plus', sm: true, kind: 'ghost', title: 'Add a qubit', onClick: () => edit(() => { if (S.qubits >= 26) { toast('The exact simulator supports at most 26 qubits.', 'err'); return false; } S.qubits++; }) });
       const addC = btn('Classical bit', { icon: 'plus', sm: true, kind: 'ghost', title: 'Add a classical bit', onClick: () => edit(() => { S.clbits++; }) });
-      mount(canvas, svg, h('div', { class: 'row gap4', style: 'margin:4px 0 0 4px' }, addQ, addC, !S.columns.length && h('span', { class: 'small muted', style: 'margin-left:12px' }, 'Empty circuit: drag gates from the palette on the left.')));
+      const chanceBtn = btn(S.wireChance ? 'Wire P(1): On' : 'Wire P(1): Off', { sm: true, kind: S.wireChance ? 'primary' : 'ghost', title: 'Toggle Quirk-style inline P(|1⟩) chance bars on qubit wires', onClick: () => { S.wireChance = !S.wireChance; ctx.store.set('composer.wireChance', S.wireChance); renderCanvas(); } });
+      const presetSel = select([['', 'Load preset…'], ...Object.entries(COMPOSER_PRESETS).map(([k, v]) => [k, v.label])], '', (k) => {
+        if (!k || !COMPOSER_PRESETS[k]) return;
+        edit(() => loadJSON(COMPOSER_PRESETS[k].circuit, false));
+      });
+      presetSel.style.height = '26px'; presetSel.style.fontSize = '12px';
+      mount(canvas, svg, h('div', { class: 'row gap4', style: 'margin:4px 0 0 4px;flex-wrap:wrap;align-items:center' }, addQ, addC, chanceBtn, presetSel, !S.columns.length && h('span', { class: 'small muted', style: 'margin-left:12px' }, 'Empty circuit: drag gates from the palette on the left or pick a preset.')));
+
+      // Inline live parametric slider bar when the circuit contains free parameters
+      const syms = Circuit.from(circuitJSON()).parameters();
+      if (syms.length) {
+        paramStrip.style.display = '';
+        const vals = S.meta.paramValues || {};
+        mount(paramStrip, h('span', { class: 'small muted', style: 'font-weight:600' }, 'Live parameters:'), ...syms.map((sym) => {
+          const cur = typeof vals[sym] === 'number' ? vals[sym] : 0;
+          const lbl = h('span', { class: 'mono small' }, `${sym}=${formatAngle(cur, 3)}`);
+          const sl = h('input', { type: 'range', min: -2 * Math.PI, max: 2 * Math.PI, step: 0.02, value: cur, style: 'width:120px', 'aria-label': `Sweep ${sym}`, oninput: () => {
+            const x = +sl.value;
+            S.meta.paramValues = { ...(S.meta.paramValues || {}), [sym]: x };
+            lbl.textContent = `${sym}=${formatAngle(x, 3)}`;
+            ctx.setDirty(true);
+            scheduleLive();
+          } });
+          return h('span', { class: 'row gap4' }, lbl, sl);
+        }));
+      } else {
+        paramStrip.style.display = 'none';
+      }
     }
     function qubitMenu(q, e) {
       const used = S.columns.some(c => c.some(o => [...o.qubits, ...(o.controls || [])].includes(q)));
@@ -380,13 +438,21 @@ export default {
       try {
         Circuit.from(circuitJSON()).validate();
         if (n > LIVE_WORKER) { S.live = null; S.liveError = { soft: true, message: `Live preview is off above ${LIVE_WORKER} qubits (the state has ${fmtInt(2 ** n)} amplitudes). Use Run to sample this circuit.` }; }
-        else {
+        else if (S.liveNoise && S.liveNoise !== 'ideal' && n <= 8) {
+          const dm = await ctx.core('sim_density');
+          const unm = { ...circ, ops: (circ.ops || []).filter((o) => o.gate !== 'measure') };
+          const dr = dm.evolve(unm, { noise: S.liveNoise, params: paramEnv() });
+          if (seq !== liveSeq || disposed) return;
+          const probs = Float64Array.from(dm.diagonalProbabilities(dr.rho));
+          const bloch = Array.from({ length: n }, (_, q) => dm.blochVector(dr.rho, n, q));
+          S.live = { state: null, probs, dynamic: false, bloch, n, noisy: S.liveNoise, purity: dm.purity(dr.rho) };
+        } else {
           const opts = { shots: 0, seed: 1, params: paramEnv() };
           const r = n <= LIVE_MAIN ? sv.run(circ, opts) : await ctx.compute('statevector', 'run', [circ, opts]);
           if (seq !== liveSeq || disposed) return;
           const st = r.state instanceof Float64Array ? r.state : Float64Array.from(r.state);
           const bloch = n <= 16 ? Array.from({ length: n }, (_, q) => sv.blochVector(st, n, q)) : null;
-          S.live = { state: st, probs: sv.probabilities(st), dynamic: r.dynamic, bloch, n };
+          S.live = { state: st, probs: sv.probabilities(st), dynamic: r.dynamic, bloch, n, noisy: null };
         }
       } catch (e) { if (seq !== liveSeq) return; S.live = null; S.liveError = { message: e.message }; }
       renderCanvas(); renderViz(); renderStats();
@@ -398,6 +464,7 @@ export default {
         st.clifford && st.size > 0 ? tag('Clifford', 'green') : null, st.dynamic ? tag('Dynamic', 'purple') : null,
         st.parameters.length ? tag(`${st.parameters.length} free parameter${st.parameters.length > 1 ? 's' : ''}`, 'blue') : null,
         S.inspect && S.marker > 0 && st.qubits <= 12 && !st.parameters.length ? h('div', { class: 'small', style: 'flex-basis:100%' }, stepText()) : null,
+        S.inspect && S.live && S.live.state && st.qubits <= 8 ? h('div', { class: 'small mono muted', style: 'flex-basis:100%' }, formatDiracKet(S.live.state, st.qubits)) : null,
         h('span', { style: 'margin-left:auto' }, `State memory ${sv.fmtBytes(16 * 2 ** st.qubits)}`));
     }
     function stepText() {
@@ -406,7 +473,7 @@ export default {
     }
     function renderViz() {
       const L = S.live;
-      vizNote.textContent = S.marker !== null ? `State after column ${S.marker} of ${S.columns.length}` : L && L.dynamic ? 'Dynamic circuit: one seeded trajectory' : 'Exact state, updates as you edit';
+      vizNote.textContent = S.marker !== null ? `State after column ${S.marker} of ${S.columns.length}` : L && L.noisy ? `Noisy density-matrix preview (${L.noisy}, purity ${(L.purity ?? 1).toFixed(3)})` : L && L.dynamic ? 'Dynamic circuit: one seeded trajectory' : 'Exact state, updates as you edit';
       if (S.viz === 'counts') {
         if (!S.lastRun) return void mount(vizBody, empty('play', 'No run yet', 'Press Run to sample locally, or Run on IBM to execute on real IBM Quantum hardware.', h('div', { class: 'row gap4' }, btn('Run', { kind: 'primary', icon: 'play', onClick: () => runDialog() }), btn('Run on IBM', { icon: 'cloud', onClick: () => runOnIbm() }))));
         const r = S.lastRun;
@@ -428,8 +495,9 @@ export default {
       if (!L) return void mount(vizBody, h('div', { class: 'row gap4 muted' }, spinner(), 'Simulating…'));
       const n = L.n;
       if (S.viz === 'prob') mount(vizBody, h('div', { style: 'overflow:auto' }, charts.probabilityChart(L.probs, n, { height: 230 })));
-      else if (S.viz === 'state') mount(vizBody, charts.statevectorChart(L.state, n, { height: 230 }));
+      else if (S.viz === 'state') mount(vizBody, L.state ? charts.statevectorChart(L.state, n, { height: 230 }) : alertBox('', 'Noisy density-matrix preview represents a mixed state (no single ket vector). Switch Live to Ideal for statevector amplitudes, or inspect Probabilities & Bloch spheres.'));
       else if (S.viz === 'qsphere') {
+        if (!L.state) return void mount(vizBody, alertBox('', 'Switch Live to Ideal to view the pure-state Q-sphere.'));
         if (n > 10) return void mount(vizBody, alertBox('', 'The Q-sphere is shown for up to 10 qubits.'));
         mount(vizBody, h('div', { class: 'row', style: 'align-items:flex-start;gap:20px' }, charts.qsphere(sv.qsphere(L.state, n), { size: 280 }), h('div', { class: 'small muted', style: 'max-width:300px' }, h('p', 'Each dot is a basis state. Its size shows the probability and its colour the phase. |0…0⟩ sits at the north pole; states with more 1s sit lower.'), h('p', 'Drag to rotate.'), charts.phaseWheel(72))));
       } else if (S.viz === 'bloch') {
@@ -625,6 +693,7 @@ export default {
         { label: 'Append inverse of circuit', icon: 'undo', onClick: () => { try { const inv = Circuit.from(circuitJSON()).inverse(); edit(() => { for (const c of layoutColumns(inv)) S.columns.push(c); }); } catch (e) { toast(e.message, 'err'); } } },
         { label: 'Group selection into custom gate…', icon: 'box', disabled: !S.selected.size, onClick: groupSelection },
         { label: 'Compact columns', icon: 'collapse', onClick: () => edit(() => { S.columns = layoutColumns(circuitJSON()); }) },
+        { label: 'Simplify with ZX-calculus…', icon: 'wand', onClick: zxSimplifyDialog },
         '-',
         { label: 'Open in 3D Quantum Lab', icon: 'box', onClick: () => handoff('quantum3d') },
         { label: 'Open in Transpiler', icon: 'transpile', onClick: () => handoff('transpiler') },
@@ -665,6 +734,30 @@ export default {
       const ta = h('textarea', { class: 'input', style: 'width:100%;height:120px', placeholder: 'ghz on 3 qubits, then measure all' });
       modal({ title: 'Describe a circuit', wide: true, body: h('div', ta, h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Fixed phrase patterns, not an AI. Separate steps with commas or "then". For example: ' + PHRASES.join(' · ') + '. The result replaces the current circuit; Undo brings it back.')),
         actions: [{ label: 'Cancel' }, { label: 'Build', kind: 'primary', onClick: (close) => { try { const c = describeToCircuit(ta.value); edit(() => loadJSON(c, true)); close(); } catch (e) { toast(e.message, 'err', 8000); } } }] });
+    }
+    async function zxSimplifyDialog() {
+      try {
+        const zx = await ctx.core('zx');
+        const before = circuitJSON();
+        const res = zx.simplify(before);
+        const bOps = res.before ?? (before.ops || []).length, aOps = res.after ?? (res.circuit?.ops || []).length;
+        const okEq = Boolean(res.verification && res.verification.equal);
+        modal({
+          title: 'ZX-Calculus Phase-Gadget Simplification',
+          wide: true,
+          body: h('div',
+            h('div', { class: 'row gap4', style: 'margin-bottom:10px;flex-wrap:wrap' },
+              tag(`Before: ${bOps} gates (${res.twoQubitBefore ?? 0} 2Q)`),
+              tag(`After: ${aOps} gates (${res.twoQubitAfter ?? 0} 2Q)`, aOps < bOps ? 'green' : 'blue'),
+              tag(okEq ? 'Equivalence Verified' : 'Unchanged', okEq ? 'green' : 'orange')),
+            h('div', { class: 'small muted', style: 'margin-bottom:8px' }, res.reading || `Reduced ${bOps - aOps} gate(s) across the CNOT/X/diagonal phase-gadget fragment.`),
+            res.circuit ? circuitPreview(res.circuit) : null),
+          actions: [
+            { label: 'Cancel' },
+            res.simplified ? { label: 'Apply Simplified Circuit', kind: 'primary', onClick: (close) => { edit(() => loadJSON(res.circuit, true)); toast(`ZX simplified: ${bOps} → ${aOps} gates`, 'ok'); close(); } } : null,
+          ].filter(Boolean),
+        });
+      } catch (e) { toast(`ZX simplify failed: ${e.message}`, 'err', 6000); }
     }
     function importDialog() {
       const ta = h('textarea', { class: 'input', style: 'width:100%;height:240px;font-family:var(--mono);font-size:12px', placeholder: 'Paste OpenQASM 2 or 3, or Sansqrit circuit JSON…', spellcheck: 'false' });

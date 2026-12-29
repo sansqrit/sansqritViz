@@ -132,6 +132,45 @@ export default {
     }
     refreshIbm();
 
+    // ── Multi-Cloud QPU Hub (IonQ, AWS Braket, Azure Quantum, QuEra) ──────────
+    const cloudBox = h('div', { class: 'small muted' }, 'Checking…');
+    let cloudPicked = 'ionq';
+    async function refreshCloud() {
+      try {
+        const { providers } = await ctx.api.get('/api/v4/cloud/providers');
+        const p = providers.find((x) => x.id === cloudPicked) || providers[0];
+        cloudPicked = p.id;
+        const pick = select(providers.map((x) => [x.id, `${x.name}${x.ready ? '  ✓' : ''}`]), p.id, (v) => { cloudPicked = v; refreshCloud(); });
+        const keyIn = h('input', { class: 'input mono', type: 'password', placeholder: p.ready ? `Saved (${p.apiKey}). Leave blank to keep.` : `Paste your ${p.name} API key / token`, autocomplete: 'off', spellcheck: 'false', style: 'width:100%' });
+        const epIn = h('input', { class: 'input mono', type: 'text', value: p.endpoint || '', style: 'width:100%' });
+        const tgtIn = select(p.backends.map((b) => [b.name, `${b.name} (${b.qubits}q · ${b.modality})`]), p.defaultTarget);
+        const saveCloud = async () => {
+          try {
+            await ctx.api.post('/api/v4/cloud/credentials', { provider: p.id, apiKey: keyIn.value.trim() || undefined, endpoint: epIn.value.trim() || undefined, defaultTarget: tgtIn.value });
+            toast(`Saved ${p.name} credentials locally`, 'ok');
+            refreshCloud();
+          } catch (e) { toast(e.message, 'err'); }
+        };
+        const clearCloud = async () => {
+          await ctx.api.post('/api/v4/cloud/credentials', { provider: p.id, clear: true });
+          toast(`Removed ${p.name} credentials`, 'ok');
+          refreshCloud();
+        };
+        mount(cloudBox,
+          h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+            ...providers.map((x) => tag(`${x.name}: ${x.ready ? 'ready' : 'not set'}`, x.ready ? 'green' : ''))),
+          h('div', { style: 'display:grid;gap:10px' },
+            field('Cloud QPU Provider', pick, p.modality),
+            field('API Key / Bearer Token', keyIn, 'Stored locally in data/settings.v4.json; always masked in UI.'),
+            field('Default Target Backend', tgtIn),
+            field('API Endpoint', epIn, 'Default official REST endpoint (or your private gateway).'),
+            h('div', { class: 'row gap4', style: 'flex-wrap:wrap' },
+              btn('Save Provider Credentials', { icon: 'save', kind: 'primary', onClick: saveCloud }),
+              p.ready ? btn('Remove Credentials', { icon: 'trash', onClick: clearCloud }) : null)));
+      } catch (e) { mount(cloudBox, alertBox('err', e.message)); }
+    }
+    refreshCloud();
+
     // ── models for the assistant, on the user's own keys ──────────────────────
     const aiBox = h('div', { class: 'small muted' }, 'Checking…');
     let aiInfo = null, aiPicked = null;
@@ -212,6 +251,10 @@ export default {
           btn('Check again', { icon: 'refresh', onClick: refreshIbm }),
           btn('Remove credentials', { icon: 'trash', onClick: clearIbm })),
         h('div', { style: 'margin-top:12px' }, ibmList)),
+      card('Multi-Cloud QPU Accounts (IonQ, AWS Braket, Azure Quantum, QuEra)',
+        h('div', { class: 'small muted', style: 'margin-bottom:10px' },
+          'Optionally save your own credentials for IonQ Cloud, AWS Braket, Azure Quantum, or QuEra so Cloud Comparator and hardware dispatch dialogs can target trapped-ion, neutral-atom, or multi-cloud QPUs alongside IBM Quantum.'),
+        cloudBox),
       card('AI models (your own keys, for the assistant)',
         h('div', { class: 'small muted', style: 'margin-bottom:12px' },
           'Add a key for Claude, OpenAI, Qwen, DeepSeek, Grok or another provider, then open the Assistant in the top bar (Ctrl+J). ',

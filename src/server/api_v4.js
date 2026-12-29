@@ -16,6 +16,7 @@ import path from 'path';
 import os from 'os';
 import v8 from 'v8';
 import crypto from 'crypto';
+import { execFileSync } from 'child_process';
 import { createFlowApi } from './flow_api.js';
 import { createPublicApi, API_VERSION as PUBLIC_API_VERSION, LIMITS as PUBLIC_LIMITS } from './api_public.js';
 import { createOAuthService, ALL_SCOPES, SCOPE_DESCRIPTIONS } from './oauth.js';
@@ -35,8 +36,8 @@ const MIME = {
 
 /** File kinds the workspace understands, by extension. */
 export const FILE_KINDS = {
-  '.sqnb': 'notebook', '.sqc': 'circuit', '.sq': 'dsl', '.flow': 'flow', '.sanskrit': 'flow', '.qasm': 'qasm', '.py': 'python',
-  '.md': 'markdown', '.json': 'json', '.csv': 'data', '.txt': 'text', '.stim': 'stim',
+  '.sqnb': 'notebook', '.ipynb': 'notebook', '.sqc': 'circuit', '.sq': 'dsl', '.flow': 'flow', '.sanskrit': 'flow', '.qasm': 'qasm', '.py': 'python',
+  '.md': 'markdown', '.json': 'json', '.csv': 'data', '.txt': 'text', '.stim': 'stim', '.cube': 'data', '.fcidump': 'data', '.bpmn': 'bpmn',
 };
 
 const MAX_BODY = 32 * 1024 * 1024;
@@ -214,7 +215,14 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
       if (m === 'GET' && rest === '/backends') return send(res, 200, { backends: await service.backends({ includeSimulators: query.get('simulators') === '1' }) });
       if (m === 'GET' && rest === '/least-busy') return send(res, 200, await service.leastBusy({ minQubits: Math.max(1, Number(query.get('minQubits')) || 1) }));
       if (m === 'GET' && rest.startsWith('/backend/')) {
-        const name = decodeURIComponent(rest.slice('/backend/'.length));
+        const tail = rest.slice('/backend/'.length);
+        if (tail.endsWith('/properties')) {
+          const name = decodeURIComponent(tail.slice(0, -'/properties'.length));
+          const raw = await service.properties(name);
+          const { summarizeIbmProperties } = await import('../core/calibration_dd.js');
+          return send(res, 200, { name, summary: summarizeIbmProperties(raw), raw });
+        }
+        const name = decodeURIComponent(tail);
         const [configuration, status] = await Promise.all([service.configuration(name), service.backendStatus(name).catch(() => null)]);
         return send(res, 200, { name, configuration, status });
       }
@@ -243,6 +251,46 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
       if (e && e.name === 'IbmError') throw new HttpError(ibmStatus[e.kind] || 502, e.message, { kind: e.kind });
       throw e;
     }
+  }
+
+  // ── Multi-Cloud QPU Hub (IonQ, AWS Braket, Azure Quantum, QuEra) ────────────
+  let cloudHub = null;
+  async function getCloudHub() {
+    if (!cloudHub) {
+      const { createCloudHub } = await import('./cloud_providers.js');
+      cloudHub = createCloudHub({ settings: loadSettings, storeFile: path.join(DATA, 'cloud_jobs.json') });
+    }
+    return cloudHub;
+  }
+  async function cloudRoute(req, res, url, m) {
+    const hub = await getCloudHub();
+    const rest = url.slice('/api/v4/cloud'.length).replace(/\/$/, '') || '/';
+    if (m === 'GET' && (rest === '/' || rest === '/providers')) return send(res, 200, { providers: hub.listProviders(), jobs: hub.jobs() });
+    if (m === 'POST' && rest === '/credentials') {
+      const b = await readJson(req);
+      const id = String(b.provider || '').toLowerCase();
+      if (!['ionq', 'braket', 'azure', 'quera'].includes(id)) throw new HttpError(400, 'Unknown cloud provider');
+      const s = loadSettings();
+      s.cloud = s.cloud || {};
+      if (b.clear) { delete s.cloud[id]; saveSettings(s); cloudHub = null; return send(res, 200, { cleared: true, providers: (await getCloudHub()).listProviders() }); }
+      const cur = s.cloud[id] || {};
+      const next = { ...cur };
+      if (typeof b.apiKey === 'string' && b.apiKey.trim() && !/[•]/.test(b.apiKey)) next.apiKey = b.apiKey.trim();
+      if (typeof b.endpoint === 'string' && b.endpoint.trim()) next.endpoint = b.endpoint.trim();
+      if (typeof b.defaultTarget === 'string' && b.defaultTarget.trim()) next.defaultTarget = b.defaultTarget.trim();
+      if (typeof b.s3Bucket === 'string') next.s3Bucket = b.s3Bucket.trim();
+      if (typeof b.region === 'string') next.region = b.region.trim();
+      if (typeof b.resourceId === 'string') next.resourceId = b.resourceId.trim();
+      s.cloud[id] = next; saveSettings(s); cloudHub = null;
+      return send(res, 200, { saved: true, providers: (await getCloudHub()).listProviders() });
+    }
+    const jobMatch = /^\/(ionq|braket|azure|quera)\/jobs(?:\/([^/]+))?$/.exec(rest);
+    if (jobMatch) {
+      const [, prov, jobId] = jobMatch;
+      if (m === 'POST' && !jobId) { const b = await readJson(req); return send(res, 200, await hub.submit(prov, b)); }
+      if (m === 'GET' && jobId) return send(res, 200, await hub.status(prov, decodeURIComponent(jobId)));
+    }
+    throw new HttpError(404, `No Cloud QPU route ${m} ${url}`);
   }
 
   // ── BPMN processes ─────────────────────────────────────────────────────────
@@ -456,8 +504,9 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
       }
     }
 
-    // ── IBM Quantum Cloud (only ever with the user's own credentials) ─────────
+    // ── IBM Quantum Cloud & Multi-Cloud QPU Hub ───────────────────────────────
     if (url.startsWith('/api/v4/ibm')) return ibmRoute(req, res, url, query, m);
+    if (url.startsWith('/api/v4/cloud')) return cloudRoute(req, res, url, m);
     // ── BPMN processes ────────────────────────────────────────────────────────
     if (url.startsWith('/api/v4/process')) return processRoute(req, res, url, query, m);
 
@@ -542,6 +591,34 @@ export function installV4(server, { ROOT, PUBLIC, getBlocks }) {
         }
       }
       throw new HttpError(404, 'Unknown workspace operation');
+    }
+
+    // local read-only Git status & diff for the repo / workspace
+    if (url.startsWith('/api/v4/git/') && m === 'GET') {
+      const sub = url.slice('/api/v4/git/'.length);
+      const runGit = (args) => {
+        try {
+          return { ok: true, out: execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', timeout: 5000, maxBuffer: 2 * 1024 * 1024 }) };
+        } catch (err) {
+          return { ok: false, error: err.stderr || err.message || 'git unavailable' };
+        }
+      };
+      if (sub === 'status') {
+        const br = runGit(['rev-parse', '--abbrev-ref', 'HEAD']);
+        if (!br.ok) return send(res, 200, { available: false, reason: String(br.error).slice(0, 240) });
+        const st = runGit(['status', '--porcelain=v1']);
+        const head = runGit(['log', '-n', '8', '--pretty=format:%h|%cs|%s']);
+        const files = (st.out || '').split(/\r?\n/).filter(Boolean).map((line) => ({ code: line.slice(0, 2).trim(), path: line.slice(3).trim() }));
+        const commits = (head.out || '').split(/\r?\n/).filter(Boolean).map((line) => { const [sha, date, ...rest] = line.split('|'); return { sha, date, subject: rest.join('|') }; });
+        return send(res, 200, { available: true, branch: br.out.trim(), clean: files.length === 0, files, commits });
+      }
+      if (sub === 'diff') {
+        const file = query.get('path');
+        const args = file && !file.includes('..') && !file.startsWith('-') ? ['diff', '--', file] : ['diff', '--stat'];
+        const d = runGit(args);
+        return send(res, 200, { available: d.ok, diff: d.ok ? d.out.slice(0, 120000) : '', error: d.ok ? null : String(d.error).slice(0, 240) });
+      }
+      throw new HttpError(404, 'Unknown git operation');
     }
 
     // runs

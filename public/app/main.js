@@ -60,8 +60,19 @@ const NAV = [
 const PAGE_TITLES = Object.fromEntries(NAV.filter(n => n.id).map(n => [n.id, n.label]));
 PAGE_TITLES.settings = 'Settings'; PAGE_TITLES.help = 'Help';
 
-const KIND_ROUTE = { notebook: 'notebook', circuit: 'composer', qasm: 'composer', flow: 'flow', dsl: 'notebook', python: 'notebook', markdown: 'workspace', json: 'workspace', data: 'workspace', text: 'workspace', stim: 'qec', file: 'workspace' };
-export const KIND_ICON = { notebook: 'notebook', circuit: 'circuit', qasm: 'code', flow: 'flow', dsl: 'code', python: 'python', markdown: 'text', json: 'code', data: 'table', text: 'file', stim: 'shield', file: 'file', dir: 'folder' };
+const KIND_ROUTE = { notebook: 'notebook', circuit: 'composer', qasm: 'composer', flow: 'flow', dsl: 'notebook', python: 'notebook', markdown: 'workspace', json: 'workspace', data: 'workspace', text: 'workspace', stim: 'qec', bpmn: 'process', file: 'workspace' };
+export const KIND_ICON = { notebook: 'notebook', circuit: 'circuit', qasm: 'code', flow: 'flow', dsl: 'code', python: 'python', markdown: 'text', json: 'code', data: 'table', text: 'file', stim: 'shield', bpmn: 'bpmn', file: 'file', dir: 'folder' };
+
+// Persona modes curate the sidebar from beginner/student up to full scientist workbench.
+const MODES = [
+  { id: 'scientist', label: 'Scientist', tip: 'All 40 tabs: full research, QEC, chemistry, pulse, API & MCP' },
+  { id: 'engineer', label: 'Engineer', tip: 'Quantum circuits, transpiler, cloud, PQC, Flow, BPMN, API & MCP' },
+  { id: 'student', label: 'Student', tip: 'Streamlined learning workspace: Composer, 3D Lab, Algorithms, Tutorials, Arcade & Notebooks' },
+];
+const MODE_ALLOW = {
+  student: new Set(['workspace', 'recents', 'jobs', 'composer', 'quantum3d', 'algorithms', 'simulators', 'learn', 'arcade', 'notebook', 'flow']),
+  engineer: new Set(['workspace', 'recents', 'catalog', 'jobs', 'compute', 'composer', 'quantum3d', 'synthesize', 'transpiler', 'simulators', 'compare', 'optimize', 'pqc', 'learn', 'apidocs', 'notebook', 'connectors', 'flow', 'process', 'packages', 'terminal']),
+};
 
 // ── session + API client ─────────────────────────────────────────────────────
 let session = { token: '', version: '', user: 'user' };
@@ -225,7 +236,7 @@ function nav(id, params = {}) {
 }
 async function openFile(path, kind) {
   const ext = (path.match(/\.[^.\/]+$/) || [''])[0].toLowerCase();
-  let k = kind || { '.sqnb': 'notebook', '.sqc': 'circuit', '.qasm': 'qasm', '.qpy': 'circuit', '.sanskrit': 'flow', '.flow': 'flow', '.sq': 'dsl', '.py': 'python', '.stim': 'stim' }[ext] || 'file';
+  let k = kind || { '.sqnb': 'notebook', '.ipynb': 'notebook', '.sqc': 'circuit', '.qasm': 'qasm', '.qpy': 'circuit', '.sanskrit': 'flow', '.flow': 'flow', '.sq': 'dsl', '.py': 'python', '.stim': 'stim', '.bpmn': 'bpmn' }[ext] || 'file';
   if (ext === '.sq' && (!kind || kind === 'dsl')) {
     try {
       const f = await ws.read(path);
@@ -282,14 +293,35 @@ function brandMark() {
   return s;
 }
 let kernelState = { state: 'unknown' };
+let workspaceMode = store.get('workspaceMode', 'scientist');
+if (!MODES.some((m) => m.id === workspaceMode)) workspaceMode = 'scientist';
+function setMode(mode) {
+  if (!MODES.some((m) => m.id === mode)) return;
+  workspaceMode = mode;
+  store.set('workspaceMode', mode);
+  document.documentElement.dataset.mode = mode;
+  renderTopbar();
+  renderSidebar();
+  window.dispatchEvent(new CustomEvent('sq-mode', { detail: mode }));
+}
 function renderTopbar() {
   const bar = ui.$('#topbar');
   const search = h('input', { type: 'search', placeholder: 'Search notebooks, circuits, algorithms, pages…', 'aria-label': 'Search', autocomplete: 'off', oninput: ui.debounce(() => palette(search), 140), onfocus: () => palette(search), onkeydown: (e) => paletteKey(e, search) });
+  const modePicker = h('div', { class: 'row', style: 'gap:2px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:2px', role: 'group', 'aria-label': 'Workspace mode' },
+    MODES.map((m) => h('button', {
+      type: 'button',
+      class: ['btn', 'sm', workspaceMode === m.id ? 'primary' : 'ghost'].join(' '),
+      style: 'height:24px;padding:0 8px;font-size:11.5px',
+      'data-tip': m.tip,
+      'aria-pressed': workspaceMode === m.id ? 'true' : 'false',
+      onclick: () => setMode(m.id),
+    }, m.label)));
   ui.mount(bar,
     ui.btn('', { icon: 'menu', kind: 'ghost', title: 'Collapse or expand the sidebar', onClick: () => { const s = ui.$('#shell'); s.classList.toggle('side-collapsed'); store.set('sideCollapsed', s.classList.contains('side-collapsed')); } }),
     h('a', { class: 'brand', href: '#/home', style: 'color:inherit;text-decoration:none' }, brandMark(), h('span', 'Sansqrit')),
     h('div', { id: 'search-box' }, icon('search'), search, h('kbd', 'Ctrl K')),
     h('div', { class: 'top-actions' },
+      modePicker,
       h('button', { class: 'kernel-pill', id: 'kernel-pill', type: 'button', onclick: (e) => kernelMenu(e.currentTarget), 'data-tip': 'Python kernel: the Sansqrit SDK process that Python cells, decision functions and SDK backends run in' }, h('span', { class: 'dot' }), h('span', 'Python kernel')),
       ui.btn('Assistant', { icon: 'wand', kind: 'ghost', title: 'Build or explain with your own model key  (Ctrl+J)', onClick: () => assistant.toggle() }),
       ui.btn('', { icon: document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon', kind: 'ghost', title: 'Switch between light and dark theme', onClick: toggleTheme }),
@@ -306,14 +338,29 @@ function toggleTheme() {
 function renderSidebar() {
   const side = ui.$('#sidebar');
   const active = parseHash().id;
+  const allow = MODE_ALLOW[workspaceMode] || null;
+  const visible = [];
+  const raw = NAV.filter((n) => !n.hidden);
+  for (let i = 0; i < raw.length; i++) {
+    const n = raw[i];
+    if (n.group) {
+      let hasChild = false;
+      for (let j = i + 1; j < raw.length && !raw[j].group; j++) {
+        if (!allow || allow.has(raw[j].id) || raw[j].id === active) { hasChild = true; break; }
+      }
+      if (hasChild) visible.push(n);
+    } else if (!allow || allow.has(n.id) || n.id === active) {
+      visible.push(n);
+    }
+  }
   ui.mount(side,
     h('button', { class: 'nav-new', type: 'button', onclick: (e) => newMenu(e.currentTarget) }, icon('plus'), h('span', 'New')),
-    NAV.filter(n => !n.hidden).map(n => n.group
+    visible.map(n => n.group
       ? h('div', { class: 'nav-group' }, n.group)
       : h('a', { class: ['nav-item', n.id === active && 'active'], href: '#/' + n.id, 'data-tip': ui.$('#shell').classList.contains('side-collapsed') ? n.label : null, 'aria-current': n.id === active ? 'page' : null }, icon(n.icon), h('span', n.label))),
     h('div', { class: 'nav-foot' },
       h('div', { class: 'nav-sep' }),
-      h('div', { class: 'nav-group', style: 'margin-top:4px' }, `v${session.version} · local`)));
+      h('div', { class: 'nav-group', style: 'margin-top:4px' }, `v${session.version} · ${workspaceMode}`)));
 }
 
 // ── kernel pill ──────────────────────────────────────────────────────────────
@@ -433,6 +480,8 @@ async function recordRun(run) { try { return await runs.save(run); } catch (e) {
 export const ctx = {
   get session() { return session; },
   get kernel() { return kernelState; },
+  get mode() { return workspaceMode; },
+  setMode,
   api, ws, runs, py, flow, core, compute, cancelCompute, CB: { __callback__: true },
   nav, openFile, createFile, recents, favourites, store, ui, charts,
   refreshKernel, ensureKernel, kernelAction, passport, recordRun,
@@ -448,6 +497,7 @@ async function boot() {
   try { session = await request('GET', '/api/v4/session'); }
   catch (e) { ui.mount(ui.$('#content'), ui.empty('warn', 'Cannot reach the Sansqrit server', e.message)); return; }
   if (store.get('sideCollapsed', false)) ui.$('#shell').classList.add('side-collapsed');
+  document.documentElement.dataset.mode = workspaceMode;
   assistant = createAgentPanel(ctx, { pageTitle: () => PAGE_TITLES[parseHash().id] || parseHash().id });
   renderTopbar(); renderSidebar();
   window.addEventListener('hashchange', route);

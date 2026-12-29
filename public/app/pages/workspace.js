@@ -1,9 +1,56 @@
-/** Workspace: file browser with folders, import, rename, move, duplicate, trash, version history and text preview. */
-import { h, icon, btn, table, menu, modal, toast, mount, empty, fmtBytes, timeAgo, download, promptDialog, confirmDialog, markdown, debounce, tag } from '../ui.js';
+/** Workspace: file browser with drag-and-drop import, starter projects, version diff, Git panel, ZIP export & preview. */
+import { h, icon, btn, table, menu, modal, toast, mount, empty, fmtBytes, timeAgo, download, promptDialog, confirmDialog, markdown, debounce, tag, alertBox, css } from '../ui.js';
 import { createEditor } from '../editor.js';
+import { buildZip, lineDiff } from '/core/repro_bundle.js';
 
-const KIND_LABEL = { notebook: 'Notebook', circuit: 'Circuit', qasm: 'OpenQASM', flow: 'Flow', dsl: 'DSL program', python: 'Python', markdown: 'Markdown', json: 'JSON', data: 'Data', text: 'Text', stim: 'Stim circuit', file: 'File' };
-const EDIT_LANG = { markdown: 'markdown', json: 'json', python: 'python', dsl: 'dsl', qasm: 'qasm', text: 'text', data: 'text', stim: 'text', file: 'text' };
+css('workspace', `
+.ws-drop{outline:2px dashed var(--primary);outline-offset:-8px;background:color-mix(in srgb,var(--primary) 6%,transparent)}
+.ws-diff{font:12px/1.45 var(--mono);border:1px solid var(--border);border-radius:6px;overflow:auto;max-height:360px;background:var(--bg)}
+.ws-diff-row{display:grid;grid-template-columns:42px 42px 18px minmax(0,1fr);padding:1px 8px;white-space:pre}
+.ws-diff-row.add{background:color-mix(in srgb,#16a34a 15%,transparent)}
+.ws-diff-row.del{background:color-mix(in srgb,#dc2626 15%,transparent)}
+.ws-diff-ln{color:var(--text3);user-select:none;text-align:right;padding-right:8px}
+`);
+
+const STARTER_PROJECTS = [
+  {
+    id: 'school_lab',
+    name: 'School Quantum Lab',
+    level: 'Student',
+    desc: 'Bell pair, Grover 2-qubit search, and an interactive classroom notebook.',
+    files: [
+      { path: 'README.md', content: '# School Quantum Lab\n\nOpen `bell_pair.sqc` in Circuit Composer, then run `lab_worksheet.sqnb` in Notebooks!\n' },
+      { path: 'bell_pair.sqc', content: JSON.stringify({ name: 'Bell Pair Lab', qubits: 2, clbits: 2, phase: 0, ops: [{ gate: 'h', qubits: [0] }, { gate: 'cx', qubits: [0, 1] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }], gates: {}, meta: {} }, null, 2) },
+      { path: 'grover_2q.qasm', content: 'OPENQASM 3.0;\ninclude "stdgates.inc";\nqubit[2] q;\nbit[2] c;\nh q[0]; h q[1];\ncz q[0], q[1];\nh q[0]; h q[1];\nx q[0]; x q[1];\ncz q[0], q[1];\nx q[0]; x q[1];\nh q[0]; h q[1];\nc = measure q;\n' },
+      { path: 'lab_worksheet.sqnb', content: JSON.stringify({ format: 'sansqrit.notebook/1', title: 'Quantum Lab Worksheet', defaultLanguage: 'qasm', cells: [{ id: 's1', type: 'markdown', source: '# Exercise 1: Entanglement\nRun the cell below and verify only `00` and `11` appear.' }, { id: 's2', type: 'code', language: 'qasm', source: 'OPENQASM 3.0;\ninclude "stdgates.inc";\nqubit[2] q;\nbit[2] c;\nh q[0];\ncx q[0], q[1];\nc = measure q;' }] }, null, 2) },
+    ],
+  },
+  {
+    id: 'vqe_paper',
+    name: 'VQE Chemistry Research Starter',
+    level: 'Scientist',
+    desc: 'H2 ansatz circuit, XYZ geometry, and a multi-cell QASM/Python experiment notebook.',
+    files: [
+      { path: 'README.md', content: '# VQE Chemistry Research Starter\n\nIncludes `h2_equilibrium.xyz`, `h2_uccsd.sqc`, and `vqe_study.sqnb`.\n' },
+      { path: 'h2_equilibrium.xyz', content: 'H 0.0 0.0 0.0\nH 0.0 0.0 0.735\n' },
+      { path: 'h2_uccsd.sqc', content: JSON.stringify({ name: 'H2 UCCSD 2q', qubits: 2, clbits: 2, phase: 0, ops: [{ gate: 'x', qubits: [0] }, { gate: 'ry', qubits: [1], params: ['theta'] }, { gate: 'cx', qubits: [1, 0] }, { gate: 'measure', qubits: [0], clbits: [0] }, { gate: 'measure', qubits: [1], clbits: [1] }], gates: {}, meta: { paramValues: { theta: -0.22 } } }, null, 2) },
+      { path: 'vqe_study.sqnb', content: JSON.stringify({ format: 'sansqrit.notebook/1', title: 'H2 VQE Study', defaultLanguage: 'qasm', cells: [{ id: 'v1', type: 'markdown', source: '# H₂ Ground-State Energy Study\nCompare Hartree-Fock vs UCCSD in `#/chemistry` and run the ansatz below.' }, { id: 'v2', type: 'code', language: 'qasm', source: 'OPENQASM 3.0;\ninclude "stdgates.inc";\nqubit[2] q;\nbit[2] c;\nx q[0];\nry(-0.22) q[1];\ncx q[1], q[0];\nc = measure q;' }] }, null, 2) },
+    ],
+  },
+  {
+    id: 'qec_study',
+    name: 'QEC Syndrome & Stim Starter',
+    level: 'Scientist',
+    desc: 'Distance-3 bit-flip repetition Stim circuit and study notes for `#/qec`.',
+    files: [
+      { path: 'README.md', content: '# QEC Threshold Study\n\nOpen `rep3_memory.stim` in Error Correction (`#/qec`) to inspect detectors and run threshold scans.\n' },
+      { path: 'rep3_memory.stim', content: 'R 0 1 2 3 4\nTICK\nDEPOLARIZE1(0.01) 0 1 2\nCX 0 3 2 4\nTICK\nCX 1 3 1 4\nTICK\nMR 3 4\nDETECTOR(1, 0) rec[-2]\nDETECTOR(2, 0) rec[-1]\nM 0 1 2\nOBSERVABLE_INCLUDE(0) rec[-1]\n' },
+    ],
+  },
+];
+
+const KIND_LABEL = { notebook: 'Notebook', circuit: 'Circuit', qasm: 'OpenQASM', flow: 'Flow', dsl: 'DSL program', python: 'Python', markdown: 'Markdown', json: 'JSON', data: 'Data', text: 'Text', stim: 'Stim circuit', bpmn: 'BPMN Process', file: 'File' };
+const EDIT_LANG = { markdown: 'markdown', json: 'json', python: 'python', dsl: 'dsl', qasm: 'qasm', text: 'text', data: 'text', stim: 'text', bpmn: 'xml', file: 'text' };
 const fmtVersion = (id) => { const m = /^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)/.exec(id); return m ? `${m[1]} ${m[2]}:${m[3]}:${m[4]} UTC` : id; };
 
 export default {
@@ -11,13 +58,27 @@ export default {
     let dir = (params.path || '').replace(/^\/+|\/+$/g, ''), entries = [], filter = '';
     const crumbs = h('div', { class: 'crumbs', style: 'font-size:14px' });
     const body = h('div', { class: 'page-scroll' });
-    const fileInput = h('input', { type: 'file', multiple: true, style: 'display:none', accept: '.sqnb,.sqc,.sq,.flow,.qasm,.py,.md,.json,.csv,.txt,.stim,.sanskrit', onchange: () => importFiles([...fileInput.files]) });
-    const search = h('input', { class: 'input', type: 'search', placeholder: 'Filter this folder', style: 'width:200px', 'aria-label': 'Filter files', oninput: debounce(() => { filter = search.value.toLowerCase(); render(); }, 120) });
+    const fileInput = h('input', { type: 'file', multiple: true, style: 'display:none', accept: '.sqnb,.ipynb,.sqc,.sq,.flow,.qasm,.py,.md,.json,.csv,.txt,.stim,.sanskrit,.cube,.fcidump,.bpmn', onchange: () => importFiles([...fileInput.files]) });
+    const search = h('input', { class: 'input', type: 'search', placeholder: 'Filter this folder', style: 'width:180px', 'aria-label': 'Filter files', oninput: debounce(() => { filter = search.value.toLowerCase(); render(); }, 120) });
     el.append(h('div', { class: 'page-head' }, h('div', { class: 'col', style: 'gap:2px' }, h('h1', 'Workspace'), crumbs),
       h('div', { class: 'toolbar', style: 'margin-left:auto' }, search, fileInput,
-        btn('Import', { icon: 'upload', title: 'Import files from your computer', onClick: () => fileInput.click() }),
+        btn('Templates', { icon: 'book', title: 'Create a starter project folder', onClick: templatesDialog }),
+        btn('Git', { icon: 'branch', title: 'View local Git branch, status and diff', onClick: gitDialog }),
+        btn('Export ZIP', { icon: 'download', title: 'Download this folder as a .zip archive', onClick: exportZip }),
+        btn('Import', { icon: 'upload', title: 'Import files (or drag & drop anywhere here)', onClick: () => fileInput.click() }),
         btn('New folder', { icon: 'folder', onClick: newFolder }),
         btn('New', { icon: 'plus', kind: 'primary', onClick: (e) => menu(e.currentTarget, Object.entries(ctx.TEMPLATES).map(([k, t]) => ({ label: t.label, icon: ctx.KIND_ICON[k] || 'file', onClick: () => ctx.createFile(k, dir) })), { alignRight: true }) }))), body);
+
+    // Drag-and-drop file upload from OS directly onto Workspace
+    const onDragOver = (e) => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); body.classList.add('ws-drop'); } };
+    const onDragLeave = () => body.classList.remove('ws-drop');
+    const onDrop = (e) => {
+      body.classList.remove('ws-drop');
+      if (e.dataTransfer?.files?.length) { e.preventDefault(); importFiles([...e.dataTransfer.files]); }
+    };
+    body.addEventListener('dragover', onDragOver);
+    body.addEventListener('dragleave', onDragLeave);
+    body.addEventListener('drop', onDrop);
 
     async function load() {
       try { const r = await ctx.ws.list(dir); entries = r.entries; }
@@ -85,13 +146,99 @@ export default {
       }
       fileInput.value = ''; if (ok) toast(`Imported ${ok} file${ok > 1 ? 's' : ''}`, 'ok'); load();
     }
+    async function templatesDialog() {
+      const m = modal({
+        title: 'Starter Project Templates',
+        wide: true,
+        body: h('div', { class: 'col', style: 'gap:10px' },
+          h('div', { class: 'small muted' }, 'Creates a ready-to-run folder in your workspace with circuits, notebooks, and data.'),
+          ...STARTER_PROJECTS.map((p) => h('div', { class: 'card pad row', style: 'gap:12px;align-items:center' },
+            h('div', { class: 'grow' },
+              h('div', { class: 'row gap4' }, h('strong', p.name), tag(p.level, p.level === 'Student' ? 'green' : 'blue'), tag(`${p.files.length} files`)),
+              h('div', { class: 'small muted', style: 'margin-top:4px' }, p.desc)),
+            btn('Create Project', { kind: 'primary', sm: true, onClick: async () => {
+              const base = (dir ? dir + '/' : '') + p.name;
+              let created = 0;
+              for (const f of p.files) {
+                try { await ctx.ws.write(`${base}/${f.path}`, f.content); created++; } catch { /* ignore */ }
+              }
+              toast(`Created "${p.name}" (${created} files)`, 'ok');
+              m.close();
+              go(base);
+            } })))),
+        actions: [{ label: 'Close' }],
+      });
+    }
+    async function gitDialog() {
+      const box = h('div', { class: 'small muted' }, 'Checking local Git status…');
+      modal({ title: 'Local Git Status & Diff', wide: true, body: box, actions: [{ label: 'Close' }] });
+      try {
+        const st = await ctx.api.get('/api/v4/git/status');
+        if (!st.available) return void mount(box, alertBox('warn', `Git unavailable: ${st.reason || 'not a git repository'}`));
+        const diffPre = h('pre', { class: 'mono small', style: 'max-height:240px;overflow:auto;background:var(--bg2);padding:8px;border-radius:6px;margin-top:10px' }, 'Click any modified file above to view its diff.');
+        const showDiff = async (p) => {
+          diffPre.textContent = 'Loading diff…';
+          try { const d = await ctx.api.get('/api/v4/git/diff' + (p ? '?path=' + encodeURIComponent(p) : '')); diffPre.textContent = d.diff || '(no unstaged diff)'; }
+          catch (e) { diffPre.textContent = e.message; }
+        };
+        mount(box,
+          h('div', { class: 'row gap4', style: 'margin-bottom:10px;flex-wrap:wrap' }, tag(`branch: ${st.branch}`, 'blue'), tag(st.clean ? 'working tree clean' : `${st.files.length} changed`, st.clean ? 'green' : 'orange'), btn('Show full diff stat', { sm: true, onClick: () => showDiff('') })),
+          st.files.length ? table([{ label: 'Status', render: (f) => tag(f.code || 'M', 'orange') }, { label: 'File', render: (f) => h('span', { class: 'mono small' }, f.path) }], st.files.slice(0, 60), { compact: true, onRow: (f) => showDiff(f.path) }) : null,
+          diffPre,
+          st.commits.length ? [h('h4', { style: 'margin:12px 0 6px' }, 'Recent Commits'), table([{ label: 'SHA', render: (c) => h('code', c.sha) }, { label: 'Date', key: 'date' }, { label: 'Message', key: 'subject' }], st.commits, { compact: true })] : null);
+      } catch (e) { mount(box, alertBox('err', e.message)); }
+    }
+    async function exportZip() {
+      try {
+        const tree = await ctx.ws.tree();
+        const prefix = dir ? dir + '/' : '';
+        const files = (tree.entries || []).filter((e) => e.type === 'file' && (!prefix || e.path.startsWith(prefix))).slice(0, 120);
+        if (!files.length) return toast('No files to export in this folder', 'warn');
+        const zipItems = [];
+        for (const f of files) {
+          try { const r = await ctx.ws.read(f.path); zipItems.push({ name: prefix ? f.path.slice(prefix.length) : f.path, content: r.content }); } catch { /* skip unreadable */ }
+        }
+        const bytes = buildZip(zipItems);
+        download(`${(dir || 'workspace').replace(/[\\/]+/g, '_')}.zip`, bytes, 'application/zip');
+        toast(`Exported ${zipItems.length} file(s) to .zip`, 'ok');
+      } catch (e) { toast(e.message, 'err'); }
+    }
     async function versions(e) {
-      let list = [];
-      try { list = (await ctx.ws.history(e.path)).versions; } catch (err) { toast(err.message, 'err'); return; }
+      let list = [], currentText = '';
+      try {
+        const [hist, cur] = await Promise.all([ctx.ws.history(e.path), ctx.ws.read(e.path)]);
+        list = hist.versions; currentText = cur.content || '';
+      } catch (err) { toast(err.message, 'err'); return; }
       const view = h('div');
-      const m = modal({ title: `Version history: ${e.name}`, wide: true, body: list.length ? h('div', { class: 'row', style: 'align-items:flex-start;gap:16px' },
-        h('div', { style: 'width:230px;flex:none;max-height:420px;overflow:auto' }, list.map(v => h('button', { class: 'menu-item', type: 'button', onclick: async () => { try { const r = await ctx.ws.version(e.path, v.id); const ed = createEditor({ value: r.content, language: EDIT_LANG[e.kind] || 'json', readOnly: true, maxLines: 20, minLines: 8 }); mount(view, h('div', { class: 'row gap4', style: 'margin-bottom:8px' }, tag(fmtVersion(v.id)), btn('Restore this version', { sm: true, kind: 'primary', onClick: async () => { try { await ctx.ws.restore(e.path, v.id); toast('Version restored', 'ok'); m.close(); load(); } catch (err) { toast(err.message, 'err'); } } })), ed.el); } catch (err) { toast(err.message, 'err'); } } }, icon('history'), h('span', fmtVersion(v.id)), h('span', { class: 'hint' }, fmtBytes(v.size))))),
-        h('div', { class: 'grow', style: 'min-width:0' }, view, h('div', { class: 'small muted' }, 'Pick a version to see its content. Restoring keeps the current content as a new version.'))) : empty('history', 'No earlier versions', 'A version is kept each time the file is saved.'), actions: [{ label: 'Close' }] });
+      const m = modal({ title: `Version history & diff: ${e.name}`, wide: true, body: list.length ? h('div', { class: 'row', style: 'align-items:flex-start;gap:16px' },
+        h('div', { style: 'width:230px;flex:none;max-height:420px;overflow:auto' }, list.map(v => h('button', { class: 'menu-item', type: 'button', onclick: async () => {
+          try {
+            const r = await ctx.ws.version(e.path, v.id);
+            const diff = lineDiff(r.content, currentText);
+            let showDiffMode = true;
+            const box = h('div');
+            const paint = () => {
+              if (showDiffMode) {
+                mount(box,
+                  h('div', { class: 'small muted', style: 'margin-bottom:6px' }, `Comparing snapshot → current: +${diff.added} added, −${diff.removed} removed (${diff.unchanged} unchanged)`),
+                  h('div', { class: 'ws-diff' }, diff.ops.slice(0, 400).map((op) => h('div', { class: `ws-diff-row ${op.kind}` },
+                    h('span', { class: 'ws-diff-ln' }, op.lineA ?? ''),
+                    h('span', { class: 'ws-diff-ln' }, op.lineB ?? ''),
+                    h('span', op.kind === 'add' ? '+' : op.kind === 'del' ? '−' : ' '),
+                    h('span', op.text)))));
+              } else {
+                const ed = createEditor({ value: r.content, language: EDIT_LANG[e.kind] || 'json', readOnly: true, maxLines: 20, minLines: 8 });
+                mount(box, ed.el);
+              }
+            };
+            paint();
+            mount(view, h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+              tag(fmtVersion(v.id)),
+              btn('Diff vs Current', { sm: true, onClick: () => { showDiffMode = !showDiffMode; paint(); } }),
+              btn('Restore this version', { sm: true, kind: 'primary', onClick: async () => { try { await ctx.ws.restore(e.path, v.id); toast('Version restored', 'ok'); m.close(); load(); } catch (err) { toast(err.message, 'err'); } } })), box);
+          } catch (err) { toast(err.message, 'err'); }
+        } }, icon('history'), h('span', fmtVersion(v.id)), h('span', { class: 'hint' }, fmtBytes(v.size))))),
+        h('div', { class: 'grow', style: 'min-width:0' }, view, h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Pick any snapshot to inspect its line-by-line diff against the current file or restore it.'))) : empty('history', 'No earlier versions', 'A version is kept each time the file is saved.'), actions: [{ label: 'Close' }] });
     }
     async function preview(path) {
       let f; try { f = await ctx.ws.read(path); } catch (e) { toast(e.message, 'err'); return; }
@@ -111,5 +258,6 @@ export default {
     await load();
     if (params.preview) preview(params.preview);
     if (params.import) fileInput.click();
+    return () => { body.removeEventListener('dragover', onDragOver); body.removeEventListener('dragleave', onDragLeave); body.removeEventListener('drop', onDrop); };
   },
 };

@@ -6,6 +6,7 @@ import { h, btn, field, select, table, mount, alertBox, toast, tag, download, es
 import { page, grid } from '../pickers.js';
 import { circuitPreview } from '../circuit_canvas.js';
 import { SYNTH_MODELS, synthesizeFunctionalModel } from '/core/functional_synth.js';
+import { synthesizeOracleDsl, synthesizeStatePrep } from '/core/synth_dsl.js';
 
 css('synth', `
 .sy-grid{display:grid;grid-template-columns:minmax(360px,1.05fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:12px}
@@ -128,12 +129,46 @@ export default {
     }
 
     modelSel.onchange = runSynth;
+    const dslExpr = h('input', { class: 'input mono', value: '(a & b) ^ c', placeholder: 'e.g. (a & b) ^ c  or  x0 + x1 + x2 == 2' });
+    const spVec = h('input', { class: 'input mono', value: '0.5, 0.5, -0.5, 0.5', placeholder: 'Power-of-2 amplitudes, e.g. 1, 0, 0, 1' });
+    const dslOut = h('div', { style: 'margin-top:10px' });
+    const runOracleDsl = () => {
+      try {
+        const r = synthesizeOracleDsl(dslExpr.value);
+        mount(dslOut,
+          h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+            tag(`Oracle (${r.qubits}q)`, 'blue'), tag(`${r.markedCount} marked states`, 'green'), tag(`${r.gateCount} gates`),
+            tag(r.verified ? 'Truth-Table Verified (100%)' : 'Mismatch', r.verified ? 'green' : 'red'),
+            btn('Open in Composer', { icon: 'circuit', sm: true, kind: 'primary', onClick: () => handoffTo('composer', { strategy: `Oracle(${r.expr})`, metrics: { qubits: r.qubits, depth: r.gateCount }, circuit: r.circuit }) })),
+          h('div', { class: 'small muted', style: 'margin-bottom:6px' }, `Variables: ${r.vars.join(', ')} · Marked basis states: ${r.markedBitstrings.join(', ') || '(none)'}`),
+          circuitPreview(r.circuit));
+      } catch (e) { mount(dslOut, alertBox('err', e.message)); }
+    };
+    const runStatePrep = () => {
+      try {
+        const r = synthesizeStatePrep(spVec.value);
+        mount(dslOut,
+          h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+            tag(`State Prep (${r.qubits}q)`, 'blue'), tag(`${r.gateCount} gates`),
+            tag(`Fidelity: ${(r.fidelity * 100).toFixed(4)}%`, r.fidelity > 0.999 ? 'green' : 'orange'),
+            btn('Open in Composer', { icon: 'circuit', sm: true, kind: 'primary', onClick: () => handoffTo('composer', { strategy: `StatePrep(${r.qubits}q)`, metrics: { qubits: r.qubits, depth: r.gateCount }, circuit: r.circuit }) })),
+          circuitPreview(r.circuit));
+      } catch (e) { mount(dslOut, alertBox('err', e.message)); }
+    };
+
     el.append(...page('Functional Circuit Synthesizer',
-      alertBox('', 'Declare high-level quantum intent and hardware constraints instead of hand-wiring gates. Compare ancilla-width, gate-depth, CX, and Clifford+T trade-offs along the Pareto frontier, then send the winner straight to Composer, Transpiler, or Cloud Cost Comparator.'),
+      alertBox('', 'Declare high-level quantum intent and hardware constraints instead of hand-wiring gates. Compare ancilla-width, gate-depth, CX, and Clifford+T trade-offs along the Pareto frontier, or synthesize custom Boolean/arithmetic oracles and arbitrary state-preparation circuits.'),
       grid(field('Functional Model', modelSel), field('Problem Size (controls / bits / qubits)', sizeIn), field('Max Qubits Constraint', maxQIn), field('Max Depth Constraint', maxDIn)),
       descEl,
       h('div', { class: 'row gap4', style: 'margin-bottom:8px' }, btn('Synthesize & Explore Pareto Frontier', { icon: 'wand', kind: 'primary', onClick: runSynth })),
-      out));
+      out,
+      h('div', { class: 'card pad', style: 'margin-top:16px' },
+        h('h3', { style: 'margin:0 0 8px' }, 'Custom Functional DSL: Phase Oracle & Arbitrary State Preparation'),
+        grid(field('Boolean / Arithmetic Oracle Expression (1–5 vars)', dslExpr, 'Operators: & | ^ ! == != < > + - and popcount'), field('Target State Amplitudes (2, 4, 8, or 16 values)', spVec, 'Auto-normalized exact Mottonen RY/RZ tree')),
+        h('div', { class: 'row gap4', style: 'margin-top:8px;flex-wrap:wrap' },
+          btn('Synthesize Phase Oracle', { icon: 'wand', kind: 'primary', onClick: runOracleDsl }),
+          btn('Synthesize State-Prep Circuit', { icon: 'play', onClick: runStatePrep })),
+        dslOut)));
     runSynth();
   },
 };

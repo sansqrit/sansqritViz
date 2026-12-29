@@ -50,6 +50,16 @@ export const QEC_SCHEMES = {
     cycleTime: (m, d) => 3 * m.measurementTime * d, cycleTimeFormula: '3·t_meas·d',
     physicalPerLogical: (d) => 4 * d * d + 8 * (d - 1), physicalPerLogicalFormula: '4·d² + 8·(d − 1)',
   },
+  qldpc_bb: {
+    id: 'qldpc_bb', name: 'qLDPC Bivariate Bicycle (IBM Gross [[144,12,12]] family)', instructionSet: 'gate', crossingPrefactor: 0.025, threshold: 0.0085,
+    cycleTime: (m, d) => (7 * m.twoQubitGateTime + 2 * m.measurementTime) * d, cycleTimeFormula: '(7·t_2q + 2·t_meas)·d',
+    physicalPerLogical: (d) => Math.max(12, Math.round(0.22 * 2 * d * d)), physicalPerLogicalFormula: '≈ 0.22 · 2·d² (10× overhead reduction vs surface code)',
+  },
+  cat_qubit: {
+    id: 'cat_qubit', name: 'Biased-Noise Cat Qubit Repetition-Surface', instructionSet: 'gate', crossingPrefactor: 0.04, threshold: 0.025,
+    cycleTime: (m, d) => (4 * m.twoQubitGateTime + 2 * m.measurementTime) * d, cycleTimeFormula: '(4·t_2q + 2·t_meas)·d',
+    physicalPerLogical: (d) => Math.max(10, Math.round(0.6 * d * d)), physicalPerLogicalFormula: '≈ 0.6·d² (exponential bit-flip suppression)',
+  },
 };
 
 /** Data-block layouts for lattice surgery (Litinski): logical patches for Q algorithm qubits and logical cycles per consumed T state / logical step. */

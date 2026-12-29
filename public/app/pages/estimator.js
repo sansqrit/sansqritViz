@@ -20,13 +20,19 @@ const COUNT_FIELDS = [
   ['rotationDepth', 'Rotation depth', 'Layers that contain rotations'],
   ['measurementCount', 'Measurements', 'One logical step each'],
 ];
+const MILESTONE_PRESETS = {
+  rsa2048: { label: 'Shor RSA-2048 Factoring (Gidney–Ekerå)', logicalQubits: 4098, tCount: 0, toffoliCount: 2700000000, rotationCount: 0, rotationDepth: 0, measurementCount: 4098 },
+  femoco: { label: 'FeMoCo Nitrogenase Chemistry (Reiher / Lee)', logicalQubits: 152, tCount: 0, toffoliCount: 32000000000, rotationCount: 0, rotationDepth: 0, measurementCount: 152 },
+  hubbard100: { label: '2D Fermi–Hubbard 10×10 Dynamics (Kivlichan)', logicalQubits: 200, tCount: 12000000, toffoliCount: 1000000, rotationCount: 50000, rotationDepth: 2500, measurementCount: 200 },
+  aes128: { label: 'Grover AES-128 Key Search (Jaques et al.)', logicalQubits: 2953, tCount: 1400000000, toffoliCount: 0, rotationCount: 0, rotationDepth: 0, measurementCount: 2953 },
+};
 const big = (x) => (x >= 1e9 ? x.toExponential(2) : fmtInt(Math.round(x)));
 
 export default {
   async mount(el, ctx, params) {
     css('estimator', PAGE_CSS);
     const S = { counts: { logicalQubits: 100, tCount: 1000000, toffoliCount: 0, rotationCount: 0, rotationDepth: 0, measurementCount: 0 },
-      qubitModel: 'gate_ns_e3', qecScheme: 'auto', layout: 'fast', errorBudget: 0.001, synthesis: 'mixed-fallback', maxFactories: '', source: 'Entered by hand', ...ctx.store.get('estimator.state', {}) };
+      qubitModel: 'gate_ns_e3', qecScheme: 'auto', layout: 'fast', errorBudget: 0.001, synthesis: 'mixed-fallback', maxFactories: '', cultivation: false, source: 'Entered by hand', ...ctx.store.get('estimator.state', {}) };
     let disposed = false, busy = false, last = null, sourceNotes = [];
     const persist = () => ctx.store.set('estimator.state', S);
     const formBox = h('div'), out = h('div', { style: 'margin-top:16px' });
@@ -59,6 +65,10 @@ export default {
       mount(formBox,
         h('div', { class: 'card pad' },
           h('div', { class: 'row', style: 'margin-bottom:10px;flex-wrap:wrap;gap:10px' }, h('strong', 'Logical counts'), tag(S.source, S.source === 'Entered by hand' ? '' : 'blue'),
+            select([['', 'Load famous milestone preset…'], ...Object.entries(MILESTONE_PRESETS).map(([k, v]) => [k, v.label])], '', (k) => {
+              if (!k || !MILESTONE_PRESETS[k]) return;
+              applyCounts(MILESTONE_PRESETS[k], MILESTONE_PRESETS[k].label);
+            }),
             h('span', { class: 'right row', style: 'gap:8px' }, h('span', { class: 'small muted' }, 'Take counts from a circuit file:'),
               select([['', files.length ? 'Choose a .sqc or .qasm file…' : 'No circuit files in the workspace'], ...files.map(p => [p, p])], '', (p) => { if (p) loadCircuitFile(p); }))),
           h('div', { class: 'est-form' }, COUNT_FIELDS.map(numField)),
@@ -71,7 +81,8 @@ export default {
             field('Layout', select(Object.values(R.LAYOUTS).map(l => [l.id, `${l.name}: ${l.patchesFormula}`]), S.layout, (v) => { S.layout = v; persist(); }), 'Fewer patches cost more time per step'),
             field('Total error budget', h('input', { class: 'input', type: 'number', min: 0, max: 0.5, step: 0.0001, value: S.errorBudget, oninput: (e) => { S.errorBudget = Number(e.target.value); persist(); } }), 'Allowed failure probability of the whole run'),
             field('Rotation synthesis', select([['mixed-fallback', '0.53·log2(1/ε) + 5.3 T gates'], ['ross-selinger', '3·log2(1/ε) T gates']], S.synthesis, (v) => { S.synthesis = v; persist(); })),
-            field('Maximum T factories', h('input', { class: 'input', type: 'number', min: 1, step: 1, value: S.maxFactories, placeholder: 'no limit', oninput: (e) => { S.maxFactories = e.target.value; persist(); } }), 'Fewer factories: fewer qubits, longer run'))));
+            field('Maximum T factories', h('input', { class: 'input', type: 'number', min: 1, step: 1, value: S.maxFactories, placeholder: 'no limit', oninput: (e) => { S.maxFactories = e.target.value; persist(); } }), 'Fewer factories: fewer qubits, longer run'),
+            field('Magic State Cultivation (2024–26)', h('label', { class: 'row gap4 small', style: 'padding-top:6px' }, h('input', { type: 'checkbox', checked: !!S.cultivation, onchange: (e) => { S.cultivation = e.target.checked; persist(); run(false); } }), 'Compare vs Gidney cultivation (~10× smaller T factories at p ≤ 10⁻³)')))));
     }
 
     const inputFromState = () => {
@@ -114,6 +125,8 @@ export default {
           stat('Code distance', String(r.codeDistance), `logical error ${r.logicalErrorPerCycle.toExponential(1)} per qubit per cycle`),
           stat('T factories', fmtInt(f.count), f.levels.length ? `${f.levels.length} distillation level${f.levels.length > 1 ? 's' : ''}, ${big(f.qubits)} qubits each` : f.note)),
         r.notes.map(n => alertBox('', n)),
+        S.cultivation ? alertBox('ok', h('strong', 'Magic State Cultivation comparison (Gidney–Shutty–Jones 2024): '),
+          `Standard 15-to-1 distillation uses ${big(r.physicalQubitsFactories)} factory physical qubits. With Magic State Cultivation (~10× factory footprint reduction at p ≤ 10⁻³), estimated factory qubits drop to ~${big(Math.round(r.physicalQubitsFactories * 0.12))} — bringing total physical qubits from ${big(r.physicalQubits)} down to ~${big(r.physicalQubitsAlgorithm + Math.round(r.physicalQubitsFactories * 0.12))}.`) : null,
         h('div', { class: 'card pad', style: 'margin-top:12px' }, h('div', { class: 'section-title', style: 'margin-top:0' }, 'Where the physical qubits go'),
           shareBar([{ label: 'Algorithm', value: r.physicalQubitsAlgorithm, color: 'var(--primary)', tip: `${big(r.physicalQubitsAlgorithm)} (${(100 * r.physicalQubitsAlgorithm / r.physicalQubits).toFixed(1)}%)` },
             { label: 'T factories', value: r.physicalQubitsFactories, color: 'var(--series2)', tip: `${big(r.physicalQubitsFactories)} (${(100 * r.physicalQubitsFactories / r.physicalQubits).toFixed(1)}%)` }], { height: 14 }),

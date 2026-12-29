@@ -120,10 +120,64 @@ export default {
       } catch (e) { mount(admitOut, alertBox('err', e.message)); console.error('[cache admission]', e); }
     }
 
+    const bpOut = h('div', { style: 'margin-top:12px' });
+    const bpMaxQ = num(6), bpSamples = num(16);
+    async function runBarrenPlateau() {
+      mount(bpOut, h('div', { class: 'row gap4' }, spinner(), 'Measuring gradient variance Var(∂C/∂θ) vs qubit count…'));
+      try {
+        const sv = await ctx.core('statevector');
+        const maxQ = Math.max(3, Math.min(8, +bpMaxQ.value || 6));
+        const samples = Math.max(6, Math.min(40, +bpSamples.value || 16));
+        let seedVal = 1337;
+        const rnd = () => { seedVal = (Math.imul(seedVal, 1664525) + 1013904223) >>> 0; return (seedVal / 4294967296) * 2 * Math.PI; };
+        const rows = [];
+        for (let n = 2; n <= maxQ; n++) {
+          const depth = n * 2;
+          const gradsLocal = [], gradsGlobal = [];
+          const obsLocal = { ['I'.repeat(n - 1) + 'Z']: 1 };
+          const obsGlobal = { ['Z'.repeat(n)]: 1 };
+          for (let s = 0; s < samples; s++) {
+            const angles = Array.from({ length: depth * n }, () => rnd());
+            const evalC = (delta, obs) => {
+              const ops = [];
+              for (let l = 0; l < depth; l++) {
+                for (let q = 0; q < n; q++) {
+                  const idx = l * n + q;
+                  ops.push({ gate: 'ry', qubits: [q], params: [angles[idx] + (idx === 0 ? delta : 0)] });
+                }
+                for (let q = 0; q + 1 < n; q++) ops.push({ gate: 'cz', qubits: [q, q + 1] });
+              }
+              return sv.expectation(sv.evolve({ qubits: n, clbits: 0, ops }).state, n, obs);
+            };
+            // Exact parameter-shift rule: ∂C/∂θ₀ = (C(θ₀+π/2) - C(θ₀-π/2)) / 2
+            gradsLocal.push(0.5 * (evalC(Math.PI / 2, obsLocal) - evalC(-Math.PI / 2, obsLocal)));
+            gradsGlobal.push(0.5 * (evalC(Math.PI / 2, obsGlobal) - evalC(-Math.PI / 2, obsGlobal)));
+          }
+          const variance = (arr) => { const m = arr.reduce((a, b) => a + b, 0) / arr.length; return arr.reduce((a, x) => a + (x - m) ** 2, 0) / arr.length; };
+          rows.push({ qubits: n, localVar: variance(gradsLocal), globalVar: variance(gradsGlobal) });
+        }
+        mount(bpOut,
+          lineChart([
+            { name: 'Local cost Var(∂C/∂θ)', points: rows.map((r) => ({ x: r.qubits, y: r.localVar })) },
+            { name: 'Global cost Var(∂C/∂θ)', points: rows.map((r) => ({ x: r.qubits, y: r.globalVar })) },
+          ]),
+          table([
+            { key: 'qubits', label: 'Qubits n', num: true },
+            { key: 'localVar', label: 'Local Cost Var(∂C/∂θ)', num: true, render: (r) => r.localVar.toExponential(2) },
+            { key: 'globalVar', label: 'Global Cost Var(∂C/∂θ)', num: true, render: (r) => r.globalVar.toExponential(2) },
+          ], rows, { compact: true }));
+      } catch (e) { mount(bpOut, alertBox('err', e.message)); }
+    }
+
     el.append(...page('Machine Learning',
       card('Data and model', grid(field('Dataset', dataset), field('Rows (generated sets)', rowsN), field('Model', model), field('Feature map (kernel)', map), field('Layers (variational)', layers), field('Epochs (variational)', epochs), field('Seed', seed)), file, info,
         h('div', { class: 'row gap4' }, btn('Train', { icon: 'play', kind: 'primary', onClick: run }), btn('Stop', { icon: 'stop', onClick: () => ctx.cancelCompute() }))),
       card('Result', out),
+      card('Barren Plateau Gradient-Variance Analyzer (Parameter-Shift)',
+        h('div', { class: 'small muted', style: 'margin-bottom:10px' }, 'Measures exact parameter-shift gradient variance Var(∂C/∂θ) as qubit count grows for hardware-efficient circuits under local (Z₀) vs global (Z⊗…⊗Z) observables — diagnosing trainability bottlenecks before scaling up.'),
+        grid(field('Max Qubits (3–8)', bpMaxQ), field('Random Initializations', bpSamples)),
+        h('div', { class: 'row gap4', style: 'margin-top:10px' }, btn('Run Barren Plateau Scaling', { icon: 'play', kind: 'primary', onClick: runBarrenPlateau })),
+        bpOut),
       card('Quantum natural gradient',
         h('div', { class: 'small muted', style: 'margin-bottom:10px' },
           'Plain descent treats the parameters as flat space. They are not: the Fubini–Study metric says how far the state ',

@@ -1,7 +1,8 @@
-/** Jobs & Runs: history of everything that was run, with the evidence passport of each run. */
-import { h, icon, btn, tag, table, mount, empty, select, toast, fmtMs, fmtInt, timeAgo, maturity, download, confirmDialog, debounce, alertBox, css } from '../ui.js';
+/** Jobs & Runs: history, multi-run side-by-side comparison, evidence passports, IBM jobs & Paper Repro Bundles (.zip). */
+import { h, icon, btn, tag, table, mount, empty, select, toast, fmtMs, fmtInt, timeAgo, maturity, download, confirmDialog, modal, debounce, alertBox, css } from '../ui.js';
 import * as charts from '../charts.js';
 import { toParquet } from '/core/parquet.js';
+import { compareRuns, buildPaperReproBundle } from '/core/repro_bundle.js';
 import { circuitPreview, CANVAS_CSS } from '../circuit_canvas.js';
 
 css('canvas', CANVAS_CSS);
@@ -12,9 +13,48 @@ export default {
   async mount(el, ctx, params) {
     if (params.id) return detail(el, ctx, params.id);
     let kind = '', q = '';
+    const picked = new Set();
     const body = h('div', { class: 'page-scroll' });
-    const search = h('input', { class: 'input', type: 'search', placeholder: 'Search runs', style: 'width:220px', 'aria-label': 'Search runs', oninput: debounce(() => { q = search.value; load(); }, 200) });
-    el.append(h('div', { class: 'page-head' }, h('h1', 'Jobs & Runs'), h('div', { class: 'toolbar', style: 'margin-left:auto' }, search, select(KINDS, kind, (v) => { kind = v; load(); }), btn('', { icon: 'refresh', kind: 'ghost', title: 'Refresh', onClick: () => load() }))), body);
+    const search = h('input', { class: 'input', type: 'search', placeholder: 'Search runs', style: 'width:200px', 'aria-label': 'Search runs', oninput: debounce(() => { q = search.value; load(); }, 200) });
+    const cmpBtn = btn('Compare selected (0)', { icon: 'chart', disabled: true, onClick: () => openCompare() });
+    const updateCmp = () => { cmpBtn.textContent = `Compare selected (${picked.size})`; cmpBtn.disabled = picked.size < 2; };
+    async function openCompare() {
+      const ids = [...picked].slice(0, 4);
+      if (ids.length < 2) return;
+      try {
+        const full = await Promise.all(ids.map((id) => ctx.runs.get(id)));
+        const cmp = compareRuns(full);
+        modal({
+          title: `Side-by-Side Run Comparison (${full.length} runs)`,
+          wide: true,
+          body: h('div', { class: 'col', style: 'gap:12px' },
+            table([
+              { label: 'Run', render: (x) => h('strong', x.name) },
+              { label: 'Backend', render: (x) => tag(x.backend, x.exact ? 'green' : 'orange') },
+              { label: 'Status', render: (x) => statusEl(x.status) },
+              { label: 'Qubits', num: true, render: (x) => (x.qubits ?? '—') },
+              { label: 'Shots', num: true, render: (x) => (x.shots ? fmtInt(x.shots) : '—') },
+              { label: 'Top Outcome', mono: true, key: 'topOutcome' },
+              { label: 'Duration', num: true, render: (x) => fmtMs(x.durationMs) },
+            ], cmp.rows, { compact: true }),
+            cmp.pairwise.length ? [
+              h('h4', { style: 'margin:4px 0 0' }, 'Pairwise Distribution Divergence'),
+              table([
+                { label: 'Run A', key: 'a' },
+                { label: 'Run B', key: 'b' },
+                { label: 'TVD (lower = closer)', num: true, render: (p) => p.tvd.toFixed(4) },
+                { label: 'Hellinger Fidelity', num: true, render: (p) => `${(p.hellingerFidelity * 100).toFixed(2)}%` },
+                { label: 'Distinct Outcomes', num: true, key: 'sharedOutcomes' },
+              ], cmp.pairwise, { compact: true }),
+            ] : h('div', { class: 'small muted' }, 'Select runs with measurement counts to compute pairwise Total Variation Distance and Hellinger fidelity.'),
+            h('div', { class: 'grid c2' }, cmp.rows.filter((x) => x.counts).map((x) => h('div', { class: 'card pad' },
+              h('div', { class: 'small', style: 'font-weight:600;margin-bottom:6px' }, `${x.name} (${x.backend})`),
+              charts.countsChart(x.counts, { height: 170 }))))),
+          actions: [{ label: 'Close' }],
+        });
+      } catch (e) { toast(e.message, 'err'); }
+    }
+    el.append(h('div', { class: 'page-head' }, h('h1', 'Jobs & Runs'), h('div', { class: 'toolbar', style: 'margin-left:auto' }, cmpBtn, search, select(KINDS, kind, (v) => { kind = v; load(); }), btn('', { icon: 'refresh', kind: 'ghost', title: 'Refresh', onClick: () => load() }))), body);
     const ibmCard = h('div');
     loadIbmJobs(ctx, ibmCard);
     async function load() {
@@ -25,6 +65,7 @@ export default {
       mount(body, h('div', { class: 'grid c4', style: 'margin-bottom:16px' },
         stat('Runs', fmtInt(r.total)), stat('Succeeded', fmtInt(ok)), stat('Failed', fmtInt(r.runs.length - ok)), stat('Latest', timeAgo(r.runs[0].startedAt))),
         h('div', { class: 'card' }, table([
+          { label: '', width: '32px', render: (x) => h('input', { type: 'checkbox', checked: picked.has(x.id), 'aria-label': `Select ${x.name || x.id} for comparison`, onclick: (ev) => ev.stopPropagation(), onchange: (ev) => { if (ev.target.checked) picked.add(x.id); else picked.delete(x.id); updateCmp(); } }) },
           { label: 'Run', render: (x) => h('span', { style: 'font-weight:500' }, x.name || x.id) },
           { label: 'Kind', render: (x) => h('span', { class: 'muted' }, (KINDS.find(k => k[0] === x.kind) || [0, x.kind || ''])[1]) },
           { label: 'Backend', render: (x) => (x.backend ? tag(x.backend, x.exact ? 'green' : x.exact === false ? 'orange' : '') : '') },
@@ -90,6 +131,7 @@ async function detail(el, ctx, id) {
     h('div', { class: 'toolbar', style: 'margin-left:auto' },
       r.circuit && btn('Open circuit in Composer', { icon: 'circuit', onClick: () => { ctx.store.set('handoff', { circuit: r.circuit, from: 'jobs', at: Date.now() }); ctx.nav('composer', { from: 'jobs' }); } }),
       r.path && btn('Open source file', { icon: 'file', onClick: () => ctx.openFile(r.path) }),
+      btn('Export Repro Bundle (.zip)', { icon: 'download', kind: 'primary', title: 'Download a reproducible paper bundle with QASM, counts CSV, passport, BibTeX & Python script', onClick: () => { const b = buildPaperReproBundle(r); download(b.filename, b.bytes, 'application/zip'); toast(`Exported ${b.entries.length} files in ${b.filename}`, 'ok'); } }),
       btn('Download record', { icon: 'download', onClick: () => download(`${r.id}.json`, JSON.stringify(r, null, 2), 'application/json') }),
       btn('Delete', { icon: 'trash', kind: 'danger', onClick: async () => { if (await confirmDialog('Delete run record', 'This permanently deletes the stored record of this run. It cannot be undone.', 'Delete', true)) { try { await ctx.runs.remove(r.id); toast('Run deleted'); ctx.nav('jobs'); } catch (e) { toast(e.message, 'err'); } } } }))),
     h('div', { class: 'page-scroll' }, h('div', { style: 'max-width:1100px' },

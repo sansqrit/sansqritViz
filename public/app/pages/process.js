@@ -12,6 +12,7 @@
 import { h, btn, icon, tag, field, select, mount, toast, modal, spinner, empty, alertBox, confirmDialog, promptDialog, download, css, table, debounce, fmtMs } from '../ui.js';
 import { drawNode, routeFlow, pathOf, arrowHead, flowDecoration, MARKS } from '../process/shapes.js';
 import { REALTIME_EXAMPLES } from '../process/examples.js';
+import { SAMPLE_QPU_ROUTING_DMN, evaluateDmnTable } from '/core/dmn.js';
 
 const CSS_URL = new URL('../process/canvas.css', import.meta.url).href;
 const OPS = ['=', '≠', '>', '≥', '<', '≤', 'contains', 'does not contain', 'starts with', 'ends with', 'is empty', 'is not empty', 'is one of', 'is not one of', 'matches pattern'];
@@ -67,6 +68,7 @@ export default {
         btn('', { icon: 'zoom', kind: 'ghost', title: 'Fit the diagram in the window', onClick: fit }),
         h('div', { class: 'pc-sep' }),
         btn('Examples', { icon: 'folder-open', onClick: examples }),
+        btn('DMN Table', { icon: 'table', title: 'Evaluate DMN 1.3 FEEL decision tables (QPU routing & fallback rules)', onClick: openDmnModal }),
         btn('Import BPMN', { icon: 'upload', title: 'Open a .bpmn file from bpmn.io, Camunda or any BPMN 2.0 tool', onClick: importBpmn }),
         btn('Export', { icon: 'download', onClick: exportMenu }),
         btn('Save', { icon: 'save', onClick: saveToWorkspace }),
@@ -612,6 +614,37 @@ export default {
           ],
         });
       } catch (e) { toast(e.message, 'err', 6000); }
+    }
+    function openDmnModal() {
+      const qIn = h('input', { class: 'input', type: 'number', value: '50', style: 'width:100px' });
+      const fIn = h('input', { class: 'input', type: 'number', step: '0.01', value: '0.93', style: 'width:100px' });
+      const bIn = h('input', { class: 'input', type: 'number', value: '2', style: 'width:100px' });
+      const resBox = h('div', { style: 'margin-top:10px' });
+      const runDmn = () => {
+        const ev = evaluateDmnTable(SAMPLE_QPU_ROUTING_DMN, { qubits: +qIn.value, fidelity: +fIn.value, budgetUsd: +bIn.value });
+        mount(resBox,
+          ev.output ? alertBox('ok', h('strong', `Matched Rule #${ev.output.ruleIndex}: `), `${ev.output.target} — ${ev.output.action}`) : alertBox('warn', 'No rule matched.'),
+          table([
+            { label: '#', render: (r) => (ev.output && ev.output.ruleIndex === r._idx ? tag(`#${r._idx} ✓`, 'green') : String(r._idx)) },
+            { label: 'qubits', mono: true, render: (r) => r.when.qubits },
+            { label: 'fidelity', mono: true, render: (r) => r.when.fidelity },
+            { label: 'budgetUsd', mono: true, render: (r) => r.when.budgetUsd },
+            { label: '→ target', render: (r) => tag(r.then.target, 'blue') },
+            { label: '→ action', render: (r) => r.then.action },
+          ], SAMPLE_QPU_ROUTING_DMN.rules.map((r, idx) => ({ ...r, _idx: idx + 1 })), { compact: true }));
+      };
+      runDmn();
+      modal({
+        title: `DMN 1.3 Decision Table — ${SAMPLE_QPU_ROUTING_DMN.name}`,
+        wide: true,
+        body: h('div',
+          h('div', { class: 'small muted', style: 'margin-bottom:8px' }, 'FEEL range & comparison rules (`Hit Policy: FIRST`) for automated quantum hardware dispatch and fallback governance.'),
+          h('div', { class: 'row gap8', style: 'flex-wrap:wrap;align-items:flex-end' },
+            field('qubits', qIn), field('fidelity', fIn), field('budgetUsd', bIn),
+            btn('Evaluate Rules', { icon: 'play', kind: 'primary', onClick: runDmn })),
+          resBox),
+        actions: [{ label: 'Close' }],
+      });
     }
     async function saveToWorkspace() {
       const name = await promptDialog('Save the process', 'File name in your workspace', `${P.name}.bpmn.json`, 'Save');

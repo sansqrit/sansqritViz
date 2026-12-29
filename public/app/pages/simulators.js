@@ -10,6 +10,7 @@ import * as charts from '../charts.js';
 import { circuitPreview, CANVAS_CSS } from '../circuit_canvas.js';
 import { PRESETS, normalizeNoiseModel, describeNoiseModel } from '/core/noise.js';
 import { BACKENDS } from '/core/planner.js';
+import { CALIBRATION_SNAPSHOTS, calibrationToNoiseModel } from '/core/calibration_dd.js';
 
 css('canvas', CANVAS_CSS);
 css('simulators', `
@@ -258,9 +259,41 @@ export default {
     function renderRun() {
       const out = h('div');
       const runBtn = btn('Run', { icon: 'play', kind: 'primary', onClick: run }), stopBtn = btn('Stop', { icon: 'stop', onClick: () => ctx.cancelCompute(), disabled: true });
-      mount(body, h('div', { class: 'card pad', style: 'margin-bottom:14px' }, settings(null), h('div', { class: 'row', style: 'gap:8px;margin-top:12px' }, runBtn, stopBtn,
-        h('span', { class: 'small muted' }, 'Runs in a background worker. The planner picks the backend unless you force one; there is no fallback to a different backend if it fails.'))), out);
+      const rustBtn = btn('Run on Multi-Thread Rust Engine', { icon: 'bolt', title: 'Execute on native multi-threaded sqv-engine (up to 26 qubits across all CPU cores)', onClick: runNativeRust });
+      mount(body, h('div', { class: 'card pad', style: 'margin-bottom:14px' }, settings(null), h('div', { class: 'row', style: 'gap:8px;margin-top:12px;flex-wrap:wrap' }, runBtn, rustBtn, stopBtn,
+        h('span', { class: 'small muted' }, 'JS runs in a background worker; Multi-Thread Rust runs on native sqv-engine across all CPU cores.'))), out);
       if (!S.circuit) mount(out, empty('play', 'No circuit', 'Pick an example above or open a circuit from the Composer.'));
+      async function runNativeRust() {
+        if (!S.circuit || S.busy) return;
+        S.busy = true; runBtn.disabled = true; rustBtn.disabled = true;
+        mount(out, h('div', { class: 'row gap4 muted' }, spinner(), 'Running on multi-threaded native Rust sqv-engine…'));
+        const t0 = performance.now();
+        try {
+          const hasMeas = (S.circuit.ops || []).some((o) => o.gate === 'measure');
+          const cPayload = { qubits: S.circuit.qubits, clbits: S.circuit.clbits || S.circuit.qubits, ops: S.circuit.ops || [] };
+          const r = hasMeas
+            ? await ctx.api.post('/api/v4/engine/sample', { circuit: cPayload, shots: S.opts.shots || 1024, seed: S.opts.seed || 1 })
+            : await ctx.api.post('/api/v4/engine/statevector', { circuit: cPayload, top: 32 });
+          const res = r.result || r;
+          const elapsed = performance.now() - t0;
+          if (disposed || S.tab !== 'run') return;
+          const counts = res.counts || Object.fromEntries((res.top || []).map((x) => [x.state, Math.round(x.p * 10000)]));
+          mount(out, h('div', { class: 'card pad' },
+            h('div', { class: 'row gap4', style: 'margin-bottom:10px;flex-wrap:wrap' },
+              h('strong', 'Native Rust Multi-Thread Result'),
+              tag(res.backend || 'rust dense statevector', 'green'),
+              tag(`${S.circuit.qubits} qubits`, 'blue'),
+              tag(`${fmtMs(res.ms ?? elapsed)}`),
+              maturity('exact')),
+            countsView(counts),
+            h('div', { class: 'small muted', style: 'margin-top:8px' }, `Executed natively in zero-crate Rust (sqv-engine) across host CPU cores (round-trip ${fmtMs(elapsed)}).`)));
+        } catch (e) {
+          if (!disposed) mount(out, alertBox('err', e.message));
+        } finally {
+          S.busy = false;
+          if (!disposed) { runBtn.disabled = false; rustBtn.disabled = false; }
+        }
+      }
       async function run() {
         if (!S.circuit || S.busy) return;
         S.busy = true; runBtn.disabled = true; stopBtn.disabled = false;
@@ -296,11 +329,31 @@ export default {
         try { const m = normalizeNoiseModel(customModel()); mount(summary, h('ul', { class: 'sim-list small' }, describeNoiseModel(m).map(l => h('li', {}, l)))); }
         catch (e) { mount(summary, alertBox('err', `${e.name}: ${e.message}`)); }
       }
+      const applyCalibration = (cal, label) => {
+        const nm = calibrationToNoiseModel(cal);
+        c.preset = 'custom';
+        Object.assign(c, { p1: nm.p1, p2: nm.p2, p01: nm.p01, p10: nm.p10, t1: nm.t1, t2: nm.t2, g1: nm.g1, g2: nm.g2, gm: nm.gm });
+        saveOpts();
+        toast(`Loaded noise parameters from ${label}`, 'ok');
+        renderNoise();
+      };
+      const importLiveIbmNoise = async () => {
+        try {
+          const lb = await ctx.api.get('/api/v4/ibm/least-busy?minQubits=2');
+          const name = lb.chosen?.name;
+          if (!name) throw new Error('No online IBM backend available');
+          const r = await ctx.api.get(`/api/v4/ibm/backend/${encodeURIComponent(name)}/properties`);
+          applyCalibration(r.summary, `Live IBM ${name}`);
+        } catch (e) { toast(`${e.message} — save IBM token in Settings or pick a Reference Snapshot.`, 'warn', 5000); }
+      };
+      const snapPick = select([['', 'Load reference calibration snapshot…'], ...Object.values(CALIBRATION_SNAPSHOTS).map((x) => [x.id, x.name])], '', (id) => {
+        if (id && CALIBRATION_SNAPSHOTS[id]) applyCalibration(CALIBRATION_SNAPSHOTS[id], CALIBRATION_SNAPSHOTS[id].name);
+      });
       const runBtn = btn('Compare ideal and noisy', { icon: 'play', kind: 'primary', onClick: run }), stopBtn = btn('Stop', { icon: 'stop', onClick: () => ctx.cancelCompute(), disabled: true });
       mount(body,
         h('div', { class: 'card pad', style: 'margin-bottom:14px' },
-          h('div', { class: 'row', style: 'gap:8px;margin-bottom:10px' }, h('span', { style: 'font-weight:600' }, 'Noise model'), maturity('illustrative'),
-            h('span', { class: 'small muted' }, 'Presets are generic, order-of-magnitude pictures of a hardware style. None is calibration data of a real device.')),
+          h('div', { class: 'row', style: 'gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center' }, h('span', { style: 'font-weight:600' }, 'Noise model'), maturity('illustrative'),
+            snapPick, btn('Import Live IBM Calibration', { icon: 'cloud', sm: true, onClick: importLiveIbmNoise })),
           h('div', { class: 'sim-form' },
             field('Start from', select([...Object.keys(PRESETS).filter(k => k !== 'ideal').map(k => [k, PRESETS[k].name]), ['custom', 'Custom (keep my numbers)']], c.preset, (id) => { loadPreset(id); saveOpts(); renderNoise(); })),
             field('1-qubit depolarizing p', numInput(c.p1, upd('p1'), { min: 0, max: 1 }), 'After every one-qubit gate.'),

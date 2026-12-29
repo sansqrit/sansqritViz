@@ -1,9 +1,10 @@
 /** Dynamics & pulse control: Hamiltonian evolution, Trotter study, transmon pulses, optimal control. */
-import { h, btn, tag, field, select, tabs, table, mount, toast, spinner, fmtNum } from '../ui.js';
-import { lineChart, probabilityChart } from '../charts.js';
+import { h, btn, tag, field, select, tabs, table, mount, toast, spinner, download, fmtNum } from '../ui.js';
+import { lineChart, probabilityChart, heatmap } from '../charts.js';
 import { card, grid, num, page } from '../pickers.js';
+import { simulateTwoQubitPulse, simulateRydberg2D, rabiChevronGrid } from '/core/dynamics_advanced.js';
 
-const TABS = [['evolve', 'Time evolution'], ['trotter', 'Trotter circuits'], ['pulse', 'Pulse & Rabi'], ['control', 'Optimal control']];
+const TABS = [['evolve', 'Time evolution'], ['trotter', 'Trotter circuits'], ['pulse', 'Pulse & Rabi'], ['pulse2q', '2Q Entangling Pulses (CR/CZ)'], ['rydberg2d', '2D Rydberg Atom Array'], ['control', 'Optimal control']];
 const SAMPLE = 'ZZ 1.0\nIX 0.8\nXI 0.8';
 
 /** One term per line: PAULI coefficient [constant|ramp|rampdown|cos|gaussian]. */
@@ -67,8 +68,63 @@ export default {
         const duration = num(12), drag = num(0), alpha = num(-0.3), det = num(0), amp = h('input', { class: 'input', placeholder: 'automatic (π pulse)' });
         const target = select([['X', 'X'], ['SX', '√X']], 'X', () => {});
         return [grid(field('Duration (ns)', duration), field('Amplitude (GHz)', amp), field('DRAG coefficient', drag), field('Anharmonicity (GHz)', alpha), field('Detuning (GHz)', det), field('Target gate', target)),
-          action('Simulate pulse', () => run('Simulating…', 'transmonPulse', [{ duration: +duration.value, drag: +drag.value, alpha: +alpha.value, detuning: +det.value, target: target.value, amplitude: amp.value.trim() ? +amp.value : undefined }], r => [
-            ...pulseView(r), h('h4', 'Rabi sweep: population of |1⟩ against amplitude'), lineChart([series('P(1)', r.rabi.map(p => p.amplitude), r.rabi.map(p => p.p1))])]))];
+          h('div', { class: 'row gap4' },
+            action('Simulate pulse', () => run('Simulating…', 'transmonPulse', [{ duration: +duration.value, drag: +drag.value, alpha: +alpha.value, detuning: +det.value, target: target.value, amplitude: amp.value.trim() ? +amp.value : undefined }], r => [
+              ...pulseView(r), h('h4', 'Rabi sweep: population of |1⟩ against amplitude'), lineChart([series('P(1)', r.rabi.map(p => p.amplitude), r.rabi.map(p => p.p1))])])),
+            btn('Show 2D Rabi Chevron Heatmap', { icon: 'chart', onClick: () => {
+              const ch = rabiChevronGrid({ omegaMhz: 10, maxDetuningMhz: 25, maxTimeUs: 0.25 });
+              mount(out, h('h4', '2D Rabi Chevron: P(|1⟩) vs Detuning Δ (rows: −25 to +25 MHz) × Pulse Time t (cols: 0 to 250 ns)'),
+                heatmap(ch.grid), h('div', { class: 'small muted', style: 'margin-top:6px' }, 'Bright central fringes at Δ = 0 oscillate at Ω = 10 MHz; off-resonant fringes speed up at √(Ω² + Δ²) with reduced amplitude.'));
+            } }))];
+      },
+      pulse2q() {
+        const mode = select([['cr', 'Cross-Resonance (ZX / CNOT)'], ['cz', 'Adiabatic Flux CZ (|11⟩ ↔ |02⟩)']], 'cr');
+        const dur = num(160), amp = num(0.015), alpha = num(-0.32), zz = num(0.5);
+        return [
+          grid(field('Entangling Gate', mode), field('Duration (ns)', dur), field('Coupling / Drive (GHz)', amp), field('Anharmonicity α (GHz)', alpha), field('Static ZZ Crosstalk (MHz)', zz)),
+          action('Simulate 9-Level Two-Transmon Pulse', () => {
+            const r = simulateTwoQubitPulse({ mode: mode.value, durationNs: +dur.value || 160, amplitudeGhz: +amp.value || 0.015, alphaGhz: +alpha.value || -0.32, zzCrosstalkMhz: +zz.value || 0 });
+            mount(out,
+              h('div', { class: 'row gap4', style: 'flex-wrap:wrap;margin-bottom:8px' },
+                tag(`Concurrence: ${r.concurrence.toFixed(4)}`, r.concurrence > 0.7 ? 'green' : 'blue'),
+                tag(`Final Leakage (|02⟩/|20⟩…): ${r.finalLeakage.toExponential(2)}`, r.finalLeakage < 0.02 ? 'green' : 'orange'),
+                btn('Download QASM 3 defcal', { icon: 'download', sm: true, onClick: () => download(`${r.mode}_pulse.qasm`, r.defcal, 'text/plain') })),
+              h('h4', 'Computational Basis Populations vs Time (ns)'),
+              lineChart([series('|00⟩', r.times, r.pop00), series('|01⟩', r.times, r.pop01), series('|10⟩', r.times, r.pop10), series('|11⟩', r.times, r.pop11)]),
+              h('h4', 'Non-Computational Leakage Probability'),
+              lineChart([series('Leakage', r.times, r.leakageTrace)]),
+              h('details', {}, h('summary', { class: 'small muted' }, 'Generated OpenQASM 3 defcal calibration'), h('pre', { class: 'mono small' }, r.defcal)));
+          }),
+        ];
+      },
+      rydberg2d() {
+        const coords = h('textarea', { class: 'input mono small', style: 'min-height:110px' }, '0.0, 0.0\n5.5, 0.0\n2.75, 4.76\n8.25, 4.76\n5.5, 9.52');
+        const omega = num(2.5), det = num(1.5), dur = num(2.0);
+        return [
+          field('2D Atom Coordinates in µm (one "x, y" per line, 2–8 Rb-87 atoms)', coords),
+          grid(field('Rabi Frequency Ω (MHz)', omega), field('Detuning Δ (MHz)', det), field('Pulse Duration (µs)', dur)),
+          action('Evolve 2D Rydberg Blockade Dynamics', () => {
+            const atoms = coords.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => { const [x, y] = l.split(/[,\s]+/).map(Number); return { x: x || 0, y: y || 0 }; });
+            const r = simulateRydberg2D({ atoms, omegaMhz: +omega.value || 2.5, detuningMhz: +det.value, durationUs: +dur.value || 2.0 });
+            const W = 440, H = 260, pad = 34;
+            const xs = r.atoms.map((a) => a.x), ys = r.atoms.map((a) => a.y);
+            const minX = Math.min(...xs) - 2, maxX = Math.max(...xs) + 2, minY = Math.min(...ys) - 2, maxY = Math.max(...ys) + 2;
+            const span = Math.max(maxX - minX, maxY - minY, 6);
+            const sx = (x) => pad + ((x - minX) / span) * (W - 2 * pad);
+            const sy = (y) => H - pad - ((y - minY) / span) * (H - 2 * pad);
+            const edgesSvg = r.blockadeEdges.map(([i, j]) => `<line x1="${sx(r.atoms[i].x)}" y1="${sy(r.atoms[i].y)}" x2="${sx(r.atoms[j].x)}" y2="${sy(r.atoms[j].y)}" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3" />`).join('');
+            const atomsSvg = r.atoms.map((a, i) => `<g><circle cx="${sx(a.x)}" cy="${sy(a.y)}" r="12" fill="rgba(37,99,235,${(0.15 + 0.85 * r.siteProb[i]).toFixed(2)})" stroke="#1d4ed8" stroke-width="2" /><text x="${sx(a.x)}" y="${sy(a.y) + 4}" text-anchor="middle" font-size="10" fill="var(--text)">${i}</text></g>`).join('');
+            mount(out,
+              h('div', { class: 'row gap4', style: 'flex-wrap:wrap;margin-bottom:8px' },
+                tag(`${r.n} Rb-87 atoms`, 'blue'),
+                tag(`Blockade radius R_b = ${r.blockadeRadiusUm.toFixed(2)} µm`, 'green'),
+                tag(`${r.blockadeEdges.length} blockaded pairs`, 'orange')),
+              h('div', { html: `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:460px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">${edgesSvg}${atomsSvg}</svg>` }),
+              h('div', { class: 'small muted', style: 'margin:6px 0' }, 'Red dashed links connect pairs within the Rydberg blockade radius R_b (simultaneous excitation strongly suppressed). Atom shading = final Rydberg probability P(|r⟩).'),
+              lineChart([series('Mean Rydberg Density', r.times, r.avgRydberg), series('Blockade Violation P', r.times, r.blockadeViolation)]),
+              table([{ key: 'state', label: 'Bitstring (1 = Rydberg)' }, { key: 'probability', label: 'Probability', render: (x) => `${(x.probability * 100).toFixed(2)}%` }], r.topStates, { compact: true }));
+          }),
+        ];
       },
       control() {
         const duration = num(10), slices = num(20), alpha = num(-0.3), max = num(0.2);

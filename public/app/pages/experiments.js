@@ -360,7 +360,8 @@ export default {
             field('Readout error', roEl, 'Chance of reading a bit wrongly'),
             field('Extrapolation', select([['linear', 'Linear'], ['richardson', 'Richardson (quadratic)'], ['exponential', 'Exponential (decays to 0)']], s.extrapolation, (v) => { s.extrapolation = v; })),
             field('Folding', select([['global', 'Global (whole circuit)'], ['local', 'Local (gate by gate)']], s.fold, (v) => { s.fold = v; })),
-            field('Shots', shotsEl, 'For the readout part'), field('Seed', seedEl), h('div', runBtn)),
+            field('Shots', shotsEl, 'For the readout part'), field('Seed', seedEl),
+            h('div', { class: 'row gap4' }, runBtn, btn('Run on IBM', { icon: 'cloud', title: 'Dispatch this mitigation circuit to real IBM hardware', onClick: async () => { if (!circuit) return; const { runOnIbmDialog } = await import('../ibm_client.js'); runOnIbmDialog(ctx, circuit.toJSON(), { shots: +shotsEl.value || 1024, name: `mitigation-${obsEl.value}` }); } }))),
           circBox),
         out);
       load();

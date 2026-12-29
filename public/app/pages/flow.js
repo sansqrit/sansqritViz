@@ -538,6 +538,31 @@ export default {
         btn('', { icon: 'more', kind: 'ghost', title: 'More', onClick: (e) => menu(e.currentTarget, [
           { label: 'New flow', onClick: async () => { if (doc.dirty && !(await confirmDialog('Start a new flow?', 'This one has changes that are not saved.', 'Start a new one'))) return; load(emptyFlow(), ''); } },
           { label: 'Save as…', onClick: () => save(true) },
+          { label: 'Save selection as reusable Sub-Flow (.sq)…', onClick: async () => {
+            const sub = doc.copy();
+            if (!sub.nodes?.length) return toast('Select one or more blocks first to package as a Sub-Flow', 'warn');
+            const name = await promptDialog('Save Sub-Flow Macro', 'Sub-Flow name', `${doc.flow.name || 'macro'}_subflow`, 'Save');
+            if (!name) return;
+            const path = `SubFlows/${name.replace(/[\\/:*?"<>|]+/g, '_').trim()}.sq`;
+            await ctx.ws.write(path, JSON.stringify({ ...sub, name, what: 'sansqrit-flow', macro: true }, null, 2));
+            toast(`Saved Sub-Flow "${path}" (${sub.nodes.length} blocks)`, 'ok');
+          } },
+          { label: 'Batch variable sweep…', onClick: async () => {
+            const varNames = Object.keys(doc.flow.vars || {});
+            const vName = await promptDialog('Batch Variable Sweep', 'Flow variable name (used as ${name} in blocks)', varNames[0] || 'shots', 'Next');
+            if (!vName) return;
+            const rawVals = await promptDialog('Sweep Values', `Comma-separated values for \${${vName}}`, '128, 512, 1024', 'Run Batch');
+            if (!rawVals) return;
+            const vals = rawVals.split(',').map((s) => s.trim()).filter(Boolean);
+            const prevVars = { ...(doc.flow.vars || {}) };
+            say(`Batch sweep started: ${vName} ∈ [${vals.join(', ')}]`, 'info');
+            for (const v of vals) {
+              doc.setVars({ ...prevVars, [vName]: v });
+              await run({});
+            }
+            doc.setVars(prevVars);
+            toast(`Batch sweep finished (${vals.length} runs for ${vName})`, 'ok');
+          } },
           { label: 'Export as a picture (SVG)', onClick: () => download(`${doc.flow.name || 'flow'}.svg`, canvas.toSVG(), 'image/svg+xml') },
           { label: 'Export the diagram (.sq JSON)', onClick: () => download(`${(doc.flow.name || 'flow').replace(/[^\w -]+/g, '') || 'flow'}.sq`, JSON.stringify(doc.toJSON(), null, 2), 'application/json') },
           { label: 'Forget kept results', onClick: () => ctx.flow.forget().then(() => toast('The next run computes everything again', 'ok')) },

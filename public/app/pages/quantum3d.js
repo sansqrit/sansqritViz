@@ -19,6 +19,7 @@
  */
 
 import { h, btn, tag, modal, toast, download, css, mount } from '../ui.js';
+import { buildSampleH2Cube, parseGaussianCube, cubeToPointCloud } from '/core/cube_parser.js';
 import { createStudyStudio } from '../q3d/study_studio.js';
 import { createResearchStudio } from '../q3d/research_studio.js';
 import { createCampaignStudio } from '../q3d/campaign_studio.js';
@@ -184,6 +185,7 @@ export default {
       elQuery: '',
       renderStyle: 'hybrid',
       superId: 'none',
+      customCube: null,
       slicePlane: 'xz',
       cutaway: false,
       particleCount: 15000,
@@ -334,10 +336,27 @@ export default {
     }
 
     function rebuildAtomCloud() {
-      const key = `${S.z}|${S.n}|${S.l}|${S.m}|${S.renderStyle}|${S.superId}|${S.cutaway}|${S.particleCount}|${S.pointSize}|${Math.round(S.atomTempK / 50)}|${S.eField}|${stage.isDarkTheme()}`;
+      const key = `${S.z}|${S.n}|${S.l}|${S.m}|${S.renderStyle}|${S.superId}|${S.customCube ? S.customCube.name : ''}|${S.cutaway}|${S.particleCount}|${S.pointSize}|${Math.round(S.atomTempK / 50)}|${S.eField}|${stage.isDarkTheme()}`;
       if (key === cloudCacheKey) return;
       cloudCacheKey = key;
       stage.clearMesh(); stage.clearParticles();
+      if (S.customCube) {
+        const pc = cubeToPointCloud(S.customCube.cube, { isoFraction: 0.14, maxPoints: Math.min(12000, S.particleCount), stageScale: 2.3 });
+        const packed = new Float32Array(pc.count * 8);
+        for (let i = 0; i < pc.count; i++) {
+          const pos = pc.signs[i] >= 0;
+          packed[8 * i] = pc.positions[3 * i];
+          packed[8 * i + 1] = pc.positions[3 * i + 1];
+          packed[8 * i + 2] = pc.positions[3 * i + 2];
+          packed[8 * i + 3] = pos ? 0.18 : 0.95;
+          packed[8 * i + 4] = pos ? 0.65 : 0.35;
+          packed[8 * i + 5] = pos ? 1.00 : 0.25;
+          packed[8 * i + 6] = 0.25 + 0.65 * pc.weights[i];
+          packed[8 * i + 7] = 5.5 * S.pointSize;
+        }
+        stage.setParticles(packed, pc.count, 8);
+        return;
+      }
       if (S.renderStyle === 'bohr') return;
       if ((S.renderStyle === 'glass' || S.renderStyle === 'hybrid') && S.superId === 'none') {
         const mesh = buildSphericalHarmonicMesh((th, ph) => realSphericalHarmonic(S.l, S.m, th, ph), 2.55, stage.isDarkTheme(), S.cutaway);
@@ -659,7 +678,26 @@ export default {
           h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, `${elObj.Z} ${elObj.name}`, btn('Table (118)', { sm: true, onClick: openPeriodicTableModal })), searchIn, grid),
           h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, `Orbital: ${orbitalName(S.n, S.l, S.m)} & ψ Superposition`), h('div', { class: 'q3d-pills', style: 'margin-bottom:5px' }, ...nPills), h('div', { class: 'q3d-pills', style: 'margin-bottom:5px' }, ...lPills), h('div', { class: 'q3d-pills' }, ...mPills), superSel),
           h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, 'Aufbau Spin-Orbital Boxes'), ...spinBoxEls),
-          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, '3D WebGL Render Style'), h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...stylePills, h('button', { type: 'button', class: `q3d-pill${S.cutaway ? ' active' : ''}`, onclick: () => { S.cutaway = !S.cutaway; rebuildAtomCloud(); renderLeftDock(); } }, 'Cutaway Slice')), sPart.el, sSize.el));
+          h('div', { class: 'q3d-sec' }, h('div', { class: 'q3d-sec-h' }, '3D WebGL Render Style'), h('div', { class: 'q3d-pills', style: 'margin-bottom:6px' }, ...stylePills, h('button', { type: 'button', class: `q3d-pill${S.cutaway ? ' active' : ''}`, onclick: () => { S.cutaway = !S.cutaway; rebuildAtomCloud(); renderLeftDock(); } }, 'Cutaway Slice')), sPart.el, sSize.el),
+          (() => {
+            const cubeIn = h('input', { type: 'file', accept: '.cube,.cub,.txt', style: 'display:none', onchange: async () => {
+              const f = cubeIn.files[0]; if (!f) return;
+              try {
+                const parsed = parseGaussianCube(await f.text());
+                S.customCube = { name: f.name, cube: parsed };
+                cloudCacheKey = ''; rebuildAtomCloud(); renderChrome();
+                toast(`Loaded Gaussian .cube "${f.name}" (${parsed.dims.join('×')} voxels)`, 'ok');
+              } catch (e) { toast(e.message, 'err'); }
+            } });
+            return h('div', { class: 'q3d-sec' },
+              h('div', { class: 'q3d-sec-h' }, 'DFT / PySCF Volumetric .cube'),
+              cubeIn,
+              S.customCube ? h('div', { class: 'small', style: 'margin-bottom:6px' }, tag(`Active: ${S.customCube.name}`, 'blue')) : null,
+              h('div', { class: 'row gap4', style: 'flex-wrap:wrap' },
+                btn('Import .cube File', { sm: true, onClick: () => cubeIn.click() }),
+                btn('Sample H₂ σ_g .cube', { sm: true, onClick: () => { S.customCube = { name: 'H2_sigma_g.cube', cube: parseGaussianCube(buildSampleH2Cube(14)) }; cloudCacheKey = ''; rebuildAtomCloud(); renderChrome(); toast('Loaded volumetric H₂ σ_g .cube onto WebGL2 stage', 'ok'); } }),
+                S.customCube ? btn('Back to Hydrogenic', { sm: true, kind: 'ghost', onClick: () => { S.customCube = null; cloudCacheKey = ''; rebuildAtomCloud(); renderChrome(); } }) : null));
+          })());
       } else if (S.mode === 'bonding') {
         const bondBtns = BOND_PRESETS.map((b) => h('button', {
           type: 'button', class: `q3d-pill${S.bondId === b.id && !S.reactionPlaying ? ' active' : ''}`, style: 'width:100%;text-align:left',
@@ -763,7 +801,18 @@ export default {
             sliderRow('T1 Relaxation', 10, 250, 5, S.calT1, (v) => `${v} µs`, (v) => { S.calT1 = v; rebuildCalibration(); renderRightDock(); }).el,
             sliderRow('T2 Coherence', 5, 200, 5, S.calT2, (v) => `${v} µs`, (v) => { S.calT2 = v; rebuildCalibration(); renderRightDock(); }).el,
             sliderRow('Detuning Δ', 0, 1.0, 0.05, S.calDetune, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDetune = v; rebuildCalibration(); renderRightDock(); }).el,
-            sliderRow('Static Disorder σ', 0, 0.8, 0.04, S.calDisorder, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDisorder = v; rebuildCalibration(); renderRightDock(); }).el);
+            sliderRow('Static Disorder σ', 0, 0.8, 0.04, S.calDisorder, (v) => `${v.toFixed(2)} MHz`, (v) => { S.calDisorder = v; rebuildCalibration(); renderRightDock(); }).el,
+            h('div', { style: 'margin-top:8px' }, btn('Run Calibration Sequence on IBM QPU', { sm: true, icon: 'cloud', kind: 'primary', onClick: async () => {
+              const ops = S.calSeq === 't1_decay'
+                ? [{ gate: 'x', qubits: [0] }, { gate: 'delay', qubits: [0], params: [200] }, { gate: 'measure', qubits: [0], clbits: [0] }]
+                : S.calSeq === 'rabi'
+                  ? [{ gate: 'rx', qubits: [0], params: [Math.PI] }, { gate: 'measure', qubits: [0], clbits: [0] }]
+                  : S.calSeq === 'ramsey'
+                    ? [{ gate: 'sx', qubits: [0] }, { gate: 'rz', qubits: [0], params: [S.calDetune * Math.PI] }, { gate: 'sx', qubits: [0] }, { gate: 'measure', qubits: [0], clbits: [0] }]
+                    : [{ gate: 'sx', qubits: [0] }, { gate: 'x', qubits: [0] }, { gate: 'sx', qubits: [0] }, { gate: 'measure', qubits: [0], clbits: [0] }];
+              const { runOnIbmDialog } = await import('../ibm_client.js');
+              runOnIbmDialog(ctx, { name: `calib_${S.calSeq}`, qubits: 1, clbits: 1, ops }, { shots: 1024, name: `calibration-${S.calSeq}` });
+            } })));
         } else if (S.physId === 'tdse_solver') {
           const viewPills = [['solid', 'Solid Barrier + Helix'], ['spacetime', '3D Spacetime Carpet']].map(([id, lbl]) => h('button', {
             type: 'button', class: `q3d-pill${S.tdseView === id ? ' active' : ''}`,

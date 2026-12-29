@@ -326,7 +326,7 @@ test('errors carry line and column', () => {
   at('OPENQASM 2.0;\nqreg q[2];\n  rx q[0];', 3, 3, /takes 1 parameter/);
   at('OPENQASM 2.0;\nqreg q[2];\ncx q[0],q[0];', 3, 1, /same qubit twice/);
   at('OPENQASM 2.0;\nqreg q[2];\ncreg c[1];\nmeasure q -> c;', 4, 1, /Cannot measure 2 qubit/);
-  at('OPENQASM 3;\nqubit[2] q;\nfor int i in [0:1] { h q[i]; }', 3, 1, /not supported/);
+  at('OPENQASM 3;\nqubit[2] q;\nwhile (true) { h q[0]; }', 3, 1, /not supported/);
   at('OPENQASM 2.0;\nqreg q[1];\nh q[0]; ?', 3, 9, /Unexpected character/);
   at('OPENQASM 2.0;\nh q[0];', 2, 3, /Unknown quantum register/);
   at('OPENQASM 4.0;\nqreg q[1];', 1, 10, /not supported/);

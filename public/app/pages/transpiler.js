@@ -1,7 +1,8 @@
 /** Transpiler: fit a logical circuit to a device's gate set and couplings, and show what each pass did. */
-import { h, btn, tag, field, select, table, tabs, mount, alertBox, toast, promptDialog, fmtMs, fmtInt, css, spinner } from '../ui.js';
+import { h, btn, tag, field, select, table, tabs, mount, alertBox, toast, promptDialog, download, fmtMs, fmtInt, css, spinner } from '../ui.js';
 import * as charts from '../charts.js';
 import { circuitPreview } from '../circuit_canvas.js';
+import { CALIBRATION_SNAPSHOTS, applyDynamicalDecoupling } from '/core/calibration_dd.js';
 
 /** Calibrations the pulse card starts with: one a gate, in the subset the parser reads. */
 const DEFAULT_DEFCAL = [
@@ -212,7 +213,8 @@ export default {
           h('div', { class: 'row gap4', style: 'margin-bottom:10px;flex-wrap:wrap' },
             tag(out.roundTrip.same ? 'round trip exact' : 'round trip differs', out.roundTrip.same ? 'green' : 'red'),
             tag(out.qirVerdict.valid ? 'QIR profile checks pass' : 'QIR problems', out.qirVerdict.valid ? 'green' : 'red'),
-            tag(`${out.qir.functions.length} runtime functions`, 'blue')),
+            tag(`${out.qir.functions.length} runtime functions`, 'blue'),
+            btn('Download QIR (.ll)', { icon: 'download', sm: true, onClick: () => download(`${(S.circuit.name || 'circuit').replace(/\s+/g, '_')}.ll`, out.qir.text, 'text/plain') })),
           alertBox(out.roundTrip.same && out.qirVerdict.valid ? 'ok' : 'warn', out.reading),
           h('div', { class: 'section-title', style: 'margin-top:14px' }, 'What has been checked here'),
           h('ul', { class: 'small' }, ...honesty.checkedHere.map(line => h('li', line))),
@@ -454,6 +456,86 @@ export default {
         h('div', { class: 'tp-grid' }, field('Device (fixes the gate set)', qirDevice), field('QIR profile', qirProfile)),
         h('div', { class: 'row gap4', style: 'margin-top:12px;flex-wrap:wrap' }, btn('Lower to QIR', { icon: 'code', kind: 'primary', onClick: () => runQir() })),
         qirOut),
+      card('Live IBM Calibration & Dynamical Decoupling (XY4 / CPMG)',
+        h('div', { class: 'small muted', style: 'margin-bottom:10px' },
+          'Pull live T₁, T₂, readout & 2Q gate calibration telemetry from your connected IBM backend (or inspect a reference snapshot), and insert exact-identity XY4 / CPMG dynamical decoupling pulses onto idle spectator qubits.'),
+        (() => {
+          const ddSeq = select([['XY4', 'XY4 (X-Y-X-Y, universal drift suppression)'], ['CPMG', 'CPMG (X-X Hahn echo)'], ['YY', 'YY (Y-Y phase echo)']], 'XY4');
+          const snapSel = select(Object.values(CALIBRATION_SNAPSHOTS).map((c) => [c.id, c.name]), 'ibm_heron_r2');
+          const ibmName = h('input', { class: 'input mono', placeholder: 'e.g. ibm_fez (leave blank for least busy)', style: 'width:100%' });
+          const ddOut = h('div', { style: 'margin-top:12px' });
+
+          const runDd = () => {
+            const base = S.result?.circuit ? tp.compactCircuit(S.result.circuit, S.result.layout.initial).circuit.toJSON() : S.circuit;
+            if (!base) return toast('Load a circuit first', 'warn');
+            const dd = applyDynamicalDecoupling(base, { sequence: ddSeq.value });
+            mount(ddOut,
+              h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+                tag(`Sequence: ${dd.sequence}`, 'blue'),
+                tag(`${dd.idleWindowsProtected} idle windows protected`, 'green'),
+                tag(`+${dd.insertedPulses} echo pulses`),
+                tag('Exact Identity (±I)', 'green')),
+              h('div', { class: 'small muted', style: 'margin-bottom:8px' }, dd.note),
+              h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+                btn('Open DD Circuit in Composer', { icon: 'circuit', sm: true, onClick: () => send('composer', dd.circuit) }),
+                btn('Test DD in Simulators & Noise', { icon: 'noise', sm: true, onClick: () => send('simulators', dd.circuit) })),
+              diagram(dd.circuit));
+          };
+
+          const loadSnap = () => {
+            const cal = CALIBRATION_SNAPSHOTS[snapSel.value];
+            mount(ddOut,
+              h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+                tag(cal.name, 'blue'), tag('Reference snapshot (offline)', ''), tag(`${cal.qubits} qubits`)),
+              table([{ label: 'Metric', key: 'k' }, { label: 'Value', num: true, key: 'v' }], [
+                { k: 'Median T₁', v: `${cal.medianT1Us} µs` },
+                { k: 'Median T₂', v: `${cal.medianT2Us} µs` },
+                { k: 'Median 1Q gate error', v: cal.median1qError.toExponential(2) },
+                { k: 'Median 2Q gate error', v: cal.median2qError.toExponential(2) },
+                { k: 'Median readout error', v: `${(cal.medianReadoutError * 100).toFixed(2)}%` },
+                { k: 'Gate durations (1Q / 2Q / Meas)', v: `${cal.gate1qNs} / ${cal.gate2qNs} / ${cal.measureNs} ns` },
+              ], { compact: true }));
+          };
+
+          const fetchLiveIbm = async () => {
+            mount(ddOut, h('div', { class: 'row gap4' }, spinner(), 'Fetching live calibration properties from IBM Quantum…'));
+            try {
+              let target = ibmName.value.trim();
+              if (!target) {
+                const lb = await ctx.api.get('/api/v4/ibm/least-busy?minQubits=2');
+                target = lb.chosen?.name;
+              }
+              if (!target) throw new Error('No online IBM backend found.');
+              const r = await ctx.api.get(`/api/v4/ibm/backend/${encodeURIComponent(target)}/properties`);
+              const s = r.summary;
+              mount(ddOut,
+                h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+                  tag(`Live IBM: ${s.backend}`, 'green'), tag(`${s.qubits} qubits`, 'blue'),
+                  s.lastUpdate ? tag(`Updated ${new Date(s.lastUpdate).toLocaleString()}`) : null),
+                table([{ label: 'Calibration Metric', key: 'k' }, { label: 'Live Median', num: true, key: 'v' }], [
+                  { k: 'T₁ relaxation', v: `${s.medianT1Us.toFixed(1)} µs` },
+                  { k: 'T₂ coherence', v: `${s.medianT2Us.toFixed(1)} µs` },
+                  { k: '1Q gate error', v: s.median1qError.toExponential(2) },
+                  { k: '2Q gate error', v: s.median2qError.toExponential(2) },
+                  { k: 'Readout error', v: `${(s.medianReadoutError * 100).toFixed(2)}%` },
+                  { k: 'Gate times (1Q / 2Q / Meas)', v: `${s.gate1qNs.toFixed(0)} / ${s.gate2qNs.toFixed(0)} / ${s.measureNs.toFixed(0)} ns` },
+                ], { compact: true }),
+                s.worstEdges.length ? [h('h4', { style: 'margin:10px 0 4px' }, 'Noisiest 2-Qubit Couplers (Avoid during Routing)'),
+                  table([{ label: 'Pair', mono: true, render: (e) => `${e.qubits[0]}–${e.qubits[1]}` }, { label: 'Gate', key: 'gate' }, { label: 'Error', num: true, render: (e) => `${(e.error * 100).toFixed(3)}%` }], s.worstEdges.slice(0, 8), { compact: true })] : null);
+            } catch (e) { mount(ddOut, alertBox('warn', `${e.message} (Save your IBM API token in Settings → IBM Quantum for live calibration, or click "Inspect Snapshot" offline.)`)); }
+          };
+
+          return h('div',
+            h('div', { class: 'tp-grid' },
+              field('DD Pulse Sequence', ddSeq),
+              field('Offline Reference Snapshot', snapSel),
+              field('Live IBM Backend (Optional)', ibmName)),
+            h('div', { class: 'row gap4', style: 'margin-top:10px;flex-wrap:wrap' },
+              btn('Apply Dynamical Decoupling Pass', { icon: 'wand', kind: 'primary', onClick: runDd }),
+              btn('Inspect Snapshot', { icon: 'info', onClick: loadSnap }),
+              btn('Fetch Live IBM Calibration', { icon: 'cloud', onClick: fetchLiveIbm })),
+            ddOut);
+        })()),
       card('Export as pulses, from calibrations that are checked',
         h('div', { class: 'small muted', style: 'margin-bottom:10px' },
           'A defcal block is read by a parser written here — not a regex over OpenQASM — and then checked against a device profile: ',

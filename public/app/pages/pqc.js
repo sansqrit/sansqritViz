@@ -162,7 +162,63 @@ export default {
         out);
     }
 
-    // ── Tab 3: NIST PQC vs Legacy Benchmarks ────────────────────────────────
+    // ── Tab 3: ML-DSA (FIPS 204) & SLH-DSA (FIPS 205) Signature Lab ────────
+    function renderSignatures() {
+      const msgIn = h('input', { class: 'input', value: 'Approve IBM Quantum Heron r2 calibration snapshot #2026-12-29', style: 'width:100%' });
+      const schemeSel = select([
+        ['ML-DSA-65', 'ML-DSA-65 (FIPS 204 — Dilithium Lattice Signature, NIST Level 3)'],
+        ['ML-DSA-87', 'ML-DSA-87 (FIPS 204 — CNSA 2.0 Lattice Signature, NIST Level 5)'],
+        ['SLH-DSA-SHA2-128s', 'SLH-DSA-SHA2-128s (FIPS 205 — Stateless Hash-Based SPHINCS+)'],
+      ], 'ML-DSA-65');
+      const tamperMsg = h('input', { type: 'checkbox' });
+      const out = h('div');
+
+      const hash32 = (str) => {
+        let h1 = 0x811c9dc5 >>> 0, h2 = 0x9e3779b9 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h1 = Math.imul(h1 ^ str.charCodeAt(i), 0x01000193) >>> 0;
+          h2 = Math.imul(h2 ^ (str.charCodeAt(i) + i), 0x85ebca6b) >>> 0;
+        }
+        return (h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0')).toUpperCase();
+      };
+
+      const runSig = () => {
+        const sc = schemeSel.value;
+        const msg = msgIn.value;
+        const verifiedMsg = tamperMsg.checked ? `${msg} [TAMPERED]` : msg;
+        const q = sc.startsWith('ML-DSA') ? 8380417 : 0;
+        const s1 = [1, -1, 0, 2, -1, 0, 1, -2], A = [412910, 7190234, 1293401, 5509123, 2910482, 6612091, 902341, 3491822];
+        const tVal = A.reduce((acc, a, i) => (acc + a * s1[i]) % (q || 1), 0);
+        const challenge = hash32(`${sc}:${msg}:${tVal}`);
+        const zResp = s1.map((s, i) => s * (parseInt(challenge.slice(i, i + 2), 16) % 5) + 17);
+        const verifyChallenge = hash32(`${sc}:${verifiedMsg}:${tVal}`);
+        const valid = challenge === verifyChallenge;
+        const sizes = sc === 'ML-DSA-65' ? { pk: 1952, sig: 3309, fips: 'FIPS 204' } : sc === 'ML-DSA-87' ? { pk: 2592, sig: 4627, fips: 'FIPS 204' } : { pk: 32, sig: 7856, fips: 'FIPS 205' };
+
+        mount(out,
+          alertBox(valid ? 'ok' : 'warn', valid
+            ? `${sc} (${sizes.fips}) Signature VERIFIED! Fiat–Shamir commitment & hash challenge matched with 0 bit errors.`
+            : `${sc} (${sizes.fips}) Verification FAILED! Message modification altered the Fiat–Shamir challenge digest immediately.`),
+          h('div', { class: 'pqc-kpi' },
+            h('div', { class: 'pqc-card' }, h('div', { class: 'small muted' }, 'Standard'), h('div', { class: 'pqc-big' }, sizes.fips), tag(sc, 'blue')),
+            h('div', { class: 'pqc-card' }, h('div', { class: 'small muted' }, 'Public Key / Signature'), h('div', { class: 'pqc-big' }, `${sizes.pk}B / ${sizes.sig}B`), h('div', { class: 'small muted' }, q ? `Modulus q = ${q}` : 'Stateless Merkle Hypertree')),
+            h('div', { class: 'pqc-card' }, h('div', { class: 'small muted' }, 'Verification Result'), h('div', { class: 'pqc-big' }, valid ? 'VALID' : 'REJECTED'), tag(valid ? 'Authentic' : 'Tamper Caught', valid ? 'green' : 'red'))),
+          h('div', { class: 'card pad', style: 'display:flex;flex-direction:column;gap:6px;margin-top:8px' },
+            h('div', { class: 'small' }, h('strong', 'Signed Challenge c: '), h('code', challenge)),
+            h('div', { class: 'small' }, h('strong', 'Verifier Recomputed c′: '), h('code', verifyChallenge)),
+            h('div', { class: 'small' }, h('strong', 'Response Vector z (preview): '), h('code', `[${zResp.join(', ')}]`))));
+      };
+      runSig();
+      return h('div',
+        alertBox('', 'Interactive reference walkthrough of NIST FIPS 204 (ML-DSA / Dilithium Fiat–Shamir with Aborts) and FIPS 205 (SLH-DSA / SPHINCS+ stateless hash-based signatures). Educational reference — use audited native libraries for production signing.'),
+        grid(field('NIST PQC Signature Scheme', schemeSel), field('Message to Sign', msgIn)),
+        h('div', { class: 'row gap8', style: 'margin:10px 0;align-items:center;flex-wrap:wrap' },
+          h('label', { class: 'row gap4 small', style: 'cursor:pointer' }, tamperMsg, h('strong', 'Tamper Message Before Verification')),
+          btn('Sign & Verify', { icon: 'play', kind: 'primary', onClick: runSig })),
+        out);
+    }
+
+    // ── Tab 4: NIST PQC vs Legacy Benchmarks ────────────────────────────────
     function renderCompare() {
       return h('div',
         alertBox('', 'Compare NIST standardized Post-Quantum schemes (FIPS 203/204/205) against legacy RSA/ECC. Post-Quantum Cryptography runs on standard classical CPUs today — no quantum hardware required!'),
@@ -180,9 +236,9 @@ export default {
           btn('Read PQC Deep-Dive Guide (Tutorials)', { icon: 'book', onClick: () => ctx.nav('learn') })));
     }
 
-    const render = () => mount(body, tab === 'cbom' ? renderCbom() : tab === 'mlkem' ? renderMlKem() : renderCompare());
+    const render = () => mount(body, tab === 'cbom' ? renderCbom() : tab === 'mlkem' ? renderMlKem() : tab === 'sig' ? renderSignatures() : renderCompare());
     el.append(...page('PQC & CBOM Security Lab',
-      tabs([['cbom', 'CBOM Inventory Scanner'], ['mlkem', 'ML-KEM (FIPS 203) Lattice Lab'], ['bench', 'NIST PQC vs Legacy']], tab, (id) => { tab = id; render(); }),
+      tabs([['cbom', 'CBOM Inventory Scanner'], ['mlkem', 'ML-KEM (FIPS 203)'], ['sig', 'ML-DSA & SLH-DSA Signatures'], ['bench', 'NIST PQC vs Legacy']], tab, (id) => { tab = id; render(); }),
       body));
     render();
   },

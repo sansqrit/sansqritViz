@@ -7,6 +7,10 @@
  *   tabs, splitter, table, download, copyText, debounce, fmt helpers
  */
 
+const { renderLatexToHtml, renderInlineMathInHtml, MATH_CSS } = await import(
+  typeof window === 'undefined' ? '../../src/core/math_render.js' : '/core/math_render.js'
+);
+
 // ── hyperscript ──────────────────────────────────────────────────────────────
 export function h(tag, attrs, ...children) {
   const svgTags = h._svg || (h._svg = new Set(['svg', 'g', 'path', 'circle', 'rect', 'line', 'text', 'polyline', 'polygon', 'ellipse', 'defs', 'linearGradient', 'radialGradient', 'stop', 'tspan', 'clipPath', 'title', 'marker', 'use', 'pattern', 'foreignObject', 'mask', 'filter', 'image']));
@@ -268,16 +272,22 @@ export function uid(prefix = 'id') { return prefix + '_' + Math.random().toStrin
 /** Inject a stylesheet once (pages keep their own CSS next to their code). */
 export function css(id, text) { if (document.getElementById('css-' + id)) return; document.head.appendChild(h('style', { id: 'css-' + id }, text)); }
 
-/** Minimal Markdown → HTML (headings, lists, code, tables, emphasis, links). Input is escaped first. */
+/** Minimal Markdown → HTML (headings, lists, code, tables, LaTeX math, emphasis, links). Input is escaped first. */
 export function markdown(src) {
+  if (typeof document !== 'undefined') css('sq-math', MATH_CSS);
   const lines = esc(src).split('\n');
   const out = [];
   let i = 0;
-  const inline = (s) => s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const inline = (s) => renderInlineMathInHtml(
+    s.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+|#[^)\s]*)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>'),
+  );
   while (i < lines.length) {
     const l = lines[i];
     if (/^```/.test(l)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push('<pre class="code-block"><code>' + buf.join('\n') + '</code></pre>'); continue; }
+    if (/^\s*\$\$\s*$/.test(l)) { const buf = []; i++; while (i < lines.length && !/^\s*\$\$\s*$/.test(lines[i])) buf.push(lines[i++]); i++; out.push(renderLatexToHtml(buf.join('\n').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), true)); continue; }
+    const singleMath = /^\s*\$\$(.+?)\$\$\s*$/.exec(l);
+    if (singleMath) { out.push(renderLatexToHtml(singleMath[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), true)); i++; continue; }
     const hm = /^(#{1,4})\s+(.*)$/.exec(l);
     if (hm) { out.push(`<h${hm[1].length}>${inline(hm[2])}</h${hm[1].length}>`); i++; continue; }
     if (/^\s*[-*]\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) buf.push('<li>' + inline(lines[i++].replace(/^\s*[-*]\s+/, '')) + '</li>'); out.push('<ul>' + buf.join('') + '</ul>'); continue; }

@@ -3,6 +3,7 @@ import { h, icon, btn, tag, field, select, tabs, table, mount, alertBox, maturit
 import { lineChart } from '../charts.js';
 import * as Q from '/core/qec.js';
 import * as PF from '/core/pauli_frame.js';
+import { QLDPC_CODES, buildBivariateBicycle, runQldpcBenchmark, buildSpacetimeDem } from '/core/qec_advanced.js';
 
 const PAGE_CSS = `
 .qec-lattice { max-width:100%; height:auto; user-select:none }
@@ -92,7 +93,7 @@ export default {
     let disposed = false, stimText = '', stimNote = null, lastScan = null, lastExp = null;
     const persist = () => ctx.store.set('qec.state', { tab: S.tab, code: S.code, distance: S.distance, exp: S.exp, scan: S.scan, explorerDecoder: S.explorerDecoder });
     const body = h('div', { class: 'page-scroll' });
-    const bar = tabs([['codes', 'Codes'], ['explorer', 'Syndrome explorer'], ['memory', 'Memory experiment'], ['scan', 'Threshold scan'], ['stim', 'Stim']], S.tab, (t) => { S.tab = t; persist(); render(); });
+    const bar = tabs([['codes', 'Codes'], ['explorer', 'Syndrome explorer'], ['memory', 'Memory experiment'], ['scan', 'Threshold scan'], ['stim', 'Stim'], ['qldpc', 'qLDPC · BP+OSD · Spacetime DEM']], S.tab, (t) => { S.tab = t; persist(); render(); });
     el.append(h('div', { class: 'page-head' }, h('h1', 'Error Correction'), maturity('simulated'),
       h('div', { class: 'row',style: 'margin-left:auto' }, btn('Limits', { icon: 'info', onClick: () => ctx.ui.modal({ title: 'What these results are, and are not', body: h('ul', { class: 'small' }, LIMITS.map(t => h('li', t))), actions: [{ label: 'Close' }] }) }))), bar, body);
 
@@ -362,9 +363,111 @@ export default {
       inspect();
     }
 
+    // ── tab 6: qLDPC (IBM Gross), BP+OSD Decoder & Spacetime DEM Viewer ───────
+    function renderQldpc() {
+      const codeSel = select(Object.values(QLDPC_CODES).map((c) => [c.id, c.name]), 'bb_72');
+      const pIn = num(0.02, { min: 0.001, max: 0.2, step: 0.005 });
+      const shotsIn = num(40, { min: 10, max: 300, step: 10 });
+      const seedIn = num(42, { min: 1, step: 1 });
+      const qldpcOut = h('div', { style: 'margin-top:12px' });
+
+      const demDist = num(5, { min: 3, max: 9, step: 2 });
+      const demRounds = num(5, { min: 2, max: 10, step: 1 });
+      const demP = num(0.06, { min: 0.005, max: 0.25, step: 0.01 });
+      const demSeed = num(7, { min: 1, step: 1 });
+      const demOut = h('div', { style: 'margin-top:12px' });
+
+      const inspectCode = () => {
+        const c = buildBivariateBicycle(codeSel.value);
+        mount(qldpcOut,
+          h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+            tag(c.params, 'blue'),
+            tag(c.commutes ? 'H_X·H_Zᵀ = 0 (Verified CSS)' : 'NOT orthogonal', c.commutes ? 'green' : 'red'),
+            tag(`Exact GF(2) k = ${c.k}`, 'green'),
+            tag(`Check weight ${c.rowWeight}`),
+            tag(`Rate ${(c.encodingRate * 100).toFixed(1)}%`)),
+          h('div', { class: 'small muted' }, `${c.ref}. Encoding ${c.k} logical qubits at distance ${c.expectedD} takes ${c.n} physical data qubits vs ~${c.surfaceCodeEquivalentQubits} for rotated surface codes (${(c.surfaceCodeEquivalentQubits / c.n).toFixed(1)}× reduction).`));
+      };
+
+      const runBpOsd = () => {
+        const r = runQldpcBenchmark(codeSel.value, { p: +pIn.value, shots: +shotsIn.value, seed: +seedIn.value });
+        mount(qldpcOut,
+          h('div', { class: 'row gap4', style: 'margin-bottom:10px;flex-wrap:wrap' },
+            tag(r.params, 'blue'),
+            tag(r.commutes ? 'CSS Verified' : 'Error', 'green'),
+            tag(`Logical error rate: ${(r.rate * 100).toFixed(2)}% ± ${(r.stderr * 100).toFixed(2)}%`, r.rate < r.p ? 'green' : 'orange'),
+            h('span', { class: 'small muted' }, fmtMs(r.elapsedMs))),
+          table([{ label: 'Metric', key: 'k' }, { label: 'Value', num: true, key: 'v' }], [
+            { k: 'Physical error rate p', v: `${(r.p * 100).toFixed(2)}%` },
+            { k: 'Logical failures / shots', v: `${r.logicalFailures} / ${r.shots}` },
+            { k: 'Decoded by Zero / BP / OSD-0', v: `${r.zeroHits} / ${r.bpHits} / ${r.osdHits}` },
+            { k: 'Mean correction weight', v: r.avgCorrectionWeight.toFixed(2) },
+          ], { compact: true }));
+      };
+
+      const drawDem = () => {
+        const g = buildSpacetimeDem({ distance: +demDist.value, rounds: +demRounds.value, pData: +demP.value, pMeas: +demP.value, seed: +demSeed.value });
+        const W = 560, H = 260, pad = { l: 56, r: 28, t: 22, b: 36 };
+        const sx = (c) => pad.l + (g.checksPerRound > 1 ? (c / (g.checksPerRound - 1)) * (W - pad.l - pad.r) : (W - pad.l - pad.r) / 2);
+        const sy = (r) => H - pad.b - (g.rounds > 1 ? (r / (g.rounds - 1)) * (H - pad.t - pad.b) : 0);
+        const gridLines = [];
+        for (let t = 0; t < g.rounds; t++) {
+          const y = sy(t);
+          gridLines.push(`<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="var(--border2)" stroke-dasharray="3 3" /><text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text2)">t=${t}</text>`);
+        }
+        for (let c = 0; c < g.checksPerRound; c++) {
+          const x = sx(c);
+          gridLines.push(`<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${H - pad.b}" stroke="var(--border2)" /><text x="${x}" y="${H - 12}" text-anchor="middle" font-size="11" fill="var(--text2)">Z${c}</text>`);
+        }
+        const edges = g.pairs.map((p) => {
+          const x1 = sx(p.from.check), y1 = sy(p.from.round);
+          const x2 = p.to ? sx(p.to.check) : (p.boundary === 'left' ? pad.l - 18 : W - pad.r + 18);
+          const y2 = p.to ? sy(p.to.round) : y1;
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="${p.to ? '' : '4 3'}" />`;
+        }).join('');
+        const dots = g.detectors.map((d) => `<circle cx="${sx(d.check)}" cy="${sy(d.round)}" r="${d.fired ? 7 : 4}" fill="${d.fired ? '#dc2626' : 'var(--bg)'}" stroke="${d.fired ? '#7f1d1d' : 'var(--text2)'}" stroke-width="${d.fired ? 2 : 1.2}"><title>D${d.id} (check ${d.check}, round ${d.round})${d.fired ? ' — FIRED DEFECT' : ''}</title></circle>`).join('');
+
+        mount(demOut,
+          h('div', { class: 'row gap4', style: 'margin-bottom:8px;flex-wrap:wrap' },
+            tag(`${g.detectors.length} spacetime detectors`, 'blue'),
+            tag(`${g.defects.length} defects fired`, g.defects.length ? 'orange' : 'green'),
+            tag(`${g.pairs.length} matched chains`),
+            btn('Download Stim .dem', { icon: 'download', sm: true, onClick: () => download(`spacetime_d${g.distance}_r${g.rounds}.dem`, g.demText, 'text/plain') })),
+          h('div', { html: `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:620px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">${gridLines.join('')}${edges}${dots}</svg>` }),
+          h('details', { style: 'margin-top:8px' }, h('summary', { class: 'small muted' }, 'Inspect generated Stim Detector Error Model (.dem)'), h('pre', { class: 'mono small', style: 'max-height:180px;overflow:auto' }, g.demText)));
+      };
+
+      mount(body, h('div', { style: 'max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:16px' },
+        h('div', { class: 'card pad' },
+          h('h3', { style: 'margin:0 0 6px' }, 'IBM Bivariate Bicycle qLDPC Codes & Min-Sum BP+OSD Decoder'),
+          h('div', { class: 'small muted', style: 'margin-bottom:10px' }, 'Constructs exact cyclic shift parity-check matrices H_X = [A|B], H_Z = [Bᵀ|Aᵀ] from Bravyi et al. (Nature 2024), verifies CSS commutation and GF(2) logical dimension k, and runs Min-Sum Belief Propagation + Order-0 Ordered Statistics Decoding (OSD-0).'),
+          h('div', { class: 'qec-form' },
+            field('qLDPC Code', codeSel),
+            field('Physical error p', pIn),
+            field('Shots', shotsIn),
+            field('Seed', seedIn)),
+          h('div', { class: 'row gap4', style: 'margin-top:10px;flex-wrap:wrap' },
+            btn('Verify Parity Matrices (GF(2))', { icon: 'check', onClick: inspectCode }),
+            btn('Run BP+OSD Decoding Benchmark', { icon: 'play', kind: 'primary', onClick: runBpOsd })),
+          qldpcOut),
+        h('div', { class: 'card pad' },
+          h('h3', { style: 'margin:0 0 6px' }, 'Interactive 2D+t Spacetime Detector Error Model (Crumble-Style)'),
+          h('div', { class: 'small muted', style: 'margin-bottom:10px' }, 'Visualizes multi-round syndrome differences (space × time), fired defects (red), and matched decoding chains with exportable Stim .dem output.'),
+          h('div', { class: 'qec-form' },
+            field('Distance d', demDist),
+            field('Syndrome rounds', demRounds),
+            field('Fault rate p', demP),
+            field('Seed', demSeed)),
+          h('div', { class: 'row gap4', style: 'margin-top:10px' },
+            btn('Sample Spacetime Defects & Match', { icon: 'play', kind: 'primary', onClick: drawDem })),
+          demOut)));
+      inspectCode();
+      drawDem();
+    }
+
     function render() {
       if (disposed) return;
-      try { ({ codes: renderCodes, explorer: renderExplorer, memory: renderMemory, scan: renderScan, stim: renderStim }[S.tab] || renderCodes)(); }
+      try { ({ codes: renderCodes, explorer: renderExplorer, memory: renderMemory, scan: renderScan, stim: renderStim, qldpc: renderQldpc }[S.tab] || renderCodes)(); }
       catch (e) { mount(body, alertBox('err', e.message)); }
     }
     if (params.path) {

@@ -219,6 +219,12 @@ export default {
             btn('Call Tool via POST /mcp', { kind: 'primary', sm: true, onClick: () => {
               try { runMcpCall('tools/call', { name: mcpToolSel.value, arguments: JSON.parse(mcpArgsIn.value || '{}') }); }
               catch (e) { toast('Invalid JSON arguments: ' + e.message, 'err'); }
+            } }),
+            btn('Copy curl', { icon: 'copy', sm: true, onClick: () => {
+              const payload = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: mcpToolSel.value, arguments: JSON.parse(mcpArgsIn.value || '{}') } });
+              const tok = tokenIn.value.trim() || '<YOUR_BEARER_TOKEN>';
+              const cmd = `curl -s -X POST ${location.origin}/mcp -H "Authorization: Bearer ${tok}" -H "Content-Type: application/json" -d '${payload}'`;
+              navigator.clipboard?.writeText(cmd).then(() => toast('Copied MCP curl command', 'ok'));
             } })),
           field('Tool arguments (JSON)', mcpArgsIn),
           mcpOut),

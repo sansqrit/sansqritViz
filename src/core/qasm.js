@@ -818,7 +818,7 @@ function tokenize(text, errors) {
 }
 
 const QASM_ALIAS = { U: 'u', CX: 'cx', u3: 'u', u1: 'p', cu1: 'cp', cu3: 'cu', phase: 'p', cphase: 'cp' };
-const UNSUPPORTED = new Set(['let', 'for', 'while', 'def', 'defcal', 'cal', 'defcalgrammar', 'extern', 'box', 'switch', 'return', 'break', 'continue', 'end',
+const UNSUPPORTED = new Set(['let', 'while', 'def', 'defcal', 'cal', 'defcalgrammar', 'extern', 'box', 'switch', 'return', 'break', 'continue', 'end',
   'duration', 'stretch', 'array', 'complex', 'opaque']);
 const CLASSICAL_TYPES = new Set(['float', 'int', 'uint', 'angle', 'bool']);
 const POW_SCALE = new Set(['rx', 'ry', 'rz', 'p', 'rxx', 'ryy', 'rzz', 'rzx', 'cp', 'crx', 'cry', 'crz', 'mcp']);
@@ -929,9 +929,13 @@ class Parser {
     const name = this.ident('a register or qubit name');
     let index = null;
     if (this.accept('[')) {
-      const t = this.int('an index');
-      index = t.v;
+      const idxTok = this.peek();
+      const idxAst = this.expr(null);
       if (this.is(':')) throw new QasmError('Register slices are not supported; list the qubits individually', this.peek());
+      if (astFree(idxAst).size) throw new QasmError('Register index must evaluate to a constant integer', idxTok);
+      const val = evalAst(idxAst);
+      if (!Number.isInteger(val) || val < 0) throw new QasmError(`Register index must be a non-negative integer (got ${val})`, idxTok);
+      index = val;
       this.expect(']');
     }
     return { name: name.v, index, tok: name };
@@ -1294,6 +1298,85 @@ class Parser {
     }
   }
 
+  forStatement() {
+    const forTok = this.next();
+    if (this.version !== 3) throw new QasmError('"for" loops require OpenQASM 3', forTok);
+    const ty = this.ident('a loop variable type');
+    if (ty.v !== 'int' && ty.v !== 'uint') throw new QasmError(`Unsupported loop variable type "${ty.v}" (use int or uint)`, ty);
+    if (this.accept('[')) { this.int('bit width'); this.expect(']'); }
+    const varTok = this.ident('a loop variable name');
+    this.expect('in');
+
+    const evalInt = (what) => {
+      const tk = this.peek();
+      const ast = this.expr(null);
+      if (astFree(ast).size) throw new QasmError(`${what} must be a constant integer`, tk);
+      const v = evalAst(ast);
+      if (!Number.isInteger(v)) throw new QasmError(`${what} must be an integer (got ${v})`, tk);
+      return v;
+    };
+
+    const values = [];
+    if (this.accept('[')) {
+      const start = evalInt('Range start');
+      this.expect(':');
+      const second = evalInt('Range bound');
+      let step = 1, end = second;
+      if (this.accept(':')) { step = second; end = evalInt('Range end'); }
+      this.expect(']');
+      if (step === 0) throw new QasmError('For-loop step cannot be 0', forTok);
+      for (let v = start; step > 0 ? v <= end : v >= end; v += step) {
+        values.push(v);
+        if (values.length > 1024) throw new QasmError('For-loop exceeds maximum of 1,024 iterations', forTok);
+      }
+    } else if (this.accept('{')) {
+      if (!this.is('}')) do { values.push(evalInt('Set element')); if (values.length > 1024) throw new QasmError('For-loop exceeds maximum of 1,024 iterations', forTok); } while (this.accept(','));
+      this.expect('}');
+    } else {
+      throw new QasmError('Expected a range [start:end] or set {a, b, ...} after "in"', this.peek());
+    }
+
+    const bodyStart = this.i;
+    const isBlock = this.is('{');
+    const runBody = () => {
+      if (this.accept('{')) {
+        while (!this.is('}')) { if (this.peek().t === 'eof') throw new QasmError('Missing "}" at end of for-loop', this.peek()); this.statement(true); }
+        this.expect('}');
+      } else {
+        this.statement(true);
+      }
+    };
+    const skipBody = () => {
+      if (isBlock) {
+        let depth = 0;
+        do {
+          if (this.is('{')) depth++;
+          else if (this.is('}')) depth--;
+          else if (this.peek().t === 'eof') throw new QasmError('Missing "}" at end of for-loop', this.peek());
+          this.next();
+        } while (depth > 0);
+      } else {
+        while (!this.is(';') && this.peek().t !== 'eof') this.next();
+        this.accept(';');
+      }
+    };
+
+    if (!values.length) { skipBody(); return; }
+    const hadPrev = this.consts.has(varTok.v), prevVal = this.consts.get(varTok.v);
+    let bodyEnd = bodyStart;
+    try {
+      for (const v of values) {
+        this.i = bodyStart;
+        this.consts.set(varTok.v, NUM(v));
+        runBody();
+        bodyEnd = this.i;
+      }
+    } finally {
+      if (hadPrev) this.consts.set(varTok.v, prevVal); else this.consts.delete(varTok.v);
+      this.i = bodyEnd;
+    }
+  }
+
   measure(carg) {
     const mt = this.expect('measure');
     const q = this.operand();
@@ -1373,6 +1456,7 @@ class Parser {
         return;
       }
       case 'if': return this.ifStatement();
+      case 'for': return this.forStatement();
       case 'input': {
         this.next();
         const ty = this.ident('a type');

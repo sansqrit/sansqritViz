@@ -169,9 +169,10 @@ export function drawOp(op, col, nq, customDefs = {}) {
 export function renderCircuit(model, opts = {}) {
   const nq = model.qubits, cols = model.columns, ncl = model.clbits || 0;
   const { width, height } = gridSize(nq, cols.length, ncl > 0);
-  const W = opts.compact ? LEFT + Math.max(cols.length, 1) * CELL + 16 : width;
+  const extraRight = (opts.bloch ? 40 : 10) + (opts.chance && opts.bloch ? 58 : 0);
+  const W = opts.compact ? LEFT + Math.max(cols.length, 1) * CELL + 16 : width + (opts.chance && opts.bloch ? 58 : 0);
   const svg = h('svg', { class: 'circuit', width: W, height, viewBox: `0 0 ${W} ${height}`, role: 'img', 'aria-label': `Circuit diagram: ${nq} qubits, ${cols.reduce((s, c) => s + c.length, 0)} operations` });
-  const endX = W - (opts.bloch ? 40 : 10);
+  const endX = W - extraRight;
   // column stripes + marker
   if (opts.marker !== null && opts.marker !== undefined) {
     const mx = LEFT + opts.marker * CELL;
@@ -185,7 +186,19 @@ export function renderCircuit(model, opts = {}) {
     if (opts.onLabel) { lab.style.cursor = 'pointer'; lab.addEventListener('click', (e) => opts.onLabel(q, e)); lab.setAttribute('data-tip', 'Click for qubit options'); }
     svg.appendChild(lab);
     svg.appendChild(h('line', { class: 'cg-wire', x1: LEFT - 6, x2: endX, y1: y, y2: y }));
-    if (opts.bloch && opts.bloch[q]) { const d = phaseDisk(opts.bloch[q], 26); d.setAttribute('x', endX + 6); d.setAttribute('y', y - 13); svg.appendChild(d); }
+    if (opts.bloch && opts.bloch[q]) {
+      const b = opts.bloch[q];
+      const d = phaseDisk(b, 26); d.setAttribute('x', endX + 6); d.setAttribute('y', y - 13); svg.appendChild(d);
+      if (opts.chance) {
+        const p1 = Math.max(0, Math.min(1, (1 - b.z) / 2));
+        const bx = endX + 38, by = y - 11, bw = 46, bh = 22;
+        const g = h('g', { 'data-tip': `q[${q}] inline chance: P(|1⟩) = ${(p1 * 100).toFixed(1)}% · purity ${(b.purity ?? 1).toFixed(3)}` });
+        g.appendChild(h('rect', { x: bx, y: by, width: bw, height: bh, rx: 4, fill: 'var(--bg2)', stroke: 'var(--border2)' }));
+        g.appendChild(h('rect', { x: bx + 1, y: by + 1, width: Math.max(0, (bw - 2) * p1), height: bh - 2, rx: 3, fill: 'var(--primary)', opacity: 0.28 }));
+        g.appendChild(h('text', { class: 'cg-sub', x: bx + bw / 2, y: y + 3.5, 'text-anchor': 'middle', style: 'fill:var(--text);font-weight:600;font-size:10px' }, `${Math.round(p1 * 100)}%`));
+        svg.appendChild(g);
+      }
+    }
   }
   if (ncl > 0) {
     const y = TOP + nq * ROW + 14;

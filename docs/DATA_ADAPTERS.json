@@ -8,7 +8,7 @@
    "sha256": "f49df586c4947c5b0de9989780a662de9464fb825fe00ad36a6b60af1ea852b4",
    "rows": 4,
    "columns": 5,
-   "at": "2026-12-28T12:59:34.854Z"
+   "at": "2026-12-29T06:35:50.213Z"
   },
   {
    "format": "csv",
@@ -17,7 +17,7 @@
    "sha256": "f49df586c4947c5b0de9989780a662de9464fb825fe00ad36a6b60af1ea852b4",
    "rows": 4,
    "columns": 5,
-   "at": "2026-12-28T12:59:34.854Z"
+   "at": "2026-12-29T06:35:50.213Z"
   },
   {
    "format": "parquet",
@@ -26,7 +26,7 @@
    "sha256": "4009a68af5b99e725c7591a2a080673cb305cfec11dbdced614c39c9220666e3",
    "rows": 4,
    "columns": 5,
-   "at": "2026-12-28T12:59:34.855Z"
+   "at": "2026-12-29T06:35:50.214Z"
   },
   {
    "format": "sqlite",
@@ -35,7 +35,7 @@
    "sha256": "0a3d1ac2e86be0f73dd885277caeb35a98e9b9ff02c3f249f94d9ccdbb48b4d6",
    "rows": 4,
    "columns": 5,
-   "at": "2026-12-28T12:59:34.884Z",
+   "at": "2026-12-29T06:35:50.269Z",
    "table": "sales",
    "types": {
     "id": "text",
@@ -52,7 +52,7 @@
    "sha256": "0a3d1ac2e86be0f73dd885277caeb35a98e9b9ff02c3f249f94d9ccdbb48b4d6",
    "rows": 4,
    "columns": 5,
-   "at": "2026-12-28T12:59:34.889Z",
+   "at": "2026-12-29T06:35:50.271Z",
    "table": "sales",
    "tables": [
     "sales"
