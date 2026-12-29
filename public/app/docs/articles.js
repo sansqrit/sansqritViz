@@ -9,6 +9,7 @@ import { KIDS_PHYSICS_ARTICLES } from './kids_physics_articles.js';
 import { KIDS_ALGO_ARTICLES } from './kids_algo_articles.js';
 import { KIDS_PROJECTS_ARTICLES } from './kids_projects_articles.js';
 import { QUANTUM3D_PLATFORM_ARTICLES } from './quantum3d_platform_articles.js';
+import { PHASE_UPGRADES_ARTICLES } from './phase_upgrades_articles.js';
 
 const art = (id, section, sub, title, kidAnalogy, body, opts = {}) => ({
   id,
@@ -756,4 +757,5 @@ The emulator runs the exact same cleaner & quality gate as real hardware (\`docs
   ...KIDS_ALGO_ARTICLES,
   ...KIDS_PROJECTS_ARTICLES,
   ...QUANTUM3D_PLATFORM_ARTICLES,
+  ...PHASE_UPGRADES_ARTICLES,
 ];

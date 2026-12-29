@@ -1,6 +1,6 @@
 /**
  * Tutorials (`#/learn`) — Complete Illustrated Quantum Reference & Learning Portal
- * covering 494+ detailed 2,000+ word chapters across 21 Parts, 47 animated & interactive
+ * covering 512+ detailed 2,000+ word chapters across 22 Parts, 47 animated & interactive
  * offline SVG diagrams, 10 live interactive QASM circuit labs, and self-check quizzes.
  */
 import { h, btn, mount, alertBox, tag, markdown, esc, css } from '../ui.js';
@@ -99,7 +99,8 @@ function shortLabel(s, max = 34) {
 }
 
 const AUDIENCE_FILTERS = [
-  { id: 'all', label: 'All (21 Parts)', match: () => true },
+  { id: 'all', label: 'All (22 Parts)', match: () => true },
+  { id: 'v4_upgrades', label: 'New Upgrades (Part 22)', match: (n) => n === 22 },
   { id: 'q3d_api', label: '3D Lab, API & MCP', match: (n) => n === 21 },
   { id: 'kids', label: 'Fundamentals', match: (n) => [1, 2, 18, 19, 20].includes(n) },
   { id: 'science', label: 'Bio, Space & 2026', match: (n) => [11, 12, 13, 14, 15, 16, 17].includes(n) },

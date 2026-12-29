@@ -1,6 +1,6 @@
 /**
  * tests/tutorials_richness.js — Verifies that EVERY single tutorial chapter across
- * Parts 1–21 (static + dynamic Flow/Engine guides):
+ * Parts 1–22 (static + dynamic Flow/Engine guides):
  *   1. Has >= 2,000 words of clear, plain-English structured Markdown content
  *   2. References valid animated SVG diagrams in public/app/docs/diagrams.js (47+ SVGs)
  *   3. Carries an Analogy, Difficulty Level, and 3-question Quiz
@@ -21,7 +21,7 @@ const all = [...STATIC_ARTICLES, ...dynamic];
 const diagKeys = new Set(Object.keys(DIAGRAMS));
 
 assert.ok(diagKeys.size >= 47, `Expected >= 47 SVG diagrams, got ${diagKeys.size}`);
-assert.ok(all.length >= 494, `Expected >= 494 tutorial articles, got ${all.length}`);
+assert.ok(all.length >= 512, `Expected >= 512 tutorial articles, got ${all.length}`);
 
 let minWords = Infinity, maxWords = 0, sumWords = 0;
 const sections = new Set();
@@ -41,6 +41,6 @@ for (const raw of all) {
 }
 
 assert.deepEqual(short, [], `Articles under 2,000 words: ${JSON.stringify(short.slice(0, 10))}`);
-assert.equal(sections.size, 21, `Expected 21 tutorial Parts, got ${sections.size}`);
+assert.equal(sections.size, 22, `Expected 22 tutorial Parts, got ${sections.size}`);
 
 console.log(`ok   all ${all.length} tutorial chapters across ${sections.size} Parts verified: min=${minWords}, avg=${Math.round(sumWords / all.length)}, max=${maxWords} words | ${diagKeys.size} SVG diagrams | 3-Q quiz each`);

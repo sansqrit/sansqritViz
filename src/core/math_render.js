@@ -19,12 +19,14 @@ const SYMBOLS = {
   to: '→', rightarrow: '→', leftarrow: '←', leftrightarrow: '↔',
   Rightarrow: '⇒', Leftarrow: '⇐', Leftrightarrow: '⇔', mapsto: '↦',
   sum: '∑', prod: '∏', int: '∫', iint: '∬', oint: '∮',
-  langle: '⟨', rangle: '⟩', lvert: '|', rvert: '|', mid: '|',
+  langle: '⟨', rangle: '⟩', lvert: '|', rvert: '|', lVert: '‖', rVert: '‖', mid: '|',
   forall: '∀', exists: '∃', neg: '¬', land: '∧', lor: '∨',
   dots: '…', ldots: '…', cdots: '⋯', vdots: '⋮',
   Re: 'Re', Im: 'Im', Tr: 'Tr',
-  quad: '&nbsp;&nbsp;', qquad: '&nbsp;&nbsp;&nbsp;&nbsp;', ',': '&thinsp;', ';': '&ensp;',
+  quad: '&nbsp;&nbsp;', qquad: '&nbsp;&nbsp;&nbsp;&nbsp;', ',': '&thinsp;', ';': '&ensp;', '!': '',
 };
+
+const BLACKBOARD = { Z: 'ℤ', R: 'ℝ', C: 'ℂ', N: 'ℕ', Q: 'ℚ', F: '𝔽', H: 'ℍ', P: 'ℙ', E: '𝔼' };
 
 function escHtml(s) {
   return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -94,6 +96,14 @@ function renderInner(tex) {
       } else if (cmd === 'text' || cmd === 'mathrm' || cmd === 'operatorname') {
         const arg = readGroup(s, i); i = arg.next;
         out += `<span class="sq-rm">${escHtml(arg.content)}</span>`;
+      } else if (cmd === 'mathbb') {
+        while (s[i] === ' ') i++;
+        const arg = readGroup(s, i); i = arg.next;
+        out += [...arg.content].map((c) => BLACKBOARD[c] || escHtml(c)).join('');
+      } else if (cmd === 'pmod') {
+        while (s[i] === ' ') i++;
+        const arg = readGroup(s, i); i = arg.next;
+        out += `&nbsp;<span class="sq-rm">(mod ${renderInner(arg.content)})</span>`;
       } else if (cmd === 'mathbf' || cmd === 'boldsymbol' || cmd === 'bm') {
         const arg = readGroup(s, i); i = arg.next;
         out += `<strong>${renderInner(arg.content)}</strong>`;

@@ -1,8 +1,11 @@
 # Sansqrit Visual
 
-A local quantum workspace: circuit composer, flow canvas, BPMN processes, notebooks, terminal, a sparse Matrix Engine,
-simulators, transpiler, error correction, IBM Quantum hand-off and an AI assistant. Node.js server, plain-JavaScript
-pages, Rust engine, Python bridge. **No npm packages and no Rust crates.**
+A local, offline-first quantum computing, scientific visualization, and data workbench: visual circuit composer,
+3D Quantum & Atomic Lab, flow canvas, BPMN 2.0 + DMN 1.3 processes, two-way Jupyter (`.ipynb`) notebooks, terminal,
+sparse Matrix Engine, multi-thread Rust & GPU/JS simulators, transpiler with dynamical decoupling, qLDPC/BP+OSD error
+correction, SQD research chemistry, 2Q pulses & 2D Rydberg arrays, post-quantum cryptography (ML-KEM/ML-DSA/SLH-DSA),
+direct IBM Quantum & Multi-Cloud QPU hand-off, OAuth 2.0 / Offline Swagger UI / 20-tool MCP server, and an AI assistant.
+Node.js server, plain-JavaScript ES-module pages, native Rust engine, Python bridge. **No npm packages and no Rust crates.**
 
 > **New here (human or AI model)? Read [GEMINI.md](GEMINI.md) first.** It says what to read, what to do next and how to
 > push without breaking things. The work list is `reports/Sansqrit_Gemini_Plan.xlsx`.
@@ -37,6 +40,21 @@ node scripts/validate.mjs         # everything that must pass before a push
 ```bash
 git clone https://github.com/sansqrit/sansqritViz.git && cd sansqritViz && ./START-Mac.command
 ```
+
+## Platform Capabilities (Student to Research Scientist)
+
+| Area | Highlights |
+|---|---|
+| **Personas, Workspace & Reproducibility** | Top-bar `Scientist / Engineer / Student` mode switcher curating sidebar & Home guidance; live IBM QPU status badge; drag-and-drop uploads (`.qasm`, `.sq`, `.sqnb`, `.ipynb`, `.cube`, `.fcidump`, `.bpmn`); Starter Project Templates; exact LCS Version Diff; local read-only Git status/diff modal; offline PKZIP folder export; Jobs multi-run TVD & Hellinger fidelity comparison + one-click Paper Repro Bundles (`.zip` with `manifest.json`, `circuit.qasm`, `results.json`, `reproduce.py`, `CITATION.bib`). |
+| **Circuit Composer & Direct IBM Hardware** | Drag-and-drop canvas with OpenQASM 3 `for`-loop unrolling (`[a:b]`, `[a:step:b]`, `{set}`, `q[i+1]`), Quirk-style inline wire `P(\|1⟩)` meters, Quick Textbook Presets, Live Noisy Density-Matrix Preview (`sim_density`), Dirac ket algebra readout, inline parametric sliders, one-click ZX-calculus simplification, and direct **`Run on IBM`** hardware dispatch (also wired into Flow Canvas, Notebooks `%ibm`, Cloud Comparator, Mitigation Lab, and 3D Lab). |
+| **Notebooks & Offline LaTeX Math** | Two-way Jupyter nbformat 4.5 `.ipynb` ↔ `.sqnb` import/export, `%ibm` hardware cell magic, zero-dependency `# @param` interactive slider widgets, reactive downstream `Stale` badges + `Run stale`, and a pure-JS offline LaTeX math renderer (`$...$` / `$$...$$`, matrices, fractions, bra-ket) across Notebooks and Tutorials. |
+| **Transpiler, Calibration, DD & Multi-Thread Rust** | Live IBM backend calibration parser (`/api/v4/ibm/backend/:name/properties`) + reference QPU snapshots (`IBM Heron r2`, `IBM Eagle r3`, `Quantinuum H2-1`, `QuEra`); exact-identity `XY4` / `CPMG` / `YY` Dynamical Decoupling; LLVM QIR (`.ll`) download; direct **`Run on Multi-Thread Rust Engine`** using `std::thread::scope` across CPU cores. |
+| **Fault-Tolerant QEC & Resource Estimation** | Exact IBM Bivariate Bicycle qLDPC codes (`[[72,12,6]]`, `[[90,8,10]]`, `[[108,8,10]]`, Gross `[[144,12,12]]`) with live CSS & GF(2) verification, Min-Sum BP+OSD-0 decoder, interactive 2D+t Spacetime DEM + Stim `.dem` export; Resource Estimator milestone presets (RSA-2048, FeMoCo, Hubbard, AES-128), `qldpc_bb` & `cat_qubit` schemes, and Magic State Cultivation comparison toggle. |
+| **Research Chemistry, Pulses, QML & PQC** | IBM Sample-Based Quantum Diagonalization (SQD) with self-consistent configuration recovery, Molpro/PySCF `FCIDUMP` import/export & $Z_2$ tapering; 9-level 2-transmon `CR`/`CZ` entangling pulses with leakage/ZZ crosstalk & QASM 3 `defcal`; 2D Rb-87 Rydberg blockade array (unitary Strang split-operator) & 2D Rabi Chevron; QML Barren Plateau variance scaling analyzer; NIST Post-Quantum Cryptography (`ML-KEM`, `ML-DSA`, `SLH-DSA`) & CBOM scanning. |
+| **3D Quantum & Atomic Lab (`#/quantum3d`)** | 8 WebGL2 + native Rust research tabs: Research Studio (46 circuits, 32 gates, partial trace, 22 Lindblad models), 112 native Rust Advanced Studies, Scientist Campaigns & Sweeps (LaTeX/BibTeX/Python export), Atoms & Orbitals with Gaussian `.cube` DFT volumetric orbital import, Bonding & MD, 3D Gate Bench, Calibration & TDSE (Hahn/CPMG/XY-4/FFT/Wigner + IBM QPU calibration dispatch), and Scale Explorer. |
+| **Multi-Cloud QPUs, Synthesis, BPMN/DMN & Flow** | Opt-in Multi-Cloud QPU adapters (`/api/v4/cloud/*`) for IonQ v0.3, AWS Braket, Azure Quantum & QuEra; Functional Synthesizer with Boolean/Arithmetic Oracle DSL & exact Mottonen $R_Y$/$R_Z$ state preparation; BPMN 2.0 canvas + DMN 1.3 FEEL decision tables; Flow Canvas with 1,014 real-world examples, reusable `.sq` Sub-Flows & Batch Variable Sweeps. |
+| **REST API v1, OAuth 2.0, Offline Swagger & MCP** | Full-environment REST API v1, 100% offline Swagger UI (`/swagger`, `/api/public/v1/docs`), OAuth 2.0 server (RFC 8414/9728 discovery, Client Credentials, Auth Code + PKCE S256, rotating Refresh Tokens, Introspect & Revoke), and a 20-tool Streamable HTTP MCP endpoint (`/mcp`) with live `Copy curl` tester. See [docs/QUANTUM3D_API_MCP_GUIDE.md](docs/QUANTUM3D_API_MCP_GUIDE.md). |
+| **Illustrated Tutorials & Reference Handbook** | **513+ chapters across 22 Parts** (`#/learn`), each 2,000+ words with offline animated SVG diagrams, worked code/math tables, self-check quizzes, and 10 live interactive QASM circuit labs. |
 
 ## Architecture
 
@@ -161,14 +179,18 @@ Entry points: `sqv-engine list`, `sqv-engine run <op> [json]`, `sqv-engine serve
 Every operation with its arguments: [docs/ENGINE_API.md](docs/ENGINE_API.md).
 
 ### HTTP routes
-`/api/v4/`: session, system, settings, engine, tools, flow, blocks, process, py/, ibm, agent, apikeys, connectors,
-data/sqlite, datasets, runs, store, ws/ (workspace files). `/api/public/v1/openapi.json`: keyed public API.
+`/api/v4/`: session, system, settings, engine, tools, flow, blocks, process, py/, ibm (run, backends, properties),
+cloud/ (IonQ, Braket, Azure, QuEra), git/ (read-only status, diff), agent, apikeys, oauth/clients, connectors,
+data/sqlite, datasets, runs, store, ws/ (workspace files).
+Public & Standards: `/api/public/v1/*`, `/api/public/v1/openapi.json`, `/swagger`, `/api/public/v1/docs`,
+`/.well-known/oauth-authorization-server`, `/.well-known/oauth-protected-resource`, `/oauth/{authorize,token,introspect,revoke}`, `/mcp` (Streamable HTTP MCP).
 Legacy `/api/`: run, compile, export, examples, blocks, etl, upload, jobs/*, github/*, settings, health, metrics.
 
 ### Pages
-home, workspace, recents, catalog, compute, composer, flow, process, notebook, terminal, algorithms, experiments,
-transpiler, simulators, qec, estimator, matrix, matrixlab, qinfo, optimize, qml, chemistry, dynamics, domains, lab,
-learn, functions, engine, platform, connectors, jobs, settings, help.
+home, workspace, recents, catalog, compute, composer, quantum3d, synthesize, flow, process, notebook, terminal,
+algorithms, experiments, transpiler, simulators, qec, estimator, compare, matrix, matrixlab, qinfo, optimize, qml,
+chemistry, dynamics, domains, pqc, lab, arcade, learn, packages, functions, engine, platform, connectors, jobs,
+apidocs, settings, help.
 
 ### Matrix Engine
 Sparse: only non-zero entries are stored, so size is cheap (up to 1e9 rows or columns in the page, 8x8 window).

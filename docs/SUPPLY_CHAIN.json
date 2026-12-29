@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-29T06:35:56.833Z",
+ "at": "2026-12-29T10:57:37.429Z",
  "totals": {
-  "files": 3607,
-  "bytes": 43436066
+  "files": 3608,
+  "bytes": 43500884
  },
- "digest": "280666bd3c34b9025f37c2ec28a863f889d453675528bc754d6b05a76395ec97",
+ "digest": "d882bcc3beec98e4ddc23615415c21e4e1932440342f5de0b08eda9bb0c8b8ab",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -124,8 +124,8 @@
    "path": "rust/target",
    "why": "Cargo build cache: thousands of files, rebuilt by `node scripts/build_engine.mjs`.",
    "present": true,
-   "files": 772,
-   "bytes": 2022459029
+   "files": 784,
+   "bytes": 2025995799
   },
   {
    "path": "node_modules",
@@ -138,8 +138,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 137,
-   "bytes": 638484
+   "files": 143,
+   "bytes": 655390
   },
   {
    "path": "workspace",
@@ -232,7 +232,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "b948e8a55b52eab38705a06b1f78858313d516ecca9d13c30c8b9483b59ed19d"
+   "sha256": "0f1b0921e3472cd8475d30fecb3fd53fa50c62fc96eff39efa43e9f959e8cee4"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -272,7 +272,7 @@
   {
    "path": "docs/DATA_ADAPTERS.json",
    "bytes": 1317,
-   "sha256": "cf972ea86161b15c7f5720518bf9d351ffef0f2a984a0d479cb2392bba390f8a"
+   "sha256": "5dac184a4fb80587a2abcccb3d69a90060c8cca9dc7d265cbf7f5634332e1538"
   },
   {
    "path": "docs/ENGINE_API.md",
@@ -287,7 +287,7 @@
   {
    "path": "docs/EXAMPLES_ALL.json",
    "bytes": 153835,
-   "sha256": "818293c32ad6c7c44ecb404b62ffe3347bf8cc09b915c4f7e62fb04b5968aa2e"
+   "sha256": "72d81507f73124527f6af24cbf2fa6ab8474cd20c9049b1a9c6e37a99d3cce71"
   },
   {
    "path": "docs/EXAMPLES_REPORT.json",
@@ -372,12 +372,12 @@
   {
    "path": "docs/MODEL_CARDS.json",
    "bytes": 8995,
-   "sha256": "2335bdf62683fb391f8ec6fce20941a42096941ca267492510808f4c0a0f3957"
+   "sha256": "18f5247eab9cc866ad7cdea095c6dae34015eac8754d9389750c77a7420ee295"
   },
   {
    "path": "docs/MODEL_CARDS.md",
    "bytes": 8673,
-   "sha256": "16274c30167bd5ce18eccb2b131bcb2aeb22540c8f635af6025b1a9e048ca496"
+   "sha256": "4451631d863be0afafa20fec2091975f9e72eaf689a0e08802280dee4059ca00"
   },
   {
    "path": "docs/PARITY_REPORT.json",
@@ -436,13 +436,13 @@
   },
   {
    "path": "docs/SUPPLY_CHAIN.json",
-   "bytes": 662885,
-   "sha256": "c64521f8fbc52ea471b98025602cbb11ea47c59b7886163984702133bb846e1b"
+   "bytes": 663051,
+   "sha256": "20619a9d1aad83c4a74b492bddadda77d654f503e9fea1e387f285b611fc628c"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2900,
-   "sha256": "cd5fa6d04ea0f85a9a98bd2b95393d3a88324270288f45af8674661f93b0005d"
+   "sha256": "a629dad0fa8309ac3b868ab14c8bf4b396fcad4c5c30008bc6e513e6e38be348"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -15051,8 +15051,8 @@
   },
   {
    "path": "public/app/docs/articles.js",
-   "bytes": 107478,
-   "sha256": "113016b4a2afffd10a7c19b39c1d19d499adac33e3167dc5150255ea343f14e3"
+   "bytes": 107580,
+   "sha256": "6951b3629ed0c9b509fb739f748350a24b7c70a21d3426683aec05c790a21e35"
   },
   {
    "path": "public/app/docs/block_guides.js",
@@ -15093,6 +15093,11 @@
    "path": "public/app/docs/kids_projects_articles.js",
    "bytes": 19467,
    "sha256": "aa6c0a5c36560f8743da41bbf198a39647455d326a997999df13d716d3911303"
+  },
+  {
+   "path": "public/app/docs/phase_upgrades_articles.js",
+   "bytes": 58742,
+   "sha256": "4f0cbec543635fb5ebe022957f508db426d9ab0c686f413b756f48b39a9a5e94"
   },
   {
    "path": "public/app/docs/quantum3d_platform_articles.js",
@@ -15256,8 +15261,8 @@
   },
   {
    "path": "public/app/pages/learn.js",
-   "bytes": 17357,
-   "sha256": "71f9742f4c24b2e54fa32e24011d24ba83a931da6ca069a813937facef452245"
+   "bytes": 17439,
+   "sha256": "34832d1891bb340c11fdae627621f951d5acc6e9eda9583fdd990ac40f66003f"
   },
   {
    "path": "public/app/pages/matrix.js",
@@ -16527,7 +16532,7 @@
   {
    "path": "python/__pycache__/sqv_functions.cpython-314.pyc",
    "bytes": 160720,
-   "sha256": "38f8817b05dcf796374dee331a811ed9aa7f6d5295cfdd2de88a38b749a54144"
+   "sha256": "f5ebbe7d63df8885702862b233755ea84bbafdbc09ad16211da49c5af906cde4"
   },
   {
    "path": "python/sqv_circuit.py",
@@ -16546,8 +16551,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 9550,
-   "sha256": "8d16ef05638b6b0e514ca47d6891dc30029250386a822bcefdebaebad962482b"
+   "bytes": 14714,
+   "sha256": "b7b2bde89dee97e2e3e79ca4c4c52afc2b0a3d68af82e05035babc35b5c1097b"
   },
   {
    "path": "rust/bin/sqv-engine.exe",
@@ -17211,8 +17216,8 @@
   },
   {
    "path": "src/core/math_render.js",
-   "bytes": 9009,
-   "sha256": "8f96828253a8ec31d138653384c2bf6b3f666e202af8e83efa11ba43675290ce"
+   "bytes": 9571,
+   "sha256": "0bba5664e24360ccc79cce2a22fa22d64a7241d3d3e6fdf06819be9c5f9fb32f"
   },
   {
    "path": "src/core/matrix_advanced.js",
@@ -18187,7 +18192,7 @@
   {
    "path": "tests/tutorials_richness.js",
    "bytes": 2363,
-   "sha256": "003226d6f0ac9f1ec281e3f1ae004561c928976df0f3027069e91d637b16cfb7"
+   "sha256": "2d2cfdb774f1f891f35ce8de9cc7c2c7cd2007cb5049c95c7e0ba8e239123c0a"
   },
   {
    "path": "tests/versions.js",
