@@ -41,7 +41,7 @@ node scripts/validate.mjs         # everything that must pass before a push
 git clone https://github.com/sansqrit/sansqritViz.git && cd sansqritViz && ./START-Mac.command
 ```
 
-## Platform Capabilities (Student to Research Scientist)
+## Platform Capabilities
 
 | Area | Highlights |
 |---|---|
