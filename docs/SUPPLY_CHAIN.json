@@ -2,12 +2,12 @@
  "name": "sansqrit-visual",
  "version": "4.0.0",
  "licence": "Apache-2.0",
- "at": "2026-12-29T10:57:37.429Z",
+ "at": "2026-12-31T03:36:09.768Z",
  "totals": {
   "files": 3608,
-  "bytes": 43500884
+  "bytes": 43510616
  },
- "digest": "d882bcc3beec98e4ddc23615415c21e4e1932440342f5de0b08eda9bb0c8b8ab",
+ "digest": "f27dc8bd2133824a4fe40a1f02315c993e19af8a51e8f4ba5edaa210d4380810",
  "dependencies": {
   "npm": 0,
   "cargo": 0,
@@ -138,8 +138,8 @@
    "path": "data",
    "why": "Runtime state of this machine: saved runs, jobs and settings. Personal, and not part of the product.",
    "present": true,
-   "files": 143,
-   "bytes": 655390
+   "files": 147,
+   "bytes": 670754
   },
   {
    "path": "workspace",
@@ -232,7 +232,7 @@
   {
    "path": "docs/CALCULATION_CONTRACT.json",
    "bytes": 10963,
-   "sha256": "0f1b0921e3472cd8475d30fecb3fd53fa50c62fc96eff39efa43e9f959e8cee4"
+   "sha256": "b0aaf9b55ac5a4fb91955f880a8115694bc454036e645b3702794c98888015bb"
   },
   {
    "path": "docs/COMPATIBILITY.md",
@@ -401,8 +401,8 @@
   },
   {
    "path": "docs/QUANTUM3D_API_MCP_GUIDE.md",
-   "bytes": 7178,
-   "sha256": "e1898fa989a2003c03223e271d52c3e95cfbd3a0e8ece48350d336947010c236"
+   "bytes": 8267,
+   "sha256": "44a7ad33fd386f3b977a43f796a7aad7584ca09628ad6949511d2fb73f10c91c"
   },
   {
    "path": "docs/QUANTUM3D_STUDIO.md",
@@ -437,12 +437,12 @@
   {
    "path": "docs/SUPPLY_CHAIN.json",
    "bytes": 663051,
-   "sha256": "20619a9d1aad83c4a74b492bddadda77d654f503e9fea1e387f285b611fc628c"
+   "sha256": "74a51296fe58f1857e03508bb03b2213de6c10a4a3fca144d6685f4b09c7b627"
   },
   {
    "path": "docs/SUPPLY_CHAIN.md",
    "bytes": 2900,
-   "sha256": "a629dad0fa8309ac3b868ab14c8bf4b396fcad4c5c30008bc6e513e6e38be348"
+   "sha256": "6f67a9929f63a3f4d900deb56bd44464e6ea2728538ee43c498fa3cca565a749"
   },
   {
    "path": "docs/TRUTH_LABELS.json",
@@ -16551,8 +16551,8 @@
   },
   {
    "path": "README.md",
-   "bytes": 14714,
-   "sha256": "b7b2bde89dee97e2e3e79ca4c4c52afc2b0a3d68af82e05035babc35b5c1097b"
+   "bytes": 23357,
+   "sha256": "6f226a3f5f590efaf0a21042bc7bbdb084fca7106a5a50a2e57da4bbe6c757e4"
   },
   {
    "path": "rust/bin/sqv-engine.exe",

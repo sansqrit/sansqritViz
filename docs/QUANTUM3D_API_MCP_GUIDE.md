@@ -36,23 +36,26 @@ Supported sweep patterns:
 
 ## 3. REST API v1 & Offline Swagger UI
 
-All endpoints are served locally with zero external CDNs or third-party dependencies.
+All endpoints are served locally with zero external CDNs or third-party dependencies. Default port is `http://localhost:3000` (use `:3456` if `PORT=3456`).
 
-- **Interactive Swagger UI**: `http://localhost:3456/swagger` (also aliased at `/api/public/v1/docs`)
+- **Interactive Swagger UI**: `http://localhost:3000/swagger` (aliases: `/api-docs`, `/api/public/v1/docs`, `/api/public/v1/swagger`)
 - **OpenAPI 3.1 Specification**: `GET /api/public/v1/openapi.json`
 - **In-App Control Center**: `#/apidocs` (`API, OAuth & MCP` in the sidebar)
 
 ### Core Endpoint Groups
 
-| Prefix | Scope | Capabilities |
+| Prefix / Route | Scope | Capabilities |
 |---|---|---|
-| `/api/public/v1/health`, `/info` | Public | Server status, engine binary status, capabilities, OpenAPI link |
-| `/api/public/v1/circuits/*` | `circuits:read`, `circuits:run` | Simulate OpenQASM / JSON circuits, inspect statevectors, density matrices, noise, Q-sphere, partial trace |
-| `/api/public/v1/engine/*` | `engine:read`, `engine:run` | List all native Rust ops, inspect schemas, execute any of the 112+ native studies |
-| `/api/public/v1/campaigns/*` | `campaigns:run` | Run reproducible 1D/2D parameter sweeps and export CSV/JSON/LaTeX tables |
-| `/api/public/v1/flows/*` | `flows:read`, `flows:run` | List/search block catalog, execute Flow graphs, inspect examples |
-| `/api/public/v1/workspace/*` | `workspace:read`, `workspace:write` | Read, save, and organize `.sq` / `.qasm` / `.json` files in the workspace |
-| `/api/public/v1/settings` | `admin:settings` | Inspect and update local runtime settings |
+| `GET /api/public/v1/health`, `/openapi.json` | Public | Server/engine status, op count, discovery links, OpenAPI 3.1 schema |
+| `GET /api/public/v1/auth/me` | Authenticated | Inspect active API key or OAuth 2.0 JWT identity, scopes & expiry |
+| `GET /api/public/v1/operations?q=`, `POST /run` | `read`, `run` | List/search all native Rust ops and run synchronously |
+| `GET`/`POST /api/public/v1/jobs`, `/{id}`, `/{id}/cancel`, `/{id}/artifact` | `jobs` / `run` / `read` | Start, poll, cancel, and fetch version-stamped async job artifacts |
+| `POST /api/public/v1/lab/sweep` | `lab` / `run` | Multi-point native Rust parameter sweep (up to 64 points) with mean, std, 95% CI, slope, $R^2$ & SHA-256 provenance |
+| `GET`/`POST`/`DELETE /api/public/v1/workspace`, `/workspace/file` | `workspace:read`, `workspace:write` | List, read, write (with `.history` snapshot), or trash workspace files |
+| `GET`/`POST`/`DELETE /api/public/v1/runs`, `/runs/{id}` | `runs:read`, `runs:write` | List, persist, fetch, or delete saved research runs |
+| `POST /api/public/v1/workflows/validate`, `/workflows/run` | `workflows` / `run` | Validate and execute BPMN / quantum workflows |
+| `GET /api/public/v1/env/status`, `GET`/`PATCH /env/settings` | `settings:read`, `settings:write` | Telemetry and non-secret lab defaults (`theme`, `defaultShots`, `defaultSeed`, `labNote`) |
+| `GET`/`POST /api/public/v1/mcp` | `mcp` (per-tool scope) | Streamable HTTP MCP alias (same as `/mcp`) |
 
 ---
 
@@ -63,32 +66,32 @@ Sansqrit Visual ships a complete, offline RFC-compliant local OAuth 2.0 authoriz
 ### Discovery & Endpoints
 - `GET /.well-known/oauth-authorization-server` (RFC 8414)
 - `GET /.well-known/oauth-protected-resource` (RFC 9728)
-- `POST /oauth/register` — Dynamic Client Registration (RFC 7591)
-- `GET /oauth/authorize` — Authorization Code + PKCE (`S256`) consent flow
+- `GET` / `POST /oauth/authorize` — Authorization Code + PKCE (`S256` / `plain`) consent flow
 - `POST /oauth/token` — `client_credentials`, `authorization_code` + PKCE, and rotating `refresh_token`
 - `POST /oauth/introspect` — Token inspection (RFC 7662)
 - `POST /oauth/revoke` — Token revocation (RFC 7009)
-- `POST /api/public/v1/tokens` — Issue personal scoped API tokens (HS256 JWTs)
+- Client registration (browser session protected): create/revoke OAuth clients in `#/apidocs` or via `POST /api/v4/oauth/clients`
+- Personal API keys (`sqv_...`): create via Settings → API keys, `#/apidocs`, or `node scripts/api_key.mjs create "my laptop"`
 
 ### Available Scopes (13)
-`circuits:read`, `circuits:run`, `engine:read`, `engine:run`, `campaigns:run`, `flows:read`, `flows:run`, `workspace:read`, `workspace:write`, `mcp:read`, `mcp:call`, `tokens:manage`, `admin:settings`.
+`read`, `run`, `jobs`, `workspace:read`, `workspace:write`, `runs:read`, `runs:write`, `lab`, `workflows`, `settings:read`, `settings:write`, `mcp`, `admin`.
 
 ### Quick `client_credentials` Example
 
 ```bash
-curl -s -X POST http://localhost:3456/oauth/token \
+curl -s -X POST http://localhost:3000/oauth/token \
   -H "Content-Type: application/json" \
-  -d '{"grant_type":"client_credentials","client_id":"<CLIENT_ID>","client_secret":"<CLIENT_SECRET>","scope":"circuits:run engine:run"}'
+  -d '{"grant_type":"client_credentials","client_id":"<CLIENT_ID>","client_secret":"<CLIENT_SECRET>","scope":"read run lab workspace:read mcp"}'
 ```
 
 ---
 
 ## 5. Model Context Protocol (MCP) for LLMs & Autonomous Agents
 
-Sansqrit Visual exposes **20 MCP tools**, **5 MCP resources**, and **4 MCP prompts** over two transports (`src/server/mcp.js`):
+Sansqrit Visual exposes **20 MCP tools** (7 core + 13 full-env), **5 MCP resources**, and **4 MCP prompts** over two transports (`src/server/mcp.js`, protocol `2025-06-18`):
 
-1. **Streamable HTTP MCP**: `POST http://localhost:3456/mcp` (supports `Authorization: Bearer <token>` with `mcp:read` / `mcp:call` scopes, plus `DELETE /mcp` to close sessions).
-2. **Stdio MCP**: `node src/server/mcp.js --full` (for Claude Desktop, Cursor, Antigravity, VS Code, or custom MCP clients).
+1. **Streamable HTTP MCP**: `POST http://localhost:3000/mcp` (and `GET /mcp` for discovery; accepts `Authorization: Bearer <sqv_key_or_oauth_jwt>` or `X-API-Key`).
+2. **Stdio MCP**: `node scripts/mcp_server.mjs --full` (or omit `--full` for the 7 core engine tools; pass `SQV_API_KEY` or `--key`).
 
 ### MCP Client Configuration Example (Stdio)
 
@@ -97,8 +100,22 @@ Sansqrit Visual exposes **20 MCP tools**, **5 MCP resources**, and **4 MCP promp
   "mcpServers": {
     "sansqrit-visual": {
       "command": "node",
-      "args": ["src/server/mcp.js", "--full"],
-      "cwd": "D:/sansqrit/sansqritViz"
+      "args": ["D:/sansqrit/sansqritViz/scripts/mcp_server.mjs", "--full"],
+      "env": { "SQV_API_KEY": "sqv_<your_key>" }
+    }
+  }
+}
+```
+
+### MCP Client Configuration Example (Streamable HTTP)
+
+```json
+{
+  "mcpServers": {
+    "sansqrit_http": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer <sqv_key_or_oauth_jwt>" }
     }
   }
 }

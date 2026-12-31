@@ -56,6 +56,153 @@ git clone https://github.com/sansqrit/sansqritViz.git && cd sansqritViz && ./STA
 | **REST API v1, OAuth 2.0, Offline Swagger & MCP** | Full-environment REST API v1, 100% offline Swagger UI (`/swagger`, `/api/public/v1/docs`), OAuth 2.0 server (RFC 8414/9728 discovery, Client Credentials, Auth Code + PKCE S256, rotating Refresh Tokens, Introspect & Revoke), and a 20-tool Streamable HTTP MCP endpoint (`/mcp`) with live `Copy curl` tester. See [docs/QUANTUM3D_API_MCP_GUIDE.md](docs/QUANTUM3D_API_MCP_GUIDE.md). |
 | **Illustrated Tutorials & Reference Handbook** | **513+ chapters across 22 Parts** (`#/learn`), each 2,000+ words with offline animated SVG diagrams, worked code/math tables, self-check quizzes, and 10 live interactive QASM circuit labs. |
 
+## REST API v1, OAuth 2.0, Offline Swagger UI & MCP
+
+Sansqrit Visual ships a full-environment **REST API v1**, an offline **OpenAPI 3.1 Swagger UI**, a local RFC-compliant **OAuth 2.0 server**, and a **Model Context Protocol (MCP)** server (`2025-06-18`) so scripts, CI pipelines, and AI agents (Claude Desktop, Cursor, VS Code, Antigravity, or custom clients) can control the engine, sweeps, workspace, saved runs, settings, and BPMN workflows locally with least-privilege scopes.
+
+> In-app control center: open **`#/apidocs`** (`API, OAuth & MCP` in the sidebar) to create keys/OAuth clients, browse Swagger, and run live MCP tool calls with **`Copy curl`**. Note the default server port is `http://localhost:3000` (replace with `:3456` if you override `PORT=3456`).
+
+### 1. Create an API Key or OAuth 2.0 Token
+
+**Option A — Scoped Personal API Key (`sqv_...`)** (shown once, stored as SHA-256 hash in `data/api_keys.json`):
+
+```sh
+node scripts/api_key.mjs create "my laptop"     # prints sqv_... once
+node scripts/api_key.mjs list                   # list key IDs, names & scopes
+node scripts/api_key.mjs revoke <key_id>        # immediately revoke a key
+```
+
+You can also create/revoke scoped keys in the UI under **Settings → API keys** or **`#/apidocs`**.
+
+**Option B — OAuth 2.0 HS256 JWT (`eyJ...`)**:
+
+Create an OAuth client in **`#/apidocs`**, then exchange credentials for a scoped Bearer token (supports `client_credentials`, `authorization_code` + PKCE `S256`/`plain`, and rotating `refresh_token`):
+
+```sh
+curl -s -X POST http://localhost:3000/oauth/token \
+  -H "Content-Type: application/json" \
+  -d '{"grant_type":"client_credentials","client_id":"<CLIENT_ID>","client_secret":"<CLIENT_SECRET>","scope":"read run lab workspace:read mcp"}'
+```
+
+| OAuth 2.0 Endpoint | Purpose |
+|---|---|
+| `GET /.well-known/oauth-authorization-server` | RFC 8414 Authorization Server metadata |
+| `GET /.well-known/oauth-protected-resource` | RFC 9728 Protected Resource metadata (for MCP clients) |
+| `GET` / `POST /oauth/authorize` | Authorization Code + PKCE (`S256` / `plain`) consent screen |
+| `POST /oauth/token` | Issue tokens (`client_credentials`, `authorization_code`, `refresh_token`) |
+| `POST /oauth/introspect` | RFC 7662 token inspection |
+| `POST /oauth/revoke` | RFC 7009 token & refresh-token revocation |
+
+**Available scopes (13):** `read`, `run`, `jobs`, `workspace:read`, `workspace:write`, `runs:read`, `runs:write`, `lab`, `workflows`, `settings:read`, `settings:write`, `mcp`, `admin` (grants all).
+
+### 2. Using the REST API v1 & Offline Swagger UI
+
+- **Swagger UI (100% offline, zero CDN):** `http://localhost:3000/swagger` (aliases: `/api-docs`, `/api/public/v1/docs`, `/api/public/v1/swagger`)
+- **OpenAPI 3.1 Spec:** `GET http://localhost:3000/api/public/v1/openapi.json`
+- **Auth Header:** `Authorization: Bearer <sqv_key_or_oauth_jwt>` (or `X-API-Key: <key>`)
+
+| Method & Path | Scope | Description |
+|---|---|---|
+| `GET /api/public/v1/health` | Public | Server/engine health, op count, discovery links |
+| `GET /api/public/v1/auth/me` | Authenticated | Active API key or OAuth JWT identity, scopes & expiry |
+| `GET /api/public/v1/env/status` | `settings:read` / `read` | CPU, RAM, versions, op count, workspace & runs summary |
+| `GET` / `PATCH /api/public/v1/env/settings` | `settings:read` / `settings:write` | Read or update non-secret lab defaults (`theme`, `defaultShots`, `defaultSeed`, `labNote`) |
+| `GET /api/public/v1/operations?q=` | `read` | List/search native Rust engine operations with examples |
+| `POST /api/public/v1/run` | `run` | Run one native Rust engine operation synchronously |
+| `GET` / `POST /api/public/v1/jobs` | `jobs` / `run` | List or start async background jobs (max 4 concurrent) |
+| `GET /api/public/v1/jobs/{id}` | `jobs` / `run` / `read` | Check job status (`queued`, `running`, `succeeded`, `failed`, `cancelled`) |
+| `POST /api/public/v1/jobs/{id}/cancel` | `jobs` / `run` | Cancel a queued or running job |
+| `GET /api/public/v1/jobs/{id}/artifact?version=` | `jobs` / `run` / `read` | Retrieve finished result stamped with engine version |
+| `GET /api/public/v1/workspace?path=` | `workspace:read` / `read` | List files in the workspace |
+| `GET` / `POST` / `DELETE /api/public/v1/workspace/file` | `workspace:read` / `workspace:write` | Read, write (auto-`.history` snapshot), or trash a workspace file |
+| `GET` / `POST /api/public/v1/runs` | `runs:read` / `runs:write` | List or save scientific run records with provenance |
+| `GET` / `DELETE /api/public/v1/runs/{id}` | `runs:read` / `runs:write` | Fetch or delete a saved run |
+| `POST /api/public/v1/lab/sweep` | `lab` / `run` | Multi-point Rust parameter sweep (up to 64 pts) with mean, std, 95% CI, slope, $R^2$ & SHA-256 provenance |
+| `POST /api/public/v1/workflows/validate` | `workflows` / `run` | Validate a BPMN / quantum workflow graph |
+| `POST /api/public/v1/workflows/run` | `workflows` / `run` | Execute a BPMN / quantum workflow and return trace & variables |
+| `GET` / `POST /api/public/v1/mcp` | `mcp` (per-tool scope) | Streamable HTTP MCP alias (same as `/mcp`) |
+
+**Quick REST examples:**
+
+```sh
+# 1. Health check (no auth required)
+curl http://localhost:3000/api/public/v1/health
+
+# 2. Run a Bell-state statevector on the native Rust engine
+curl -X POST http://localhost:3000/api/public/v1/run \
+  -H "Authorization: Bearer $SQV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"operation":"statevector","arguments":{"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}}}'
+
+# 3. Run a depolarizing-noise parameter sweep with statistics & provenance
+curl -X POST http://localhost:3000/api/public/v1/lab/sweep \
+  -H "Authorization: Bearer $SQV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"operation":"density","parameter":"noise.depolarizing","values":[0,0.02,0.05,0.1],"baseArguments":{"circuit":{"qubits":2,"ops":[{"gate":"h","qubits":[0]},{"gate":"cx","qubits":[0,1]}]}}}'
+```
+
+Limits enforced before execution: body `4 MiB`, `30` qubits, `1,000,000` shots, `120 s` per call, `4` concurrent jobs, `64` sweep points.
+
+### 3. Connecting LLMs & Agents via MCP (`src/server/mcp.js`)
+
+Sansqrit Visual exposes **MCP over two transports** (JSON-RPC 2.0, protocol `2025-06-18`), backed 1-to-1 by the exact REST routes and scope checks above:
+
+- **Streamable HTTP** (`GET` discovery, `POST` JSON-RPC 2.0): `http://localhost:3000/mcp` (always exposes the full **20 tools, 5 resources, 4 prompts**)
+- **Stdio** (newline-delimited JSON-RPC 2.0): `node scripts/mcp_server.mjs --full` (20 tools, 5 resources, 4 prompts) or omit `--full` for the **7 core engine tools** only.
+
+**Stdio MCP client config** (Claude Desktop, Cursor, VS Code, Antigravity):
+
+```json
+{
+  "mcpServers": {
+    "sansqrit": {
+      "command": "node",
+      "args": ["/path/to/sansqritViz/scripts/mcp_server.mjs", "--full"],
+      "env": { "SQV_API_KEY": "sqv_<your_key>" }
+    }
+  }
+}
+```
+
+**Streamable HTTP MCP client config:**
+
+```json
+{
+  "mcpServers": {
+    "sansqrit_http": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer <sqv_key_or_oauth_jwt>" }
+    }
+  }
+}
+```
+
+**Quick `curl` test against HTTP MCP:**
+
+```sh
+# List all 20 MCP tools
+curl -X POST http://localhost:3000/mcp \
+  -H "Authorization: Bearer $SQV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+
+# Call a tool (e.g. run a Rust engine operation)
+curl -X POST http://localhost:3000/mcp \
+  -H "Authorization: Bearer $SQV_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_operations","arguments":{"q":"qec"}}}'
+```
+
+| MCP Capability | Available Entries |
+|---|---|
+| **7 Core Engine Tools** | `list_operations`, `run_operation`, `start_job`, `job_status`, `job_artifact`, `cancel_job`, `health` |
+| **13 Full-Env Tools** (`--full` / HTTP) | `auth_whoami`, `system_status`, `settings_get`, `settings_update`, `workspace_list`, `workspace_read`, `workspace_write`, `workspace_delete`, `runs_list`, `runs_get`, `runs_save`, `lab_sweep`, `workflow_run` |
+| **5 Live Resources** | `sansqrit://openapi`, `sansqrit://operations`, `sansqrit://env/status`, `sansqrit://workspace`, `sansqrit://runs` |
+| **4 Scientist Prompts** | `benchmark_molecule`, `qec_threshold_campaign`, `noise_mitigation_study`, `hardware_preflight_audit` |
+
+> In stdio mode, `workflow_run` returns `unsupported_in_stdio_use_http_mcp` — use HTTP `/mcp` to execute live BPMN workflows. Full reference: [docs/QUANTUM3D_API_MCP_GUIDE.md](docs/QUANTUM3D_API_MCP_GUIDE.md).
+
 ## Architecture
 
 ```mermaid
